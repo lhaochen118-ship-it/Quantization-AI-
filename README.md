@@ -26,6 +26,7 @@ Kế hoạch nghiên cứu đầy đủ, từ khảo sát đến paper và repo,
 | [`docs/03_deep_dives/A_tiered_waterfilling.md`](docs/03_deep_dives/A_tiered_waterfilling.md) | Hướng chính: toán, giả thuyết, lộ trình thí nghiệm kill/go |
 | [`docs/03_deep_dives/B_trajectory_anatomy.md`](docs/03_deep_dives/B_trajectory_anatomy.md) | Hướng song song |
 | [`docs/03_deep_dives/C_npu_one_step.md`](docs/03_deep_dives/C_npu_one_step.md) | Hướng dự phòng |
+| [`docs/07_idea_bank.md`](docs/07_idea_bank.md) | **Vòng 2: 24 ý tưởng mới**, kiểm tra trùng lặp, xếp hạng, ghép thành 6 paper |
 | [`docs/04_experimental_protocol.md`](docs/04_experimental_protocol.md) | Chuẩn thực nghiệm A*: model, benchmark, baseline, đo phần cứng, thống kê, ngân sách |
 | [`docs/05_paper_and_release.md`](docs/05_paper_and_release.md) | Paper NeurIPS, repo, tích hợp hệ thống, reviewer giả lập, rebuttal |
 | [`docs/06_agent_operating_manual.md`](docs/06_agent_operating_manual.md) | Vòng lặp vận hành của agent, nhật ký, kỷ luật tài nguyên |

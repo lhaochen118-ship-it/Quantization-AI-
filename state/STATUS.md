@@ -13,6 +13,6 @@
 4. Viết thẻ giả thuyết H-A1, H-A2, H-A3, H-B1 với dự đoán định lượng (trước khi chạy).
 5. Xác minh mọi mục `[snip]` / `[unverified]` trong `docs/01_survey.md` sẽ được trích dẫn.
 
-## Việc tuần 2–3
+## Việc tuần 2–3 (cập nhật D-002: thêm pilot I-4 sigma-delta KV và I-2 length law, mỗi pilot ≈ 30 GPU-h)
 - Pilot T1 (E-A1, E-A2, E-A3 thô) và pilot T2 (E-B0, E-B1 thu nhỏ) theo `docs/02_topic_selection.md` §4.
 - Kiểm tra trùng lặp G2 (checklist §5). Cổng G2 dự kiến ~08/01/2027.
