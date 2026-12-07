@@ -1,0 +1,11 @@
+[     1.4s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4", "Tesla T4"], "gpu_mem_gb": [14.6, 14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-411d9119-2223-8c9a-5fdb-a3d8a369e452)\nGPU 1: Tesla T4 (UUID: GPU-6f41f170-52e6-62d6-16d0-cb2beb388157)\n"}
+[    80.6s] model=Qwen/Qwen3-1.7B-Base wt=146 c4=256 calib=128
+[   564.0s] RESULT bf16: wt2=9.3879 c4=15.4081 {"method": "bf16", "bpw": 16.0}
+[   564.2s] target W3g32: bpw=3.605469
+[   599.4s]   seq-quant layer 0 done
+[   847.6s]   seq-quant layer 7 done
+[  1095.0s]   seq-quant layer 14 done
+[  1343.1s]   seq-quant layer 21 done
+[  1557.2s]   seq-quant layer 27 done
+[  2045.3s] RESULT gptq_w3g32_noact: wt2=13.1940 c4=20.5607 {"method": "gptq", "bpw": 3.60546875}
+[  2046.0s] DONE

@@ -1,0 +1,30 @@
+[{"stream_name":"stdout","time":0.803960246,"data":"BOOT 2026-12-07T21:35:25Z\n"}
+,{"stream_name":"stdout","time":0.846856824,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":0.846881899,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":0.846886723,"data":"\n"}
+,{"stream_name":"stdout","time":18.558571023,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":18.558616201,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.558623096,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.558629157,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.55863487,"data":"\n"}
+,{"stream_name":"stdout","time":24.515113254,"data":"[     1.4s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\", \"Tesla T4\"], \"gpu_mem_gb\": [14.6, 14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-411d9119-2223-8c9a-5fdb-a3d8a369e452)\\nGPU 1: Tesla T4 (UUID: GPU-6f41f170-52e6-62d6-16d0-cb2beb388157)\\n\"}\n"}
+,{"stream_name":"stderr","time":25.681946042,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":62.879572145,"data":"\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/310 [00:00\u003c04:28,  1.15it/s]\rLoading weights:  55%|█████▍    | 169/310 [00:00\u003c00:00, 232.32it/s]\rLoading weights:  82%|████████▏ | 254/310 [00:01\u003c00:00, 224.83it/s]\rLoading weights: 100%|██████████| 310/310 [00:01\u003c00:00, 234.36it/s]\rLoading weights: 100%|██████████| 310/310 [00:01\u003c00:00, 194.25it/s]\n"}
+,{"stream_name":"stderr","time":70.086383734,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":103.720374595,"data":"[    80.6s] model=Qwen/Qwen3-1.7B-Base wt=146 c4=256 calib=128\n"}
+,{"stream_name":"stdout","time":587.151430622,"data":"[   564.0s] RESULT bf16: wt2=9.3879 c4=15.4081 {\"method\": \"bf16\", \"bpw\": 16.0}\n"}
+,{"stream_name":"stdout","time":587.316126325,"data":"[   564.2s] target W3g32: bpw=3.605469\n"}
+,{"stream_name":"stdout","time":622.541837615,"data":"[   599.4s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":870.700907281,"data":"[   847.6s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":1118.168475616,"data":"[  1095.0s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":1366.249897684,"data":"[  1343.1s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":1580.368236418,"data":"[  1557.2s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":2068.427030858,"data":"[  2045.3s] RESULT gptq_w3g32_noact: wt2=13.1940 c4=20.5607 {\"method\": \"gptq\", \"bpw\": 3.60546875}\n"}
+,{"stream_name":"stdout","time":2069.112596131,"data":"[  2046.0s] DONE\n"}
+,{"stream_name":"stderr","time":2074.474159608,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2074.474202115,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2074.688631037,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2074.68865611,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2075.447864682,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2076.728399427,"data":"[NbConvertApp] Writing 823269 bytes to __results__.html\n"}
+]
