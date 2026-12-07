@@ -25,7 +25,7 @@ def build_source(cfg):
         raise RuntimeError(f"no tested release in {src}: run release.py first")
     lib = open(os.path.join(src, "qlab.py")).read()
     jobs = open(os.path.join(src, "jobs.py")).read()
-    core = HEADER + "\n" + lib + "\n\n" + jobs + "\n\nCFG = " + json.dumps(cfg, indent=1) + "\n"
+    core = HEADER + "\n" + lib + "\n\n" + jobs + "\n\nCFG = json.loads(" + repr(json.dumps(cfg)) + ")\n"   # JSON text != Python (false/null)
     guard = "\nif __name__ == '__main__':\n    main()\n"
     return core + "\n_SELF_SRC = " + repr(core + guard) + "\n" + guard
 
