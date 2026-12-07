@@ -439,10 +439,11 @@ def collect_fp_layer_stats(model, samples, dev, per_group_fn, token_weights=None
             new_cache.append((run_layer(layer, hs, kw), kw))
         for h in handles:
             h.remove()
+        cache = new_cache          # drop the previous layer's activations before the (memory-heavy) per-group work
+        del new_cache
         for gi, group in enumerate(LINEAR_GROUPS):
             per_group_fn(li, group, [get_sub(layer, n) for n in group], accs[gi].get())
         del accs
-        cache = new_cache
     del cache
 
 
@@ -484,21 +485,27 @@ def output_fisher(model, samples, dev):
     nparam = sum(p.numel() for p in model.parameters())
     gmem = torch.cuda.get_device_properties(0).total_memory / 2**30 if torch.cuda.is_available() else 1e9
     ctx = 2048 if gmem > 40 or nparam < 2.5e9 else 512
+    lscale = 256.0 if next(model.parameters()).dtype == torch.float16 else 1.0
     PROV["fisher_ctx"] = ctx
+    PROV["fisher_loss_scale"] = lscale
     for s in samples:
         for piece in s.view(-1).split(ctx):
             if piece.numel() < 2:
                 continue
             ids = piece.view(1, -1).to(dev)
             out = model(ids, labels=ids)
-            # loss is mean over (T-1) tokens; scale to sum so Fisher is per-token-summed, then normalise
-            (out.loss * (ids.numel() - 1)).backward()
+            # loss is mean over (T-1) tokens; scale to sum so Fisher is per-token-summed, then normalise.
+            # fp16 models: static loss scale S (as in AMP) so small dL/dy do not flush to zero; Fisher /= S^2.
+            (out.loss * (ids.numel() - 1) * lscale).backward()
             ntok[0] += ids.numel() - 1
             del out
     eh.remove()
     for h in handles:
         h.remove()
-    return {k: (v / ntok[0]).float() for k, v in fis.items()}
+    bad = [k for k, v in fis.items() if not torch.isfinite(v).all()]
+    if bad:
+        raise RuntimeError(f"non-finite Fisher in {len(bad)} matrices (e.g. {bad[:3]})")
+    return {k: (v / (ntok[0] * lscale * lscale)).float() for k, v in fis.items()}
 
 
 # ----------------------------------------------------------------------------------------------

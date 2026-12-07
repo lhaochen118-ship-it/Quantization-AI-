@@ -168,6 +168,39 @@ def test_attention_and_pipeline():
     print("ok custom attention == sdpa (fp), residual window, causality; GPTQ pipeline, fisher, restore, capture")
 
 
+def test_numerics_fp16_and_chunking():
+    """fp16 Fisher with loss scaling ~ fp32 Fisher; chunked NLL / token stats == direct computation."""
+    import copy
+    m = tiny_model("qwen3")
+    samples = [torch.randint(0, 500, (96,)) for _ in range(3)]
+    f32 = G["output_fisher"](m, samples, "cpu")
+    mh = copy.deepcopy(m).half()
+    f16 = G["output_fisher"](mh, samples, "cpu")
+    for k in f32:
+        rel = ((f16[k] - f32[k]).norm() / f32[k].norm()).item()
+        assert rel < 0.05, (k, rel)
+    assert G["PROV"]["fisher_loss_scale"] == 256.0
+    x = torch.randint(0, 500, (2, 200))
+    with torch.no_grad():
+        lg = m(x).logits.float()
+        lp = F.log_softmax(lg[:, :-1], -1)
+        ref = -lp.gather(-1, x[:, 1:].unsqueeze(-1)).squeeze(-1)
+        ppl, nl = G["eval_ppl"](m, [x[0], x[1]], "cpu")
+        assert max(abs(a - b) for a, b in zip(nl, ref.mean(1).tolist())) < 1e-5
+        hs = m.model(x).last_hidden_state
+        tn = G["token_nll"](m.lm_head, hs[0, :-1], x[0, 1:], chunk=37)
+        assert (tn - ref[0]).abs().max() < 1e-5
+        nw, pos = G["eval_nll_positions"](m, [x[0], x[1]], "cpu", 2)
+        assert abs(nw[0] - ref[0].mean().item()) < 1e-5 and len(pos) == 199
+        st = G["token_stats"](m, [x[0].tolist()], "cpu")[0]
+        p = F.softmax(lg[0], -1)
+        assert (st["entropy"] - (-(p * p.log()).sum(-1))).abs().max() < 1e-4
+        assert (st["fisher"] - (1 - (p * p).sum(-1))).abs().max() < 1e-5
+        t2 = p.topk(2, -1).values
+        assert (st["margin"] - (t2[:, 0] - t2[:, 1])).abs().max() < 1e-5
+    print("ok fp16 Fisher (loss-scaled) ~ fp32; chunked NLL/positions/token-stats exact")
+
+
 def test_bits_ledger():
     assert G["row_bits_cost"](3, 2048, 128) == 3 * 2048 + 16 * 19
     assert G["matrix_bits"]([3] * 4, 256, 128) == 4 * (3 * 256 + 2 * 19) + 32 * 256
@@ -185,5 +218,5 @@ def test_answer_extract():
 
 if __name__ == "__main__":
     test_bits_ledger(); test_answer_extract(); test_gptq_matches_reference(); test_row_independence()
-    test_alloc_bruteforce(); test_dct_and_kv(); test_attention_and_pipeline()
+    test_alloc_bruteforce(); test_dct_and_kv(); test_numerics_fp16_and_chunking(); test_attention_and_pipeline()
     print("ALL TESTS PASSED")

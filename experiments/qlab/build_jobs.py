@@ -18,8 +18,13 @@ print("pip rc", _r.returncode, _r.stdout[-2000:], _r.stderr[-2000:], flush=True)
 
 
 def build_source(cfg):
-    lib = open(os.path.join(HERE, "qlab.py")).read()
-    jobs = open(os.path.join(HERE, "jobs.py")).read()
+    # Kernels are built ONLY from the frozen release directory written by release.py (after all tests pass),
+    # never from the working copy, so an in-progress edit can never reach Kaggle.
+    src = os.environ.get("QLAB_SRC_DIR") or os.path.join(HERE, "release")
+    if not os.path.exists(os.path.join(src, "RELEASE_OK")):
+        raise RuntimeError(f"no tested release in {src}: run release.py first")
+    lib = open(os.path.join(src, "qlab.py")).read()
+    jobs = open(os.path.join(src, "jobs.py")).read()
     core = HEADER + "\n" + lib + "\n\n" + jobs + "\n\nCFG = " + json.dumps(cfg, indent=1) + "\n"
     guard = "\nif __name__ == '__main__':\n    main()\n"
     return core + "\n_SELF_SRC = " + repr(core + guard) + "\n" + guard

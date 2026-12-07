@@ -396,11 +396,20 @@ def eos_ids(tok):
 
 @torch.no_grad()
 def generate_batched(model, tok, prompts, dev, max_new, sample=False, seed=0, bs=None):
-    if bs is None:
-        mem = torch.cuda.get_device_properties(0).total_memory / 2**30 if torch.cuda.is_available() else 8
-        bs = 192 if mem > 80 else (64 if mem > 20 else 32)
     tok.padding_side = "left"
     enc = [tok(p, add_special_tokens=False).input_ids for p in prompts]
+    if bs is None:
+        # KV-cache bytes per sequence at full length, against half of the memory not held by weights
+        c = model.config
+        hd = getattr(c, "head_dim", None) or c.hidden_size // c.num_attention_heads
+        esz = next(model.parameters()).element_size()
+        per_seq = 2 * c.num_hidden_layers * c.num_key_value_heads * hd * (max(map(len, enc)) + max_new) * esz
+        if torch.cuda.is_available():
+            free = torch.cuda.get_device_properties(0).total_memory - torch.cuda.memory_allocated()
+        else:
+            free = 8 * 2**30
+        bs = int(max(1, min(192, 0.45 * free // per_seq)))
+        log(f"generate: bs={bs} (kv/seq={per_seq / 2**20:.0f} MiB)")
     order = sorted(range(len(prompts)), key=lambda i: -len(enc[i]))
     out = [None] * len(prompts)
     eos = eos_ids(tok)
@@ -434,12 +443,16 @@ def token_stats(model, seqs, dev):
     res = []
     for s in seqs:
         x = torch.tensor(s, device=dev).view(1, -1)
-        p = F.softmax(model(x).logits[0].float(), -1)
-        ent = -(p * torch.log(p.clamp_min(1e-30))).sum(-1)
-        fis = 1 - (p * p).sum(-1)
-        top2 = p.topk(2, -1).values
-        res.append({"entropy": ent.cpu(), "fisher": fis.cpu(), "margin": (top2[:, 0] - top2[:, 1]).cpu()})
-        del p
+        hs = model.model(x).last_hidden_state[0]
+        ent, fis, mar = [], [], []
+        for a in range(0, hs.shape[0], 512):              # chunked fp32 softmax over the vocabulary
+            lp = F.log_softmax(model.lm_head(hs[a:a + 512]).float(), -1)
+            p = lp.exp()
+            ent.append(-(p * lp).sum(-1)); fis.append(1 - (p * p).sum(-1))
+            top2 = p.topk(2, -1).values; mar.append(top2[:, 0] - top2[:, 1])
+            del lp, p
+        res.append({"entropy": torch.cat(ent).cpu(), "fisher": torch.cat(fis).cpu(), "margin": torch.cat(mar).cpu()})
+        del hs
     return res
 
 
