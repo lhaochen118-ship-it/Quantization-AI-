@@ -67,12 +67,14 @@ def analyze_wq(out):
           "PPL on WikiText-2 test / C4 val (2048-token windows). Δ = tier − GPTQ (same bpw budget) "
           "with a paired bootstrap 95% CI over windows on mean NLL (negative = tier better).\n"]
     table = defaultdict(dict)
-    for jid in jobs("wq-"):
-        for f in job_files(jid, "results.jsonl"):
+    for jid0 in jobs("wq-"):
+        jid = jid0[:-5] if jid0.endswith("-kcal") else jid0   # kcal supplement jobs merge into their base cell
+        for f in job_files(jid0, "results.jsonl"):
             d = os.path.dirname(f)
             for r in jl(f):
                 r["_dir"] = d
-                table[jid][r["tag"]] = r
+                if r["tag"] not in table[jid]:
+                    table[jid][r["tag"]] = r
     if not table:
         md.append("_no WQ results yet_\n"); return "\n".join(md)
     by_model = defaultdict(list)

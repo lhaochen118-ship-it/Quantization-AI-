@@ -1,7 +1,7 @@
 # make_plan.py — the full Step-5 pilot plan (V10) as a job list for orchestrate.py.
 import json, os, random, itertools
 
-TIER_VARIANTS = ["rtn", "gptq", "tier_row_fisher", "tier_row_mse", "tier_layer_fisher", "tier_row_fisher_234", "tier_row_calib", "tier_layer_calib"]
+TIER_VARIANTS = ["rtn", "gptq", "tier_row_fisher", "tier_row_mse", "tier_layer_fisher", "tier_row_fisher_234", "tier_row_kcal", "tier_layer_kcal"]
 TARGETS = [[2, 128], [2, 64], [2, 32], [3, 128], [3, 64], [3, 32], [4, 128]]
 KV_CONFIGS = lambda b: ([["tok", "fp", b], ["chan", "fp", b], ["sd", "fp", b], ["dct", "fp", b], ["topk", "fp", b],
                          ["fp", "tok", b], ["fp", "sd", b], ["fp", "dct", b], ["fp", "topk", b],
@@ -29,6 +29,14 @@ def plan():
             jobs.append({"id": f"wq-{short}-w{b}g{g}", "kind": "gpu", "est_h": est, "prio": pr,
                          "cfg": {"job": "wq", "model": mname, "target": [b, g], "variants": TIER_VARIANTS,
                                  "seqlen": 2048, "nsamples": 128}})
+    # ---- supplements: wq jobs that started before the robust kappa (kcal) existed run only the kcal variants ----
+    sup = os.environ.get("QLAB_KCAL_SUPPLEMENT")
+    if sup and os.path.exists(sup):
+        base = {x["id"]: x for x in jobs}
+        for jid in json.load(open(sup)):
+            if jid in base:
+                c = dict(base[jid]["cfg"]); c["variants"] = ["tier_row_kcal", "tier_layer_kcal"]
+                jobs.append({"id": jid + "-kcal", "kind": "gpu", "est_h": base[jid]["est_h"] * 0.6, "prio": 4, "cfg": c})
     # ---- KV: sigma-delta / causal block-DCT / KIVI-style / topk control ----
     for mname, short, bits_list in [("Qwen/Qwen3-1.7B-Base", "q17b", [2, 3, 4]), ("HuggingFaceTB/SmolLM2-1.7B", "smol17", [2, 3])]:
         for b in bits_list:

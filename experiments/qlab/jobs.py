@@ -157,7 +157,7 @@ def job_wq(cfg):
                os.path.join(OUT, "dr_curves.pt"))
 
     keys = sorted(E.keys())
-    kappa = {}
+    kappa, kraw, kpool = {}, {}, {}
 
     @torch.no_grad()
     def mean_nll(probe):
@@ -175,32 +175,50 @@ def job_wq(cfg):
         for k in keys:
             m = get_sub(layers[k[0]], k[1]); W0 = m.weight.data.clone()
             f = fis[k].double().cpu()
-            kap = []
+            kap, dls, preds = [], [], []
             try:
                 for j_, b in enumerate(KAPPA_TIERS):
                     m.weight.data.copy_(rtn_quantize_weight(W0, [b] * W0.shape[0], 128).to(W0.dtype))
                     dl = mean_nll(probe) - base_nll
                     pred = float((f * E_rtn[k][:, j_]).sum())
                     kap.append((max(dl, 0.0) + 1e-7) / (pred + 1e-7))
+                    dls.append(dl); preds.append(pred)
             finally:
                 m.weight.data.copy_(W0)
             kappa[k] = kap
+            kraw[k] = (dls, preds)
+        # robust pooled kappa (used by *_kcal): one scalar per matrix = sum_b dL+ / sum_b pred (dominated by the
+        # high-SNR 2-bit probe), shrunk by clipping to [1/4, 4] x the median over layers of the same matrix type.
+        # Per-tier ratios (*_calib) are kept as an ablation: at 4 bit the measured dL is often <= 0 (noise), which
+        # makes kappa = 0 and lets the allocator prune whole matrices for free.
+        raw = {k: max(sum(max(d, 0.0) for d in kraw[k][0]), 0.0) / max(sum(kraw[k][1]), 1e-12) for k in keys}
+        allpos = [v for v in raw.values() if v > 0]
+        gmed = float(np.median(allpos)) if allpos else 1.0
+        for k in keys:
+            typ = [raw[q] for q in keys if q[1] == k[1] and raw[q] > 0]
+            med = float(np.median(typ)) if typ else gmed
+            kpool[k] = float(min(max(raw[k], med / 4), med * 4))
 
-    if any(v.endswith("_calib") for v in want):
+    if any(v.endswith("_calib") or v.endswith("_kcal") for v in want):
         t = time.time()
         try:
             measure_kappa()
             log(f"kappa calibration done in {time.time() - t:.1f}s ({len(keys)} matrices x {len(KAPPA_TIERS)} tiers)")
-            torch.save({f"{k[0]}|{k[1]}": v for k, v in kappa.items()}, os.path.join(OUT, "kappa.pt"))
+            torch.save({"kappa_per_tier": {f"{k[0]}|{k[1]}": v for k, v in kappa.items()},
+                        "kappa_pool": {f"{k[0]}|{k[1]}": v for k, v in kpool.items()},
+                        "dl_pred": {f"{k[0]}|{k[1]}": v for k, v in kraw.items()}, "tiers": KAPPA_TIERS},
+                       os.path.join(OUT, "kappa.pt"))
         except Exception:
             import traceback
-            log("kappa calibration FAILED -> dropping *_calib variants:\n" + traceback.format_exc())
-            kappa = {}
-            want = [v for v in want if not v.endswith("_calib")]
+            log("kappa calibration FAILED -> dropping *_calib/*_kcal variants:\n" + traceback.format_exc())
+            kappa, kpool = {}, {}
+            want = [v for v in want if not (v.endswith("_calib") or v.endswith("_kcal"))]
             PROV["kappa_failed"] = True
         t_kappa = time.time() - t
 
-    def kfac(k, tiers):
+    def kfac(k, tiers, mode="tier"):
+        if mode == "pool":
+            return np.full((1, len(tiers)), kpool[k])
         # tier -> kappa tier: 0,2 -> 2 ; 3 -> 3 ; 4,8,16 -> 4
         mp = {0: 2, 2: 2, 3: 3, 4: 4, 8: 4, 16: 4}
         return np.array([kappa[k][KAPPA_TIERS.index(mp[b])] for b in tiers])[None, :]
@@ -212,7 +230,7 @@ def job_wq(cfg):
             r, c = shapes[k]
             e = E[k][:, cols_idx].numpy()
             f = fis[k].double().cpu().numpy()[:, None] if weighted else 1.0
-            Ds.append(e * f * (kfac(k, tiers) if calib_k else 1.0))
+            Ds.append(e * f * (kfac(k, tiers, calib_k) if calib_k else 1.0))
             Cs.append(np.tile(np.array([row_bits_cost(b, c, 128) for b in tiers], dtype=np.float64), (r, 1)))
             idx.append((k, r))
         return np.concatenate(Ds), np.concatenate(Cs), idx
@@ -236,7 +254,7 @@ def job_wq(cfg):
             r, c = shapes[k]
             e = E[k][:, cols_idx].numpy()
             f = fis[k].double().cpu().numpy()[:, None] if weighted else 1.0
-            D[i] = (e * f * (kfac(k, tiers) if calib_k else 1.0)).sum(0)
+            D[i] = (e * f * (kfac(k, tiers, calib_k) if calib_k else 1.0)).sum(0)
             C[i] = [matrix_bits([b] * r, c, 128, True) for b in tiers]
         ch = lagrangian_alloc(D, C, budget_bits)
         bits = {k: [tiers[ch[i]]] * shapes[k][0] for i, k in enumerate(keys)}
@@ -264,17 +282,20 @@ def job_wq(cfg):
         ("tier_row_mse", lambda: alloc_rows(False, TIERS_FULL)),
         ("tier_layer_fisher", lambda: alloc_layers(True, TIERS_FULL)),
         ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
-        ("tier_row_calib", lambda: alloc_rows(True, TIERS_FULL, True)),
-        ("tier_layer_calib", lambda: alloc_layers(True, TIERS_FULL, True)),
+        ("tier_row_calib", lambda: alloc_rows(True, TIERS_FULL, "tier")),
+        ("tier_layer_calib", lambda: alloc_layers(True, TIERS_FULL, "tier")),
+        ("tier_row_kcal", lambda: alloc_rows(True, TIERS_FULL, "pool")),
+        ("tier_layer_kcal", lambda: alloc_layers(True, TIERS_FULL, "pool")),
     ] if v[0] in want]
     summary = {"target": [b0, g0], "budget_bpw": budget_bpw, "t_pass1": t_pass1, "t_fisher": t_fisher,
                "pred_uniform_fisher": pred_uniform(True), "pred_uniform_mse": pred_uniform(False), "variants": {}}
     for name, fn in variants:
         try:
             bits, pred = fn()
-        except ValueError as e:
-            log(f"skip {name}: {e}")
-            summary["variants"][name] = {"skipped": str(e)}
+        except Exception as e:  # infeasible budget or any allocator failure: skip this variant, keep the others
+            import traceback
+            log(f"skip {name}: {e!r}\n{traceback.format_exc()}")
+            summary["variants"][name] = {"skipped": repr(e)}
             continue
         bpw = exact_bpw(bits)
         assert bpw <= budget_bpw + 1e-9, (name, bpw, budget_bpw)
@@ -306,7 +327,7 @@ def job_wq(cfg):
         dump_json("summary.json", summary)
     # theory: predicted frontier (row-tier vs uniform-per-tier) on a dense rate grid, Fisher-weighted
     grid = []
-    D, C, _ = build_rows(True, TIERS_FULL, bool(kappa))
+    D, C, _ = build_rows(True, TIERS_FULL, "pool" if kpool else False)
     for R in np.linspace(2.0, 4.5, 26):
         bb = R * total_w - fixed_tier_overhead
         try:
@@ -321,7 +342,7 @@ def job_wq(cfg):
         summary["uniform_pred_points"][str(b)] = {
             "bpw": bpw_uniform(b, 128),
             "pred": float(sum((E[k][:, j].numpy() * fis[k].double().cpu().numpy()).sum()
-                              * (float(kfac(k, [b])[0, 0]) if kappa else 1.0) for k in keys))}
+                              * (float(kfac(k, [b], "pool")[0, 0]) if kpool else 1.0) for k in keys))}
     dump_json("summary.json", summary)
     finish({"job": "wq", "cfg": cfg})
 
