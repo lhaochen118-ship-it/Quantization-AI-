@@ -87,7 +87,7 @@ def test_dct_and_kv():
     D = G["_dct_matrix"](128, "cpu")
     assert torch.allclose(D @ D.t(), torch.eye(128), atol=1e-5)
     x = torch.randn(1, 2, 300, 16)
-    for m in ["tok", "chan", "sd", "dct", "topk"]:
+    for m in ["tok", "chan", "sd", "sdc", "dct", "topk"]:
         q = G["kv_quant"](x, m, 4, 128, 8)
         assert torch.equal(q[:, :, 256:], x[:, :, 256:].float()), m       # incomplete tail untouched
         assert (q[:, :, :256] - x[:, :, :256]).abs().max() < 1.0, m
@@ -96,6 +96,11 @@ def test_dct_and_kv():
     # causality of sigma-delta: changing future tokens must not change past quantized values
     y = x.clone(); y[:, :, 200:] += 5
     assert torch.equal(G["kv_quant"](x, "sd", 3, 128, 8)[:, :, :200], G["kv_quant"](y, "sd", 3, 128, 8)[:, :, :200])
+    assert torch.equal(G["kv_quant"](x, "sdc", 3, 128, 8)[:, :, :200], G["kv_quant"](y, "sdc", 3, 128, 8)[:, :, :200])
+    # sink-token stress: plain SD blows up the token after a large-norm token, clipped SD stays bounded
+    z = torch.randn(1, 2, 256, 64); z[..., :4] *= 20; z[:, :, 0] *= 30
+    rel = lambda m: ((G["kv_quant"](z, m, 2, 128, 8) - z).norm(dim=-1) / z.norm(dim=-1)).max().item()
+    assert rel("sd") > 10 and rel("sdc") < 4 * rel("tok"), (rel("sd"), rel("sdc"), rel("tok"))   # bound ~(1+sqrt3)x
     # block methods: a block depends only on its own tokens
     for m in ["chan", "dct", "topk"]:
         assert torch.equal(G["kv_quant"](x, m, 3, 128, 8)[:, :, :128], G["kv_quant"](y, m, 3, 128, 8)[:, :, :128])

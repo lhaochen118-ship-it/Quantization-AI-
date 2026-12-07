@@ -42,6 +42,12 @@ def plan():
         for b in bits_list:
             jobs.append({"id": f"kv-{short}-b{b}", "kind": "gpu", "est_h": 1.0, "prio": 1 if short == "q17b" else 2,
                          "cfg": {"job": "kv", "model": mname, "configs": KV_CONFIGS(b), "seqlen": 2048, "B": 128, "k_hi": 8}})
+    # ---- KV follow-up: clipped sigma-delta (sdc) tests the mechanism found in kv-q17b-b2 (sink-token error
+    #      propagation makes plain sd explode on K). Same protocol as the main KV jobs.
+    for mname, short, bits_list in [("Qwen/Qwen3-1.7B-Base", "q17b", [2, 3, 4]), ("HuggingFaceTB/SmolLM2-1.7B", "smol17", [2, 3])]:
+        confs = [c for b in bits_list for c in (["sdc", "fp", b], ["fp", "sdc", b], ["chan", "sdc", b])]
+        jobs.append({"id": f"kv-{short}-sdc", "kind": "gpu", "est_h": 1.5, "prio": 1,
+                     "cfg": {"job": "kv", "model": mname, "configs": confs, "seqlen": 2048, "B": 128, "k_hi": 8}})
     jobs.append({"id": "kv-q17b-ctx8k", "kind": "gpu", "est_h": 1.5, "prio": 1,
                  "cfg": {"job": "kv", "model": "Qwen/Qwen3-1.7B-Base", "configs": CTX_CONFIGS, "seqlen": 8192,
                          "B": 128, "k_hi": 8}})

@@ -1286,6 +1286,111 @@
   }
  },
  {
+  "id": "kv-q17b-sdc",
+  "kind": "gpu",
+  "est_h": 1.5,
+  "prio": 1,
+  "cfg": {
+   "job": "kv",
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "configs": [
+    [
+     "sdc",
+     "fp",
+     2
+    ],
+    [
+     "fp",
+     "sdc",
+     2
+    ],
+    [
+     "chan",
+     "sdc",
+     2
+    ],
+    [
+     "sdc",
+     "fp",
+     3
+    ],
+    [
+     "fp",
+     "sdc",
+     3
+    ],
+    [
+     "chan",
+     "sdc",
+     3
+    ],
+    [
+     "sdc",
+     "fp",
+     4
+    ],
+    [
+     "fp",
+     "sdc",
+     4
+    ],
+    [
+     "chan",
+     "sdc",
+     4
+    ]
+   ],
+   "seqlen": 2048,
+   "B": 128,
+   "k_hi": 8
+  }
+ },
+ {
+  "id": "kv-smol17-sdc",
+  "kind": "gpu",
+  "est_h": 1.5,
+  "prio": 1,
+  "cfg": {
+   "job": "kv",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "configs": [
+    [
+     "sdc",
+     "fp",
+     2
+    ],
+    [
+     "fp",
+     "sdc",
+     2
+    ],
+    [
+     "chan",
+     "sdc",
+     2
+    ],
+    [
+     "sdc",
+     "fp",
+     3
+    ],
+    [
+     "fp",
+     "sdc",
+     3
+    ],
+    [
+     "chan",
+     "sdc",
+     3
+    ]
+   ],
+   "seqlen": 2048,
+   "B": 128,
+   "k_hi": 8
+  }
+ },
+ {
   "id": "kv-q17b-ctx8k",
   "kind": "gpu",
   "est_h": 1.5,

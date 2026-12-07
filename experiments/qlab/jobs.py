@@ -616,12 +616,21 @@ def kv_quant(x, method, bits, B, k_hi):
         q = _q_tok(xb, bits)
     elif method == "chan":       # per-channel over the B tokens of each completed block (KIVI keys)
         q = _q_tok(xb.transpose(-1, -2), bits).transpose(-1, -2)
-    elif method == "sd":         # first-order sigma-delta (error feedback) along the token axis
+    elif method in ("sd", "sdc"):  # first-order sigma-delta (error feedback) along the token axis
+        # sd : plain error feedback. Absolute error of a large-norm token (attention sink) is fed into the next,
+        #      small-norm token -> relative error >> 1 there (measured: up to 15x the key norm at 2 bit).
+        # sdc: feedback clipped per element to half the *current* token's plain quantization step, so every token's
+        #      error stays O(its own step) (worst case ~3x plain per-token error, vs 40x for sd) with noise shaping.
         flat = x[:, :, : nb * B].float()
         e = torch.zeros_like(flat[:, :, 0])
         qs = torch.empty_like(flat)
+        maxq = 2.0 ** bits - 1
         for t in range(flat.shape[2]):
-            u = flat[:, :, t] + e
+            xt = flat[:, :, t]
+            if method == "sdc":
+                hs = (xt.amax(-1, keepdim=True).clamp_min(0) - xt.amin(-1, keepdim=True).clamp_max(0)) / (2 * maxq)
+                e = torch.maximum(torch.minimum(e, hs), -hs)
+            u = xt + e
             qt = _q_tok(u, bits)
             e = u - qt
             qs[:, :, t] = qt
@@ -661,7 +670,7 @@ def kv_avg_bits(method, bits, B, k_hi, d):
     over = 32.0 / (d if method != "chan" else B)
     if method == "fp":
         return 16.0
-    if method in ("tok", "chan", "sd"):
+    if method in ("tok", "chan", "sd", "sdc"):
         return bits + over
     if method == "dct":
         return (k_hi * 8 + (B - k_hi) * bits) / B + over
@@ -755,7 +764,7 @@ def job_kv(cfg):
     for (km, vm, bits) in confs:
         # sigma-delta runs a T-step recurrence per layer; its cost is kernel-launch bound and independent of the
         # batch, so SD configs use a 4x batch with 4x smaller query chunks (same attention memory, ~4x faster).
-        sd = "sd" in (km, vm)
+        sd = bool({"sd", "sdc"} & {km, vm})
         bs_c = bs * 4 if sd else bs
         KVCFG.update({"k": km, "v": vm, "bits": bits, "B": cfg.get("B", 128), "k_hi": cfg.get("k_hi", 8),
                       "qchunk": 128 if sd else 512})
