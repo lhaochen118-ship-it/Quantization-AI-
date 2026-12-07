@@ -79,6 +79,7 @@ Gain of best tier variant over GPTQ vs budget (ratio < 1 = tier wins):
 | w2g128 | gptq_w2g128_noact | 2.152 | 837.436 | 730.411 | — | — |
 | w2g128 | bf16 | 16.000 | 9.388 | 15.408 | — | — |
 | w2g32 | gptq_w2g32_noact | 2.574 | 88.680 | 97.968 | — | — |
+| w2g64 | gptq_w2g64_noact | 2.293 | 222.916 | 218.635 | — | — |
 | w3g32 | gptq_w3g32_noact | 3.605 | 13.194 | 20.561 | — | — |
 
 
@@ -245,6 +246,21 @@ sanity: PPL sdpa=7.30208 vs custom-attention fp=7.30167
 | Kdct_Vdct_b3 | 3 | 3.812 | 3.812 | 9.412 | +0.1487 [+0.1436,+0.1542] |
 | Ksd_Vsd_b3 | 3 | 3.500 | 3.500 | 14.706 | +0.5950 [+0.5667,+0.6239] |
 | Ktok_Vtok_b3 | 3 | 3.500 | 3.500 | 8.618 | +0.0606 [+0.0587,+0.0624] |
+
+
+### kv-smol17-sdc
+
+sanity: PPL sdpa=7.30208 vs custom-attention fp=7.30167
+
+| config | bits | K avg bits | V avg bits | PPL | ΔNLL vs FP [95% CI] |
+|---|---|---|---|---|---|
+| Kfp_Vfp_b16 | 16 | 16.000 | 16.000 | 8.111 | — |
+| Ksdc_Vfp_b2 | 2 | 2.500 | 16.000 | 51049.262 | +8.7473 [+8.0705,+9.5014] |
+| Ksdc_Vfp_b3 | 3 | 3.500 | 16.000 | 10.676 | +0.2747 [+0.2665,+0.2855] |
+| Kfp_Vsdc_b2 | 2 | 16.000 | 2.500 | 8.359 | +0.0301 [+0.0288,+0.0314] |
+| Kfp_Vsdc_b3 | 3 | 16.000 | 3.500 | 8.168 | +0.0069 [+0.0064,+0.0075] |
+| Kchan_Vsdc_b2 | 2 | 2.250 | 2.500 | 15.686 | +0.6595 [+0.6354,+0.6846] |
+| Kchan_Vsdc_b3 | 3 | 3.250 | 3.500 | 8.459 | +0.0420 [+0.0403,+0.0437] |
 
 
 ## D. M04-01 CNRG — block-interaction structure of quantization damage (Qwen3-0.6B-Base, RTN W3)
