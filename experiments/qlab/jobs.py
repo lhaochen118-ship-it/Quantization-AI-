@@ -68,7 +68,8 @@ KAPPA_TIERS = [2, 3, 4]
 def job_wq(cfg):
     dev = DEV
     set_seed(0)
-    model, tok = load_model(cfg["model"])
+    model, tok = load_model(cfg["model"], dtype={"fp32": torch.float32, "fp16": torch.float16,
+                                                 "bf16": torch.bfloat16}.get(cfg.get("dtype")))
     seqlen, nsamp = cfg.get("seqlen", 2048), cfg.get("nsamples", 128)
     wt = eval_windows_wikitext(tok, seqlen)[: cfg.get("max_eval_windows")]
     c4 = eval_windows_c4(tok, seqlen)[: cfg.get("max_eval_windows")]
@@ -114,11 +115,13 @@ def job_wq(cfg):
         restore_weights(model, snap)
     if "gptq" in want:
         t = time.time()
+        ao, pd = cfg.get("act_order", True), cfg.get("percdamp", 0.01)
         sequential_quantize(model, calib, lambda li, names, mods, H: gptq_group(
-            mods, H, [[b0] * m.out_features for m in mods], group=g0), dev)
+            mods, H, [[b0] * m.out_features for m in mods], group=g0, act_order=ao, percdamp=pd), dev)
         qt = time.time() - t
-        ref["gptq"] = evaluate(f"gptq_w{b0}g{g0}", {"method": "gptq", "bits": b0, "group": g0, "bpw": budget_bpw,
-                                                    "quant_s": qt})
+        ref["gptq"] = evaluate(f"gptq_w{b0}g{g0}" + cfg.get("tag_suffix", ""),
+                               {"method": "gptq", "bits": b0, "group": g0, "bpw": budget_bpw, "quant_s": qt,
+                                "act_order": ao, "percdamp": pd, "dtype": PROV["model"]["dtype"]})
         restore_weights(model, snap)
     if not any(v.startswith("tier") for v in want):
         finish({"job": "wq", "cfg": cfg})
@@ -750,9 +753,14 @@ def job_kv(cfg):
     ref = None
     confs = [("fp", "fp", 16)] + [tuple(c) for c in cfg["configs"] if not (c[0] == "fp" and c[1] == "fp")]
     for (km, vm, bits) in confs:
-        KVCFG.update({"k": km, "v": vm, "bits": bits, "B": cfg.get("B", 128), "k_hi": cfg.get("k_hi", 8)})
+        # sigma-delta runs a T-step recurrence per layer; its cost is kernel-launch bound and independent of the
+        # batch, so SD configs use a 4x batch with 4x smaller query chunks (same attention memory, ~4x faster).
+        sd = "sd" in (km, vm)
+        bs_c = bs * 4 if sd else bs
+        KVCFG.update({"k": km, "v": vm, "bits": bits, "B": cfg.get("B", 128), "k_hi": cfg.get("k_hi", 8),
+                      "qchunk": 128 if sd else 512})
         t = time.time()
-        nll_w, pos = eval_nll_positions(model, wins, dev, bs)
+        nll_w, pos = eval_nll_positions(model, wins, dev, bs_c)
         ppl = math.exp(float(np.mean(nll_w)))
         tag = f"K{km}_V{vm}_b{bits}"
         row = {"tag": tag, "k": km, "v": vm, "bits": bits, "B": KVCFG["B"], "k_hi": KVCFG["k_hi"],

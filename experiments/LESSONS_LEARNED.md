@@ -18,6 +18,9 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 | A7 | Kiểm tra cắt cụt chỉ dùng `eos_token_id` | Chat template Qwen kết thúc lượt bằng `<|im_end|>` | Tỉ lệ cắt cụt bị sai | `eos_ids(tok)` gom mọi token kết thúc | Lấy token kết thúc từ chat template, không chỉ từ `eos_token_id` |
 | A8 | Gọi API `is_bf16_supported(including_emulation=…)` không có ở mọi bản torch | Dùng API mới chưa kiểm | Có thể crash trên image cũ | `get_device_capability()[0] >= 8` | Chỉ dùng API ổn định; kiểm phiên bản torch trên image Kaggle (2.11 + cu130) |
 | A9 | Hardcode `"cuda"` | — | Không chạy smoke được trên CPU | `DEV` tự chọn; truy vấn bộ nhớ có kiểm `cuda.is_available()` | Không hardcode thiết bị |
+| A10 | Fisher OOM trên T4 với Qwen3-1.7B ở ctx 2048 | `model(ids, labels=ids)` dựng logits [2048 × 151 936] fp16, rồi CE upcast fp32 và giữ softmax để backward (~3 GB), cộng activation của 28 layer | 3 job wq Qwen3-1.7B lỗi sau ~40 phút (pass 1 xong, chết ở Fisher) | Loss tự tính từ `model.model(...)` hidden states, CE theo đoạn 1024 vị trí, mỗi đoạn `checkpoint` (logits không bao giờ nằm hết trong bộ nhớ). Nếu vẫn OOM thì **khởi động lại toàn bộ** ước lượng ở ctx/4 (không trộn ctx), ghi `PROV["fisher_ctx"]`. Test: khớp Fisher của HF-loss tới 1e-5, OOM giả lập thì về ctx 512 | Không bao giờ gọi `model(..., labels=...)` khi có backward trên vocab lớn. Mọi đường forward/backward phải có ước lượng bộ nhớ cho T4 |
+| A11 | Qwen3-4B OOM ở pass 1 / GPTQ trên T4 | Model 8 GB + **2 bản cache** activation (128×2048×2560 fp16 = 1.3 GB mỗi bản, do list comprehension tạo bản mới trước khi bỏ bản cũ) + bộ đệm GPTQ (`W.repeat(4)`) | 1 job q4b lỗi. Các job q4b đang xếp hàng phải xoá và đẩy lại | Cache cập nhật **tại chỗ**. `cache_device()`: nếu model + 3×cache > 60% VRAM thì cache nằm trong RAM host, stream từng layer (~0.2 s/lượt, không đáng kể). Test: đường cache-host cho trọng số giống hệt bit | Không bao giờ giữ 2 bản của một tensor lớn. Tính `model + cache + tạm` trước khi chạy |
+| A12 | Sigma-delta KV chậm 8× (2300 s/cấu hình so với 270 s) | Hồi quy theo token (2048 bước × 28 layer) bị **nghẽn bởi số lần khởi chạy kernel**, batch eval chỉ 2 | `kv-q17b-b2` mất 3 giờ thay vì ~1 giờ | Cấu hình SD dùng batch ×4 và qchunk 128 (cùng bộ nhớ attention). Test: NLL không đổi khi đổi batch | Vòng lặp Python trên GPU thì đo thời gian mỗi bước. Nếu nghẽn ở khởi chạy kernel thì tăng batch |
 
 ### Rủi ro số học đã phòng trước (sửa trước khi gây lỗi)
 - **Tràn số fp16 trên T4.** `load_model` chạy thử 1024 token. Nếu có giá trị không hữu hạn thì nạp lại fp32 (nếu vừa bộ nhớ), nếu không vừa thì dừng hẳn. Không bao giờ báo số rác.
@@ -39,12 +42,16 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 | B7 | Mỗi worker trong job 2-GPU lặp lại pass 1/Fisher/κ (wq) hoặc eval bf16 + sinh trace (forq) | Lãng phí ~20–40% GPU-giờ (đổi lấy thời gian thực ngắn hơn) | Lần sau: tách giai đoạn chung (pass 1, Fisher, κ, trace) thành artefact dùng chung (Kaggle dataset/output) rồi các worker chỉ chạy biến thể |
 | B8 | Trace on-policy của 2 worker forq có thể khác nhau chút do GPU không tất định | Hiệu chỉnh của các run trong worker khác nhau dùng trace hơi khác | Đã ghi sha256 trace vào `calib_info.json` theo worker. Lần sau: sinh trace một lần rồi dùng chung |
 | B9 | Tiện ích `sleep` dài bị harness chặn | — | Chờ bằng until-loop chạy nền hoặc Monitor |
+| B10 | **Kaggle rate-limit endpoint `kernels status` theo IP** (~110 lời gọi/phút: status + logs cho ~55 job mỗi 60 s) | Từ ~17:16 mọi lời gọi status trả "rate limited". Bộ điều phối coi "không rõ" là "không có output", nên **xoá 288 kernel T4 có thể đang chạy** và đẩy lại liên tục. Mất ~2.7 giờ, không job GPU mới nào chạy xong | Hoàn tất đọc từ endpoint `logs` (không bị giới hạn; chỉ trả nội dung khi notebook đã kết thúc; `__results__.html` + `] DONE` và không có `worker failure`). Status gọi thưa (≤ 1 lần/10 phút/job, rải đều khi restart), gặp rate-limit thì dừng mọi lời gọi status 15 phút. **Trạng thái không rõ không bao giờ dẫn tới xoá.** Chỉ xoá khi status *xác nhận* QUEUED ở chặng chưa cuối. T4 (chặng cuối) không xoá vì đẩy lại chỉ mất chỗ trong hàng đợi. Test giả lập trong `otest` |
+| B11 | Watcher nền chỉ bắt `ERROR/COMPLETE`, không bắt **bất thường tần suất** (288 STUCK) | Phát hiện muộn ~2.5 giờ | Watcher phải báo cả khi STUCK/PUSHFAIL vượt ngưỡng, và khi không có `COMPLETE` GPU nào sau thời gian dự kiến |
 
 ## C. Bài học khoa học (không phải lỗi code)
 
 1. **Xấp xỉ Fisher đường chéo + hàng độc lập không dự đoán được ΔNLL ở bit thấp.** `tier_row_fisher` (PPL 163.5) kém GPTQ đồng đều (54.8) trên smoke. Trước khi dùng một proxy để phân bổ phải **kiểm định proxy**: so ΔNLL dự đoán với ΔNLL đo được. Hiện `kappa.pt` lưu cả `dl_pred` (đo / dự đoán) cho mọi ma trận.
 2. Hiệu chỉnh từ dữ liệu cần **co về trung vị** (empirical Bayes); tỉ số của các đại lượng nhỏ và nhiễu thì không ổn định.
 3. Smoke với calib 4×128 token có Hessian bậc thấp nên không đại diện cho kết quả 128×2048. Chỉ dùng smoke để bắt lỗi, không dùng để kết luận khoa học.
+
+4. **Baseline phải đáng tin trước khi so.** SmolLM2-1.7B W3g128: GPTQ (wt2 22.67) *kém* RTN (18.67), trong khi ở W4g128 GPTQ tốt hơn (9.14 so với 9.46). Đã thêm 3 job chẩn đoán (`diag-gptq-*`: fp32, act_order tắt, damp 0.1) trước khi diễn giải "tier vs GPTQ" trên SmolLM2.
 
 ---
 
@@ -58,3 +65,5 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 - [ ] Restart bộ điều phối với `QLAB_SRC_DIR=…/release`, `QLAB_MAX_GPU_PER_ACC=2`; kiểm dòng `START` và `PUSH` đầu tiên
 - [ ] Sau ~3 phút: xem có `ERROR`/`FAILED` sớm không và đọc ngay `run.log` của job lỗi
 - [ ] Không commit token: `grep -r KGAT experiments/` phải rỗng
+- [ ] Bộ điều phối: số lời gọi API/phút ước tính < 20. Trạng thái "không rõ" không bao giờ kích hoạt hành động phá huỷ
+- [ ] Watcher theo dõi cả tần suất STUCK/PUSHFAIL/RATELIMIT, không chỉ ERROR/COMPLETE

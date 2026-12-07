@@ -45,6 +45,13 @@ def plan():
     jobs.append({"id": "kv-q17b-ctx8k", "kind": "gpu", "est_h": 1.5, "prio": 1,
                  "cfg": {"job": "kv", "model": "Qwen/Qwen3-1.7B-Base", "configs": CTX_CONFIGS, "seqlen": 8192,
                          "B": 128, "k_hi": 8}})
+    # ---- GPTQ-baseline diagnostics: on SmolLM2-1.7B W3g128 (T4, fp16) GPTQ came out worse than RTN
+    #      (wt2 22.67 vs 18.67). Isolate numerics (fp32) vs. act_order vs. damping before trusting the baseline.
+    for suf, extra in [("fp32", {"dtype": "fp32"}), ("noact", {"act_order": False}), ("damp10", {"percdamp": 0.1})]:
+        jobs.append({"id": f"diag-gptq-smol17-w3g128-{suf}", "kind": "gpu", "est_h": 0.6, "prio": 0,
+                     "cfg": {"job": "wq", "model": "HuggingFaceTB/SmolLM2-1.7B", "target": [3, 128],
+                             "variants": ["rtn", "gptq"], "seqlen": 2048, "nsamples": 128, "tag_suffix": "_" + suf,
+                             **extra}})
     # ---- CNRG on CPU: singles, all pairs, random subsets (sizes 4, 8) ----
     L = 28
     items = [[]] + [[i] for i in range(L)] + [list(p) for p in itertools.combinations(range(L), 2)]

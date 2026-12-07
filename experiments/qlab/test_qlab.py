@@ -201,6 +201,79 @@ def test_numerics_fp16_and_chunking():
     print("ok fp16 Fisher (loss-scaled) ~ fp32; chunked NLL/positions/token-stats exact")
 
 
+def test_fisher_chunked_and_oom_fallback():
+    """Chunked/checkpointed-loss Fisher == direct HF-loss Fisher; OOM -> clean restart at ctx/4; CPU cache path."""
+    import copy
+    m = tiny_model("qwen3")
+    samples = [torch.randint(0, 500, (1500,)) for _ in range(2)]      # > 1024 -> exercises the loss chunks
+
+    def ref_fisher(model, ctx):
+        fis, hs_ = {}, []
+        for li, layer in enumerate(G["decoder_layers"](model)):
+            for n in G["LINEAR_NAMES"]:
+                mm = G["get_sub"](layer, n)
+                fis[(li, n)] = torch.zeros(mm.out_features, dtype=torch.float64)
+                def bh(mod, gin, gout, key=(li, n)):
+                    g = gout[0].reshape(-1, gout[0].shape[-1]).double(); fis[key] += (g * g).sum(0)
+                hs_.append(mm.register_full_backward_hook(bh))
+        eh = model.get_input_embeddings().register_forward_hook(lambda mod, i, o: o.requires_grad_(True))
+        nt = 0
+        for s in samples:
+            for piece in s.split(ctx):
+                ids = piece.view(1, -1); out = model(ids, labels=ids)
+                (out.loss * (ids.numel() - 1)).backward(); nt += ids.numel() - 1
+        eh.remove(); [h.remove() for h in hs_]
+        return {k: v / nt for k, v in fis.items()}
+
+    got = G["output_fisher"](m, samples, "cpu")
+    assert G["PROV"]["fisher_ctx"] == 2048
+    ref = ref_fisher(m, 2048)
+    for k in ref:
+        rel = ((got[k].double() - ref[k]).norm() / ref[k].norm()).item()
+        assert rel < 1e-5, (k, rel)
+    # simulated OOM at the first (long) context -> whole estimate restarted at ctx 512, no mixing
+    inner = m.model
+    orig = inner.forward
+    state = {"n": 0}
+    def flaky(*a, **kw):
+        ids = kw.get("input_ids", a[0] if a else None)
+        if ids is not None and ids.shape[-1] > 600:
+            state["n"] += 1
+            raise torch.OutOfMemoryError("simulated")
+        return orig(*a, **kw)
+    inner.forward = flaky
+    got2 = G["output_fisher"](m, samples, "cpu")
+    inner.forward = orig
+    assert state["n"] == 1 and G["PROV"]["fisher_ctx"] == 512
+    ref2 = ref_fisher(m, 512)
+    for k in ref2:
+        rel = ((got2[k].double() - ref2[k]).norm() / ref2[k].norm()).item()
+        assert rel < 1e-5, (k, rel)
+    # host-RAM layer cache path == default path (bit-identical quantized weights)
+    smp = [torch.randint(0, 500, (64,)) for _ in range(4)]
+    outs = []
+    for force in (False, True):
+        mm = copy.deepcopy(m)
+        G["FORCE_CACHE_CPU"] = force
+        G["sequential_quantize"](mm, smp, lambda li, names, mods, H: G["gptq_group"](
+            mods, H, [[3] * q.out_features for q in mods], group=32), "cpu")
+        outs.append(G["snapshot_weights"](mm))
+    G["FORCE_CACHE_CPU"] = False
+    assert all(torch.equal(outs[0][k], outs[1][k]) for k in outs[0])
+    # KV sigma-delta: batching (bs 1 vs 4, qchunk 512 vs 128) does not change per-window NLL
+    G["register_qkv"]()
+    m.set_attn_implementation("qkv")
+    wins = [torch.randint(0, 500, (300,)) for _ in range(4)]
+    G["KVCFG"].update({"k": "sd", "v": "sd", "bits": 2, "B": 128, "k_hi": 8, "qchunk": 512})
+    with torch.no_grad():
+        a1, p1 = G["eval_nll_positions"](m, wins, "cpu", 1)
+        G["KVCFG"]["qchunk"] = 128
+        a4, p4 = G["eval_nll_positions"](m, wins, "cpu", 4)
+    m.set_attn_implementation("sdpa")
+    assert max(abs(x - y) for x, y in zip(a1, a4)) < 1e-5 and max(abs(x - y) for x, y in zip(p1, p4)) < 1e-5
+    print("ok chunked-loss Fisher == HF-loss Fisher; OOM restart at ctx/4; cache-on-host path identical; SD batch-invariant")
+
+
 def test_bits_ledger():
     assert G["row_bits_cost"](3, 2048, 128) == 3 * 2048 + 16 * 19
     assert G["matrix_bits"]([3] * 4, 256, 128) == 4 * (3 * 256 + 2 * 19) + 32 * 256
@@ -219,4 +292,5 @@ def test_answer_extract():
 if __name__ == "__main__":
     test_bits_ledger(); test_answer_extract(); test_gptq_matches_reference(); test_row_independence()
     test_alloc_bruteforce(); test_dct_and_kv(); test_numerics_fp16_and_chunking(); test_attention_and_pipeline()
+    test_fisher_chunked_and_oom_fallback()
     print("ALL TESTS PASSED")

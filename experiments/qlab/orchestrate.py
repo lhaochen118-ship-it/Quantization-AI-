@@ -18,6 +18,14 @@ NO_OUTPUT_TIMEOUT = 600
 MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "1"))
 MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "4"))
 POLL = 60
+# Kaggle rate-limits GetKernelSessionStatus per client IP (B10 in LESSONS_LEARNED): ~110 calls/min got us blocked
+# for hours and every "unknown" status was then mistaken for "no output" -> healthy kernels deleted.
+# Now: completion is read from the (not rate-limited) logs endpoint, status is polled sparsely, a rate-limit
+# answer blocks all status calls for STATUS_BACKOFF s, and an unknown status never triggers a deletion.
+LOG_EVERY = 180
+STATUS_EVERY = 600
+STATUS_BACKOFF = 900
+STATUS_BLOCK = [0.0]
 os.makedirs(WORK, exist_ok=True); os.makedirs(RESULTS, exist_ok=True)
 STATE_F = os.path.join(WORK, "state.json")
 EV_F = os.path.join(WORK, "events.log")
@@ -88,7 +96,8 @@ def push(job, acc):
     ok = rc == 0 and "successfully pushed" in out
     if ok:
         job.update({"slug": slug, "owner": acc["user"], "pushed_at": time.time(), "status": "PUSHED",
-                    "accel": accel, "seen_output": False})
+                    "accel": accel, "seen_output": False, "started_at": None, "kstatus": None,
+                    "last_log": time.time(), "last_status": time.time()})   # fresh attempt: no stale timers
         if job["kind"] == "gpu":
             acc["gpu_active"] += 1
         else:
@@ -113,20 +122,53 @@ def token_of(accs, user):
     return next(a["token"] for a in accs if a["user"] == user)
 
 
+def logs_text(raw):
+    """Kaggle logs come as a JSON list of {stream_name, time, data}; return the concatenated text."""
+    if "[" not in raw:
+        return ""
+    try:
+        return "".join(x.get("data", "") for x in json.loads(raw[raw.index("["):]))
+    except Exception:
+        return raw
+
+
 def check(job, accs):
+    """Return COMPLETE / ERROR / RUNNING / QUEUED / CANCEL_* or None (unknown; never acted upon destructively)."""
     tok = token_of(accs, job["owner"])
     ref = f"{job['owner']}/{job['slug']}"
-    rc, out = kg(tok, "kernels", "status", ref)
-    st = out.strip().split("KernelWorkerStatus.")[-1].strip().strip('"') if "KernelWorkerStatus." in out else out.strip()[-120:]
-    job["kstatus"] = st
-    if not job["seen_output"]:
-        rc2, lg = kg(tok, "kernels", "logs", ref)
-        if "BOOT" in lg or st in ("RUNNING", "COMPLETE", "ERROR"):
+    now = time.time()
+    st = None
+    if now - job.get("last_log", 0) >= LOG_EVERY:
+        job["last_log"] = now
+        rc2, raw = kg(tok, "kernels", "logs", ref)
+        txt = logs_text(raw)
+        if txt.strip() and not job["seen_output"]:
             job["seen_output"] = True
-            job["started_at"] = time.time()
-            m = [l for l in lg.splitlines() if "NVIDIA" in l or "Tesla" in l or "RTX" in l or " L4" in l]
-            job["gpu_seen"] = m[:4]
-            ev(f"OUTPUT {job['id']} {ref} after {time.time() - job['pushed_at']:.0f}s gpu={m[:2]}")
+            job["started_at"] = job.get("started_at") or now
+            ev(f"OUTPUT {job['id']} {ref} after {now - job['pushed_at']:.0f}s (logs)")
+        if "__results__.html" in txt:          # notebook finished (logs are only served once it has ended)
+            ok = "] DONE" in txt and "worker failure" not in txt
+            st = "COMPLETE" if ok else "ERROR"
+    if st is None and now > STATUS_BLOCK[0] and now - job.get("last_status", 0) >= STATUS_EVERY:
+        job["last_status"] = now
+        rc, out = kg(tok, "kernels", "status", ref)
+        if "rate limit" in out.lower():
+            STATUS_BLOCK[0] = now + STATUS_BACKOFF
+            ev(f"RATELIMIT status endpoint -> no status calls for {STATUS_BACKOFF}s")
+        elif "KernelWorkerStatus." in out:
+            st = out.strip().split("KernelWorkerStatus.")[-1].strip().strip('"')
+            if st in ("RUNNING", "COMPLETE", "ERROR") and not job["seen_output"]:
+                job["seen_output"] = True
+                job["started_at"] = job.get("started_at") or now
+                ev(f"OUTPUT {job['id']} {ref} after {now - job['pushed_at']:.0f}s (status {st})")
+            if st == "COMPLETE":
+                # a COMPLETE notebook may still carry a failed worker: trust the logs for the verdict
+                rc2, raw = kg(tok, "kernels", "logs", ref)
+                txt = logs_text(raw)
+                if "worker failure" in txt or ("__results__.html" in txt and "] DONE" not in txt):
+                    st = "ERROR"
+    if st is not None:
+        job["kstatus"] = st
     return st
 
 
@@ -164,9 +206,10 @@ def main():
     for p in plan:
         if p["id"] not in known:
             jobs.append({**p, "status": "TODO", "stage": 0, "stage_try": 0, "attempt_total": 0, "retries": 0})
-    # re-attach running jobs after a restart
+    # re-attach running jobs after a restart (status polls spread over STATUS_EVERY, not all at once)
     for j in jobs:
         if j["status"] in ("PUSHED", "RUNNING"):
+            j.setdefault("last_status", time.time() - STATUS_EVERY * (hash(j["id"]) % 100) / 100)
             for a in accs:
                 if a["user"] == j["owner"]:
                     a["gpu_active" if j["kind"] == "gpu" else "cpu_active"] += 1
@@ -182,7 +225,7 @@ def main():
         for j, st in sts:
             if st == "COMPLETE":
                 j["status"] = "DONE"; release(j, accs); download(j, accs, "COMPLETE")
-                ev(f"COMPLETE {j['id']} ({(time.time() - j.get('started_at', j['pushed_at'])) / 3600:.2f}h)")
+                ev(f"COMPLETE {j['id']} ({(time.time() - j['pushed_at']) / 3600:.2f}h since push)")
             elif st in ("ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
                 release(j, accs); download(j, accs, st)
                 j["retries"] += 1
@@ -193,7 +236,10 @@ def main():
                     j["status"] = "FAILED"; ev(f"FAILED {j['id']} status={st}")
             elif st == "RUNNING" or j["seen_output"]:
                 j["status"] = "RUNNING"
-            elif time.time() - j["pushed_at"] > NO_OUTPUT_TIMEOUT:
+            elif (st == "QUEUED" and j["kind"] == "gpu" and j["stage"] < len(STAGES) - 1
+                  and time.time() - j["pushed_at"] > NO_OUTPUT_TIMEOUT):
+                # only a *confirmed* QUEUED kernel in a non-final stage is abandoned (user rule: RTX x3 -> L4x4 x3
+                # -> T4). T4 is the last resort: re-pushing it would only lose the queue position.
                 tok = token_of(accs, j["owner"])
                 rc, out = kg(tok, "kernels", "delete", "-y", f"{j['owner']}/{j['slug']}")
                 ev(f"STUCK {j['id']} {j['owner']}/{j['slug']} accel={j['accel']} no output in 10 min -> deleted ({rc})")
@@ -212,7 +258,7 @@ def main():
                 continue
             push(j, a)
         save_state(jobs)
-        left = [j for j in jobs if j["status"] not in ("DONE", "FAILED")]
+        left = [j for j in jobs if j["status"] not in ("DONE", "FAILED", "DROPPED")]
         if not left:
             ev("ALLDONE")
             break

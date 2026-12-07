@@ -1351,6 +1351,72 @@
   }
  },
  {
+  "id": "diag-gptq-smol17-w3g128-fp32",
+  "kind": "gpu",
+  "est_h": 0.6,
+  "prio": 0,
+  "cfg": {
+   "job": "wq",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "target": [
+    3,
+    128
+   ],
+   "variants": [
+    "rtn",
+    "gptq"
+   ],
+   "seqlen": 2048,
+   "nsamples": 128,
+   "tag_suffix": "_fp32",
+   "dtype": "fp32"
+  }
+ },
+ {
+  "id": "diag-gptq-smol17-w3g128-noact",
+  "kind": "gpu",
+  "est_h": 0.6,
+  "prio": 0,
+  "cfg": {
+   "job": "wq",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "target": [
+    3,
+    128
+   ],
+   "variants": [
+    "rtn",
+    "gptq"
+   ],
+   "seqlen": 2048,
+   "nsamples": 128,
+   "tag_suffix": "_noact",
+   "act_order": false
+  }
+ },
+ {
+  "id": "diag-gptq-smol17-w3g128-damp10",
+  "kind": "gpu",
+  "est_h": 0.6,
+  "prio": 0,
+  "cfg": {
+   "job": "wq",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "target": [
+    3,
+    128
+   ],
+   "variants": [
+    "rtn",
+    "gptq"
+   ],
+   "seqlen": 2048,
+   "nsamples": 128,
+   "tag_suffix": "_damp10",
+   "percdamp": 0.1
+  }
+ },
+ {
   "id": "cnrg-q06b-s00",
   "kind": "cpu",
   "est_h": 0.7,

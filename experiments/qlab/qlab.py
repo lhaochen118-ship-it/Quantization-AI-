@@ -8,6 +8,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import torch.utils.checkpoint
 
 T0 = time.time()
 OUT = os.environ.get("QLAB_OUT", "/kaggle/working")
@@ -349,10 +350,32 @@ class HessAcc:
         return self.H / max(self.n, 1.0)
 
 
+FORCE_CACHE_CPU = False   # tests only
+
+
+def cache_device(model, samples, dev):
+    """Where the per-sample layer-input cache lives. On small GPUs (T4 16 GB) a 4B model (8 GB fp16) + two
+    copies of a 128x2048 activation cache + GPTQ work buffers do not fit; the cache then lives in host RAM and is
+    streamed layer by layer (cost ~0.1-0.3 s per pass over the cache, negligible vs GPTQ)."""
+    if FORCE_CACHE_CPU:
+        return "cpu"
+    if not (torch.cuda.is_available() and str(dev).startswith("cuda")):
+        return dev
+    p = next(model.parameters())
+    model_b = sum(q.numel() for q in model.parameters()) * p.element_size()
+    ntok = sum(s.numel() for s in samples)
+    cache_b = ntok * model.config.hidden_size * p.element_size()
+    total = torch.cuda.get_device_properties(0).total_memory
+    return dev if model_b + 3 * cache_b < 0.6 * total else "cpu"
+
+
 def capture_layer0_inputs(model, samples, dev):
-    """Run embeddings for each sample; return list of (hidden, kwargs) at the input of layer 0."""
+    """Run embeddings for each sample; return list of (hidden, kwargs) at the input of layer 0.
+    hidden is stored on cache_device() (GPU, or host RAM on small GPUs); kwargs stay on dev."""
     layers = decoder_layers(model)
     store = []
+    cdev = cache_device(model, samples, dev)
+    PROV["layer_cache_device"] = str(cdev)
 
     class Catcher(nn.Module):
         def __init__(self, m):
@@ -360,7 +383,7 @@ def capture_layer0_inputs(model, samples, dev):
 
         def forward(self, hs, *args, **kwargs):
             kw = {k: v for k, v in kwargs.items() if k in ("attention_mask", "position_ids", "position_embeddings")}
-            store.append((hs.detach(), kw))
+            store.append((hs.detach().to(cdev), kw))
             raise ValueError("caught")
 
     layers[0] = Catcher(layers[0])
@@ -375,8 +398,12 @@ def capture_layer0_inputs(model, samples, dev):
 
 
 def run_layer(layer, hs, kw):
-    out = layer(hs, **kw)
-    return out[0] if isinstance(out, (tuple, list)) else out
+    """Run one decoder layer; the input may live in host RAM (see cache_device), the output goes back there."""
+    cdev = hs.device
+    dev = next(layer.parameters()).device
+    out = layer(hs.to(dev, non_blocking=True), **kw)
+    out = out[0] if isinstance(out, (tuple, list)) else out
+    return out.to(cdev) if cdev != dev else out
 
 
 # ----------------------------------------------------------------------------------------------
@@ -416,7 +443,10 @@ def sequential_quantize(model, samples, quantize_group_fn, dev, token_weights=No
             for m, Wn in zip(mods, new_ws):
                 m.weight.data.copy_(Wn.to(m.weight.dtype))
             del accs
-        cache = [(run_layer(layer, hs, kw), kw) for hs, kw in cache]
+        for si in range(len(cache)):      # in place: never two full caches alive at once
+            hs, kw = cache[si]
+            cache[si] = (run_layer(layer, hs, kw), kw)
+            del hs
         if li % log_every == 0 or li == len(layers) - 1:
             log(f"  seq-quant layer {li} done")
     del cache
@@ -433,26 +463,25 @@ def collect_fp_layer_stats(model, samples, dev, per_group_fn, token_weights=None
     for li, layer in enumerate(layers):
         accs = [HessAcc(get_sub(layer, g[0]).in_features, dev) for g in LINEAR_GROUPS]
         handles = _hook_groups(layer, LINEAR_GROUPS, accs, cur)
-        new_cache = []
-        for si, (hs, kw) in enumerate(cache):
+        for si in range(len(cache)):      # in place: the previous layer's activations are freed as we go
             cur["w"] = None if token_weights is None else token_weights[si].to(dev)
-            new_cache.append((run_layer(layer, hs, kw), kw))
+            hs, kw = cache[si]
+            cache[si] = (run_layer(layer, hs, kw), kw)
+            del hs
         for h in handles:
             h.remove()
-        cache = new_cache          # drop the previous layer's activations before the (memory-heavy) per-group work
-        del new_cache
         for gi, group in enumerate(LINEAR_GROUPS):
             per_group_fn(li, group, [get_sub(layer, n) for n in group], accs[gi].get())
         del accs
     del cache
 
 
-def gptq_group(mods, H, bits_per_module, group=128, act_order=True):
+def gptq_group(mods, H, bits_per_module, group=128, act_order=True, percdamp=0.01):
     """GPTQ on a group of modules sharing H: rows of all modules are concatenated (rows independent).
     bits_per_module: list of per-row bit tensors (one per module)."""
     W = torch.cat([m.weight.data.float() for m in mods], 0)
     b = torch.cat([torch.as_tensor(x, device=W.device).view(-1) for x in bits_per_module])
-    Q = gptq_quantize(W, H, b, group=group, act_order=act_order)
+    Q = gptq_quantize(W, H, b, group=group, act_order=act_order, percdamp=percdamp)
     out, o = [], 0
     for m in mods:
         out.append(Q[o:o + m.out_features]); o += m.out_features
@@ -480,25 +509,53 @@ def output_fisher(model, samples, dev):
         p.requires_grad_(False)
     emb = model.get_input_embeddings()
     eh = emb.register_forward_hook(lambda mod, i, o: o.requires_grad_(True))
-    # memory guard: on small GPUs (e.g. T4 16 GB) backprop through a >3B model at 2048 tokens does not fit;
-    # split each sample into shorter contexts there (logged in PROV so the estimator change is visible).
+    # Loss = summed next-token CE, computed from the final hidden states in 1024-position chunks, each chunk
+    # checkpointed: the [T, 150k] fp32 logits/softmax are never all alive (they OOM a 16 GB T4 at T=2048).
+    # Context: 2048 (the calibration length) by default; >3B models on small GPUs use 512. If a context still
+    # does not fit, restart the whole estimate at ctx/4 (never mix contexts). The used ctx is in PROV.
     nparam = sum(p.numel() for p in model.parameters())
     gmem = torch.cuda.get_device_properties(0).total_memory / 2**30 if torch.cuda.is_available() else 1e9
     ctx = 2048 if gmem > 40 or nparam < 2.5e9 else 512
     lscale = 256.0 if next(model.parameters()).dtype == torch.float16 else 1.0
+    lm = model.lm_head
+
+    def chunk_ce(h, t):
+        return F.cross_entropy(lm(h).float(), t, reduction="sum")
+
+    while True:
+        oom = False
+        try:
+            for v in fis.values():
+                v.zero_()
+            ntok[0] = 0
+            for s in samples:
+                for piece in s.view(-1).split(ctx):
+                    if piece.numel() < 2:
+                        continue
+                    ids = piece.view(1, -1).to(dev)
+                    hs = model.model(ids).last_hidden_state[0, :-1]
+                    tgt = ids[0, 1:]
+                    loss = sum(torch.utils.checkpoint.checkpoint(chunk_ce, hs[a:a + 1024], tgt[a:a + 1024],
+                                                                 use_reentrant=False)
+                               for a in range(0, hs.shape[0], 1024))
+                    # fp16 models: static loss scale S (as in AMP) so small dL/dy do not flush to zero; Fisher /= S^2.
+                    (loss * lscale).backward()
+                    ntok[0] += tgt.numel()
+                    del hs, loss
+        except torch.OutOfMemoryError:
+            if ctx <= 128:
+                raise
+            oom = True                 # handled after the except block, when the traceback (and its tensors) is gone
+        if not oom:
+            break
+        hs = loss = None
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        log(f"output_fisher: OOM at ctx={ctx} -> restarting at ctx={ctx // 4}")
+        ctx //= 4
     PROV["fisher_ctx"] = ctx
     PROV["fisher_loss_scale"] = lscale
-    for s in samples:
-        for piece in s.view(-1).split(ctx):
-            if piece.numel() < 2:
-                continue
-            ids = piece.view(1, -1).to(dev)
-            out = model(ids, labels=ids)
-            # loss is mean over (T-1) tokens; scale to sum so Fisher is per-token-summed, then normalise.
-            # fp16 models: static loss scale S (as in AMP) so small dL/dy do not flush to zero; Fisher /= S^2.
-            (out.loss * (ids.numel() - 1) * lscale).backward()
-            ntok[0] += ids.numel() - 1
-            del out
     eh.remove()
     for h in handles:
         h.remove()
