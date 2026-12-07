@@ -1,0 +1,189 @@
+# Local correctness tests for qlab.py + jobs.py (CPU, tiny random models). Run: python3 test_qlab.py
+import os, sys, math, itertools, tempfile
+os.environ["QLAB_OUT"] = tempfile.mkdtemp()
+HERE = os.path.dirname(os.path.abspath(__file__))
+src = open(os.path.join(HERE, "qlab.py")).read() + "\n" + open(os.path.join(HERE, "jobs.py")).read()
+G = {"__name__": "qlab_test"}
+exec(compile(src, "qlab_inline", "exec"), G)
+torch, np, F = G["torch"], G["np"], G["F"]
+torch.manual_seed(0)
+
+
+def ref_gptq(W, H, bits, group, blocksize=128, percdamp=.01, actorder=True):
+    """Verbatim logic of IST-DASLab gptq.py fasterquant (+ quant.py Quantizer, asym, no mse/clip),
+    except scale rounded to fp16 to mirror the stored format."""
+    W = W.clone().float(); H = H.clone()
+    maxq = torch.tensor(2 ** bits - 1)
+    def find_params(x):
+        xmin = torch.minimum(x.min(1)[0], torch.zeros(x.shape[0]))
+        xmax = torch.maximum(x.max(1)[0], torch.zeros(x.shape[0]))
+        tmp = (xmin == 0) & (xmax == 0); xmin[tmp] = -1; xmax[tmp] = +1
+        scale = ((xmax - xmin) / maxq).half().float()
+        zero = torch.round(-xmin / scale).clamp(0, maxq)
+        return scale.unsqueeze(1), zero.unsqueeze(1)
+    def quant(x, s, z):
+        q = torch.clamp(torch.round(x / s) + z, 0, maxq); return s * (q - z)
+    dead = torch.diag(H) == 0; H[dead, dead] = 1; W[:, dead] = 0
+    if actorder:
+        perm = torch.argsort(torch.diag(H), descending=True); W = W[:, perm]; H = H[perm][:, perm]
+    Q = torch.zeros_like(W)
+    damp = percdamp * torch.mean(torch.diag(H)); diag = torch.arange(W.shape[1]); H[diag, diag] += damp
+    H = torch.linalg.cholesky(H); H = torch.cholesky_inverse(H); H = torch.linalg.cholesky(H, upper=True); Hinv = H
+    for i1 in range(0, W.shape[1], blocksize):
+        i2 = min(i1 + blocksize, W.shape[1]); count = i2 - i1
+        W1 = W[:, i1:i2].clone(); Q1 = torch.zeros_like(W1); Err1 = torch.zeros_like(W1); Hinv1 = Hinv[i1:i2, i1:i2]
+        for i in range(count):
+            w = W1[:, i]; d = Hinv1[i, i]
+            if (i1 + i) % group == 0:
+                s, z = find_params(W[:, (i1 + i):(i1 + i + group)])
+            q = quant(w.unsqueeze(1), s, z).flatten(); Q1[:, i] = q
+            err1 = (w - q) / d
+            W1[:, i:] -= err1.unsqueeze(1).matmul(Hinv1[i, i:].unsqueeze(0)); Err1[:, i] = err1
+        Q[:, i1:i2] = Q1; W[:, i2:] -= Err1.matmul(Hinv[i1:i2, i2:])
+    if actorder:
+        Q = Q[:, torch.argsort(perm)]
+    return Q
+
+
+def test_gptq_matches_reference():
+    for (r, c, g, b) in [(48, 256, 128, 3), (32, 384, 64, 2), (17, 128, 32, 4)]:
+        W = torch.randn(r, c); X = torch.randn(4 * c, c) * torch.linspace(0.2, 3, c); H = X.t() @ X / X.shape[0]
+        Qa = G["gptq_quantize"](W, H, [b] * r, group=g); Qb = ref_gptq(W, H, b, g)
+        assert torch.equal(Qa, Qb), (r, c, g, b, (Qa - Qb).abs().max())
+        e_g = G["row_output_error"](W, Qa, H).sum(); e_r = G["row_output_error"](W, G["rtn_quantize_weight"](W, [b] * r, g), H).sum()
+        assert e_g < e_r, (e_g, e_r)
+    print("ok gptq == reference (bit-exact), gptq < rtn")
+
+
+def test_row_independence():
+    r, c = 40, 256
+    W = torch.randn(r, c); X = torch.randn(600, c); H = X.t() @ X / 600
+    bits = torch.tensor([2, 3, 4, 8, 0, 16] * 6 + [3, 3, 2, 4])
+    Qm = G["gptq_quantize"](W, H, bits)
+    for b in [2, 3, 4, 8]:
+        Qu = G["gptq_quantize"](W, H, [b] * r)
+        assert torch.equal(Qm[bits == b], Qu[bits == b]), b
+    assert torch.all(Qm[bits == 0] == 0) and torch.equal(Qm[bits == 16], W[bits == 16])
+    print("ok per-row bits == uniform runs row-wise; tier 0/16 exact")
+
+
+def test_alloc_bruteforce():
+    rng = np.random.default_rng(0)
+    for trial in range(30):
+        N, K = 5, 3
+        C = np.sort(rng.integers(1, 10, size=(N, K)).astype(float), 1)
+        D = -np.sort(-rng.random((N, K)), 1)
+        budget = float(rng.integers(int(C[:, 0].sum()), int(C[:, -1].sum()) + 1))
+        ch = G["lagrangian_alloc"](D, C, budget)
+        assert C[np.arange(N), ch].sum() <= budget + 1e-9
+        best = min(sum(D[i, k] for i, k in enumerate(p)) for p in itertools.product(range(K), repeat=N)
+                   if sum(C[i, k] for i, k in enumerate(p)) <= budget)
+        got = D[np.arange(N), ch].sum()
+        assert got <= best * 1.35 + 1e-12, (got, best)   # Lagrangian+greedy is near-optimal, never infeasible
+    print("ok allocation feasible & near-optimal vs brute force")
+
+
+def test_dct_and_kv():
+    D = G["_dct_matrix"](128, "cpu")
+    assert torch.allclose(D @ D.t(), torch.eye(128), atol=1e-5)
+    x = torch.randn(1, 2, 300, 16)
+    for m in ["tok", "chan", "sd", "dct", "topk"]:
+        q = G["kv_quant"](x, m, 4, 128, 8)
+        assert torch.equal(q[:, :, 256:], x[:, :, 256:].float()), m       # incomplete tail untouched
+        assert (q[:, :, :256] - x[:, :, :256]).abs().max() < 1.0, m
+        q8 = G["kv_quant"](x, m, 8, 128, 8)
+        assert (q8 - x).abs().max() < (q - x).abs().max() + 1e-6, m
+    # causality of sigma-delta: changing future tokens must not change past quantized values
+    y = x.clone(); y[:, :, 200:] += 5
+    assert torch.equal(G["kv_quant"](x, "sd", 3, 128, 8)[:, :, :200], G["kv_quant"](y, "sd", 3, 128, 8)[:, :, :200])
+    # block methods: a block depends only on its own tokens
+    for m in ["chan", "dct", "topk"]:
+        assert torch.equal(G["kv_quant"](x, m, 3, 128, 8)[:, :, :128], G["kv_quant"](y, m, 3, 128, 8)[:, :, :128])
+    print("ok dct orthonormal; kv quantizers causal/block-local; 8-bit < low-bit error")
+
+
+def tiny_model(arch="qwen3"):
+    from transformers import Qwen3Config, Qwen3ForCausalLM, LlamaConfig, LlamaForCausalLM
+    if arch == "qwen3":
+        cfg = Qwen3Config(vocab_size=500, hidden_size=64, intermediate_size=160, num_hidden_layers=3,
+                          num_attention_heads=4, num_key_value_heads=2, head_dim=32, max_position_embeddings=2048)
+        m = Qwen3ForCausalLM(cfg)
+    else:
+        cfg = LlamaConfig(vocab_size=500, hidden_size=64, intermediate_size=160, num_hidden_layers=3,
+                          num_attention_heads=4, num_key_value_heads=2, max_position_embeddings=2048)
+        m = LlamaForCausalLM(cfg)
+    m.eval(); m.config.use_cache = False
+    return m
+
+
+def test_attention_and_pipeline():
+    G["register_qkv"]()
+    for arch in ["qwen3", "llama"]:
+        m = tiny_model(arch)
+        x = torch.randint(0, 500, (2, 300))
+        with torch.no_grad():
+            ref = m(x).logits
+            m.set_attn_implementation("qkv")
+            G["KVCFG"].update({"k": "fp", "v": "fp", "bits": 4, "B": 128, "k_hi": 8, "qchunk": 64})
+            out = m(x).logits
+            assert (ref - out).abs().max() < 1e-4, (arch, (ref - out).abs().max())
+            G["KVCFG"].update({"k": "sd", "v": "dct", "bits": 2})
+            out2 = m(x).logits
+            # tokens in the first block see only FP cache -> identical logits there
+            assert (ref[:, :128] - out2[:, :128]).abs().max() < 1e-4
+            assert (ref[:, 128:] - out2[:, 128:]).abs().max() > 1e-4
+            # causal: perturbing the future must not change earlier logits under quantized cache
+            x2 = x.clone(); x2[:, 290:] = (x2[:, 290:] + 1) % 500
+            out3 = m(x2).logits
+            assert (out2[:, :290] - out3[:, :290]).abs().max() < 1e-4
+            m.set_attn_implementation("sdpa")
+        # sequential GPTQ + fisher + fp stats on tiny model
+        samples = [torch.randint(0, 500, (64,)) for _ in range(6)]
+        tw = [torch.rand(64) + 0.1 for _ in range(6)]
+        fis = G["output_fisher"](m, samples[:2], "cpu")
+        assert all(torch.isfinite(v).all() and (v >= 0).all() for v in fis.values())
+        E = {}
+        def pg(li, names, mods, H):
+            E[(li, tuple(names))] = H
+        G["collect_fp_layer_stats"](m, samples, "cpu", pg)
+        assert len(E) == 3 * 4
+        snap = G["snapshot_weights"](m)
+        with torch.no_grad():
+            base = m(torch.stack(samples)).logits
+        G["sequential_quantize"](m, samples, lambda li, names, mods, H: G["gptq_group"](
+            mods, H, [[3] * mm.out_features for mm in mods], group=32), "cpu", token_weights=tw)
+        changed = any(not torch.equal(G["get_sub"](G["decoder_layers"](m)[li], n).weight.data, w) for (li, n), w in snap.items())
+        assert changed
+        G["restore_weights"](m, snap)
+        with torch.no_grad():
+            assert torch.equal(base, m(torch.stack(samples)).logits)
+        # capture with a 2-D batch (cnrg) reproduces the full forward
+        st = G["capture_layer0_inputs"](m, [torch.stack(samples)], "cpu")
+        hs, kw = st[0]
+        with torch.no_grad():
+            for l in G["decoder_layers"](m):
+                hs = G["run_layer"](l, hs, kw)
+            lg = m.lm_head(m.model.norm(hs))
+            assert (lg - base).abs().max() < 1e-4
+    print("ok custom attention == sdpa (fp), residual window, causality; GPTQ pipeline, fisher, restore, capture")
+
+
+def test_bits_ledger():
+    assert G["row_bits_cost"](3, 2048, 128) == 3 * 2048 + 16 * 19
+    assert G["matrix_bits"]([3] * 4, 256, 128) == 4 * (3 * 256 + 2 * 19) + 32 * 256
+    assert G["matrix_bits"]([3, 4, 0, 16], 256, 128) == (3 * 256 + 2 * 19) + (4 * 256 + 2 * 20) + 0 + 16 * 256 + 32 * 256 + 80
+    print("ok byte ledger")
+
+
+def test_answer_extract():
+    ea = G["extract_answer"]
+    assert ea("so \\boxed{1,234}") == 1234 and ea("\\boxed{\\$18}") == 18 and ea("answer is 7.") == 7
+    assert ea("\\boxed{\\frac{1}{2}} then 3") is not None
+    assert G["gold_answer"]("blah #### 72") == 72
+    print("ok answer extraction")
+
+
+if __name__ == "__main__":
+    test_bits_ledger(); test_answer_extract(); test_gptq_matches_reference(); test_row_independence()
+    test_alloc_bruteforce(); test_dct_and_kv(); test_attention_and_pipeline()
+    print("ALL TESTS PASSED")

@@ -1,0 +1,227 @@
+# orchestrate.py — runs locally (detached) and drives all Kaggle jobs to completion.
+# Credentials are read from a file OUTSIDE the repository (path in QLAB_ACCOUNTS); never committed.
+# GPU policy per job (user-specified): RTX PRO 6000 (3 attempts) -> L4 x4 (3 attempts) -> T4 x2,
+# an attempt is abandoned (kernel deleted = session cancelled) if no output line appears within 10 min.
+import json, os, sys, time, subprocess, threading, traceback
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from build_jobs import write_kernel
+
+ACC_FILE = os.environ["QLAB_ACCOUNTS"]
+WORK = os.environ.get("QLAB_WORK", "/tmp/qlab_work")
+RESULTS = os.environ.get("QLAB_RESULTS", os.path.join(HERE, "..", "results"))
+PLAN = os.environ.get("QLAB_PLAN", os.path.join(HERE, "plan.json"))
+STAGES = [("NvidiaRtxPro6000", 3), ("NvidiaL4X4", 3), ("NvidiaTeslaT4", 10**9)]
+NO_OUTPUT_TIMEOUT = 600
+MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "1"))
+MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "4"))
+POLL = 60
+os.makedirs(WORK, exist_ok=True); os.makedirs(RESULTS, exist_ok=True)
+STATE_F = os.path.join(WORK, "state.json")
+EV_F = os.path.join(WORK, "events.log")
+lock = threading.Lock()
+
+
+def ev(msg):
+    line = time.strftime("%H:%M:%S", time.gmtime()) + " " + msg
+    with lock:
+        with open(EV_F, "a") as fh:
+            fh.write(line + "\n")
+    print(line, flush=True)
+
+
+def load_accounts():
+    acc = []
+    for line in open(ACC_FILE):
+        p = line.split()
+        if len(p) >= 3:
+            acc.append({"user": p[0], "token": p[1], "gpu_h": float(p[2]), "gpu_active": 0, "cpu_active": 0,
+                        "cooldown": 0})
+    return acc
+
+
+def kg(token, *args, timeout=180):
+    env = dict(os.environ, KAGGLE_API_TOKEN=token)
+    env.pop("KAGGLE_USERNAME", None); env.pop("KAGGLE_KEY", None)
+    try:
+        r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout, env=env)
+        return r.returncode, (r.stdout or "") + (r.stderr or "")
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+
+
+def save_state(jobs):
+    with lock:
+        json.dump(jobs, open(STATE_F + ".tmp", "w"), indent=1)
+        os.replace(STATE_F + ".tmp", STATE_F)
+
+
+def pick_account(accs, job):
+    cands = []
+    for a in accs:
+        if a["cooldown"] > time.time():
+            continue
+        if job["kind"] == "gpu":
+            if a["gpu_active"] < MAX_GPU_PER_ACC and a["gpu_h"] >= job["est_h"] * 1.3 + 0.3:
+                cands.append((-a["gpu_h"] + a["gpu_active"] * 100, a))
+        else:
+            if a["cpu_active"] < MAX_CPU_PER_ACC:
+                cands.append((a["cpu_active"], a))
+    if not cands:
+        return None
+    cands.sort(key=lambda x: x[0])
+    return cands[0][1]
+
+
+def push(job, acc):
+    stage_i = job["stage"]
+    accel = STAGES[stage_i][0] if job["kind"] == "gpu" else None
+    slug = f"{job['id']}-{job['attempt_total']}".lower().replace("_", "-")[:50]
+    d = os.path.join(WORK, "k", slug)
+    write_kernel(d, acc["user"], slug, job["cfg"], gpu=(job["kind"] == "gpu"))
+    args = ["kernels", "push", "-p", d]
+    if accel:
+        args += ["--accelerator", accel]
+    rc, out = kg(acc["token"], *args)
+    ok = rc == 0 and "successfully pushed" in out
+    if ok:
+        job.update({"slug": slug, "owner": acc["user"], "pushed_at": time.time(), "status": "PUSHED",
+                    "accel": accel, "seen_output": False})
+        if job["kind"] == "gpu":
+            acc["gpu_active"] += 1
+        else:
+            acc["cpu_active"] += 1
+        ev(f"PUSH {job['id']} -> {acc['user']}/{slug} accel={accel} (stage {stage_i}, try {job['stage_try']})")
+    else:
+        ev(f"PUSHFAIL {job['id']} on {acc['user']}: {out.strip()[-300:]}")
+        acc["cooldown"] = time.time() + 300
+    return ok
+
+
+def release(job, accs):
+    for a in accs:
+        if a["user"] == job.get("owner"):
+            if job["kind"] == "gpu":
+                a["gpu_active"] = max(0, a["gpu_active"] - 1)
+            else:
+                a["cpu_active"] = max(0, a["cpu_active"] - 1)
+
+
+def token_of(accs, user):
+    return next(a["token"] for a in accs if a["user"] == user)
+
+
+def check(job, accs):
+    tok = token_of(accs, job["owner"])
+    ref = f"{job['owner']}/{job['slug']}"
+    rc, out = kg(tok, "kernels", "status", ref)
+    st = out.strip().split("KernelWorkerStatus.")[-1].strip().strip('"') if "KernelWorkerStatus." in out else out.strip()[-120:]
+    job["kstatus"] = st
+    if not job["seen_output"]:
+        rc2, lg = kg(tok, "kernels", "logs", ref)
+        if "BOOT" in lg or st in ("RUNNING", "COMPLETE", "ERROR"):
+            job["seen_output"] = True
+            job["started_at"] = time.time()
+            m = [l for l in lg.splitlines() if "NVIDIA" in l or "Tesla" in l or "RTX" in l or " L4" in l]
+            job["gpu_seen"] = m[:4]
+            ev(f"OUTPUT {job['id']} {ref} after {time.time() - job['pushed_at']:.0f}s gpu={m[:2]}")
+    return st
+
+
+def download(job, accs, final_status):
+    tok = token_of(accs, job["owner"])
+    ref = f"{job['owner']}/{job['slug']}"
+    d = os.path.join(RESULTS, job["id"])
+    os.makedirs(d, exist_ok=True)
+    rc, out = kg(tok, "kernels", "output", ref, "-p", d, "-o", timeout=1800)
+    rc2, lg = kg(tok, "kernels", "logs", ref)
+    open(os.path.join(d, "kaggle_log.txt"), "w").write(lg)
+    meta = {k: job.get(k) for k in ("id", "owner", "slug", "accel", "gpu_seen", "pushed_at", "started_at",
+                                    "attempt_total", "kstatus")}
+    meta["finished_at"] = time.time(); meta["final_status"] = final_status
+    json.dump(meta, open(os.path.join(d, "orchestrator_meta.json"), "w"), indent=1)
+    ev(f"DOWNLOAD {job['id']} rc={rc} -> {d}")
+
+
+def refresh_quota(accs):
+    for a in accs:
+        rc, out = kg(a["token"], "quota", "--csv")
+        for line in out.splitlines():
+            if line.startswith("GPU,"):
+                try:
+                    a["gpu_h"] = float(line.split(",")[2].rstrip("h"))
+                except Exception:
+                    pass
+
+
+def main():
+    accs = load_accounts()
+    plan = json.load(open(PLAN))
+    jobs = json.load(open(STATE_F)) if os.path.exists(STATE_F) else []
+    known = {j["id"] for j in jobs}
+    for p in plan:
+        if p["id"] not in known:
+            jobs.append({**p, "status": "TODO", "stage": 0, "stage_try": 0, "attempt_total": 0, "retries": 0})
+    # re-attach running jobs after a restart
+    for j in jobs:
+        if j["status"] in ("PUSHED", "RUNNING"):
+            for a in accs:
+                if a["user"] == j["owner"]:
+                    a["gpu_active" if j["kind"] == "gpu" else "cpu_active"] += 1
+    ev(f"START orchestrator: {len(jobs)} jobs, {len(accs)} accounts")
+    last_quota = 0
+    pool = ThreadPoolExecutor(12)
+    while True:
+        if time.time() - last_quota > 900:
+            refresh_quota(accs); last_quota = time.time()
+            ev("QUOTA " + " ".join(f"{a['user']}={a['gpu_h']:.1f}" for a in accs if a["gpu_h"] > 0))
+        active = [j for j in jobs if j["status"] in ("PUSHED", "RUNNING")]
+        sts = list(pool.map(lambda j: (j, check(j, accs)), active))
+        for j, st in sts:
+            if st == "COMPLETE":
+                j["status"] = "DONE"; release(j, accs); download(j, accs, "COMPLETE")
+                ev(f"COMPLETE {j['id']} ({(time.time() - j.get('started_at', j['pushed_at'])) / 3600:.2f}h)")
+            elif st in ("ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
+                release(j, accs); download(j, accs, st)
+                j["retries"] += 1
+                if j["retries"] <= j.get("max_retries", 1) and st == "ERROR" and j.get("retry_on_error", True):
+                    j["status"] = "TODO"; j["attempt_total"] += 1
+                    ev(f"ERROR {j['id']} -> retry {j['retries']}")
+                else:
+                    j["status"] = "FAILED"; ev(f"FAILED {j['id']} status={st}")
+            elif st == "RUNNING" or j["seen_output"]:
+                j["status"] = "RUNNING"
+            elif time.time() - j["pushed_at"] > NO_OUTPUT_TIMEOUT:
+                tok = token_of(accs, j["owner"])
+                rc, out = kg(tok, "kernels", "delete", "-y", f"{j['owner']}/{j['slug']}")
+                ev(f"STUCK {j['id']} {j['owner']}/{j['slug']} accel={j['accel']} no output in 10 min -> deleted ({rc})")
+                release(j, accs)
+                j["status"] = "TODO"; j["attempt_total"] += 1
+                if j["kind"] == "gpu":
+                    j["stage_try"] += 1
+                    if j["stage_try"] >= STAGES[j["stage"]][1] and j["stage"] < len(STAGES) - 1:
+                        j["stage"] += 1; j["stage_try"] = 0
+                        ev(f"FALLBACK {j['id']} -> {STAGES[j['stage']][0]}")
+        for j in sorted([j for j in jobs if j["status"] == "TODO"], key=lambda j: j.get("prio", 5)):
+            if j.get("after") and any(x["id"] in j["after"] and x["status"] != "DONE" for x in jobs):
+                continue
+            a = pick_account(accs, j)
+            if a is None:
+                continue
+            push(j, a)
+        save_state(jobs)
+        left = [j for j in jobs if j["status"] not in ("DONE", "FAILED")]
+        if not left:
+            ev("ALLDONE")
+            break
+        time.sleep(POLL)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        ev("CRASH " + traceback.format_exc().replace("\n", " | "))
+        raise
