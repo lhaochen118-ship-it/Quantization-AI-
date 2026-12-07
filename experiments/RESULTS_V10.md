@@ -72,6 +72,15 @@ Gain of best tier variant over GPTQ vs budget (ratio < 1 = tier wins):
 | 4.166 | 9.141 | 8.767 | 0.959 | tier_row_fisher_at_w4g128 |
 
 
+### Qwen/Qwen3-1.7B-Base
+
+| target | method | bpw | PPL wt2 | PPL c4 | ΔNLL wt2 vs best GPTQ [95% CI] | ΔNLL c4 vs best GPTQ |
+|---|---|---|---|---|---|---|
+| w2g128 | gptq_w2g128_noact | 2.152 | 837.436 | 730.411 | — | — |
+| w2g128 | bf16 | 16.000 | 9.388 | 15.408 | — | — |
+| w2g32 | gptq_w2g32_noact | 2.574 | 88.680 | 97.968 | — | — |
+
+
 ## B. X-FORQ / SEA-lite / X-B on GSM8K (Qwen3 non-thinking, greedy)
 
 acc = exact-match on GSM8K test subset; flips vs the bf16 model; McNemar exact test of `forq_fisher` against each control calibration at the same bit-width.
