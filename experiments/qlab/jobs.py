@@ -617,10 +617,9 @@ def kv_quant(x, method, bits, B, k_hi):
     elif method == "chan":       # per-channel over the B tokens of each completed block (KIVI keys)
         q = _q_tok(xb.transpose(-1, -2), bits).transpose(-1, -2)
     elif method in ("sd", "sdc"):  # first-order sigma-delta (error feedback) along the token axis
-        # sd : plain error feedback. Absolute error of a large-norm token (attention sink) is fed into the next,
-        #      small-norm token -> relative error >> 1 there (measured: up to 15x the key norm at 2 bit).
-        # sdc: feedback clipped per element to half the *current* token's plain quantization step, so every token's
-        #      error stays O(its own step) (worst case ~3x plain per-token error, vs 40x for sd) with noise shaping.
+        # sd : plain error feedback.  sdc: feedback clipped per element to half the current token's plain step.
+        # Both explode on K (not on V): heavy-tailed attention-score errors hijack the softmax
+        # (see experiments/KV_SD_MECHANISM.md); sdc was the test of the (rejected) sink-propagation hypothesis.
         flat = x[:, :, : nb * B].float()
         e = torch.zeros_like(flat[:, :, 0])
         qs = torch.empty_like(flat)
