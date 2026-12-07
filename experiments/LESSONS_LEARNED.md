@@ -52,7 +52,7 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 2. Hiệu chỉnh từ dữ liệu cần **co về trung vị** (empirical Bayes); tỉ số của các đại lượng nhỏ và nhiễu thì không ổn định.
 3. Smoke với calib 4×128 token có Hessian bậc thấp nên không đại diện cho kết quả 128×2048. Chỉ dùng smoke để bắt lỗi, không dùng để kết luận khoa học.
 
-4. **Baseline phải đáng tin trước khi so.** SmolLM2-1.7B W3g128: GPTQ (wt2 22.67) *kém* RTN (18.67), trong khi ở W4g128 GPTQ tốt hơn (9.14 so với 9.46). Đã thêm 3 job chẩn đoán (`diag-gptq-*`: fp32, act_order tắt, damp 0.1) trước khi diễn giải "tier vs GPTQ" trên SmolLM2.
+4. **Baseline phải đáng tin trước khi so.** SmolLM2-1.7B W3g128: GPTQ (wt2 22.67) *kém* RTN (18.67), trong khi ở W4g128 GPTQ tốt hơn (9.14 so với 9.46). Đã thêm 3 job chẩn đoán (`diag-gptq-*`: fp32, act_order tắt, damp 0.1) trước khi diễn giải "tier vs GPTQ" trên SmolLM2. **Kết quả:** fp32 cho 23.05 (≈ fp16 22.67), nên số học fp16 không phải nguyên nhân. damp 0.1 cho 25.17, không cứu được. **Tắt act_order cho 12.07.** Kết luận: trên SmolLM2, act_order (nhóm động theo thứ tự hoán vị) là thủ phạm. Do đó mọi ô WQ có thêm baseline GPTQ-noact, và Δ được tính so với **GPTQ tốt nhất**. Lợi thế của tier ở W3g128 giảm từ −0.67 xuống **−0.040 nats**. Bài học: luôn so với *baseline mạnh nhất* trong các thiết lập chuẩn, không phải với một thiết lập mặc định duy nhất.
 
 ---
 
