@@ -186,6 +186,15 @@ def analyze_kv(out):
         any_ = True
         md.append(f"\n### {jid}\n")
         tr = []
+        # every worker of a multi-GPU job re-evaluates the FP reference and the sanity check: keep one row per tag;
+        # order: FP, K-only, V-only, joint
+        uniq = {}
+        for r in rows:
+            uniq.setdefault(r["tag"], r)
+        rows = sorted(uniq.values(), key=lambda r: (r["tag"].startswith("sanity"),
+                                                    0 if (r.get("k"), r.get("v")) == ("fp", "fp") else
+                                                    1 if r.get("v") == "fp" else 2 if r.get("k") == "fp" else 3,
+                                                    r.get("bits", 0), r["tag"]))
         for r in rows:
             if r["tag"].startswith("sanity"):
                 md.append(f"sanity: PPL sdpa={r['ppl_sdpa']:.5f} vs custom-attention fp={r['ppl_qkv_fp']:.5f}\n")
