@@ -1,0 +1,186 @@
+[{"stream_name":"stdout","time":1.606397081,"data":"BOOT 2026-12-07T17:00:03Z\n"}
+,{"stream_name":"stdout","time":1.6558397839999999,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":1.655864363,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":1.655869698,"data":"\n"}
+,{"stream_name":"stdout","time":24.030623156,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":24.030669286,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":24.030674631,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":24.030677879,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":24.030681277,"data":"\n"}
+,{"stream_name":"stdout","time":37.303291168,"data":"[     1.6s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\", \"Tesla T4\"], \"gpu_mem_gb\": [14.6, 14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-615e9822-0012-2635-8e9e-d0741a465623)\\nGPU 1: Tesla T4 (UUID: GPU-4900b760-c8f2-04ff-2e45-b7c04dd86ea2)\\n\"}\n"}
+,{"stream_name":"stdout","time":37.304205871,"data":"[     1.6s] spawned worker 0/2 for [['tok', 'fp', 4], ['sd', 'fp', 4], ['topk', 'fp', 4], ['fp', 'sd', 4], ['fp', 'topk', 4], ['chan', 'tok', 4], ['chan', 'dct', 4], ['sd', 'sd', 4]]\n"}
+,{"stream_name":"stdout","time":37.304855612,"data":"[     1.6s] spawned worker 1/2 for [['chan', 'fp', 4], ['dct', 'fp', 4], ['fp', 'tok', 4], ['fp', 'dct', 4], ['tok', 'tok', 4], ['chan', 'sd', 4], ['chan', 'topk', 4], ['dct', 'dct', 4]]\n"}
+,{"stream_name":"stdout","time":37.416805828,"data":"BOOT 2026-12-07T17:00:39Z\n"}
+,{"stream_name":"stdout","time":37.421477277,"data":"BOOT 2026-12-07T17:00:39Z\n"}
+,{"stream_name":"stdout","time":37.452476936,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":37.452501828,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":37.452507145,"data":"\n"}
+,{"stream_name":"stdout","time":37.456225233,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":37.456246770999996,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":37.456251726,"data":"\n"}
+,{"stream_name":"stdout","time":39.070447264,"data":"pip rc 0  \n"}
+,{"stream_name":"stdout","time":39.11111394,"data":"pip rc 0  \n"}
+,{"stream_name":"stdout","time":41.494756119,"data":"[     0.8s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\"], \"gpu_mem_gb\": [14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-615e9822-0012-2635-8e9e-d0741a465623)\\nGPU 1: Tesla T4 (UUID: GPU-4900b760-c8f2-04ff-2e45-b7c04dd86ea2)\\n\"}\n"}
+,{"stream_name":"stdout","time":41.538060586,"data":"[     0.9s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\"], \"gpu_mem_gb\": [14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-615e9822-0012-2635-8e9e-d0741a465623)\\nGPU 1: Tesla T4 (UUID: GPU-4900b760-c8f2-04ff-2e45-b7c04dd86ea2)\\n\"}\n"}
+,{"stream_name":"stderr","time":53.192005183,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":53.192901131,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":79.260539108,"data":"\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/310 [00:01\u003c10:04,  1.96s/it]\rLoading weights:   0%|          | 1/310 [00:02\u003c10:20,  2.01s/it]\rLoading weights:  61%|██████▏   | 190/310 [00:02\u003c00:00, 125.13it/s]\rLoading weights:  61%|██████▏   | 190/310 [00:02\u003c00:00, 125.63it/s]\rLoading weights:  86%|████████▌ | 267/310 [00:02\u003c00:00, 122.78it/s]\rLoading weights: 100%|██████████| 310/310 [00:03\u003c00:00, 101.25it/s]\n"}
+,{"stream_name":"stderr","time":79.32039745,"data":"\rLoading weights:  96%|█████████▌| 298/310 [00:03\u003c00:00, 123.64it/s]\rLoading weights: 100%|██████████| 310/310 [00:03\u003c00:00, 101.48it/s]\n"}
+,{"stream_name":"stderr","time":85.194571437,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stderr","time":85.22762824,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":85.33711861,"data":"[    44.7s] kv job: 146 windows x 2048, bs=2, head_dim=128\n"}
+,{"stream_name":"stdout","time":85.365045611,"data":"[    44.7s] kv job: 146 windows x 2048, bs=2, head_dim=128\n"}
+,{"stream_name":"stderr","time":86.573147774,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":86.57318148,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":86.575481248,"data":"  File \"/tmp/qlab_job_self.py\", line 1463, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":86.575502634,"data":"    main()\n"}
+,{"stream_name":"stderr","time":86.575531513,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":86.575536424,"data":"  File \"/tmp/qlab_job_self.py\", line 1369, in main\n"}
+,{"stream_name":"stderr","time":86.575540689,"data":"    {\"wq\": job_wq, \"forq\": job_forq, \"kv\": job_kv, \"cnrg\": job_cnrg}[CFG[\"job\"]](CFG)\n"}
+,{"stream_name":"stderr","time":86.575545348,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^\n"}
+,{"stream_name":"stderr","time":86.575549485,"data":"  File \"/tmp/qlab_job_self.py\", line 1251, in job_kv\n"}
+,{"stream_name":"stderr","time":86.575553901,"data":"    nll_w, pos = eval_nll_positions(model, wins, dev, bs)\n"}
+,{"stream_name":"stderr","time":86.575558383,"data":"                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.575562787,"data":"  File \"/tmp/qlab_job_self.py\", line 1225, in eval_nll_positions\n"}
+,{"stream_name":"stderr","time":86.57556726,"data":"    hs = model.model(x).last_hidden_state\n"}
+,{"stream_name":"stderr","time":86.575571621,"data":"         ~~~~~~~~~~~^^^\n"}
+,{"stream_name":"stderr","time":86.575575653,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stderr","time":86.575591224,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575606587,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.575610008,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stderr","time":86.575613315,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575616201,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py\", line 1227, in wrapper\n"}
+,{"stream_name":"stderr","time":86.575619395,"data":"    output = func(self, *args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575622576,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/output_capturing.py\", line 362, in wrapper\n"}
+,{"stream_name":"stderr","time":86.575626057,"data":"    outputs = func(self, *args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575629414,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n"}
+,{"stream_name":"stderr","time":86.575633658,"data":"    return func(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575636886,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen3/modeling_qwen3.py\", line 407, in forward\n"}
+,{"stream_name":"stderr","time":86.575640958,"data":"    hidden_states = decoder_layer(\n"}
+,{"stream_name":"stderr","time":86.575644602,"data":"        hidden_states,\n"}
+,{"stream_name":"stderr","time":86.575648016,"data":"    ...\u003c5 lines\u003e...\n"}
+,{"stream_name":"stderr","time":86.575651285,"data":"        **kwargs,\n"}
+,{"stream_name":"stderr","time":86.575654519,"data":"    )\n"}
+,{"stream_name":"stderr","time":86.575657745,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stderr","time":86.575661434,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575665281,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.575668726,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stderr","time":86.575671972,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575676399,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py\", line 124, in forward_with_checkpointing\n"}
+,{"stream_name":"stderr","time":86.575679685,"data":"    return forward(self, *args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575683009,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n"}
+,{"stream_name":"stderr","time":86.575686348,"data":"    return func(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575689878,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen3/modeling_qwen3.py\", line 301, in forward\n"}
+,{"stream_name":"stderr","time":86.57569350200001,"data":"    hidden_states, _ = self.self_attn(\n"}
+,{"stream_name":"stderr","time":86.575697282,"data":"                       ~~~~~~~~~~~~~~^\n"}
+,{"stream_name":"stderr","time":86.575700399,"data":"        hidden_states=hidden_states,\n"}
+,{"stream_name":"stderr","time":86.575703555,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.575706687,"data":"    ...\u003c5 lines\u003e...\n"}
+,{"stream_name":"stderr","time":86.575709948,"data":"        **kwargs,\n"}
+,{"stream_name":"stderr","time":86.575719051,"data":"        ^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.575722823,"data":"    )\n"}
+,{"stream_name":"stderr","time":86.575726355,"data":"    ^\n"}
+,{"stream_name":"stderr","time":86.575730008,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stderr","time":86.575734001,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575737524,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.57574155,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stderr","time":86.575745343,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575748603,"data":"  File \"/usr/local/lib/python3.13/dist-packages/kernels/_internals/layer/layer.py\", line 616, in new_forward\n"}
+,{"stream_name":"stderr","time":86.57575214,"data":"    return orig_forward(self, *args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575766486,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n"}
+,{"stream_name":"stderr","time":86.575768973,"data":"    return func(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.575771248,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen3/modeling_qwen3.py\", line 259, in forward\n"}
+,{"stream_name":"stderr","time":86.575773602,"data":"    attn_output, attn_weights = attention_interface(\n"}
+,{"stream_name":"stderr","time":86.57577582,"data":"                                ~~~~~~~~~~~~~~~~~~~^\n"}
+,{"stream_name":"stderr","time":86.575778053,"data":"        self,\n"}
+,{"stream_name":"stderr","time":86.575780325,"data":"        ^^^^^\n"}
+,{"stream_name":"stderr","time":86.575782471,"data":"    ...\u003c7 lines\u003e...\n"}
+,{"stream_name":"stderr","time":86.575784732,"data":"        **kwargs,\n"}
+,{"stream_name":"stderr","time":86.575786889,"data":"        ^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.575789524,"data":"    )\n"}
+,{"stream_name":"stderr","time":86.575814337,"data":"    ^\n"}
+,{"stream_name":"stderr","time":86.575818079,"data":"  File \"/tmp/qlab_job_self.py\", line 1184, in qkv_attention\n"}
+,{"stream_name":"stderr","time":86.575822076,"data":"    sq = torch.matmul(qc, Kq.float().transpose(-1, -2)) * scaling\n"}
+,{"stream_name":"stderr","time":86.575826098,"data":"         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.57583379,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 84.81 MiB is free. Including non-PyTorch memory, this process has 14.48 GiB memory in use. Of the allocated memory 14.31 GiB is allocated by PyTorch, and 37.53 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stderr","time":86.576016592,"data":"  File \"/tmp/qlab_job_self.py\", line 1463, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":86.57603651,"data":"    main()\n"}
+,{"stream_name":"stderr","time":86.576041514,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":86.576045183,"data":"  File \"/tmp/qlab_job_self.py\", line 1369, in main\n"}
+,{"stream_name":"stderr","time":86.57604916,"data":"    {\"wq\": job_wq, \"forq\": job_forq, \"kv\": job_kv, \"cnrg\": job_cnrg}[CFG[\"job\"]](CFG)\n"}
+,{"stream_name":"stderr","time":86.576064792,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^\n"}
+,{"stream_name":"stderr","time":86.576069579,"data":"  File \"/tmp/qlab_job_self.py\", line 1251, in job_kv\n"}
+,{"stream_name":"stderr","time":86.576073172,"data":"    nll_w, pos = eval_nll_positions(model, wins, dev, bs)\n"}
+,{"stream_name":"stderr","time":86.57608487,"data":"                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.576088685,"data":"  File \"/tmp/qlab_job_self.py\", line 1225, in eval_nll_positions\n"}
+,{"stream_name":"stderr","time":86.576092563,"data":"    hs = model.model(x).last_hidden_state\n"}
+,{"stream_name":"stderr","time":86.576096099,"data":"         ~~~~~~~~~~~^^^\n"}
+,{"stream_name":"stderr","time":86.57610007,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stderr","time":86.576104005,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576107661,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.576111178,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stderr","time":86.576114945,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576118537,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py\", line 1227, in wrapper\n"}
+,{"stream_name":"stderr","time":86.576122726,"data":"    output = func(self, *args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576126484,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/output_capturing.py\", line 362, in wrapper\n"}
+,{"stream_name":"stderr","time":86.576130352,"data":"    outputs = func(self, *args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.57613391,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n"}
+,{"stream_name":"stderr","time":86.576138007,"data":"    return func(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576141552,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen3/modeling_qwen3.py\", line 407, in forward\n"}
+,{"stream_name":"stderr","time":86.576145342,"data":"    hidden_states = decoder_layer(\n"}
+,{"stream_name":"stderr","time":86.576148814,"data":"        hidden_states,\n"}
+,{"stream_name":"stderr","time":86.576152177,"data":"    ...\u003c5 lines\u003e...\n"}
+,{"stream_name":"stderr","time":86.576155988,"data":"        **kwargs,\n"}
+,{"stream_name":"stderr","time":86.576159373,"data":"    )\n"}
+,{"stream_name":"stderr","time":86.57616275,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stderr","time":86.576166395,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576170278,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.576173614,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stderr","time":86.576177363,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.57618185,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py\", line 124, in forward_with_checkpointing\n"}
+,{"stream_name":"stderr","time":86.576190944,"data":"    return forward(self, *args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576194668,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n"}
+,{"stream_name":"stderr","time":86.57619883,"data":"    return func(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576286567,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen3/modeling_qwen3.py\", line 301, in forward\n"}
+,{"stream_name":"stderr","time":86.576298139,"data":"    hidden_states, _ = self.self_attn(\n"}
+,{"stream_name":"stderr","time":86.576302319,"data":"                       ~~~~~~~~~~~~~~^\n"}
+,{"stream_name":"stderr","time":86.576306414,"data":"        hidden_states=hidden_states,\n"}
+,{"stream_name":"stderr","time":86.576310156,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.576313938,"data":"    ...\u003c5 lines\u003e...\n"}
+,{"stream_name":"stderr","time":86.576317693,"data":"        **kwargs,\n"}
+,{"stream_name":"stderr","time":86.576320793,"data":"        ^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.576324333,"data":"    )\n"}
+,{"stream_name":"stderr","time":86.576327419,"data":"    ^\n"}
+,{"stream_name":"stderr","time":86.576331369,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stderr","time":86.57633517,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576338681,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.576342717,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stderr","time":86.576346304,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576350004,"data":"  File \"/usr/local/lib/python3.13/dist-packages/kernels/_internals/layer/layer.py\", line 616, in new_forward\n"}
+,{"stream_name":"stderr","time":86.576354242,"data":"    return orig_forward(self, *args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576358075,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/deprecation.py\", line 178, in wrapped_func\n"}
+,{"stream_name":"stderr","time":86.576362222,"data":"    return func(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":86.576365908,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen3/modeling_qwen3.py\", line 259, in forward\n"}
+,{"stream_name":"stderr","time":86.576369924,"data":"    attn_output, attn_weights = attention_interface(\n"}
+,{"stream_name":"stderr","time":86.576373634,"data":"                                ~~~~~~~~~~~~~~~~~~~^\n"}
+,{"stream_name":"stderr","time":86.576377177,"data":"        self,\n"}
+,{"stream_name":"stderr","time":86.576381048,"data":"        ^^^^^\n"}
+,{"stream_name":"stderr","time":86.576384624,"data":"    ...\u003c7 lines\u003e...\n"}
+,{"stream_name":"stderr","time":86.576388518,"data":"        **kwargs,\n"}
+,{"stream_name":"stderr","time":86.576392207,"data":"        ^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.576395791,"data":"    )\n"}
+,{"stream_name":"stderr","time":86.576399197,"data":"    ^\n"}
+,{"stream_name":"stderr","time":86.576402252,"data":"  File \"/tmp/qlab_job_self.py\", line 1184, in qkv_attention\n"}
+,{"stream_name":"stderr","time":86.576405732,"data":"    sq = torch.matmul(qc, Kq.float().transpose(-1, -2)) * scaling\n"}
+,{"stream_name":"stderr","time":86.576409182,"data":"         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":86.576427617,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 84.81 MiB is free. Including non-PyTorch memory, this process has 14.48 GiB memory in use. Of the allocated memory 14.31 GiB is allocated by PyTorch, and 37.53 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stdout","time":92.239860543,"data":"[    56.6s] workers finished rc=[1, 1]\n"}
+,{"stream_name":"stdout","time":92.273297399,"data":"[    56.6s] DONE\n"}
+,{"stream_name":"stderr","time":92.273986509,"data":"worker failure rc=[1, 1]\n"}
+,{"stream_name":"stderr","time":95.132148098,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":95.132182653,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":95.51767221,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":95.517697551,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":96.362039271,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":98.015748181,"data":"[NbConvertApp] Writing 771153 bytes to __results__.html\n"}
+]
