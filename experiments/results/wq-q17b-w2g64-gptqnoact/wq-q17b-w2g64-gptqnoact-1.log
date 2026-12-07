@@ -1,0 +1,30 @@
+[{"stream_name":"stdout","time":1.273894616,"data":"BOOT 2026-12-07T21:44:02Z\n"}
+,{"stream_name":"stdout","time":1.313432796,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":1.313461507,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":1.3134652949999999,"data":"\n"}
+,{"stream_name":"stdout","time":20.782347119,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":20.782386257,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":20.782391446,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":20.782395219,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":20.782399158,"data":"\n"}
+,{"stream_name":"stdout","time":28.322728372,"data":"[     1.5s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\", \"Tesla T4\"], \"gpu_mem_gb\": [14.6, 14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-f06d36e0-15d8-0316-1748-992ab2bd821b)\\nGPU 1: Tesla T4 (UUID: GPU-a882ae0e-cc92-0119-df4e-5738100950af)\\n\"}\n"}
+,{"stream_name":"stderr","time":29.159564173,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":62.398788998,"data":"\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/310 [00:01\u003c05:15,  1.02s/it]\rLoading weights:  61%|██████▏   | 190/310 [00:01\u003c00:00, 229.50it/s]\rLoading weights:  94%|█████████▎| 290/310 [00:01\u003c00:00, 228.04it/s]\rLoading weights: 100%|██████████| 310/310 [00:01\u003c00:00, 190.78it/s]\n"}
+,{"stream_name":"stderr","time":68.792102635,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":98.962607117,"data":"[    72.1s] model=Qwen/Qwen3-1.7B-Base wt=146 c4=256 calib=128\n"}
+,{"stream_name":"stdout","time":552.03068567,"data":"[   525.2s] RESULT bf16: wt2=9.3879 c4=15.4081 {\"method\": \"bf16\", \"bpw\": 16.0}\n"}
+,{"stream_name":"stdout","time":552.191650831,"data":"[   525.4s] target W2g64: bpw=2.292969\n"}
+,{"stream_name":"stdout","time":585.047616565,"data":"[   558.2s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":814.691992769,"data":"[   787.9s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":1044.67488811,"data":"[  1017.8s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":1274.95532428,"data":"[  1248.1s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":1472.663574909,"data":"[  1445.8s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":1917.678233722,"data":"[  1890.8s] RESULT gptq_w2g64_noact: wt2=222.9162 c4=218.6352 {\"method\": \"gptq\", \"bpw\": 2.29296875}\n"}
+,{"stream_name":"stdout","time":1918.353994146,"data":"[  1891.5s] DONE\n"}
+,{"stream_name":"stderr","time":1924.79951181,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1924.79957279,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1925.087679196,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1925.087708428,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1925.922523109,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1927.334819791,"data":"[NbConvertApp] Writing 823269 bytes to __results__.html\n"}
+]
