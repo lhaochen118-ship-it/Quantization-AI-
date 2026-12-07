@@ -62,13 +62,26 @@ def pt(path):
 
 
 # ---------------------------------------------------------------- WQ
+def best_gptq(rows):
+    """Strongest GPTQ baseline of a cell (act_order on/off, fp16/fp32, damping): lowest WikiText-2 PPL.
+    Comparing against the best of several GPTQ settings is the conservative choice for the tier methods."""
+    g = [r for t, r in rows.items() if t.startswith("gptq_")]
+    return min(g, key=lambda r: r["ppl_wikitext2"]) if g else None
+
+
 def analyze_wq(out):
     md = ["## A. Weight quantization: SA-01 tiered waterfilling × M04-02 PGRE\n",
-          "PPL on WikiText-2 test / C4 val (2048-token windows). Δ = tier − GPTQ (same bpw budget) "
+          "PPL on WikiText-2 test / C4 val (2048-token windows). Δ = method − best GPTQ setting of the cell (same bpw budget) "
           "with a paired bootstrap 95% CI over windows on mean NLL (negative = tier better).\n"]
     table = defaultdict(dict)
-    for jid0 in jobs("wq-"):
-        jid = jid0[:-5] if jid0.endswith("-kcal") else jid0   # kcal supplement jobs merge into their base cell
+    for jid0 in jobs("wq-") + jobs("diag-gptq-"):
+        # supplement jobs merge into their base cell: wq-X-kcal, wq-X-gptqnoact, diag-gptq-X-<suffix> -> wq-X
+        jid = jid0
+        for suf in ("-kcal", "-gptqnoact"):
+            if jid.endswith(suf):
+                jid = jid[: -len(suf)]
+        if jid.startswith("diag-gptq-"):
+            jid = "wq-" + "-".join(jid.split("-")[2:4])
         for f in job_files(jid0, "results.jsonl"):
             d = os.path.dirname(f)
             for r in jl(f):
@@ -85,7 +98,7 @@ def analyze_wq(out):
         md.append(f"\n### {model}\n")
         trows = []
         for jid, rows in sorted(lst, key=lambda x: x[0]):
-            gptq = next((r for t, r in rows.items() if t.startswith("gptq_")), None)
+            gptq = best_gptq(rows)
             for tag, r in sorted(rows.items(), key=lambda kv: (kv[1].get("bpw", 99), kv[0])):
                 if tag == "bf16" and jid != sorted(lst)[0][0]:
                     continue
@@ -102,11 +115,11 @@ def analyze_wq(out):
                 out["wq"].append({"job": jid, "model": model, "tag": tag, "bpw": r.get("bpw"),
                                   "ppl_wt2": r["ppl_wikitext2"], "ppl_c4": r["ppl_c4"],
                                   "dnll_vs_gptq_wt2": dwt, "dnll_vs_gptq_c4": dc4})
-        md.append(md_table(["target", "method", "bpw", "PPL wt2", "PPL c4", "ΔNLL wt2 vs GPTQ [95% CI]", "ΔNLL c4 vs GPTQ"], trows))
+        md.append(md_table(["target", "method", "bpw", "PPL wt2", "PPL c4", "ΔNLL wt2 vs best GPTQ [95% CI]", "ΔNLL c4 vs best GPTQ"], trows))
         # phase-transition view: gain of the best tier variant over GPTQ as a function of bpw
         pts = []
         for jid, rows in lst:
-            g = next((r for t, r in rows.items() if t.startswith("gptq_")), None)
+            g = best_gptq(rows)
             tiers = [r for t, r in rows.items() if t.startswith("tier_")]
             if g and tiers:
                 best = min(tiers, key=lambda r: r["ppl_wikitext2"])

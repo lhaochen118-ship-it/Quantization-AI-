@@ -58,6 +58,14 @@ def plan():
                      "cfg": {"job": "wq", "model": "HuggingFaceTB/SmolLM2-1.7B", "target": [3, 128],
                              "variants": ["rtn", "gptq"], "seqlen": 2048, "nsamples": 128, "tag_suffix": "_" + suf,
                              **extra}})
+    # ---- GPTQ without act_order as a second baseline for every WQ cell (diag showed act_order hurts SmolLM2 W3g128:
+    #      22.67 -> 12.07); tier methods are then compared against the stronger of the two GPTQ settings.
+    for mname, short, est in [("Qwen/Qwen3-1.7B-Base", "q17b", 0.4), ("HuggingFaceTB/SmolLM2-1.7B", "smol17", 0.4),
+                              ("Qwen/Qwen3-4B-Base", "q4b", 0.8)]:
+        for b, g in TARGETS:
+            jobs.append({"id": f"wq-{short}-w{b}g{g}-gptqnoact", "kind": "gpu", "est_h": est, "prio": 3,
+                         "cfg": {"job": "wq", "model": mname, "target": [b, g], "variants": ["gptq"], "act_order": False,
+                                 "tag_suffix": "_noact", "seqlen": 2048, "nsamples": 128}})
     # ---- CNRG on CPU: singles, all pairs, random subsets (sizes 4, 8) ----
     L = 28
     items = [[]] + [[i] for i in range(L)] + [list(p) for p in itertools.combinations(range(L), 2)]
