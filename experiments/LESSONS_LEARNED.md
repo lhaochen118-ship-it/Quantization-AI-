@@ -98,3 +98,9 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 - `analyze.py` từng chọn "best tier variant" theo PPL wt2 rồi báo cáo luôn trên wt2 → selection bias có lợi cho phương pháp.
 - Sửa: chọn trên C4 (tách biệt), báo cáo wt2; best-GPTQ giữ chọn trên wt2 (bất lợi cho ta = bảo thủ). Qwen3-1.7B vẫn thắng 7/7 sau khi sửa.
 - Quy tắc: mọi phép chọn (variant, hyper-param, seed) phải nêu rõ tập dùng để chọn ≠ tập báo cáo; ghi vào bảng.
+
+### A24. Kaggle dataset tự giải nén *.gz khi nhận → kernel offline không tìm thấy file
+- Sự cố: dataset `qlab-assets` upload `c4-*.json.gz`; Kaggle lưu thành `c4-*.json` (đã giải nén). Kernel offline đầu tiên dùng dataset chết ở bước tải C4 (~23 min, sau khi load model).
+- Sửa: `local_asset` nhận bản không đuôi .gz; `open_text` mở cả hai định dạng; kiểm sha256 NỘI DUNG giải nén (`GZ_CONTENT_SHA256`) vì sha trong manifest là của file .gz. Test cả 2 bố cục + sha sai.
+- Quy tắc: sau khi tạo dataset, liệt kê `kaggle datasets files` và đối chiếu với manifest TRƯỚC khi cho job dùng; tốt nhất chạy 1 kernel CPU "asset smoke" (đọc mọi file bằng đúng loader) trước khi đẩy job GPU.
+- Tải dữ liệu nên chạy TRƯỚC khi load model (fail fast): lỗi dữ liệu không được để lộ ra sau 20 min load trọng số.

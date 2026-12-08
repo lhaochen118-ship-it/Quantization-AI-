@@ -1,5 +1,5 @@
 # Local correctness tests for qlab.py + jobs.py (CPU, tiny random models). Run: python3 test_qlab.py
-import os, sys, math, itertools, tempfile
+import os, sys, math, itertools, tempfile, json, gzip
 os.environ["QLAB_OUT"] = tempfile.mkdtemp()
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "qlab.py")).read() + "\n" + open(os.path.join(HERE, "jobs.py")).read()
@@ -347,6 +347,39 @@ def test_fisher_nonfinite_backoff():
     print("ok Fisher non-finite backoff: scale 256->16 (fp16 ~ fp32), scale-1 overflow -> ctx/4 (== clean)")
 
 
+def test_offline_asset_decompressed_gz():
+    """Kaggle datasets store *.gz decompressed: local_asset must fall back to the stripped name, verify the
+    decompressed content hash, and readers must open both layouts identically."""
+    import tempfile, hashlib as hl
+    lines = [json.dumps({"text": f"doc {i}"}) for i in range(5)]
+    raw = ("\n".join(lines) + "\n").encode()
+    fn = "en/c4-validation.00000-of-00008.json.gz"
+    with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+        os.makedirs(os.path.join(a, "allenai__c4", "en")); os.makedirs(os.path.join(b, "allenai__c4", "en"))
+        with gzip.open(os.path.join(a, "allenai__c4", fn), "wb") as f:
+            f.write(raw)
+        open(os.path.join(b, "allenai__c4", fn[:-3]), "wb").write(raw)
+        for r in (a, b):
+            json.dump({}, open(os.path.join(r, "qlab_assets_manifest.json"), "w"))
+        old = os.environ.get("QLAB_LOCAL_ROOT"); saved = dict(G["GZ_CONTENT_SHA256"])
+        try:
+            G["GZ_CONTENT_SHA256"][fn] = hl.sha256(raw).hexdigest()
+            os.environ["QLAB_LOCAL_ROOT"] = a; da = G["load_c4_json"]("validation")
+            os.environ["QLAB_LOCAL_ROOT"] = b; db = G["load_c4_json"]("validation")
+            assert da == db == [f"doc {i}" for i in range(5)]
+            assert G["PROV"]["data_files"][-1]["decompressed"] is True
+            G["GZ_CONTENT_SHA256"][fn] = "0" * 64
+            try:
+                G["load_c4_json"]("validation"); raise AssertionError("content sha mismatch not detected")
+            except RuntimeError:
+                pass
+        finally:
+            G["GZ_CONTENT_SHA256"].clear(); G["GZ_CONTENT_SHA256"].update(saved)
+            if old is None: os.environ.pop("QLAB_LOCAL_ROOT", None)
+            else: os.environ["QLAB_LOCAL_ROOT"] = old
+    print("ok offline assets: Kaggle-decompressed .gz fallback + content-hash check")
+
+
 def test_bits_ledger():
     assert G["row_bits_cost"](3, 2048, 128) == 3 * 2048 + 16 * 19
     assert G["matrix_bits"]([3] * 4, 256, 128) == 4 * (3 * 256 + 2 * 19) + 32 * 256
@@ -365,5 +398,5 @@ def test_answer_extract():
 if __name__ == "__main__":
     test_bits_ledger(); test_answer_extract(); test_gptq_matches_reference(); test_row_independence()
     test_alloc_bruteforce(); test_dct_and_kv(); test_numerics_fp16_and_chunking(); test_attention_and_pipeline()
-    test_fisher_chunked_and_oom_fallback(); test_fisher_nonfinite_backoff()
+    test_fisher_chunked_and_oom_fallback(); test_fisher_nonfinite_backoff(); test_offline_asset_decompressed_gz()
     print("ALL TESTS PASSED")

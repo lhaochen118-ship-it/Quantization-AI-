@@ -72,9 +72,22 @@ def local_asset(repo, filename=""):
     if not root:
         return None
     p = os.path.join(root, repo.replace("/", "__"), filename)
+    if not os.path.exists(p) and p.endswith(".gz") and os.path.exists(p[:-3]):
+        return p[:-3]                  # Kaggle datasets auto-decompress *.gz on ingest (A24)
     if not os.path.exists(p):
         raise FileNotFoundError(f"offline mode: asset {repo}/{filename} missing under {root}")
     return p
+
+
+# sha256 of the DECOMPRESSED content of staged .gz assets (Kaggle stores them decompressed)
+GZ_CONTENT_SHA256 = {
+    "en/c4-train.00000-of-01024.json.gz": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16",
+    "en/c4-validation.00000-of-00008.json.gz": "7838bd5f9bdaf2ae9bb06307242fadd66679b995cd4320deb344e3a4a4871f9a",
+}
+
+
+def open_text(p):
+    return gzip.open(p, "rt") if p.endswith(".gz") else open(p, "rt")
 
 
 def asset_manifest():
@@ -86,9 +99,16 @@ def hf_file(repo, filename, repo_type="dataset"):
     lp = local_asset(repo, filename)
     if lp is not None:
         m = asset_manifest().get(repo, {})
-        PROV.setdefault("data_files", []).append({"repo": repo, "file": filename, "revision": m.get("revision"),
-                                                 "sha256": hashlib.sha256(open(lp, "rb").read()).hexdigest(),
-                                                 "staged_sha256": m.get("files", {}).get(filename), "offline": True})
+        sha = hashlib.sha256(open(lp, "rb").read()).hexdigest()
+        rec = {"repo": repo, "file": filename, "revision": m.get("revision"), "sha256": sha,
+               "staged_sha256": m.get("files", {}).get(filename), "offline": True}
+        if lp != os.path.join(os.environ["QLAB_LOCAL_ROOT"], repo.replace("/", "__"), filename):
+            # decompressed by Kaggle: the staged sha is of the .gz -> check the content hash instead
+            exp = GZ_CONTENT_SHA256.get(filename)
+            rec.update(decompressed=True, content_sha256_expected=exp)
+            if exp is not None and exp != sha:
+                raise RuntimeError(f"offline asset {repo}/{filename}: content sha256 {sha} != expected {exp}")
+        PROV.setdefault("data_files", []).append(rec)
         return lp
     from huggingface_hub import hf_hub_download, HfApi
     p = hf_hub_download(repo, filename, repo_type=repo_type)
@@ -114,7 +134,7 @@ def load_c4_json(split):
     fn = "en/c4-train.00000-of-01024.json.gz" if split == "train" else "en/c4-validation.00000-of-00008.json.gz"
     p = hf_file("allenai/c4", fn)
     docs = []
-    with gzip.open(p, "rt") as fh:
+    with open_text(p) as fh:
         for line in fh:
             docs.append(json.loads(line)["text"])
     return docs
