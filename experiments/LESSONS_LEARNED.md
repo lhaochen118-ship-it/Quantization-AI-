@@ -80,3 +80,9 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 - [ ] Job GPU chạy > 1 h: quota GPU của tài khoản phải giảm (A14). Thời gian chạy vượt 2× ước tính thì điều tra ngay
 - [ ] GPU tầng cao: metadata có `machine_shape` + `competition_sources` đúng tầng (A18); xác nhận tên GPU thật trong log (`nvidia-smi`)
 - [ ] Sửa bộ điều phối: chạy ≥ 1 vòng `main()` với Kaggle giả lập trên bản sao `state.json` thật trước khi restart (A15)
+
+### A21. Assets cho kernel offline (RTX/L4): 1 dataset public dùng chung
+- Kernel competition-grant (RTX/L4) bắt buộc `enable_internet:false` → model/dữ liệu/wheel phải có sẵn trong /kaggle/input.
+- Cách đúng (như HMM `hmm-featbank-v4`): dựng thư mục assets 1 lần (`assets_kernel.py`, manifest có revision+sha256), upload `kaggle datasets create --dir-mode tar --public` lên 1 account; mọi kernel gắn `dataset_sources`. Không cần copy kernel riêng mỗi account.
+- Header kernel offline: tìm `qlab_assets_manifest.json` dưới /kaggle/input (recursive), thiếu → exit 4; pip `--no-index --find-links wheels/` lỗi → exit 5 (không để fallback chạy sai config).
+- Model không có trong assets → orchestrator nhảy thẳng sang T4 (online), không phí 6 lần thử RTX/L4.

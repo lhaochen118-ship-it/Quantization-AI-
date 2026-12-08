@@ -55,14 +55,14 @@ def build_source(cfg, gpu=True, net=True):
     return core + "\n_SELF_SRC = " + repr(core + guard) + "\n" + guard
 
 
-def write_kernel(dirpath, owner, slug, cfg, gpu=True, internet=True, machine_shape=None, competitions=(), kernel_sources=()):
+def write_kernel(dirpath, owner, slug, cfg, gpu=True, internet=True, machine_shape=None, competitions=(), kernel_sources=(), dataset_sources=()):
     # machine_shape + the tier's competition grant decide the hardware (A18): without the grant Kaggle silently gives T4
     os.makedirs(dirpath, exist_ok=True)
     with open(os.path.join(dirpath, "job.py"), "w") as fh:
         fh.write(build_source(cfg, gpu=gpu, net=internet))
     meta = {"id": f"{owner}/{slug}", "title": slug, "code_file": "job.py", "language": "python",
             "kernel_type": "script", "is_private": True, "enable_gpu": gpu, "enable_tpu": False,
-            "enable_internet": internet, "dataset_sources": [], "kernel_sources": list(kernel_sources),
+            "enable_internet": internet, "dataset_sources": list(dataset_sources), "kernel_sources": list(kernel_sources),
             "competition_sources": list(competitions), "model_sources": []}
     if machine_shape:
         meta["machine_shape"] = machine_shape

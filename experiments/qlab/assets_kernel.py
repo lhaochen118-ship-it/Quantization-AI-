@@ -9,7 +9,9 @@ PIN = ["transformers==5.26.0", "huggingface_hub==2.6.0", "tokenizers==0.23.3", "
 MODELS = json.loads(os.environ.get("QLAB_ASSET_MODELS", '["Qwen/Qwen3-4B-Base"]'))
 DATA = [("Salesforce/wikitext", "wikitext-2-raw-v1/test-00000-of-00001.parquet"),
         ("allenai/c4", "en/c4-train.00000-of-01024.json.gz"),
-        ("allenai/c4", "en/c4-validation.00000-of-00008.json.gz")]
+        ("allenai/c4", "en/c4-validation.00000-of-00008.json.gz"),
+        ("openai/gsm8k", "main/test-00000-of-00001.parquet"),
+        ("openai/gsm8k", "main/train-00000-of-00001.parquet")]
 
 
 def sha256(p):
