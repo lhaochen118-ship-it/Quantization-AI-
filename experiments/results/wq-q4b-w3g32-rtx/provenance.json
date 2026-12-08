@@ -1,0 +1,93 @@
+{
+ "start_utc": "2026-12-08T05:14:43Z",
+ "model_source": {
+  "repo": "Qwen/Qwen3-4B-Base",
+  "offline_dir": "/kaggle/input/datasets/acc21/qlab-assets/Qwen__Qwen3-4B-Base/",
+  "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539"
+ },
+ "model": {
+  "name": "Qwen/Qwen3-4B-Base",
+  "revision": "unknown:OfflineModeIsEnabled('Cannot reach https://huggingface.co/api/models/Qwen/Qwen3-4B-Base: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.')",
+  "dtype": "torch.float16"
+ },
+ "data_files": [
+  {
+   "repo": "Salesforce/wikitext",
+   "file": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+   "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+   "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+   "staged_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+   "offline": true
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-validation.00000-of-00008.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "7838bd5f9bdaf2ae9bb06307242fadd66679b995cd4320deb344e3a4a4871f9a",
+   "staged_sha256": "1f25b6af12da84115301d4ee93ea5246c8fea5bb4a2008472794d95b917cc97f",
+   "offline": true,
+   "decompressed": true,
+   "content_sha256_expected": "7838bd5f9bdaf2ae9bb06307242fadd66679b995cd4320deb344e3a4a4871f9a"
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-train.00000-of-01024.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16",
+   "staged_sha256": "8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9",
+   "offline": true,
+   "decompressed": true,
+   "content_sha256_expected": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16"
+  }
+ ],
+ "calib_sha256": "916b5909b4e5803ff32eaf6f2260783d6adddfbde509bff58ebe3467b0a8017a",
+ "eval_sha256": {
+  "wikitext2": "9a590bbe468c4971af409387aaac3a7e917bcf6503ef5a8588b501128c84483b",
+  "c4": "b2ad730dfeb0bc0e7981ab5a29ae28af1768a64af1c58ef8503dc584bae49325"
+ },
+ "layer_cache_device": "cuda",
+ "fisher_ctx": 2048,
+ "fisher_loss_scale": 16.0,
+ "fisher_retries": [
+  [
+   2048,
+   256.0,
+   "nonfinite"
+  ]
+ ],
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 48,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  ],
+  "gpu_mem_gb": [
+   95.0
+  ],
+  "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-e342fb8d-c096-eb6a-a4fd-b21da6f4027e)\n"
+ },
+ "wall_seconds": 2231.7198600769043,
+ "job": "wq",
+ "cfg": {
+  "job": "wq",
+  "model": "Qwen/Qwen3-4B-Base",
+  "target": [
+   3,
+   32
+  ],
+  "dtype": "fp16",
+  "variants": [
+   "rtn",
+   "gptq",
+   "tier_row_fisher",
+   "tier_layer_fisher",
+   "tier_row_fisher_234"
+  ],
+  "seqlen": 2048,
+  "nsamples": 128
+ }
+}
