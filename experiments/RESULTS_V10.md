@@ -299,13 +299,17 @@ acc = exact-match on GSM8K test subset; flips vs the bf16 model; McNemar exact t
 |---|---|---|---|---|---|---|---|---|---|
 | bf16 | 0.918 | 1319 | 298.973 | 0.001 | 13.638 | — | — | — | — |
 | gptq_w3g128_c4 | 0.792 | 1319 | 388.059 | 0.052 | 15.503 | 194 | 27 | 0.806 | 0.873 |
+| gptq_w3g128_onpolicy | 0.899 | 1319 | 310.751 | 0.007 | 18.138 | 59 | 35 | 0.958 | 0.929 |
 | gptq_w3g128_forq_fisher | 0.886 | 1319 | 311.638 | 0.004 | 18.139 | 74 | 31 | 0.952 | 0.924 |
+| gptq_w3g128_random_perm | 0.895 | 1319 | 308.019 | 0.005 | 18.485 | 66 | 37 | 0.947 | 0.924 |
 | gptq_w3g128_margin_c08 | 0.897 | 1319 | 317.334 | 0.005 | 17.568 | 62 | 34 | 0.952 | 0.925 |
 
 
 | FORQ run | control | FORQ-only correct | control-only correct | McNemar p |
 |---|---|---|---|---|
 | gptq_w3g128_forq_fisher | gptq_w3g128_c4 | 187 | 63 | 0.000 |
+| gptq_w3g128_forq_fisher | gptq_w3g128_onpolicy | 58 | 76 | 0.142 |
+| gptq_w3g128_forq_fisher | gptq_w3g128_random_perm | 58 | 71 | 0.291 |
 | gptq_w3g128_forq_fisher | gptq_w3g128_margin_c08 | 51 | 66 | 0.195 |
 
 

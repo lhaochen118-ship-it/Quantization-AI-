@@ -3209,6 +3209,29 @@
   },
   {
    "job": "forq-q4-w3",
+   "tag": "gptq_w3g128_onpolicy",
+   "acc": 0.8991660348749052,
+   "n": 1319,
+   "mean_tokens": 310.751326762699,
+   "tokens_per_correct": 345.59949409780774,
+   "trunc_rate": 0.006823351023502654,
+   "ppl_wikitext2": 18.138014977983975,
+   "gen_s": 288.4292049407959,
+   "method": "gptq",
+   "bits": 3,
+   "calib": "onpolicy",
+   "quant_s": 166.59149622917175,
+   "audit_tag": "gptq_w3g128_onpolicy",
+   "audit_harmful_flips": 59,
+   "audit_helpful_flips": 35,
+   "audit_net": -24,
+   "audit_n_diverged": 1319,
+   "audit_frac_top20_entropy": 0.9583017437452616,
+   "audit_mean_entropy_percentile": 0.9290186760098398,
+   "audit_median_entropy_at_div": 0.6891950368881226
+  },
+  {
+   "job": "forq-q4-w3",
    "tag": "gptq_w3g128_forq_fisher",
    "acc": 0.8855193328279,
    "n": 1319,
@@ -3229,6 +3252,29 @@
    "audit_frac_top20_entropy": 0.9521640091116174,
    "audit_mean_entropy_percentile": 0.9237733171261343,
    "audit_median_entropy_at_div": 0.685511589050293
+  },
+  {
+   "job": "forq-q4-w3",
+   "tag": "gptq_w3g128_random_perm",
+   "acc": 0.8953752843062927,
+   "n": 1319,
+   "mean_tokens": 308.01895375284306,
+   "tokens_per_correct": 344.01100762066045,
+   "trunc_rate": 0.00530705079605762,
+   "ppl_wikitext2": 18.484704934528295,
+   "gen_s": 283.70554876327515,
+   "method": "gptq",
+   "bits": 3,
+   "calib": "random_perm",
+   "quant_s": 178.8407301902771,
+   "audit_tag": "gptq_w3g128_random_perm",
+   "audit_harmful_flips": 66,
+   "audit_helpful_flips": 37,
+   "audit_net": -29,
+   "audit_n_diverged": 1318,
+   "audit_frac_top20_entropy": 0.9468892261001517,
+   "audit_mean_entropy_percentile": 0.9241640913852791,
+   "audit_median_entropy_at_div": 0.6854614913463593
   },
   {
    "job": "forq-q4-w3",
@@ -3326,6 +3372,22 @@
    "b_only": 187,
    "a_only": 63,
    "p": 1.880931263791558e-15
+  },
+  {
+   "job": "forq-q4-w3",
+   "a": "gptq_w3g128_onpolicy",
+   "b": "gptq_w3g128_forq_fisher",
+   "b_only": 58,
+   "a_only": 76,
+   "p": 0.141661749812774
+  },
+  {
+   "job": "forq-q4-w3",
+   "a": "gptq_w3g128_random_perm",
+   "b": "gptq_w3g128_forq_fisher",
+   "b_only": 58,
+   "a_only": 71,
+   "p": 0.2906878547807366
   },
   {
    "job": "forq-q4-w3",
