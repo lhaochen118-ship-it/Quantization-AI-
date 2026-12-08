@@ -93,3 +93,8 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 - Quy tắc: mọi tham số tự chọn theo phần cứng (ctx, batch, loss scale, chunk) phải có test cho TỪNG nhánh phần cứng; số liệu tràn/NaN phải tự phục hồi được, không chỉ raise ở cuối.
 - Retry cùng config sau lỗi xác định (deterministic) là phí GPU: đọc log TRƯỚC khi để orchestrator retry.
 - Smoke/unit test của orchestrator phải chạy trong thư mục scratch (nó tạo `w/`, `w2/`, `accs.txt`), không chạy trong repo.
+
+### A23. Không chọn biến thể trên tập test (phát hiện khi đối chiếu PROTOCOL của HMM)
+- `analyze.py` từng chọn "best tier variant" theo PPL wt2 rồi báo cáo luôn trên wt2 → selection bias có lợi cho phương pháp.
+- Sửa: chọn trên C4 (tách biệt), báo cáo wt2; best-GPTQ giữ chọn trên wt2 (bất lợi cho ta = bảo thủ). Qwen3-1.7B vẫn thắng 7/7 sau khi sửa.
+- Quy tắc: mọi phép chọn (variant, hyper-param, seed) phải nêu rõ tập dùng để chọn ≠ tập báo cáo; ghi vào bảng.

@@ -84,12 +84,12 @@ PPL on WikiText-2 test / C4 val (2048-token windows). Δ = method − best GPTQ 
 | w4g128 | tier_layer_kcal_at_w4g128 | 4.166 | 9.192 | 13.598 | +0.0541 [+0.0515,+0.0566] | +0.0440 [+0.0418,+0.0463] |
 
 
-Gain of best tier variant over GPTQ vs budget (ratio < 1 = tier wins):
+Gain of the tier variant selected on C4 over the best (wt2-selected) GPTQ, reported on wt2 (ratio < 1 = tier wins):
 
 | bpw | GPTQ wt2 | best tier wt2 | ratio | variant |
 |---|---|---|---|---|
 | 2.150 | 28871.271 | 1937.979 | 0.067 | tier_row_fisher_at_w2g128 |
-| 2.291 | 619.783 | 834.345 | 1.346 | tier_row_fisher_at_w2g64 |
+| 2.291 | 619.783 | 1034.065 | 1.668 | tier_row_fisher_234_at_w2g64 |
 | 2.572 | 120.401 | 80.622 | 0.670 | tier_row_fisher_234_at_w2g32 |
 | 3.158 | 12.067 | 11.593 | 0.961 | tier_row_fisher_234_at_w3g128 |
 | 3.307 | 10.760 | 10.849 | 1.008 | tier_row_fisher_234_at_w3g64 |
@@ -166,7 +166,7 @@ Gain of best tier variant over GPTQ vs budget (ratio < 1 = tier wins):
 | w4g128 | tier_layer_kcal_at_w4g128 | 4.168 | 9.977 | 16.207 | +0.0037 [+0.0022,+0.0053] | -0.0014 [-0.0025,-0.0004] |
 
 
-Gain of best tier variant over GPTQ vs budget (ratio < 1 = tier wins):
+Gain of the tier variant selected on C4 over the best (wt2-selected) GPTQ, reported on wt2 (ratio < 1 = tier wins):
 
 | bpw | GPTQ wt2 | best tier wt2 | ratio | variant |
 |---|---|---|---|---|
@@ -183,20 +183,30 @@ Gain of best tier variant over GPTQ vs budget (ratio < 1 = tier wins):
 
 | target | method | bpw | PPL wt2 | PPL c4 | ΔNLL wt2 vs best GPTQ [95% CI] | ΔNLL c4 vs best GPTQ |
 |---|---|---|---|---|---|---|
-| w2g128 | gptq_w2g128_noact | 2.149 | 112.592 | 111.068 | — | — |
+| w2g128 | gptq_w2g128 | 2.149 | 104.476 | 104.341 | — | — |
+| w2g128 | gptq_w2g128_noact | 2.149 | 112.592 | 111.068 | +0.0748 [-0.0183,+0.2263] | +0.0625 [+0.0181,+0.1351] |
+| w2g128 | rtn_w2g128 | 2.149 | 463419.814 | 541330.439 | — | — |
 | w2g128 | bf16 | 16.000 | 7.895 | 13.303 | — | — |
 | w2g32 | tier_row_fisher_at_w2g32 | 2.571 | 18.527 | 25.687 | -0.1180 [-0.1311,-0.1045] | -0.0646 [-0.0739,-0.0552] |
 | w2g32 | gptq_w2g32 | 2.571 | 20.848 | 27.402 | — | — |
 | w2g32 | gptq_w2g32_noact | 2.571 | 21.170 | 27.268 | +0.0153 [+0.0054,+0.0251] | -0.0049 [-0.0097,-0.0000] |
 | w2g32 | rtn_w2g32 | 2.571 | 4367.347 | 6542.618 | — | — |
+| w2g64 | gptq_w2g64 | 2.290 | 41.734 | 46.866 | +0.0060 [-0.0140,+0.0254] | +0.0028 [-0.0108,+0.0162] |
 | w2g64 | gptq_w2g64_noact | 2.290 | 41.484 | 46.733 | — | — |
-| w3g128 | gptq_w3g128_noact | 3.157 | 9.680 | 15.212 | — | — |
-| w3g32 | gptq_w3g32_noact | 3.602 | 8.849 | 14.389 | — | — |
-| w3g64 | gptq_w3g64_noact | 3.305 | 9.299 | 14.774 | — | — |
+| w2g64 | rtn_w2g64 | 2.290 | 101136.954 | 132304.606 | — | — |
+| w3g128 | gptq_w3g128 | 3.157 | 9.664 | 15.342 | — | — |
+| w3g128 | gptq_w3g128_noact | 3.157 | 9.680 | 15.212 | +0.0017 [-0.0024,+0.0058] | -0.0085 [-0.0105,-0.0065] |
+| w3g128 | rtn_w3g128 | 3.157 | 14.552 | 22.280 | — | — |
+| w3g32 | gptq_w3g32 | 3.602 | 8.835 | 14.422 | — | — |
+| w3g32 | gptq_w3g32_noact | 3.602 | 8.849 | 14.389 | +0.0015 [-0.0013,+0.0043] | -0.0022 [-0.0039,-0.0006] |
+| w3g32 | rtn_w3g32 | 3.602 | 10.380 | 16.651 | — | — |
+| w3g64 | gptq_w3g64 | 3.305 | 9.214 | 14.870 | — | — |
+| w3g64 | gptq_w3g64_noact | 3.305 | 9.299 | 14.774 | +0.0092 [+0.0058,+0.0126] | -0.0065 [-0.0083,-0.0047] |
+| w3g64 | rtn_w3g64 | 3.305 | 12.069 | 18.469 | — | — |
 | w4g128 | gptq_w4g128_noact | 4.165 | 8.170 | 13.677 | — | — |
 
 
-Gain of best tier variant over GPTQ vs budget (ratio < 1 = tier wins):
+Gain of the tier variant selected on C4 over the best (wt2-selected) GPTQ, reported on wt2 (ratio < 1 = tier wins):
 
 | bpw | GPTQ wt2 | best tier wt2 | ratio | variant |
 |---|---|---|---|---|

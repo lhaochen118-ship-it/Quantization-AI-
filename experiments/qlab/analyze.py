@@ -122,10 +122,13 @@ def analyze_wq(out):
             g = best_gptq(rows)
             tiers = [r for t, r in rows.items() if t.startswith("tier_")]
             if g and tiers:
-                best = min(tiers, key=lambda r: r["ppl_wikitext2"])
+                # variant SELECTED ON C4 and REPORTED ON WikiText-2 (no test-set selection); GPTQ stays selected
+                # on wt2 itself, which favours the baseline (conservative)
+                best = min(tiers, key=lambda r: r["ppl_c4"])
                 pts.append((g["bpw"], g["ppl_wikitext2"], best["ppl_wikitext2"], best["tag"]))
         if pts:
-            md.append("\nGain of best tier variant over GPTQ vs budget (ratio < 1 = tier wins):\n")
+            md.append("\nGain of the tier variant selected on C4 over the best (wt2-selected) GPTQ, reported on wt2 "
+                      "(ratio < 1 = tier wins):\n")
             md.append(md_table(["bpw", "GPTQ wt2", "best tier wt2", "ratio", "variant"],
                                [[a, b, c, c / b, t] for a, b, c, t in sorted(pts)]))
         # proxy validity: predicted (theory grid) vs realised
