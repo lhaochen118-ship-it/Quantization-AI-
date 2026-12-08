@@ -1,0 +1,13 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-f357be1c-2b5b-6a7b-7aba-fbf12ac97bc2)\n"}
+[  1252.5s] model=Qwen/Qwen3-4B-Base wt=146 c4=256 calib=128
+[  1284.2s] RESULT bf16: wt2=7.8953 c4=13.3025 {"method": "bf16", "bpw": 16.0}
+[  1284.3s] target W3g128: bpw=3.156879
+[  1315.6s] RESULT rtn_w3g128: wt2=14.5523 c4=22.2803 {"method": "rtn", "bpw": 3.1568790584415583}
+[  1319.8s]   seq-quant layer 0 done
+[  1345.7s]   seq-quant layer 7 done
+[  1371.5s]   seq-quant layer 14 done
+[  1397.4s]   seq-quant layer 21 done
+[  1423.2s]   seq-quant layer 28 done
+[  1449.1s]   seq-quant layer 35 done
+[  1479.2s] RESULT gptq_w3g128: wt2=9.6636 c4=15.3425 {"method": "gptq", "bpw": 3.1568790584415583}
+[  1585.7s] pass1 done in 106.3s
