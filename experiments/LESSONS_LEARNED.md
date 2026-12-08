@@ -127,3 +127,10 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 - Job T4 gốc bị kill vẫn để lại kết quả của worker sống sót (Fisher ctx 512); bản `-rtx` dùng ctx 2048. `analyze.py` lấy tag gặp trước → ô W2g128 từng hiện tier=145.6 (T4) thay vì 104.0 (RTX), đổi kết luận thắng/thua.
 - Sửa: job `-rtx` được xử lý trước → mỗi phương pháp trong một ô đến từ một lần chạy nhất quán. Quy tắc: khi gộp supplement, thứ tự ưu tiên phải tường minh và ghi chú; không dựa vào thứ tự liệt kê file.
 - Watcher bỏ sót COMPLETE của job `-rtx` (regex) → đã sửa; mọi hậu tố job mới phải được thêm vào regex watcher.
+
+### A29. Mở rộng sang kiến trúc mới (Phi-3 fused qkv/gate_up) — không được giả định tên lớp Linear
+- Phi-3.5 dùng `qkv_proj` và `gate_up_proj` gộp; LINEAR_GROUPS cứng kiểu Llama sẽ bỏ sót lớp → kết quả sai mà vẫn chạy được.
+- Cách sửa: `configure_arch(model)` chọn nhóm theo `model_type` và **kiểm tra** tập nn.Linear của mọi decoder layer khớp đúng; lệch → RuntimeError ngay từ đầu.
+- Thêm `test_jobs_smoke.py` (job_wq end-to-end trên model ngẫu nhiên tí hon qwen3/llama/qwen2/phi3, seed, tier_group, gptq_noact) và gắn vào `release.py`; chạy trong thư mục tạm, không bao giờ trong repo.
+- Seed calib và `tier_group` giờ là tham số cfg, ghi vào PROV → các lần chạy seed khác nhau truy vết được.
+- Model có licence hạn chế (Llama-3.2, Qwen2.5-3B) KHÔNG đưa vào dataset public: dùng kernel asset PRIVATE theo từng tài khoản (`QLAB_LOCAL_ROOT` nhiều root).

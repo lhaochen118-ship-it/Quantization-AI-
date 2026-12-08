@@ -1,0 +1,90 @@
+# test_jobs_smoke.py — end-to-end CPU smoke of job_wq on tiny random models of every supported architecture
+# (qwen3, llama, qwen2, phi3 with fused qkv/gate_up). Exercises: arch configuration, calibration seed, in-job
+# gptq_noact, tier_group != 128, byte-budget feasibility (tier bpw <= uniform budget), result/summary files.
+# Data loaders are replaced by random token windows (no network). Run: python3 test_jobs_smoke.py
+import os, sys, json, tempfile, runpy
+import torch
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def build_ns(out_dir):
+    os.environ["QLAB_OUT"] = out_dir
+    ns = runpy.run_path(os.path.join(HERE, "qlab.py"), run_name="qlab_smoke")
+    src = open(os.path.join(HERE, "jobs.py")).read()
+    exec(compile(src, "jobs.py", "exec"), ns)
+    return ns
+
+
+def tiny(arch):
+    import transformers as T
+    common = dict(vocab_size=300, hidden_size=128, intermediate_size=256, num_hidden_layers=2,
+                  num_attention_heads=4, num_key_value_heads=2, max_position_embeddings=512)
+    if arch == "qwen3":
+        m = T.Qwen3ForCausalLM(T.Qwen3Config(head_dim=32, **common))
+    elif arch == "llama":
+        m = T.LlamaForCausalLM(T.LlamaConfig(**common))
+    elif arch == "qwen2":
+        m = T.Qwen2ForCausalLM(T.Qwen2Config(**common))
+    elif arch == "phi3":
+        m = T.Phi3ForCausalLM(T.Phi3Config(pad_token_id=0, **common))
+    else:
+        raise ValueError(arch)
+    m.eval(); m.config.use_cache = False
+    return m
+
+
+def run(arch, cfg):
+    torch.manual_seed(0)
+    with tempfile.TemporaryDirectory() as d:
+        ns = build_ns(d)
+        model = tiny(arch)
+
+        def fake_load(name, dtype=None, device=None, attn="sdpa"):
+            ns["configure_arch"](model)
+            ns["PROV"]["model"] = {"name": name, "revision": "tiny", "dtype": str(next(model.parameters()).dtype)}
+            return model, None
+        g = torch.Generator().manual_seed(123)
+        ns["load_model"] = fake_load
+        ns["eval_windows_wikitext"] = lambda tok, L: [torch.randint(0, 300, (L,), generator=g) for _ in range(3)]
+        ns["eval_windows_c4"] = lambda tok, L, nsamples=256: [torch.randint(0, 300, (L,), generator=g) for _ in range(3)]
+        seen = {}
+
+        def fake_calib(tok, n, L, seed=0):
+            seen["seed"] = seed
+            gg = torch.Generator().manual_seed(1000 + seed)
+            return [torch.randint(0, 300, (L,), generator=gg) for _ in range(n)]
+        ns["calib_c4"] = fake_calib
+        ns["job_wq"](cfg)
+        rows = [json.loads(l) for l in open(os.path.join(d, "results.jsonl"))]
+        summ = json.load(open(os.path.join(d, "summary.json"))) if os.path.exists(os.path.join(d, "summary.json")) else {}
+        prov = dict(ns["PROV"])
+        return rows, summ, prov, seen
+
+
+def main():
+    base = {"job": "wq", "target": [3, 64], "seqlen": 64, "nsamples": 4, "fisher_samples": 2,
+            "variants": ["rtn", "gptq", "gptq_noact", "tier_row_fisher", "tier_row_fisher_234"]}
+    for arch in ("qwen3", "llama", "qwen2", "phi3"):
+        for extra in ({"seed": 2}, {"seed": 1, "tier_group": 64}):
+            cfg = dict(base, model=f"tiny-{arch}", **extra)
+            rows, summ, prov, seen = run(arch, cfg)
+            tags = {r["tag"]: r for r in rows}
+            assert seen["seed"] == extra["seed"] and prov["calib_seed"] == extra["seed"], (seen, prov.get("calib_seed"))
+            assert prov["tier_group"] == extra.get("tier_group", 128)
+            assert prov["arch"]["model_type"] == arch, prov["arch"]
+            for t in ("bf16", "rtn_w3g64", "gptq_w3g64", "gptq_w3g64_noact",
+                      "tier_row_fisher_at_w3g64", "tier_row_fisher_234_at_w3g64"):
+                assert t in tags, (arch, extra, t, sorted(tags))
+                assert torch.isfinite(torch.tensor(tags[t]["ppl_wikitext2"])), (t, tags[t])
+            assert tags["gptq_w3g64"]["act_order"] is True and tags["gptq_w3g64_noact"]["act_order"] is False
+            budget = tags["gptq_w3g64"]["bpw"]
+            for t in ("tier_row_fisher_at_w3g64", "tier_row_fisher_234_at_w3g64"):
+                assert tags[t]["bpw"] <= budget + 1e-9, (arch, extra, t, tags[t]["bpw"], budget)
+            print(f"ok {arch:5s} {extra}: " + " ".join(f"{t.split('_at_')[0]}={tags[t]['ppl_wikitext2']:.1f}"
+                                                         for t in tags))
+    print("JOBS SMOKE OK")
+
+
+if __name__ == "__main__":
+    main()

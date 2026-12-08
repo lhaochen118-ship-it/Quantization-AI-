@@ -11,6 +11,14 @@ r = subprocess.run([sys.executable, os.path.join(HERE, "test_qlab.py")], capture
 if r.returncode != 0 or "ALL TESTS PASSED" not in r.stdout:
     print(r.stdout[-3000:], r.stderr[-3000:])
     sys.exit("TESTS FAILED: release not updated")
+_smk = os.path.join(HERE, "test_jobs_smoke.py")
+if os.path.exists(_smk):
+    import tempfile
+    with tempfile.TemporaryDirectory() as _td:  # run outside the repo: the smoke writes scratch files to cwd
+        r = subprocess.run([sys.executable, _smk], capture_output=True, text=True, cwd=_td, timeout=1800)
+    if r.returncode != 0 or "JOBS SMOKE OK" not in r.stdout:
+        print(r.stdout[-3000:], r.stderr[-3000:])
+        sys.exit("JOBS SMOKE FAILED: release not updated")
 tmp = dest + ".tmp"
 shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
 h = hashlib.sha256()

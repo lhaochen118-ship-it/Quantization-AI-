@@ -67,16 +67,24 @@ def device_info():
 # ----------------------------------------------------------------------------------------------
 # Offline kernels (RTX/L4 competition-grant tiers forbid internet, A20): the asset kernel stages real files (no HF cache
 # symlinks) under QLAB_LOCAL_ROOT/<owner>__<name>/<file>, plus qlab_assets_manifest.json with revision + sha256.
+def _asset_roots():
+    r = os.environ.get("QLAB_LOCAL_ROOT")
+    return [x for x in r.split(os.pathsep) if x] if r else []
+
+
 def local_asset(repo, filename=""):
-    root = os.environ.get("QLAB_LOCAL_ROOT")
-    if not root:
+    """Offline mode (QLAB_LOCAL_ROOT = one or more asset roots joined by os.pathsep, e.g. the shared public dataset
+    plus per-account model kernels): path of <root>/<owner>__<name>/<filename> in the first root that has it."""
+    roots = _asset_roots()
+    if not roots:
         return None
-    p = os.path.join(root, repo.replace("/", "__"), filename)
-    if not os.path.exists(p) and p.endswith(".gz") and os.path.exists(p[:-3]):
-        return p[:-3]                  # Kaggle datasets auto-decompress *.gz on ingest (A24)
-    if not os.path.exists(p):
-        raise FileNotFoundError(f"offline mode: asset {repo}/{filename} missing under {root}")
-    return p
+    for root in roots:
+        p = os.path.join(root, repo.replace("/", "__"), filename)
+        if os.path.exists(p):
+            return p
+        if p.endswith(".gz") and os.path.exists(p[:-3]):
+            return p[:-3]              # Kaggle datasets auto-decompress *.gz on ingest (A24)
+    raise FileNotFoundError(f"offline mode: asset {repo}/{filename} missing under {roots}")
 
 
 # sha256 of the DECOMPRESSED content of staged .gz assets (Kaggle stores them decompressed)
@@ -91,8 +99,13 @@ def open_text(p):
 
 
 def asset_manifest():
-    root = os.environ.get("QLAB_LOCAL_ROOT")
-    return json.load(open(os.path.join(root, "qlab_assets_manifest.json"))) if root else {}
+    """Union of the manifests of all asset roots (first root wins on a repo present twice)."""
+    m = {}
+    for root in reversed(_asset_roots()):
+        f = os.path.join(root, "qlab_assets_manifest.json")
+        if os.path.exists(f):
+            m.update(json.load(open(f)))
+    return m
 
 
 def hf_file(repo, filename, repo_type="dataset"):
@@ -102,7 +115,7 @@ def hf_file(repo, filename, repo_type="dataset"):
         sha = hashlib.sha256(open(lp, "rb").read()).hexdigest()
         rec = {"repo": repo, "file": filename, "revision": m.get("revision"), "sha256": sha,
                "staged_sha256": m.get("files", {}).get(filename), "offline": True}
-        if lp != os.path.join(os.environ["QLAB_LOCAL_ROOT"], repo.replace("/", "__"), filename):
+        if not lp.endswith(filename):
             # decompressed by Kaggle: the staged sha is of the .gz -> check the content hash instead
             exp = GZ_CONTENT_SHA256.get(filename)
             rec.update(decompressed=True, content_sha256_expected=exp)
@@ -191,6 +204,7 @@ def load_model(name, dtype=None, device=None, attn="sdpa"):
     model = AutoModelForCausalLM.from_pretrained(src, dtype=dtype, attn_implementation=attn)
     model.to(device).eval()
     model.config.use_cache = False
+    configure_arch(model)
     if dtype == torch.float16:
         # fp16 overflow guard (pre-Ampere GPUs, e.g. T4, have no fast bf16): probe a long forward; if any activation
         # is non-finite, reload in fp32 when it fits, else stop loudly rather than report garbage numbers.
@@ -229,6 +243,27 @@ LINEAR_GROUPS = [["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj"],
                  ["mlp.gate_proj", "mlp.up_proj"],
                  ["mlp.down_proj"]]
 LINEAR_NAMES = [n for g in LINEAR_GROUPS for n in g]
+_ARCH_GROUPS = {
+    # Llama / Qwen2 / Qwen3 / Mistral / SmolLM2 (llama): separate projections
+    "default": [list(g) for g in LINEAR_GROUPS],
+    # Phi-3 / Phi-3.5: fused qkv and gate_up projections (rows = concatenated outputs; same input per module)
+    "phi3": [["self_attn.qkv_proj"], ["self_attn.o_proj"], ["mlp.gate_up_proj"], ["mlp.down_proj"]],
+}
+
+
+def configure_arch(model):
+    """Point LINEAR_GROUPS / LINEAR_NAMES at this model's linear layers (mutated IN PLACE: every user reads them at
+    call time). Verifies every listed module exists in every decoder layer and that no Linear is left out."""
+    mt = getattr(model.config, "model_type", "default")
+    groups = _ARCH_GROUPS.get(mt, _ARCH_GROUPS["default"])
+    LINEAR_GROUPS[:] = [list(g) for g in groups]
+    LINEAR_NAMES[:] = [n for g in groups for n in g]
+    for li, layer in enumerate(decoder_layers(model)):
+        lin = {n for n, m in layer.named_modules() if isinstance(m, torch.nn.Linear)}
+        if lin != set(LINEAR_NAMES):
+            raise RuntimeError(f"arch {mt}: layer {li} linears {sorted(lin)} != configured {LINEAR_NAMES}")
+    PROV["arch"] = {"model_type": mt, "linear_groups": LINEAR_GROUPS}
+    return mt
 
 
 def get_sub(mod, name):

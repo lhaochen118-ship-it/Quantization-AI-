@@ -29,10 +29,15 @@ if not __NET__:
     if not _man:
         print("QLAB_NO_ASSETS: offline kernel without the asset source -> abort", flush=True)
         sys.exit(4)
-    _A = _os.path.dirname(_man[0])
-    _os.environ.update(QLAB_LOCAL_ROOT=_A, HF_HUB_OFFLINE="1", HF_DATASETS_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
-    _PIPX = ["--no-index", "--find-links", _os.path.join(_A, "wheels")]
-    print("offline assets:", _A, flush=True)
+    _roots = [_os.path.dirname(m) for m in _man]            # shared dataset (data + wheels) + per-model kernels
+    _wh = [r for r in _roots if _os.path.isdir(_os.path.join(r, "wheels"))]
+    if not _wh:
+        print("QLAB_NO_ASSETS: no asset root carries wheels/ -> abort", flush=True)
+        sys.exit(4)
+    _os.environ.update(QLAB_LOCAL_ROOT=_os.pathsep.join(_roots), HF_HUB_OFFLINE="1", HF_DATASETS_OFFLINE="1",
+                       TRANSFORMERS_OFFLINE="1")
+    _PIPX = ["--no-index", "--find-links", _os.path.join(_wh[0], "wheels")]
+    print("offline assets:", _roots, flush=True)
 _r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-input", *_PIPX, __PINS__],
                     capture_output=True, text=True)
 print("pip rc", _r.returncode, _r.stdout[-2000:], _r.stderr[-2000:], flush=True)

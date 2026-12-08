@@ -89,16 +89,31 @@ def load_assets():
     return json.load(open(ASSET_F)) if os.path.exists(ASSET_F) else {"slug": None, "models": [], "ready": []}
 
 
-def asset_sources(user):
-    """(kernel_sources, dataset_sources) that give an offline kernel of `user` the staged assets."""
+def asset_sources(user, model=None):
+    """(kernel_sources, dataset_sources) that give an offline kernel of `user` the staged assets: the shared dataset
+    (data, wheels, open models) plus, for a model under "model_kernels" (licence-restricted weights kept private:
+    Llama-3.2, Qwen2.5), that account's own private model kernel."""
     a = load_assets()
+    mk = a.get("model_kernels", {}).get(model)
     if a.get("dataset"):
-        return [], [a["dataset"]]
+        return ([f"{user}/{mk['slug']}"] if mk else []), [a["dataset"]]
     return [f"{user}/{a['slug']}"], []
 
 
 def offline_ok(job):
-    return job["cfg"].get("model") in load_assets()["models"]
+    a = load_assets()
+    return job["cfg"].get("model") in a["models"] or job["cfg"].get("model") in a.get("model_kernels", {})
+
+
+def asset_holders(job):
+    """Accounts that can run `job` offline: None = any (shared dataset), else the set holding the private copy."""
+    a = load_assets()
+    mk = a.get("model_kernels", {}).get(job["cfg"].get("model"))
+    if mk is not None:
+        return set(mk.get("ready", []))
+    if a.get("dataset"):
+        return None
+    return set(a.get("ready", []))
 
 
 def excluded(shape):
@@ -132,8 +147,9 @@ def pick_account(accs, job):
     cands = []
     if job["kind"] == "gpu":
         nogpu = load_nogpu() | excluded(STAGES[job["stage"]][0])
-        if STAGES[job["stage"]][0] != T4 and not load_assets().get("dataset"):   # private copies: holders only
-            nogpu |= {a["user"] for a in accs} - set(load_assets()["ready"])
+        holders = asset_holders(job) if STAGES[job["stage"]][0] != T4 else None
+        if holders is not None:                                            # private copies: holders only
+            nogpu |= {a["user"] for a in accs} - holders
     else:
         nogpu = set()
     for a in accs:
@@ -158,7 +174,7 @@ def push(job, acc):
     d = os.path.join(WORK, "k", slug)
     shutil.rmtree(d, ignore_errors=True)               # no stale files from an earlier build of the same slug
     offline = bool(accel) and accel != T4
-    ksrc, dsrc = asset_sources(acc["user"]) if offline else ([], [])
+    ksrc, dsrc = asset_sources(acc["user"], job["cfg"].get("model")) if offline else ([], [])
     write_kernel(d, acc["user"], slug, job["cfg"], gpu=(job["kind"] == "gpu"), machine_shape=accel,
                  competitions=[comp] if comp else [], internet=not offline, kernel_sources=ksrc, dataset_sources=dsrc)
     job["release_sha"] = release_sha()
@@ -257,6 +273,10 @@ def advance_stage(j):
     j["stage_try"] += 1
     if j["stage_try"] >= STAGES[j["stage"]][1] and j["stage"] < len(STAGES) - 1:
         j["stage"] += 1; j["stage_try"] = 0
+        if j.get("no_t4") and STAGES[j["stage"]][0] == T4:
+            j["stage"] = 0                     # fp16-on-T4 overflow / >12 h risk (A22, A26): cycle RTX <-> L4 only
+            ev(f"FALLBACK {j['id']} -> {STAGES[0][0]} (no_t4: cycling)")
+            return
         ev(f"FALLBACK {j['id']} -> {STAGES[j['stage']][0]}")
 
 
@@ -443,11 +463,13 @@ def main():
                 advance_stage(j)
         requeue_fixed(jobs)
         for j in sorted([j for j in jobs if j["status"] == "TODO"], key=lambda j: j.get("prio", 5)):
-            if j["kind"] == "gpu" and STAGES[j["stage"]][0] != T4 and not offline_ok(j):
+            if j["kind"] == "gpu" and STAGES[j["stage"]][0] != T4 and not offline_ok(j) and not j.get("no_t4"):
                 j["stage"] = len(STAGES) - 1; j["stage_try"] = 0     # needs internet -> only T4 can run it
                 ev(f"ONLINE-ONLY {j['id']} ({j['cfg'].get('model')} not in offline assets) -> {T4}")
             if j.get("after") and any(x["id"] in j["after"] and x["status"] != "DONE" for x in jobs):
                 continue
+            if j.get("no_t4") and not offline_ok(j):
+                continue                       # offline-only job whose model is not staged yet: wait for assets
             a = pick_account(accs, j)
             if a is None:
                 continue

@@ -67,13 +67,16 @@ KAPPA_TIERS = [2, 3, 4]
 
 def job_wq(cfg):
     dev = DEV
-    set_seed(0)
+    seed = int(cfg.get("seed", 0))             # calibration-sample seed (V11: >=3 seeds per main cell)
+    TG = int(cfg.get("tier_group", 128))       # group size of the TIER variants (PGRE design: 128; secondary arm: target g)
+    set_seed(seed)
+    PROV["calib_seed"] = seed; PROV["tier_group"] = TG
     model, tok = load_model(cfg["model"], dtype={"fp32": torch.float32, "fp16": torch.float16,
                                                  "bf16": torch.bfloat16}.get(cfg.get("dtype")))
     seqlen, nsamp = cfg.get("seqlen", 2048), cfg.get("nsamples", 128)
     wt = eval_windows_wikitext(tok, seqlen)[: cfg.get("max_eval_windows")]
     c4 = eval_windows_c4(tok, seqlen)[: cfg.get("max_eval_windows")]
-    calib = calib_c4(tok, nsamp, seqlen, seed=0)
+    calib = calib_c4(tok, nsamp, seqlen, seed=seed)
     PROV["calib_sha256"] = sha256_tensor(torch.stack(calib))
     PROV["eval_sha256"] = {"wikitext2": sha256_tensor(torch.stack(wt)), "c4": sha256_tensor(torch.stack(c4))}
     log(f"model={cfg['model']} wt={len(wt)} c4={len(c4)} calib={len(calib)}")
@@ -123,6 +126,15 @@ def job_wq(cfg):
                                {"method": "gptq", "bits": b0, "group": g0, "bpw": budget_bpw, "quant_s": qt,
                                 "act_order": ao, "percdamp": pd, "dtype": PROV["model"]["dtype"]})
         restore_weights(model, snap)
+    if "gptq_noact" in want:                   # second GPTQ setting in the SAME job (same calib/seed): best-GPTQ pool
+        t = time.time()
+        sequential_quantize(model, calib, lambda li, names, mods, H: gptq_group(
+            mods, H, [[b0] * m.out_features for m in mods], group=g0, act_order=False), dev)
+        qt = time.time() - t
+        ref["gptq_noact"] = evaluate(f"gptq_w{b0}g{g0}_noact", {"method": "gptq", "bits": b0, "group": g0,
+                                                                "bpw": budget_bpw, "quant_s": qt, "act_order": False,
+                                                                "percdamp": 0.01, "dtype": PROV["model"]["dtype"]})
+        restore_weights(model, snap)
     if not any(v.startswith("tier") for v in want):
         finish({"job": "wq", "cfg": cfg})
         return
@@ -137,12 +149,12 @@ def job_wq(cfg):
         R = W.shape[0]
         Wrep = W.repeat(len(GPTQ_TIERS), 1)
         bits = torch.cat([torch.full((R,), b, device=W.device) for b in GPTQ_TIERS])
-        Q = gptq_quantize(Wrep, H, bits, group=128, act_order=True)
+        Q = gptq_quantize(Wrep, H, bits, group=TG, act_order=True)
         errs = {0: row_output_error(W, torch.zeros_like(W), H), 16: torch.zeros(R, device=W.device)}
         for k, b in enumerate(GPTQ_TIERS):
             errs[b] = row_output_error(W, Q[k * R:(k + 1) * R], H)
         M = torch.stack([errs[b] for b in TIERS_FULL], 1).double().cpu()
-        Mr = torch.stack([row_output_error(W, rtn_quantize_weight(W, [b] * R, 128), H) for b in KAPPA_TIERS], 1).double().cpu()
+        Mr = torch.stack([row_output_error(W, rtn_quantize_weight(W, [b] * R, TG), H) for b in KAPPA_TIERS], 1).double().cpu()
         o = 0
         for n, m in zip(names, mods):
             E[(li, n)] = M[o:o + m.out_features]; E_rtn[(li, n)] = Mr[o:o + m.out_features]; o += m.out_features
@@ -181,7 +193,7 @@ def job_wq(cfg):
             kap, dls, preds = [], [], []
             try:
                 for j_, b in enumerate(KAPPA_TIERS):
-                    m.weight.data.copy_(rtn_quantize_weight(W0, [b] * W0.shape[0], 128).to(W0.dtype))
+                    m.weight.data.copy_(rtn_quantize_weight(W0, [b] * W0.shape[0], TG).to(W0.dtype))
                     dl = mean_nll(probe) - base_nll
                     pred = float((f * E_rtn[k][:, j_]).sum())
                     kap.append((max(dl, 0.0) + 1e-7) / (pred + 1e-7))
@@ -234,7 +246,7 @@ def job_wq(cfg):
             e = E[k][:, cols_idx].numpy()
             f = fis[k].double().cpu().numpy()[:, None] if weighted else 1.0
             Ds.append(e * f * (kfac(k, tiers, calib_k) if calib_k else 1.0))
-            Cs.append(np.tile(np.array([row_bits_cost(b, c, 128) for b in tiers], dtype=np.float64), (r, 1)))
+            Cs.append(np.tile(np.array([row_bits_cost(b, c, TG) for b in tiers], dtype=np.float64), (r, 1)))
             idx.append((k, r))
         return np.concatenate(Ds), np.concatenate(Cs), idx
 
@@ -258,7 +270,7 @@ def job_wq(cfg):
             e = E[k][:, cols_idx].numpy()
             f = fis[k].double().cpu().numpy()[:, None] if weighted else 1.0
             D[i] = (e * f * (kfac(k, tiers, calib_k) if calib_k else 1.0)).sum(0)
-            C[i] = [matrix_bits([b] * r, c, 128, True) for b in tiers]
+            C[i] = [matrix_bits([b] * r, c, TG, True) for b in tiers]
         ch = lagrangian_alloc(D, C, budget_bits)
         bits = {k: [tiers[ch[i]]] * shapes[k][0] for i, k in enumerate(keys)}
         return bits, float(D[np.arange(len(keys)), ch].sum())
@@ -267,12 +279,12 @@ def job_wq(cfg):
         tot = 0.0
         for k in keys:
             r, c = shapes[k]
-            tot += matrix_bits(bits[k], c, 128, True)
+            tot += matrix_bits(bits[k], c, TG, True)
         return tot / total_w
 
     def pred_uniform(weighted):
         j = TIERS_FULL.index(b0) if b0 in TIERS_FULL else None
-        if j is None or g0 != 128:
+        if j is None or g0 != TG:
             return None
         s = 0.0
         for k in keys:
@@ -313,7 +325,7 @@ def job_wq(cfg):
         t = time.time()
 
         def qfn(li, names, mods, H, bits=bits):
-            return gptq_group(mods, H, [bits[(li, n)] for n in names], group=128)
+            return gptq_group(mods, H, [bits[(li, n)] for n in names], group=TG)
         sequential_quantize(model, calib, qfn, dev)
         qt = time.time() - t
         nwt, nc4 = evaluate(f"{name}_at_w{b0}g{g0}", {"method": name, "bpw": bpw, "budget_bpw": budget_bpw,
@@ -343,7 +355,7 @@ def job_wq(cfg):
     for b in [2, 3, 4, 8]:
         j = TIERS_FULL.index(b)
         summary["uniform_pred_points"][str(b)] = {
-            "bpw": bpw_uniform(b, 128),
+            "bpw": bpw_uniform(b, TG),
             "pred": float(sum((E[k][:, j].numpy() * fis[k].double().cpu().numpy()).sum()
                               * (float(kfac(k, [b], "pool")[0, 0]) if kpool else 1.0) for k in keys))}
     dump_json("summary.json", summary)
