@@ -17,8 +17,15 @@ PLAN = os.environ.get("QLAB_PLAN", os.path.join(HERE, "plan.json"))
 # and L4 x4 are only granted with the competition source; "NvidiaL4X4" does not exist (server records None -> T4/CPU). A18.
 STAGES = [("NvidiaRtxPro6000", 3, "generalist-gaming-agent"), ("NvidiaL4", 3, "gemma-4-developer-agent"),
           ("NvidiaTeslaT4", 10**9, None)]
-T4_ONLY = {"acc29", "acc16"}                      # user + probe 08/12: RTX/L4 requests run on a CPU machine
-STATIC_EXCL = {"NvidiaRtxPro6000": set(T4_ONLY), "NvidiaL4": {"acc27"} | T4_ONLY}   # HMM NO_RULES
+# Per-account hardware rules live OUTSIDE the (public) repo, next to the account tokens (A31):
+#   {"t4_only": [users whose RTX/L4 requests run on a CPU machine], "no_l4": [users without the L4 competition rules]}
+# A missing file is fatal: an empty rule set would silently send RTX/L4 jobs to accounts that cannot run them.
+RULES_F = os.environ.get("QLAB_ACCOUNT_RULES", os.path.join(WORK, "account_rules.json"))
+if not os.path.exists(RULES_F):
+    sys.exit(f"missing account rules file {RULES_F} (set QLAB_ACCOUNT_RULES)")
+_RULES = json.load(open(RULES_F))
+T4_ONLY = set(_RULES.get("t4_only", []))
+STATIC_EXCL = {"NvidiaRtxPro6000": set(T4_ONLY), "NvidiaL4": set(_RULES.get("no_l4", [])) | T4_ONLY}   # HMM NO_RULES
 NO_OUTPUT_TIMEOUT = int(os.environ.get("QLAB_NO_OUTPUT_TIMEOUT", 1800))   # A30: first output comes after ~610-700 s
 MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "1"))
 MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "4"))

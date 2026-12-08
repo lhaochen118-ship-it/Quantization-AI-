@@ -138,3 +138,8 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 ### A30. NO_OUTPUT_TIMEOUT 600 s quá sát: 18 kernel RTX V11 bị xoá oan sau 10 phút QUEUED
 - Thời gian tới output đầu tiên đo được: RTX 608–615 s, T4 664–697 s → ngưỡng 600 s nằm ngay mép; thêm 3 kernel nguồn (~20 GB model) và 18 job RTX đẩy cùng lúc (hàng đợi RTX nghẽn, vẫn QUEUED sau 11 phút) → toàn bộ bị xoá và đẩy lại, mất vị trí trong hàng.
 - Sửa: `NO_OUTPUT_TIMEOUT` = 1800 s (env `QLAB_NO_OUTPUT_TIMEOUT`). Bài học: ngưỡng watchdog phải ≥ 2–3× thời gian đo được (cùng nguyên tắc A25), không lấy số tròn.
+
+### A31. Repo public: tên tài khoản Kaggle phải được ẩn danh ở MỌI nơi, kể cả kết quả tải về sau này
+- Tên thật nằm trong code (`T4_ONLY`), tài liệu, `hmm_ref/` và ~130 file kết quả (`orchestrator_meta.json`, log kernel) mà orchestrator liên tục ghi vào repo → sửa một lần là không đủ.
+- Cách làm: ánh xạ cố định `accNN` (giống nhánh main); quy tắc phần cứng theo tài khoản chuyển ra `$QLAB_WORK/account_rules.json` (ngoài repo, thiếu file → orchestrator dừng, không im lặng); hook pre-commit cục bộ ẩn danh mọi file được stage và chặn commit nếu còn tên hoặc token. Bản ánh xạ chứa tên thật nên chỉ ở scratchpad.
+- Lịch sử git cũ vẫn còn tên thật: chỉ xoá được bằng cách viết lại lịch sử (force-push) — cần người dùng đồng ý.
