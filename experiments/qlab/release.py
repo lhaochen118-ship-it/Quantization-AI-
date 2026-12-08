@@ -25,11 +25,23 @@ open(os.path.join(tmp, "RELEASE_OK"), "w").write("candidate\n")
 from build_jobs import build_source
 plan_f = os.path.join(HERE, "plan.json")
 for job in (json.load(open(plan_f)) if os.path.exists(plan_f) else []):
-    tree = ast.parse(build_source(job["cfg"]))
+    src_txt = build_source(job["cfg"], gpu=(job["kind"] == "gpu"))
+    if f"if {job['kind'] == 'gpu'} and (_smi is None" not in src_txt:
+        sys.exit(f"PLAN GATE FAILED for {job['id']}: no-GPU guard missing/wrong")
+    tree = ast.parse(src_txt)
     node = [n for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "CFG"]
     got = eval(compile(ast.Expression(node[0].value), "cfg", "eval"), {"json": json})
     if len(node) != 1 or got != job["cfg"]:
         sys.exit(f"PLAN GATE FAILED for {job['id']}: release not updated")
+import subprocess as _sp
+for _gpu in (True, False):
+    _hdr = build_source({}, gpu=_gpu).split("_r = subprocess.run(")[0]
+    _p = _sp.run([sys.executable, "-c", _hdr], capture_output=True, text=True, timeout=120)
+    _has = _sp.run(["nvidia-smi"], capture_output=True).returncode == 0 if shutil.which("nvidia-smi") else False
+    _want_abort = _gpu and not _has
+    if (_p.returncode == 3) != _want_abort or (("QLAB_NO_GPU" in _p.stdout) != _want_abort):
+        sys.exit(f"NO-GPU GUARD TEST FAILED gpu={_gpu} rc={_p.returncode} out={_p.stdout[-300:]}")
+print("no-GPU guard test OK")
 with open(os.path.join(tmp, "RELEASE_OK"), "w") as fh:
     fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} sha256={h.hexdigest()}\n")
 shutil.rmtree(dest, ignore_errors=True); os.replace(tmp, dest)

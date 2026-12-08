@@ -28,6 +28,8 @@ STATUS_BACKOFF = 900
 STATUS_BLOCK = [0.0]
 os.makedirs(WORK, exist_ok=True); os.makedirs(RESULTS, exist_ok=True)
 STATE_F = os.path.join(WORK, "state.json")
+NOGPU_F = os.path.join(WORK, "nogpu.json")   # accounts Kaggle silently runs "GPU" kernels on CPU for (A14)
+QUOTA_STALL_S = 3600   # a GPU kernel running this long while its account's GPU quota has not moved -> no GPU
 EV_F = os.path.join(WORK, "events.log")
 lock = threading.Lock()
 
@@ -66,10 +68,22 @@ def save_state(jobs):
         os.replace(STATE_F + ".tmp", STATE_F)
 
 
+def load_nogpu():
+    return set(json.load(open(NOGPU_F))) if os.path.exists(NOGPU_F) else set()
+
+
+def ban_gpu(user, why):
+    bad = load_nogpu() | {user}
+    with lock:
+        json.dump(sorted(bad), open(NOGPU_F, "w"))
+    ev(f"NOGPU-BAN {user}: {why}")
+
+
 def pick_account(accs, job):
     cands = []
+    nogpu = load_nogpu() if job["kind"] == "gpu" else set()
     for a in accs:
-        if a["cooldown"] > time.time():
+        if a["cooldown"] > time.time() or a["user"] in nogpu:
             continue
         if job["kind"] == "gpu":
             if a["gpu_active"] < MAX_GPU_PER_ACC and a["gpu_h"] >= job["est_h"] * 1.3 + 0.3:
@@ -97,7 +111,8 @@ def push(job, acc):
     if ok:
         job.update({"slug": slug, "owner": acc["user"], "pushed_at": time.time(), "status": "PUSHED",
                     "accel": accel, "seen_output": False, "started_at": None, "kstatus": None,
-                    "last_log": time.time(), "last_status": time.time()})   # fresh attempt: no stale timers
+                    "last_log": time.time(), "last_status": time.time(),   # fresh attempt: no stale timers
+                    "nogpu": False, "quota_at_push": acc["gpu_h"]})
         if job["kind"] == "gpu":
             acc["gpu_active"] += 1
         else:
@@ -146,6 +161,8 @@ def check(job, accs):
             job["seen_output"] = True
             job["started_at"] = job.get("started_at") or now
             ev(f"OUTPUT {job['id']} {ref} after {now - job['pushed_at']:.0f}s (logs)")
+        if "QLAB_NO_GPU" in txt:
+            job["nogpu"] = True
         if "__results__.html" in txt:          # notebook finished (logs are only served once it has ended)
             ok = "] DONE" in txt and "worker failure" not in txt
             st = "COMPLETE" if ok else "ERROR"
@@ -161,15 +178,27 @@ def check(job, accs):
                 job["seen_output"] = True
                 job["started_at"] = job.get("started_at") or now
                 ev(f"OUTPUT {job['id']} {ref} after {now - job['pushed_at']:.0f}s (status {st})")
-            if st == "COMPLETE":
+            if st in ("COMPLETE", "ERROR"):
                 # a COMPLETE notebook may still carry a failed worker: trust the logs for the verdict
                 rc2, raw = kg(tok, "kernels", "logs", ref)
                 txt = logs_text(raw)
-                if "worker failure" in txt or ("__results__.html" in txt and "] DONE" not in txt):
+                if st == "COMPLETE" and ("worker failure" in txt or ("__results__.html" in txt and "] DONE" not in txt)):
                     st = "ERROR"
+                if "QLAB_NO_GPU" in txt:
+                    job["nogpu"] = True
     if st is not None:
         job["kstatus"] = st
     return st
+
+
+def requeue_nogpu(job, accs, why, delete):
+    if delete:
+        rc, _ = kg(token_of(accs, job["owner"]), "kernels", "delete", "-y", f"{job['owner']}/{job['slug']}")
+        why += f" (kernel deleted rc={rc})"
+    ban_gpu(job["owner"], why)
+    release(job, accs)
+    job["status"] = "TODO"; job["attempt_total"] += 1; job["nogpu"] = False
+    ev(f"REQUEUE {job['id']} (no GPU on {job['owner']}; retry/stage counters untouched)")
 
 
 def download(job, accs, final_status):
@@ -194,8 +223,24 @@ def refresh_quota(accs):
             if line.startswith("GPU,"):
                 try:
                     a["gpu_h"] = float(line.split(",")[2].rstrip("h"))
+                    a["quota_ok_at"] = time.time()   # stale values must never feed the quota-stall test
                 except Exception:
                     pass
+
+
+def quota_stall_check(jobs, accs):
+    """Belt and braces for A14: a GPU kernel that has run > QUOTA_STALL_S without its account's GPU quota moving
+    is on CPU (kernels pushed before the in-kernel guard existed, or a guard false negative)."""
+    now = time.time()
+    for j in jobs:
+        if j["status"] != "RUNNING" or j["kind"] != "gpu" or j.get("quota_at_push") is None:
+            continue
+        t0 = j.get("started_at") or j["pushed_at"]          # queue time does not consume quota
+        a = next((x for x in accs if x["user"] == j.get("owner")), None)
+        if (a is not None and now - t0 > QUOTA_STALL_S and a.get("quota_ok_at", 0) > t0 + QUOTA_STALL_S
+                and a["gpu_h"] >= j["quota_at_push"] - 1e-6):
+            requeue_nogpu(j, accs, f"GPU quota stuck at {a['gpu_h']:.2f}h after {(now - t0) / 3600:.1f}h of RUNNING",
+                          delete=True)
 
 
 def main():
@@ -220,12 +265,15 @@ def main():
         if time.time() - last_quota > 900:
             refresh_quota(accs); last_quota = time.time()
             ev("QUOTA " + " ".join(f"{a['user']}={a['gpu_h']:.1f}" for a in accs if a["gpu_h"] > 0))
+            quota_stall_check(jobs, accs)
         active = [j for j in jobs if j["status"] in ("PUSHED", "RUNNING")]
         sts = list(pool.map(lambda j: (j, check(j, accs)), active))
         for j, st in sts:
             if st == "COMPLETE":
                 j["status"] = "DONE"; release(j, accs); download(j, accs, "COMPLETE")
                 ev(f"COMPLETE {j['id']} ({(time.time() - j['pushed_at']) / 3600:.2f}h since push)")
+            elif st == "ERROR" and j.get("nogpu"):
+                requeue_nogpu(j, accs, "kernel reported QLAB_NO_GPU", delete=False)
             elif st in ("ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
                 release(j, accs); download(j, accs, st)
                 j["retries"] += 1
