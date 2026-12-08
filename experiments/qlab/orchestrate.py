@@ -2,7 +2,7 @@
 # Credentials are read from a file OUTSIDE the repository (path in QLAB_ACCOUNTS); never committed.
 # GPU policy per job (user-specified): RTX PRO 6000 (3 attempts) -> L4 x4 (3 attempts) -> T4 x2,
 # an attempt is abandoned (kernel deleted = session cancelled) if no output line appears within 10 min.
-import json, os, sys, time, subprocess, threading, traceback
+import json, os, sys, time, shutil, subprocess, threading, traceback
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +13,12 @@ ACC_FILE = os.environ["QLAB_ACCOUNTS"]
 WORK = os.environ.get("QLAB_WORK", "/tmp/qlab_work")
 RESULTS = os.environ.get("QLAB_RESULTS", os.path.join(HERE, "..", "results"))
 PLAN = os.environ.get("QLAB_PLAN", os.path.join(HERE, "plan.json"))
-STAGES = [("NvidiaRtxPro6000", 3), ("NvidiaL4X4", 3), ("NvidiaTeslaT4", 10**9)]
+# (machine_shape, attempts, competition grant). Verified in HMM-Develop's ledger (107 RTX runs on 21 accounts): RTX PRO 6000
+# and L4 x4 are only granted with the competition source; "NvidiaL4X4" does not exist (server records None -> T4/CPU). A18.
+STAGES = [("NvidiaRtxPro6000", 3, "generalist-gaming-agent"), ("NvidiaL4", 3, "gemma-4-developer-agent"),
+          ("NvidiaTeslaT4", 10**9, None)]
+T4_ONLY = {"acc29", "acc16"}                      # user + probe 08/12: RTX/L4 requests run on a CPU machine
+STATIC_EXCL = {"NvidiaRtxPro6000": set(T4_ONLY), "NvidiaL4": {"acc27"} | T4_ONLY}   # HMM NO_RULES
 NO_OUTPUT_TIMEOUT = 600
 MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "1"))
 MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "4"))
@@ -29,7 +34,8 @@ STATUS_BLOCK = [0.0]
 os.makedirs(WORK, exist_ok=True); os.makedirs(RESULTS, exist_ok=True)
 STATE_F = os.path.join(WORK, "state.json")
 NOGPU_F = os.path.join(WORK, "nogpu.json")   # accounts with no GPU at all, even when T4 is requested (A14)
-T4ONLY_F = os.path.join(WORK, "t4only.json")  # accounts Kaggle runs on CPU for RTX/L4 requests but on T4 for T4 (A14)
+EXCL_F = os.path.join(WORK, "excluded.json")  # {shape: [accounts]} learned from "must accept this competition's rules"
+STRIKE_F = os.path.join(WORK, "nogpu_strikes.json")
 T4 = STAGES[-1][0]
 QUOTA_STALL_S = 3600   # a GPU kernel running this long while its account's GPU quota has not moved -> no GPU
 EV_F = os.path.join(WORK, "events.log")
@@ -74,23 +80,39 @@ def load_nogpu():
     return set(json.load(open(NOGPU_F))) if os.path.exists(NOGPU_F) else set()
 
 
-def load_t4only():
-    return set(json.load(open(T4ONLY_F))) if os.path.exists(T4ONLY_F) else set()
+def excluded(shape):
+    learned = json.load(open(EXCL_F)) if os.path.exists(EXCL_F) else {}
+    return STATIC_EXCL.get(shape, set()) | set(learned.get(shape, []))
 
 
-def ban_gpu(user, why, accel):
-    """First strike on a non-T4 request: the account is restricted to T4 (verified by probe: such accounts get a
-    real T4 for NvidiaTeslaT4 but a CPU machine for NvidiaRtxPro6000). No GPU on a T4 request: banned for GPU."""
-    f, tag = (NOGPU_F, "NOGPU-BAN") if accel == T4 else (T4ONLY_F, "T4ONLY")
-    cur = set(json.load(open(f))) if os.path.exists(f) else set()
+def exclude(user, shape, why):
+    learned = json.load(open(EXCL_F)) if os.path.exists(EXCL_F) else {}
+    learned[shape] = sorted(set(learned.get(shape, [])) | {user})
     with lock:
-        json.dump(sorted(cur | {user}), open(f, "w"))
-    ev(f"{tag} {user}: {why} (requested {accel})")
+        json.dump(learned, open(EXCL_F, "w"))
+    ev(f"EXCLUDE {user} from {shape}: {why}")
+
+
+def strike_t4(user, why):
+    """~10 % of GPU sessions come up CPU-only at random (HMM gpu_guard.py): a T4 NO_GPU is a strike; 2 strikes -> ban."""
+    k = json.load(open(STRIKE_F)) if os.path.exists(STRIKE_F) else {}
+    k[user] = k.get(user, 0) + 1
+    with lock:
+        json.dump(k, open(STRIKE_F, "w"))
+    if k[user] >= 2:
+        with lock:
+            json.dump(sorted(load_nogpu() | {user}), open(NOGPU_F, "w"))
+        ev(f"NOGPU-BAN {user}: {why} ({k[user]} strikes on T4)")
+    else:
+        ev(f"NOGPU-STRIKE {user}: {why} (strike {k[user]}/2)")
 
 
 def pick_account(accs, job):
     cands = []
-    nogpu = load_nogpu() if job["kind"] == "gpu" else set()
+    if job["kind"] == "gpu":
+        nogpu = load_nogpu() | excluded(STAGES[job["stage"]][0])
+    else:
+        nogpu = set()
     for a in accs:
         if a["cooldown"] > time.time() or a["user"] in nogpu:
             continue
@@ -108,13 +130,13 @@ def pick_account(accs, job):
 
 def push(job, acc):
     stage_i = job["stage"]
-    accel = (T4 if acc["user"] in load_t4only() else STAGES[stage_i][0]) if job["kind"] == "gpu" else None
+    accel, comp = (STAGES[stage_i][0], STAGES[stage_i][2]) if job["kind"] == "gpu" else (None, None)
     slug = f"{job['id']}-{job['attempt_total']}".lower().replace("_", "-")[:50]
     d = os.path.join(WORK, "k", slug)
-    write_kernel(d, acc["user"], slug, job["cfg"], gpu=(job["kind"] == "gpu"))
-    args = ["kernels", "push", "-p", d]
-    if accel:
-        args += ["--accelerator", accel]
+    shutil.rmtree(d, ignore_errors=True)               # no stale files from an earlier build of the same slug
+    write_kernel(d, acc["user"], slug, job["cfg"], gpu=(job["kind"] == "gpu"), machine_shape=accel,
+                 competitions=[comp] if comp else [])
+    args = ["kernels", "push", "-p", d]                # hardware comes from the metadata (machine_shape + grant)
     rc, out = kg(acc["token"], *args)
     ok = rc == 0 and "successfully pushed" in out
     if ok:
@@ -130,7 +152,10 @@ def push(job, acc):
         ev(f"PUSH {job['id']} -> {acc['user']}/{slug} accel={accel} (stage {stage_i}, try {job['stage_try']})")
     else:
         ev(f"PUSHFAIL {job['id']} on {acc['user']}: {out.strip()[-300:]}")
-        acc["cooldown"] = time.time() + 300
+        if accel and accel != T4 and "accept" in out.lower() and "competition" in out.lower():
+            exclude(acc["user"], accel, "competition rules not accepted")   # not an attempt, account stays usable
+        else:
+            acc["cooldown"] = time.time() + 300
     return ok
 
 
@@ -201,14 +226,27 @@ def check(job, accs):
     return st
 
 
+def advance_stage(j):
+    """One failed attempt in the current tier (stuck queue or NO_GPU); after STAGES[i][1] attempts fall to the next."""
+    j["stage_try"] += 1
+    if j["stage_try"] >= STAGES[j["stage"]][1] and j["stage"] < len(STAGES) - 1:
+        j["stage"] += 1; j["stage_try"] = 0
+        ev(f"FALLBACK {j['id']} -> {STAGES[j['stage']][0]}")
+
+
 def requeue_nogpu(job, accs, why, delete):
+    """NO_GPU / quota stall = infra failure (HMM policy): re-push. On RTX/L4 it counts as an attempt of that tier;
+    on T4 it is a strike against the account (2 strikes -> no GPU for that account)."""
     if delete:
         rc, _ = kg(token_of(accs, job["owner"]), "kernels", "delete", "-y", f"{job['owner']}/{job['slug']}")
         why += f" (kernel deleted rc={rc})"
-    ban_gpu(job["owner"], why, job.get("accel"))
     release(job, accs)
     job["status"] = "TODO"; job["attempt_total"] += 1; job["nogpu"] = False
-    ev(f"REQUEUE {job['id']} (no GPU on {job['owner']}; retry/stage counters untouched)")
+    if job.get("accel") == T4:
+        strike_t4(job["owner"], why)
+    else:
+        advance_stage(job)
+    ev(f"REQUEUE {job['id']} after NO_GPU on {job['owner']} accel={job.get('accel')}: {why}")
 
 
 def download(job, accs, final_status):
@@ -245,6 +283,8 @@ def quota_stall_check(jobs, accs):
     now = time.time()
     for j in jobs:
         if j["status"] != "RUNNING" or j["kind"] != "gpu" or j.get("quota_at_push") is None:
+            continue
+        if j.get("accel") != T4:      # RTX/L4 come from a competition grant: not proven to draw the weekly quota
             continue
         t0 = j.get("started_at") or j["pushed_at"]          # queue time does not consume quota
         a = next((x for x in accs if x["user"] == j.get("owner")), None)
@@ -305,11 +345,7 @@ def main():
                 ev(f"STUCK {j['id']} {j['owner']}/{j['slug']} accel={j['accel']} no output in 10 min -> deleted ({rc})")
                 release(j, accs)
                 j["status"] = "TODO"; j["attempt_total"] += 1
-                if j["kind"] == "gpu":
-                    j["stage_try"] += 1
-                    if j["stage_try"] >= STAGES[j["stage"]][1] and j["stage"] < len(STAGES) - 1:
-                        j["stage"] += 1; j["stage_try"] = 0
-                        ev(f"FALLBACK {j['id']} -> {STAGES[j['stage']][0]}")
+                advance_stage(j)
         for j in sorted([j for j in jobs if j["status"] == "TODO"], key=lambda j: j.get("prio", 5)):
             if j.get("after") and any(x["id"] in j["after"] and x["status"] != "DONE" for x in jobs):
                 continue
