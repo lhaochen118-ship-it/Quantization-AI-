@@ -19,7 +19,7 @@ STAGES = [("NvidiaRtxPro6000", 3, "generalist-gaming-agent"), ("NvidiaL4", 3, "g
           ("NvidiaTeslaT4", 10**9, None)]
 T4_ONLY = {"acc29", "acc16"}                      # user + probe 08/12: RTX/L4 requests run on a CPU machine
 STATIC_EXCL = {"NvidiaRtxPro6000": set(T4_ONLY), "NvidiaL4": {"acc27"} | T4_ONLY}   # HMM NO_RULES
-NO_OUTPUT_TIMEOUT = 600
+NO_OUTPUT_TIMEOUT = int(os.environ.get("QLAB_NO_OUTPUT_TIMEOUT", 1800))   # A30: first output comes after ~610-700 s
 MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "1"))
 MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "4"))
 POLL = 60

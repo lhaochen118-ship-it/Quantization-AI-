@@ -134,3 +134,7 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 - Thêm `test_jobs_smoke.py` (job_wq end-to-end trên model ngẫu nhiên tí hon qwen3/llama/qwen2/phi3, seed, tier_group, gptq_noact) và gắn vào `release.py`; chạy trong thư mục tạm, không bao giờ trong repo.
 - Seed calib và `tier_group` giờ là tham số cfg, ghi vào PROV → các lần chạy seed khác nhau truy vết được.
 - Model có licence hạn chế (Llama-3.2, Qwen2.5-3B) KHÔNG đưa vào dataset public: dùng kernel asset PRIVATE theo từng tài khoản (`QLAB_LOCAL_ROOT` nhiều root).
+
+### A30. NO_OUTPUT_TIMEOUT 600 s quá sát: 18 kernel RTX V11 bị xoá oan sau 10 phút QUEUED
+- Thời gian tới output đầu tiên đo được: RTX 608–615 s, T4 664–697 s → ngưỡng 600 s nằm ngay mép; thêm 3 kernel nguồn (~20 GB model) và 18 job RTX đẩy cùng lúc (hàng đợi RTX nghẽn, vẫn QUEUED sau 11 phút) → toàn bộ bị xoá và đẩy lại, mất vị trí trong hàng.
+- Sửa: `NO_OUTPUT_TIMEOUT` = 1800 s (env `QLAB_NO_OUTPUT_TIMEOUT`). Bài học: ngưỡng watchdog phải ≥ 2–3× thời gian đo được (cùng nguyên tắc A25), không lấy số tròn.
