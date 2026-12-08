@@ -104,3 +104,8 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 - Sửa: `local_asset` nhận bản không đuôi .gz; `open_text` mở cả hai định dạng; kiểm sha256 NỘI DUNG giải nén (`GZ_CONTENT_SHA256`) vì sha trong manifest là của file .gz. Test cả 2 bố cục + sha sai.
 - Quy tắc: sau khi tạo dataset, liệt kê `kaggle datasets files` và đối chiếu với manifest TRƯỚC khi cho job dùng; tốt nhất chạy 1 kernel CPU "asset smoke" (đọc mọi file bằng đúng loader) trước khi đẩy job GPU.
 - Tải dữ liệu nên chạy TRƯỚC khi load model (fail fast): lỗi dữ liệu không được để lộ ra sau 20 min load trọng số.
+
+### A25. Kernel RTX treo ở trạng thái RUNNING (2 h, gấp 3 lần bình thường) — watchdog quá lỏng
+- Sự cố: `acc13/wq-q4b-w4g128-rtx-2` RUNNING 2 h, trong khi 6 ô cùng loại trên RTX xong trong 36–54 min; không có log giữa chừng. Cảnh báo overrun (> 2×est + 0.5 h = 4.5 h) không bắt được vì `est_h=2.0` là ước lượng cho T4/an toàn.
+- Xử lý: `kernels delete` + đưa về TODO cùng tầng RTX (stage_try+1), không tăng `retries` (lỗi hạ tầng, không phải lỗi code).
+- Quy tắc: ngưỡng treo phải dựa trên thời gian ĐO ĐƯỢC của cùng họ job TRÊN CÙNG TẦNG (median × 2), không dựa trên `est_h` cố định; RTX q4b đo được ≈ 0.7 h → treo khi > 1.5 h. Đưa vào orchestrator (HMM L22/L39: đọc log khi chạy + huỷ bằng SDK).
