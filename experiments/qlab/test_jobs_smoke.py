@@ -83,6 +83,16 @@ def main():
                 assert tags[t]["bpw"] <= budget + 1e-9, (arch, extra, t, tags[t]["bpw"], budget)
             print(f"ok {arch:5s} {extra}: " + " ".join(f"{t.split('_at_')[0]}={tags[t]['ppl_wikitext2']:.1f}"
                                                          for t in tags))
+    # V11 secondary arm: tier variants only (no GPTQ refs in the job), tier_group = target g, suffixed tags
+    for arch in ("llama", "phi3"):
+        cfg = dict(base, model=f"tiny-{arch}", seed=0, tier_group=64, tag_suffix="_tg64",
+                   variants=["tier_row_fisher", "tier_row_fisher_234"])
+        rows, summ, prov, seen = run(arch, cfg)
+        tags = {r["tag"]: r for r in rows}
+        for t in ("tier_row_fisher_at_w3g64_tg64", "tier_row_fisher_234_at_w3g64_tg64"):
+            assert t in tags and torch.isfinite(torch.tensor(tags[t]["ppl_wikitext2"])), (arch, t, sorted(tags))
+        assert not any(t.startswith("gptq") for t in tags), sorted(tags)
+        print(f"ok {arch:5s} tier-only tg64: {sorted(tags)}")
     print("JOBS SMOKE OK")
 
 

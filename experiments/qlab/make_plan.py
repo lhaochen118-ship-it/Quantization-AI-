@@ -74,6 +74,37 @@ def plan():
             jobs.append({"id": f"wq-{short}-w{b}g{g}-gptqnoact", "kind": "gpu", "est_h": est, "prio": 3,
                          "cfg": {"job": "wq", "model": mname, "target": [b, g], "variants": ["gptq"], "act_order": False,
                                  "tag_suffix": "_noact", "seqlen": 2048, "nsamples": 128}})
+    # ==== V11 (PROTOCOL_V11.md, locked before running) ====
+    V11 = ["rtn", "gptq", "gptq_noact", "tier_row_fisher", "tier_row_fisher_234"]
+    MAIN = [[2, 32], [2, 64], [3, 128], [3, 64]]
+    # (1) calibration seeds 1, 2 on the main cells of the V10 models, same accelerator + dtype as their seed 0
+    for mname, short, extra in [("Qwen/Qwen3-1.7B-Base", "q17b", {"t4_only": True}),
+                                ("HuggingFaceTB/SmolLM2-1.7B", "smol17", {"t4_only": True}),
+                                ("Qwen/Qwen3-4B-Base", "q4b", {"no_t4": True})]:
+        for seed in (1, 2):
+            for b, g in MAIN:
+                cfg = {"job": "wq", "model": mname, "target": [b, g], "variants": V11, "seed": seed,
+                       "seqlen": 2048, "nsamples": 128}
+                if short == "q4b":
+                    cfg["dtype"] = "fp16"
+                jobs.append({"id": f"wq-{short}-w{b}g{g}-s{seed}", "kind": "gpu", "est_h": 1.5 if short != "q4b" else 1.0,
+                             "prio": 1, "cfg": cfg, **extra})
+    # (2) confirmation on unseen models (bf16, RTX/L4 only, offline from private model kernels), seeds 0-2
+    CONF = [[2, 32], [2, 64], [3, 128], [3, 64], [3, 32], [4, 128]]
+    NEW = [("unsloth/Llama-3.2-3B", "l32"), ("Qwen/Qwen2.5-3B", "q25"), ("microsoft/Phi-3.5-mini-instruct", "phi35")]
+    for mname, short in NEW:
+        for seed in (0, 1, 2):
+            for b, g in CONF:
+                jobs.append({"id": f"wq-{short}-w{b}g{g}-s{seed}", "kind": "gpu", "est_h": 1.2, "prio": 0 if seed == 0 else 1,
+                             "no_t4": True, "cfg": {"job": "wq", "model": mname, "target": [b, g], "variants": V11,
+                                                    "seed": seed, "dtype": "bf16", "seqlen": 2048, "nsamples": 128}})
+    # (3) secondary arm: tier variants at the target group size (tier_group = g), seed 0, fine-group cells
+    for mname, short in NEW:
+        for b, g in [[2, 32], [2, 64], [3, 64], [3, 32]]:
+            jobs.append({"id": f"wq-{short}-w{b}g{g}-tg{g}", "kind": "gpu", "est_h": 0.8, "prio": 2, "no_t4": True,
+                         "cfg": {"job": "wq", "model": mname, "target": [b, g], "seed": 0, "tier_group": g,
+                                 "variants": ["tier_row_fisher", "tier_row_fisher_234"], "tag_suffix": f"_tg{g}",
+                                 "dtype": "bf16", "seqlen": 2048, "nsamples": 128}})
     # ---- CNRG on CPU: singles, all pairs, random subsets (sizes 4, 8) ----
     L = 28
     items = [[]] + [[i] for i in range(L)] + [list(p) for p in itertools.combinations(range(L), 2)]

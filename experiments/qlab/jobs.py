@@ -328,7 +328,7 @@ def job_wq(cfg):
             return gptq_group(mods, H, [bits[(li, n)] for n in names], group=TG)
         sequential_quantize(model, calib, qfn, dev)
         qt = time.time() - t
-        nwt, nc4 = evaluate(f"{name}_at_w{b0}g{g0}", {"method": name, "bpw": bpw, "budget_bpw": budget_bpw,
+        nwt, nc4 = evaluate(f"{name}_at_w{b0}g{g0}" + cfg.get("tag_suffix", ""), {"method": name, "bpw": bpw, "budget_bpw": budget_bpw,
                                                       "pred_distortion": pred, "weight_frac_by_tier": frac,
                                                       "mean_bits_by_module": {m: float(np.mean(v)) for m, v in per_mod.items()},
                                                       "quant_s": qt})

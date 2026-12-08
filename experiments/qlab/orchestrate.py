@@ -409,7 +409,8 @@ def main():
     known = {j["id"] for j in jobs}
     for p in plan:
         if p["id"] not in known:
-            jobs.append({**p, "status": "TODO", "stage": 0, "stage_try": 0, "attempt_total": 0, "retries": 0})
+            jobs.append({**p, "status": "TODO", "stage": len(STAGES) - 1 if p.get("t4_only") else 0, "stage_try": 0,
+                         "attempt_total": 0, "retries": 0})   # t4_only: same accelerator/dtype as that model's seed 0
     # re-attach running jobs after a restart (status polls spread over STATUS_EVERY, not all at once)
     for j in jobs:
         if j["status"] in ("PUSHED", "RUNNING"):
