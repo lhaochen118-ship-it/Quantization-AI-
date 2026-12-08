@@ -28,7 +28,9 @@ STATUS_BACKOFF = 900
 STATUS_BLOCK = [0.0]
 os.makedirs(WORK, exist_ok=True); os.makedirs(RESULTS, exist_ok=True)
 STATE_F = os.path.join(WORK, "state.json")
-NOGPU_F = os.path.join(WORK, "nogpu.json")   # accounts Kaggle silently runs "GPU" kernels on CPU for (A14)
+NOGPU_F = os.path.join(WORK, "nogpu.json")   # accounts with no GPU at all, even when T4 is requested (A14)
+T4ONLY_F = os.path.join(WORK, "t4only.json")  # accounts Kaggle runs on CPU for RTX/L4 requests but on T4 for T4 (A14)
+T4 = STAGES[-1][0]
 QUOTA_STALL_S = 3600   # a GPU kernel running this long while its account's GPU quota has not moved -> no GPU
 EV_F = os.path.join(WORK, "events.log")
 lock = threading.Lock()
@@ -72,11 +74,18 @@ def load_nogpu():
     return set(json.load(open(NOGPU_F))) if os.path.exists(NOGPU_F) else set()
 
 
-def ban_gpu(user, why):
-    bad = load_nogpu() | {user}
+def load_t4only():
+    return set(json.load(open(T4ONLY_F))) if os.path.exists(T4ONLY_F) else set()
+
+
+def ban_gpu(user, why, accel):
+    """First strike on a non-T4 request: the account is restricted to T4 (verified by probe: such accounts get a
+    real T4 for NvidiaTeslaT4 but a CPU machine for NvidiaRtxPro6000). No GPU on a T4 request: banned for GPU."""
+    f, tag = (NOGPU_F, "NOGPU-BAN") if accel == T4 else (T4ONLY_F, "T4ONLY")
+    cur = set(json.load(open(f))) if os.path.exists(f) else set()
     with lock:
-        json.dump(sorted(bad), open(NOGPU_F, "w"))
-    ev(f"NOGPU-BAN {user}: {why}")
+        json.dump(sorted(cur | {user}), open(f, "w"))
+    ev(f"{tag} {user}: {why} (requested {accel})")
 
 
 def pick_account(accs, job):
@@ -99,7 +108,7 @@ def pick_account(accs, job):
 
 def push(job, acc):
     stage_i = job["stage"]
-    accel = STAGES[stage_i][0] if job["kind"] == "gpu" else None
+    accel = (T4 if acc["user"] in load_t4only() else STAGES[stage_i][0]) if job["kind"] == "gpu" else None
     slug = f"{job['id']}-{job['attempt_total']}".lower().replace("_", "-")[:50]
     d = os.path.join(WORK, "k", slug)
     write_kernel(d, acc["user"], slug, job["cfg"], gpu=(job["kind"] == "gpu"))
@@ -112,7 +121,8 @@ def push(job, acc):
         job.update({"slug": slug, "owner": acc["user"], "pushed_at": time.time(), "status": "PUSHED",
                     "accel": accel, "seen_output": False, "started_at": None, "kstatus": None,
                     "last_log": time.time(), "last_status": time.time(),   # fresh attempt: no stale timers
-                    "nogpu": False, "quota_at_push": acc["gpu_h"]})
+                    "nogpu": False, "quota_at_push": acc["gpu_h"],
+                    "quota_period_at_push": acc.get("quota_period")})
         if job["kind"] == "gpu":
             acc["gpu_active"] += 1
         else:
@@ -195,7 +205,7 @@ def requeue_nogpu(job, accs, why, delete):
     if delete:
         rc, _ = kg(token_of(accs, job["owner"]), "kernels", "delete", "-y", f"{job['owner']}/{job['slug']}")
         why += f" (kernel deleted rc={rc})"
-    ban_gpu(job["owner"], why)
+    ban_gpu(job["owner"], why, job.get("accel"))
     release(job, accs)
     job["status"] = "TODO"; job["attempt_total"] += 1; job["nogpu"] = False
     ev(f"REQUEUE {job['id']} (no GPU on {job['owner']}; retry/stage counters untouched)")
@@ -223,6 +233,7 @@ def refresh_quota(accs):
             if line.startswith("GPU,"):
                 try:
                     a["gpu_h"] = float(line.split(",")[2].rstrip("h"))
+                    a["quota_period"] = line.split(",")[4].strip()   # refreshAt: changes at the weekly reset
                     a["quota_ok_at"] = time.time()   # stale values must never feed the quota-stall test
                 except Exception:
                     pass
@@ -238,7 +249,8 @@ def quota_stall_check(jobs, accs):
         t0 = j.get("started_at") or j["pushed_at"]          # queue time does not consume quota
         a = next((x for x in accs if x["user"] == j.get("owner")), None)
         if (a is not None and now - t0 > QUOTA_STALL_S and a.get("quota_ok_at", 0) > t0 + QUOTA_STALL_S
-                and a["gpu_h"] >= j["quota_at_push"] - 1e-6):
+                and a.get("quota_period") == j.get("quota_period_at_push") is not None   # weekly reset refills quota
+                and abs(a["gpu_h"] - j["quota_at_push"]) < 1e-6):
             requeue_nogpu(j, accs, f"GPU quota stuck at {a['gpu_h']:.2f}h after {(now - t0) / 3600:.1f}h of RUNNING",
                           delete=True)
 
@@ -284,7 +296,7 @@ def main():
                     j["status"] = "FAILED"; ev(f"FAILED {j['id']} status={st}")
             elif st == "RUNNING" or j["seen_output"]:
                 j["status"] = "RUNNING"
-            elif (st == "QUEUED" and j["kind"] == "gpu" and j["stage"] < len(STAGES) - 1
+            elif (st == "QUEUED" and j["kind"] == "gpu" and j["stage"] < len(STAGES) - 1 and j.get("accel") != T4
                   and time.time() - j["pushed_at"] > NO_OUTPUT_TIMEOUT):
                 # only a *confirmed* QUEUED kernel in a non-final stage is abandoned (user rule: RTX x3 -> L4x4 x3
                 # -> T4). T4 is the last resort: re-pushing it would only lose the queue position.
