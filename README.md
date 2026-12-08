@@ -74,3 +74,6 @@ sources/branch_readmes/            ← README gốc của hai nhánh (nguyên v�
 - Mọi thực nghiệm: preregistered hypothesis, prediction, strong baseline, controls, primary metrics, kill criteria, hashes, raw logs, GPU accounting, reproducibility check; ghi cả null/negative results.
 - Không ghi đè dữ liệu lịch sử; mọi thay đổi tạo version mới và nối thêm vào decision log.
 - Không chuyển Bước 6 cho tới khi người dùng yêu cầu và gate đạt.
+
+## Kinh nghiệm kế thừa từ HMM-Develop
+[`hmm_experience/`](hmm_experience/README.md): quy trình chạy, điều phối CPU/GPU trên Kaggle, chia luồng/chia việc, kinh nghiệm code, phương pháp nghiên cứu (protocol, thống kê, baseline, handoff) chọn lọc từ HMM-Develop (nhánh `hmm-core-localization`), kèm mức áp dụng cho dự án này.
