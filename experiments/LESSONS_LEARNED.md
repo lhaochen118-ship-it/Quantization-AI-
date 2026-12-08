@@ -115,3 +115,15 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 - Sửa code: `gptq_quantize` kiểm H finite → `FloatingPointError` rõ ràng (không vá âm thầm); H hữu hạn nhưng không PD → tăng damping ×10 tối đa 3 lần (AutoGPTQ), ghi `gptq_damp_escalations` vào PROV. Lần thử đầu bit-identical với code cũ (test gptq==reference vẫn bit-exact).
 - Quy tắc (lần thứ 3: A20, A22, A26): ERROR có Python traceback = lỗi CODE → KHÔNG tự retry với cùng release; chỉ retry khi release sha đã đổi hoặc lỗi là hạ tầng (SIGKILL/NO_GPU/quota). Cần cài vào orchestrator (HMM A_OPS gap #1).
 - fp16 trên T4 cho model ≥ 4B là nguồn tràn số lặp lại (A22 Fisher, A26 Hessian): job ≥ 4B nên ưu tiên RTX/L4 (bf16).
+
+### A27. Đã cài phân loại lỗi vào orchestrator (đóng gap #1 của HMM; nguyên nhân A20/A22/A26)
+- `classify_error(job)` đọc log của ĐÚNG lần thử này (`kaggle_log.txt`, `<slug>.log`, `run.log`; log các lần cũ cùng thư mục bị bỏ qua):
+  - `OOM_SUSPECT`: `rc=-9`/SIGKILL/Killed/OOM/hết đĩa → `NEEDS_FIX`, chờ người quyết (không đẩy lại y nguyên).
+  - `CODE`: có Python traceback → `NEEDS_FIX`; TỰ ĐỘNG đưa lại TODO khi `release_sha` (sha256 của release qlab.py+jobs.py, ghi lúc push) thay đổi; tối đa `max_retries+2` lần sau sửa.
+  - `INFRA`: còn lại → retry như cũ. Ghi `ERROR_CLASS.txt` + dòng lỗi cuối vào thư mục kết quả; sự kiện `NEEDS_FIX`/`FIXED-REQUEUE`.
+- Kiểm trên log THẬT của 4 sự cố (Fisher A22, dataset gz A24, cholesky A26 → CODE; T4 SIGKILL → OOM_SUSPECT) + unit test luồng requeue.
+
+### A28. Không trộn dòng kết quả của 2 lần chạy khác cấu hình trong cùng một ô
+- Job T4 gốc bị kill vẫn để lại kết quả của worker sống sót (Fisher ctx 512); bản `-rtx` dùng ctx 2048. `analyze.py` lấy tag gặp trước → ô W2g128 từng hiện tier=145.6 (T4) thay vì 104.0 (RTX), đổi kết luận thắng/thua.
+- Sửa: job `-rtx` được xử lý trước → mỗi phương pháp trong một ô đến từ một lần chạy nhất quán. Quy tắc: khi gộp supplement, thứ tự ưu tiên phải tường minh và ghi chú; không dựa vào thứ tự liệt kê file.
+- Watcher bỏ sót COMPLETE của job `-rtx` (regex) → đã sửa; mọi hậu tố job mới phải được thêm vào regex watcher.

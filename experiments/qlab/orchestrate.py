@@ -161,6 +161,7 @@ def push(job, acc):
     ksrc, dsrc = asset_sources(acc["user"]) if offline else ([], [])
     write_kernel(d, acc["user"], slug, job["cfg"], gpu=(job["kind"] == "gpu"), machine_shape=accel,
                  competitions=[comp] if comp else [], internet=not offline, kernel_sources=ksrc, dataset_sources=dsrc)
+    job["release_sha"] = release_sha()
     args = ["kernels", "push", "-p", d]                # hardware comes from the metadata (machine_shape + grant)
     rc, out = kg(acc["token"], *args)
     ok = rc == 0 and "successfully pushed" in out
@@ -274,6 +275,67 @@ def requeue_nogpu(job, accs, why, delete):
     ev(f"REQUEUE {job['id']} after NO_GPU on {job['owner']} accel={job.get('accel')}: {why}")
 
 
+SRC_DIR = os.environ.get("QLAB_SRC_DIR") or os.path.join(HERE, "release")
+OOM_MARKERS = ("rc=[-9", ", -9]", "SIGKILL", "Killed", "OutOfMemoryError", "CUDA out of memory", "MemoryError",
+               "No space left on device")
+
+
+def release_sha():
+    """Identity of the code a push ships: sha256 over the frozen release files."""
+    import hashlib
+    h = hashlib.sha256()
+    for f in ("qlab.py", "jobs.py"):
+        p = os.path.join(SRC_DIR, f)
+        if os.path.exists(p):
+            h.update(open(p, "rb").read())
+    return h.hexdigest()[:16]
+
+
+def classify_error(job):
+    """ERROR -> CODE | OOM_SUSPECT | INFRA, from the logs of THIS attempt only (kaggle log + kernel log + run.log;
+    older attempts' <slug>.log files in the same results dir are ignored). HMM A_OPS gap #1 / LESSONS A20 A22 A26."""
+    d = os.path.join(RESULTS, job["id"])
+    txt = ""
+    for f in ("kaggle_log.txt", f"{job['slug']}.log", "run.log"):
+        p = os.path.join(d, f)
+        if os.path.exists(p):
+            txt += open(p, errors="replace").read()
+    txt = txt.replace("\\n", "\n")
+    if any(m in txt for m in OOM_MARKERS):
+        cls = "OOM_SUSPECT"
+    elif "Traceback (most recent call last)" in txt:
+        cls = "CODE"
+    else:
+        cls = "INFRA"
+    last = ""
+    for line in txt.splitlines():
+        line = line.strip()
+        if '"data":"' in line:                         # kaggle JSON log record -> its text
+            line = line.split('"data":"', 1)[1]
+        line = line.strip().rstrip('"},').strip()
+        if (line.endswith("Error") or "Error:" in line or "Exception:" in line) and "SyntaxWarning" not in line:
+            last = line[-240:]
+    try:
+        open(os.path.join(d, "ERROR_CLASS.txt"), "w").write(f"{cls}\n{last}\n")
+    except OSError:
+        pass
+    return cls, last
+
+
+def requeue_fixed(jobs, cur_sha=None):
+    """NEEDS_FIX jobs with a CODE error go back to TODO once the release they failed on has been replaced."""
+    cur_sha = cur_sha or release_sha()
+    for j in jobs:
+        if (j["status"] == "NEEDS_FIX" and j.get("error_class") == "CODE" and j.get("release_sha")
+                and j["release_sha"] != cur_sha):
+            j["retries"] += 1
+            if j["retries"] <= j.get("max_retries", 1) + 2:           # code fixes get 2 extra attempts
+                j["status"] = "TODO"; j["attempt_total"] += 1
+                ev(f"FIXED-REQUEUE {j['id']}: release {j['release_sha']} -> {cur_sha}")
+            else:
+                j["status"] = "FAILED"; ev(f"FAILED {j['id']} (CODE, attempts exhausted after fixes)")
+
+
 def download(job, accs, final_status):
     tok = token_of(accs, job["owner"])
     ref = f"{job['owner']}/{job['slug']}"
@@ -353,12 +415,20 @@ def main():
                 requeue_nogpu(j, accs, "kernel reported QLAB_NO_GPU", delete=False)
             elif st in ("ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
                 release(j, accs); download(j, accs, st)
-                j["retries"] += 1
-                if j["retries"] <= j.get("max_retries", 1) and st == "ERROR" and j.get("retry_on_error", True):
-                    j["status"] = "TODO"; j["attempt_total"] += 1
-                    ev(f"ERROR {j['id']} -> retry {j['retries']}")
+                cls, last = classify_error(j) if st == "ERROR" else ("CANCEL", "")
+                j["error_class"] = cls; j["error_last"] = last
+                if cls in ("CODE", "OOM_SUSPECT"):
+                    # deterministic: an identical re-push repeats it (A20 7 GPU-h, A22, A26 ~8 h). CODE waits for a
+                    # new release (auto-requeued below when release_sha changes); OOM_SUSPECT waits for a human.
+                    j["status"] = "NEEDS_FIX"
+                    ev(f"NEEDS_FIX {j['id']} {cls} ({j['owner']}/{j['slug']}, release {j.get('release_sha')}): {last}")
                 else:
-                    j["status"] = "FAILED"; ev(f"FAILED {j['id']} status={st}")
+                    j["retries"] += 1
+                    if j["retries"] <= j.get("max_retries", 1) and st == "ERROR" and j.get("retry_on_error", True):
+                        j["status"] = "TODO"; j["attempt_total"] += 1
+                        ev(f"ERROR {j['id']} {cls} -> retry {j['retries']}")
+                    else:
+                        j["status"] = "FAILED"; ev(f"FAILED {j['id']} status={st} {cls}")
             elif st == "RUNNING" or j["seen_output"]:
                 j["status"] = "RUNNING"
             elif (st == "QUEUED" and j["kind"] == "gpu" and j["stage"] < len(STAGES) - 1 and j.get("accel") != T4
@@ -371,6 +441,7 @@ def main():
                 release(j, accs)
                 j["status"] = "TODO"; j["attempt_total"] += 1
                 advance_stage(j)
+        requeue_fixed(jobs)
         for j in sorted([j for j in jobs if j["status"] == "TODO"], key=lambda j: j.get("prio", 5)):
             if j["kind"] == "gpu" and STAGES[j["stage"]][0] != T4 and not offline_ok(j):
                 j["stage"] = len(STAGES) - 1; j["stage_try"] = 0     # needs internet -> only T4 can run it

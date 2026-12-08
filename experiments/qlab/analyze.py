@@ -74,7 +74,9 @@ def analyze_wq(out):
           "PPL on WikiText-2 test / C4 val (2048-token windows). Δ = method − best GPTQ setting of the cell (same bpw budget) "
           "with a paired bootstrap 95% CI over windows on mean NLL (negative = tier better).\n"]
     table = defaultdict(dict)
-    for jid0 in jobs("wq-") + jobs("diag-gptq-"):
+    # "-rtx" re-runs come FIRST so that, for a tag present in both, the complete RTX run wins over rows salvaged
+    # from a killed T4 job (different Fisher ctx 2048 vs 512): one cell = one consistent run per method.
+    for jid0 in sorted(jobs("wq-") + jobs("diag-gptq-"), key=lambda x: (not x.endswith("-rtx"), x)):
         # supplement jobs merge into their base cell: wq-X-kcal, wq-X-gptqnoact, diag-gptq-X-<suffix> -> wq-X
         jid = jid0
         for suf in ("-kcal", "-gptqnoact", "-rtx"):
