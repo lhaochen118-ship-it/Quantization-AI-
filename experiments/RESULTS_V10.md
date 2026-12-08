@@ -220,6 +220,26 @@ Gain of the tier variant selected on C4 over the best (wt2-selected) GPTQ, repor
 acc = exact-match on GSM8K test subset; flips vs the bf16 model; McNemar exact test of `forq_fisher` against each control calibration at the same bit-width.
 
 
+### forq-q17-w3
+
+| run | acc | n | mean tok | trunc | PPL wt2 | harmful | helpful | div@top20% entropy | mean div entropy pct |
+|---|---|---|---|---|---|---|---|---|---|
+| bf16 | 0.821 | 1319 | 300.641 | 0.007 | 16.671 | — | — | — | — |
+| gptq_w3g128_c4 | 0.265 | 1319 | 709.174 | 0.541 | 20.919 | 746 | 13 | 0.732 | 0.848 |
+| gptq_w3g128_forq_fisher | 0.721 | 1319 | 341.741 | 0.017 | 24.566 | 197 | 65 | 0.920 | 0.910 |
+| gptq_w3g128_margin_c08 | 0.716 | 1319 | 336.766 | 0.017 | 27.101 | 191 | 53 | 0.842 | 0.887 |
+| gptq_w3g128_onpolicy | 0.723 | 1319 | 319.707 | 0.009 | 24.836 | 200 | 70 | 0.938 | 0.918 |
+| gptq_w3g128_random_perm | 0.716 | 1319 | 321.063 | 0.012 | 25.330 | 201 | 62 | 0.931 | 0.915 |
+
+
+| FORQ run | control | FORQ-only correct | control-only correct | McNemar p |
+|---|---|---|---|---|
+| gptq_w3g128_forq_fisher | gptq_w3g128_c4 | 629 | 28 | 0.000 |
+| gptq_w3g128_forq_fisher | gptq_w3g128_margin_c08 | 126 | 120 | 0.750 |
+| gptq_w3g128_forq_fisher | gptq_w3g128_onpolicy | 129 | 131 | 0.951 |
+| gptq_w3g128_forq_fisher | gptq_w3g128_random_perm | 137 | 130 | 0.714 |
+
+
 ### forq-q17-w4
 
 | run | acc | n | mean tok | trunc | PPL wt2 | harmful | helpful | div@top20% entropy | mean div entropy pct |
