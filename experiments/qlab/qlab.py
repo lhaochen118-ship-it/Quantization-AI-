@@ -543,14 +543,21 @@ def output_fisher(model, samples, dev):
     nparam = sum(p.numel() for p in model.parameters())
     gmem = torch.cuda.get_device_properties(0).total_memory / 2**30 if torch.cuda.is_available() else 1e9
     ctx = 2048 if gmem > 40 or nparam < 2.5e9 else 512
-    lscale = 256.0 if next(model.parameters()).dtype == torch.float16 else 1.0
+    lscale = lscale0 = 256.0 if next(model.parameters()).dtype == torch.float16 else 1.0
     lm = model.lm_head
+    retries = []                       # (ctx, lscale, reason) of every abandoned attempt -> PROV
+
+    class _NonFinite(Exception):
+        pass
+
+    def finite_now():
+        return bool(torch.isfinite(torch.stack([v.sum() for v in fis.values()])).all())
 
     def chunk_ce(h, t):
         return F.cross_entropy(lm(h).float(), t, reduction="sum")
 
     while True:
-        oom = False
+        oom = nonfin = False
         try:
             for v in fis.values():
                 v.zero_()
@@ -569,20 +576,40 @@ def output_fisher(model, samples, dev):
                     (loss * lscale).backward()
                     ntok[0] += tgt.numel()
                     del hs, loss
+                # fp16 overflow (inf/nan grads) is detected per sample (fail fast) -> restart, never mix attempts
+                if not finite_now():
+                    raise _NonFinite()
         except torch.OutOfMemoryError:
             if ctx <= 128:
                 raise
             oom = True                 # handled after the except block, when the traceback (and its tensors) is gone
-        if not oom:
+        except _NonFinite:
+            nonfin = True
+        if not (oom or nonfin):
             break
         hs = loss = None
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
-        log(f"output_fisher: OOM at ctx={ctx} -> restarting at ctx={ctx // 4}")
-        ctx //= 4
+        if oom:
+            retries.append((ctx, lscale, "oom"))
+            log(f"output_fisher: OOM at ctx={ctx} -> restarting at ctx={ctx // 4}")
+            ctx //= 4
+        elif lscale > 1.0:             # AMP-style backoff of the static loss scale
+            retries.append((ctx, lscale, "nonfinite"))
+            log(f"output_fisher: non-finite grads at ctx={ctx}, scale={lscale} -> restarting at scale={lscale / 16}")
+            lscale = max(lscale / 16, 1.0)
+        elif ctx > 128:                # overflow without scaling: activations too large over a long context
+            retries.append((ctx, lscale, "nonfinite"))
+            log(f"output_fisher: non-finite grads at ctx={ctx}, scale=1 -> restarting at ctx={ctx // 4}, "
+                f"scale={lscale0}")
+            ctx //= 4
+            lscale = lscale0           # shorter context: the original scale again (fp16 underflow protection)
+        else:
+            raise RuntimeError("output_fisher: non-finite gradients even at ctx=128, loss scale 1")
     PROV["fisher_ctx"] = ctx
     PROV["fisher_loss_scale"] = lscale
+    PROV["fisher_retries"] = retries
     eh.remove()
     for h in handles:
         h.remove()

@@ -279,6 +279,74 @@ def test_fisher_chunked_and_oom_fallback():
     print("ok chunked-loss Fisher == HF-loss Fisher; OOM restart at ctx/4; cache-on-host path identical; SD batch-invariant")
 
 
+def test_fisher_nonfinite_backoff():
+    """fp16 overflow (inf grads) -> AMP-style restart at scale/16, never mixing attempts; overflow at scale 1 ->
+    restart at ctx/4. Results equal a clean estimate at the final (ctx, scale)."""
+    import copy
+    m = tiny_model("qwen3")
+    samples = [torch.randint(0, 500, (1500,)) for _ in range(2)]
+    q = G["decoder_layers"](m)[0].self_attn.o_proj   # downstream of q/k/v: inf grads propagate back into them
+    # (a) fp16 model: inf grads only while the loss scale is 256 -> one restart at 16, then == fp32 Fisher
+    mh = copy.deepcopy(m).half()
+    qh = G["decoder_layers"](mh)[0].self_attn.o_proj
+    seen = {"inj": 0}
+    def inj_scale(mod, i, o):
+        if o.requires_grad:
+            def gh(g):
+                if g.abs().max() > 0 and seen["scale"] == 256.0:
+                    seen["inj"] += 1
+                    return g * float("inf")
+                return g
+            o.register_hook(gh)
+    hk = qh.register_forward_hook(inj_scale)
+    seen["scale"] = 256.0
+    f32 = G["output_fisher"](m, samples, "cpu")
+    # emulate: first attempt overflows (scale 256), the restart uses 16 -> stop injecting after first restart
+    orig_log = G["log"]
+    def lg(msg):
+        if "non-finite" in msg:
+            seen["scale"] = 16.0
+        orig_log(msg)
+    G["log"] = lg
+    try:
+        f16 = G["output_fisher"](mh, samples, "cpu")
+    finally:
+        G["log"] = orig_log; hk.remove()
+    assert seen["inj"] >= 1
+    assert G["PROV"]["fisher_loss_scale"] == 16.0, G["PROV"]["fisher_loss_scale"]
+    assert G["PROV"]["fisher_retries"] == [(2048, 256.0, "nonfinite")], G["PROV"]["fisher_retries"]
+    for k in f32:
+        rel = ((f16[k] - f32[k]).norm() / f32[k].norm()).item()
+        assert rel < 0.05, (k, rel)
+    # (b) fp32 model (scale 1): inf grads whenever ctx > 600 -> restart at ctx 512 == clean ctx-512 estimate
+    def inj_ctx(mod, i, o):
+        if o.requires_grad and o.shape[-2] > 600:
+            o.register_hook(lambda g: g * float("inf"))
+    hk = q.register_forward_hook(inj_ctx)
+    try:
+        got = G["output_fisher"](m, samples, "cpu")
+    finally:
+        hk.remove()
+    assert G["PROV"]["fisher_ctx"] == 512 and G["PROV"]["fisher_loss_scale"] == 1.0
+    assert G["PROV"]["fisher_retries"] == [(2048, 1.0, "nonfinite")], G["PROV"]["fisher_retries"]
+    # clean reference at ctx 512: force via a model whose long pieces OOM (existing, tested OOM path)
+    inner = m.model; of = inner.forward
+    def flaky(*a, **kw):
+        ids = kw.get("input_ids", a[0] if a else None)
+        if ids is not None and ids.shape[-1] > 600:
+            raise torch.OutOfMemoryError("simulated")
+        return of(*a, **kw)
+    inner.forward = flaky
+    try:
+        ref = G["output_fisher"](m, samples, "cpu")
+    finally:
+        inner.forward = of
+    for k in ref:
+        rel = ((got[k].double() - ref[k].double()).norm() / ref[k].double().norm()).item()
+        assert rel < 1e-6, (k, rel)
+    print("ok Fisher non-finite backoff: scale 256->16 (fp16 ~ fp32), scale-1 overflow -> ctx/4 (== clean)")
+
+
 def test_bits_ledger():
     assert G["row_bits_cost"](3, 2048, 128) == 3 * 2048 + 16 * 19
     assert G["matrix_bits"]([3] * 4, 256, 128) == 4 * (3 * 256 + 2 * 19) + 32 * 256
@@ -297,5 +365,5 @@ def test_answer_extract():
 if __name__ == "__main__":
     test_bits_ledger(); test_answer_extract(); test_gptq_matches_reference(); test_row_independence()
     test_alloc_bruteforce(); test_dct_and_kv(); test_numerics_fp16_and_chunking(); test_attention_and_pipeline()
-    test_fisher_chunked_and_oom_fallback()
+    test_fisher_chunked_and_oom_fallback(); test_fisher_nonfinite_backoff()
     print("ALL TESTS PASSED")

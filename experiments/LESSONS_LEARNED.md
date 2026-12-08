@@ -86,3 +86,10 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 - Cách đúng (như HMM `hmm-featbank-v4`): dựng thư mục assets 1 lần (`assets_kernel.py`, manifest có revision+sha256), upload `kaggle datasets create --dir-mode tar --public` lên 1 account; mọi kernel gắn `dataset_sources`. Không cần copy kernel riêng mỗi account.
 - Header kernel offline: tìm `qlab_assets_manifest.json` dưới /kaggle/input (recursive), thiếu → exit 4; pip `--no-index --find-links wheels/` lỗi → exit 5 (không để fallback chạy sai config).
 - Model không có trong assets → orchestrator nhảy thẳng sang T4 (online), không phí 6 lần thử RTX/L4.
+
+### A22. Fisher fp16 tràn số khi đổi GPU (RTX 96 GB) — 7/7 job RTX chết ở phút 25
+- Sự cố: `output_fisher` chọn ctx theo VRAM (`gmem > 40` → 2048, T4 → 512), loss-scale tĩnh 256 cho fp16. Trên RTX, ctx=2048 + scale 256 → gradient fp16 inf → "non-finite Fisher in 50 matrices"; mất ~25 min × 7 job RTX. Test chỉ phủ T4-shape (ctx 512) nên không bắt được.
+- Sửa: AMP-style backoff — kiểm tra finite sau MỖI sample (fail fast), non-finite → restart toàn bộ ở scale/16 … tới 1, rồi ctx/4 với scale gốc; không trộn lần thử; ghi `fisher_retries` vào PROV. Test bơm inf (qua o_proj, phía downstream — tensor hook trên chính output q_proj chạy SAU full_backward_hook nên không bắt được) cho cả 2 nhánh.
+- Quy tắc: mọi tham số tự chọn theo phần cứng (ctx, batch, loss scale, chunk) phải có test cho TỪNG nhánh phần cứng; số liệu tràn/NaN phải tự phục hồi được, không chỉ raise ở cuối.
+- Retry cùng config sau lỗi xác định (deterministic) là phí GPU: đọc log TRƯỚC khi để orchestrator retry.
+- Smoke/unit test của orchestrator phải chạy trong thư mục scratch (nó tạo `w/`, `w2/`, `accs.txt`), không chạy trong repo.
