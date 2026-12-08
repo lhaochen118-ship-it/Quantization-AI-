@@ -70,7 +70,8 @@ def job_wq(cfg):
     seed = int(cfg.get("seed", 0))             # calibration-sample seed (V11: >=3 seeds per main cell)
     TG = int(cfg.get("tier_group", 128))       # group size of the TIER variants (PGRE design: 128; secondary arm: target g)
     set_seed(seed)
-    PROV["calib_seed"] = seed; PROV["tier_group"] = TG
+    TAO = bool(cfg.get("tier_act_order", True))   # GPTQ act_order inside the tier path (E curves + final quantize)
+    PROV["calib_seed"] = seed; PROV["tier_group"] = TG; PROV["tier_act_order"] = TAO
     model, tok = load_model(cfg["model"], dtype={"fp32": torch.float32, "fp16": torch.float16,
                                                  "bf16": torch.bfloat16}.get(cfg.get("dtype")))
     seqlen, nsamp = cfg.get("seqlen", 2048), cfg.get("nsamples", 128)
@@ -149,7 +150,7 @@ def job_wq(cfg):
         R = W.shape[0]
         Wrep = W.repeat(len(GPTQ_TIERS), 1)
         bits = torch.cat([torch.full((R,), b, device=W.device) for b in GPTQ_TIERS])
-        Q = gptq_quantize(Wrep, H, bits, group=TG, act_order=True)
+        Q = gptq_quantize(Wrep, H, bits, group=TG, act_order=TAO)
         errs = {0: row_output_error(W, torch.zeros_like(W), H), 16: torch.zeros(R, device=W.device)}
         for k, b in enumerate(GPTQ_TIERS):
             errs[b] = row_output_error(W, Q[k * R:(k + 1) * R], H)
@@ -325,7 +326,7 @@ def job_wq(cfg):
         t = time.time()
 
         def qfn(li, names, mods, H, bits=bits):
-            return gptq_group(mods, H, [bits[(li, n)] for n in names], group=TG)
+            return gptq_group(mods, H, [bits[(li, n)] for n in names], group=TG, act_order=TAO)
         sequential_quantize(model, calib, qfn, dev)
         qt = time.time() - t
         nwt, nc4 = evaluate(f"{name}_at_w{b0}g{g0}" + cfg.get("tag_suffix", ""), {"method": name, "bpw": bpw, "budget_bpw": budget_bpw,

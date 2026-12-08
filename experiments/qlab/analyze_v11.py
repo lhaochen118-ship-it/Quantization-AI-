@@ -176,6 +176,29 @@ def main():
     md.append("\n## Exploratory: tier variants at the target group size (tier_group = g), seed 0\n")
     md.append(md_table(["model", "cell", "ΔNLL (tier_group 128)", "ΔNLL (tier_group = g)", "95% CI"], tg)
               if tg else "_no results yet_\n")
+    # ---- exploratory (deviation 1): tier path with GPTQ act_order off; matched-quantizer comparisons, seed 0
+    ex = []
+    for short, cells in [("smol17", ["w2g32", "w2g64", "w2g128", "w3g32", "w3g64", "w3g128", "w4g128"]),
+                         *[(k, CONF_CELLS) for k in NEW]]:
+        for cell in cells:
+            b, g = re.match(r"w(\d)g(\d+)", cell).groups()
+            rows = rows_of(seed_jobs(short, cell, 0)); alt = rows_of([f"wq-{short}-{cell}-tnoact"])
+            tna = alt.get(f"{PRIMARY}_at_w{b}g{g}_tnoact"); ta = rows.get(f"{PRIMARY}_at_w{b}g{g}")
+            ga, gn = rows.get(f"gptq_w{b}g{g}"), rows.get(f"gptq_w{b}g{g}_noact")
+            if tna is None or not (ga or gn):
+                continue
+            nll = lambda r: pt(os.path.join(r["_dir"], f"nll_{r['tag']}.pt"))["wikitext2"]
+            best = min([x for x in (ga, gn) if x], key=lambda r: r["ppl_wikitext2"])
+            d = lambda x, y: (lambda m: f"{m[0]:+.4f} [{m[2]:+.4f},{m[3]:+.4f}]")(boot(nll(y), nll(x))) if x and y else "—"
+            name = NEW.get(short) or OLD.get(short)
+            ex.append([name, cell, d(tna, best), d(ta, ga), d(tna, gn),
+                       "act" if best is ga else "noact"])
+    res["tier_noact_arm"] = ex
+    md.append("\n## Exploratory (deviation 1): tier with GPTQ act_order off, seed 0\n")
+    md.append("Columns: tier(act off) − best GPTQ; matched comparisons tier(act on) − GPTQ(act on) and "
+              "tier(act off) − GPTQ(act off).\n")
+    md.append(md_table(["model", "cell", "tier_noact − best GPTQ", "tier_act − GPTQ_act", "tier_noact − GPTQ_noact",
+                        "best GPTQ"], ex) if ex else "_no results yet_\n")
     open(OUTMD, "w").write("\n".join(md) + "\n")
     json.dump(res, open(OUTJS, "w"), indent=1, default=float)
     print(f"wrote {OUTMD}: {len(tested)} pooled confirmation cells; C1={ {k: v['C1'] for k, v in verdict.items()} } "

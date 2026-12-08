@@ -4283,6 +4283,599 @@
   }
  },
  {
+  "id": "wq-smol17-w2g128-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "target": [
+    2,
+    128
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128
+  },
+  "t4_only": true
+ },
+ {
+  "id": "wq-smol17-w2g64-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128
+  },
+  "t4_only": true
+ },
+ {
+  "id": "wq-smol17-w2g32-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "target": [
+    2,
+    32
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128
+  },
+  "t4_only": true
+ },
+ {
+  "id": "wq-smol17-w3g128-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "target": [
+    3,
+    128
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128
+  },
+  "t4_only": true
+ },
+ {
+  "id": "wq-smol17-w3g64-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "target": [
+    3,
+    64
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128
+  },
+  "t4_only": true
+ },
+ {
+  "id": "wq-smol17-w3g32-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "target": [
+    3,
+    32
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128
+  },
+  "t4_only": true
+ },
+ {
+  "id": "wq-smol17-w4g128-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "HuggingFaceTB/SmolLM2-1.7B",
+   "target": [
+    4,
+    128
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128
+  },
+  "t4_only": true
+ },
+ {
+  "id": "wq-l32-w2g32-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "unsloth/Llama-3.2-3B",
+   "target": [
+    2,
+    32
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-l32-w2g64-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "unsloth/Llama-3.2-3B",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-l32-w3g128-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "unsloth/Llama-3.2-3B",
+   "target": [
+    3,
+    128
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-l32-w3g64-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "unsloth/Llama-3.2-3B",
+   "target": [
+    3,
+    64
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-l32-w3g32-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "unsloth/Llama-3.2-3B",
+   "target": [
+    3,
+    32
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-l32-w4g128-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "unsloth/Llama-3.2-3B",
+   "target": [
+    4,
+    128
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-q25-w2g32-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    2,
+    32
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-q25-w2g64-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-q25-w3g128-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    3,
+    128
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-q25-w3g64-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    3,
+    64
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-q25-w3g32-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    3,
+    32
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-q25-w4g128-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    4,
+    128
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-phi35-w2g32-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "microsoft/Phi-3.5-mini-instruct",
+   "target": [
+    2,
+    32
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-phi35-w2g64-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "microsoft/Phi-3.5-mini-instruct",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-phi35-w3g128-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "microsoft/Phi-3.5-mini-instruct",
+   "target": [
+    3,
+    128
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-phi35-w3g64-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "microsoft/Phi-3.5-mini-instruct",
+   "target": [
+    3,
+    64
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-phi35-w3g32-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "microsoft/Phi-3.5-mini-instruct",
+   "target": [
+    3,
+    32
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
+  "id": "wq-phi35-w4g128-tnoact",
+  "kind": "gpu",
+  "est_h": 0.8,
+  "prio": 2,
+  "cfg": {
+   "job": "wq",
+   "model": "microsoft/Phi-3.5-mini-instruct",
+   "target": [
+    4,
+    128
+   ],
+   "seed": 0,
+   "tier_act_order": false,
+   "variants": [
+    "tier_row_fisher_234"
+   ],
+   "tag_suffix": "_tnoact",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "dtype": "bf16"
+  },
+  "no_t4": true
+ },
+ {
   "id": "cnrg-q06b-s00",
   "kind": "cpu",
   "est_h": 0.7,

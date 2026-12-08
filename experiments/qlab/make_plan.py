@@ -105,6 +105,16 @@ def plan():
                          "cfg": {"job": "wq", "model": mname, "target": [b, g], "seed": 0, "tier_group": g,
                                  "variants": ["tier_row_fisher", "tier_row_fisher_234"], "tag_suffix": f"_tg{g}",
                                  "dtype": "bf16", "seqlen": 2048, "nsamples": 128}})
+    # (4) exploratory (PROTOCOL_V11 deviation 1, SMOL_DIAGNOSIS.md): tier {2,3,4} with GPTQ act_order OFF inside the
+    #     tier path, seed 0 - tests whether SmolLM2 loses because tier is locked to act_order while the baseline is not
+    for mname, short, cells, extra in [("HuggingFaceTB/SmolLM2-1.7B", "smol17", TARGETS, {"t4_only": True}),
+                                       *[(m, s_, CONF, {"no_t4": True}) for m, s_ in NEW]]:
+        for b, g in cells:
+            cfg = {"job": "wq", "model": mname, "target": [b, g], "seed": 0, "tier_act_order": False,
+                   "variants": ["tier_row_fisher_234"], "tag_suffix": "_tnoact", "seqlen": 2048, "nsamples": 128}
+            if short != "smol17":
+                cfg["dtype"] = "bf16"
+            jobs.append({"id": f"wq-{short}-w{b}g{g}-tnoact", "kind": "gpu", "est_h": 0.8, "prio": 2, "cfg": cfg, **extra})
     # ---- CNRG on CPU: singles, all pairs, random subsets (sizes 4, 8) ----
     L = 28
     items = [[]] + [[i] for i in range(L)] + [list(p) for p in itertools.combinations(range(L), 2)]

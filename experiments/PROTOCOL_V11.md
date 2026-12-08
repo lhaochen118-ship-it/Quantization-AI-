@@ -95,4 +95,18 @@ Notes on the models:
 
 ## Deviations
 
-(none yet)
+
+
+1. **2026-12-08, exploratory arm added after the lock (primary method and confirmatory rule unchanged).**
+   - Cause: the offline diagnosis (`experiments/analysis/SMOL_DIAGNOSIS.md`) found that the tier path always runs
+     GPTQ with act_order on, while the baseline is the better of act on/off. On SmolLM2, act_order costs
+     +0.54 to +2.28 nats, and that fully explains the 2 V10 losses: against act-on GPTQ, tier wins every SmolLM2
+     cell.
+   - Added: `tier_act_order=False` (jobs `wq-*-tnoact`).
+     - Variant `tier_row_fisher_234` with act_order off in both the E curves and the final quantize.
+     - Seed 0.
+     - Cells: the 7 SmolLM2 cells and the 18 confirmation cells.
+   - Reported in a separate section of `RESULTS_V11.md`, together with the matched-quantizer comparisons:
+     - tier(act on) − GPTQ(act on);
+     - tier(act off) − GPTQ(act off).
+   - No confirmatory claim rests on this arm. C1 and C2 use only the locked primary (`tier_act_order` = on).

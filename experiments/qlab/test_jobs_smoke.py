@@ -93,6 +93,12 @@ def main():
             assert t in tags and torch.isfinite(torch.tensor(tags[t]["ppl_wikitext2"])), (arch, t, sorted(tags))
         assert not any(t.startswith("gptq") for t in tags), sorted(tags)
         print(f"ok {arch:5s} tier-only tg64: {sorted(tags)}")
+    # exploratory arm: tier path with GPTQ act_order off (SMOL_DIAGNOSIS): runs and is recorded
+    cfg = dict(base, model="tiny-llama", seed=0, tier_act_order=False, tag_suffix="_tnoact", variants=["tier_row_fisher_234"])
+    rows, summ, prov, seen = run("llama", cfg)
+    tags = {r["tag"]: r for r in rows}
+    assert prov["tier_act_order"] is False and "tier_row_fisher_234_at_w3g64_tnoact" in tags, (prov.get("tier_act_order"), sorted(tags))
+    print("ok llama tier_act_order=False:", tags["tier_row_fisher_234_at_w3g64_tnoact"]["ppl_wikitext2"])
     print("JOBS SMOKE OK")
 
 
