@@ -303,10 +303,24 @@ def gptq_quantize(W, H, bits_rows, group=128, blocksize=128, percdamp=0.01, act_
         perm = torch.argsort(torch.diag(H), descending=True)
         W = W[:, perm]
         H = H[perm][:, perm]
-    damp = percdamp * torch.mean(torch.diag(H))
+    if not bool(torch.isfinite(H).all()):
+        # never "repair" silently: a non-finite H means the calibration activations overflowed (fp16)
+        raise FloatingPointError(f"gptq: non-finite Hessian ({int((~torch.isfinite(H)).sum())} entries); "
+                                 f"calibration activations overflowed -> run this model in bf16/fp32")
     idx = torch.arange(cols, device=dev)
-    H[idx, idx] += damp
-    L = torch.linalg.cholesky(H)
+    mdiag = torch.mean(torch.diag(H))
+    L = None
+    for k in range(4):                  # AutoGPTQ-style: escalate damping only if H is numerically indefinite
+        Hd = H.clone()
+        Hd[idx, idx] += percdamp * (10 ** k) * mdiag
+        L, info = torch.linalg.cholesky_ex(Hd)
+        if int(info) == 0:
+            if k:
+                PROV.setdefault("gptq_damp_escalations", []).append(percdamp * 10 ** k)
+            break
+    else:
+        raise torch.linalg.LinAlgError(f"gptq: Hessian not PD even at damp={percdamp * 1000}")
+    H = Hd
     Hinv = torch.cholesky_inverse(L)
     Hinv = torch.linalg.cholesky(Hinv, upper=True)
 

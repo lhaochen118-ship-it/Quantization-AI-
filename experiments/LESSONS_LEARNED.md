@@ -109,3 +109,9 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 - Sự cố: `acc13/wq-q4b-w4g128-rtx-2` RUNNING 2 h, trong khi 6 ô cùng loại trên RTX xong trong 36–54 min; không có log giữa chừng. Cảnh báo overrun (> 2×est + 0.5 h = 4.5 h) không bắt được vì `est_h=2.0` là ước lượng cho T4/an toàn.
 - Xử lý: `kernels delete` + đưa về TODO cùng tầng RTX (stage_try+1), không tăng `retries` (lỗi hạ tầng, không phải lỗi code).
 - Quy tắc: ngưỡng treo phải dựa trên thời gian ĐO ĐƯỢC của cùng họ job TRÊN CÙNG TẦNG (median × 2), không dựa trên `est_h` cố định; RTX q4b đo được ≈ 0.7 h → treo khi > 1.5 h. Đưa vào orchestrator (HMM L22/L39: đọc log khi chạy + huỷ bằng SDK).
+
+### A26. GPTQ Cholesky fail (H không PD) trên T4 fp16 với calib onpolicy (Qwen3-4B) — orchestrator lại retry y nguyên
+- Sự cố: `forq-q4-w3` (T4, fp16) worker 1 chết ở 7050 s: `linalg.cholesky ... leading minor of order 2 is not positive-definite` ở run onpolicy; worker 0 xong. Orchestrator coi là ERROR → retry trên T4 (thêm ~8 h chắc chắn lỗi lại). Đã huỷ tay retry, chuyển job sang RTX (bf16), chạy lại cả 5 calib trong 1 job (cùng dtype → so sánh nội bộ vẫn công bằng; kết quả T4 fp16 dở dang không trộn).
+- Sửa code: `gptq_quantize` kiểm H finite → `FloatingPointError` rõ ràng (không vá âm thầm); H hữu hạn nhưng không PD → tăng damping ×10 tối đa 3 lần (AutoGPTQ), ghi `gptq_damp_escalations` vào PROV. Lần thử đầu bit-identical với code cũ (test gptq==reference vẫn bit-exact).
+- Quy tắc (lần thứ 3: A20, A22, A26): ERROR có Python traceback = lỗi CODE → KHÔNG tự retry với cùng release; chỉ retry khi release sha đã đổi hoặc lỗi là hạ tầng (SIGKILL/NO_GPU/quota). Cần cài vào orchestrator (HMM A_OPS gap #1).
+- fp16 trên T4 cho model ≥ 4B là nguồn tràn số lặp lại (A22 Fisher, A26 Hessian): job ≥ 4B nên ưu tiên RTX/L4 (bf16).

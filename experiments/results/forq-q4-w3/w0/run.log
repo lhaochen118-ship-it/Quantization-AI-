@@ -1,0 +1,33 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-ce7cbf09-0dbc-d1a8-f4b8-2882a9d7c232)\nGPU 1: Tesla T4 (UUID: GPU-00489acd-7964-fddb-3d64-e26f315490b5)\n"}
+[    81.0s] generate: bs=18 (kv/seq=174 MiB)
+[  3805.6s] RESULT bf16: acc=0.9181 tok=299.0 wt2=13.638
+[  4175.3s] generate: bs=23 (kv/seq=135 MiB)
+[  6453.2s] on-policy calibration: 707 sequences, 262144 tokens
+[  6734.2s]   seq-quant layer 0 done
+[  7170.5s]   seq-quant layer 7 done
+[  7606.5s]   seq-quant layer 14 done
+[  8042.6s]   seq-quant layer 21 done
+[  8478.7s]   seq-quant layer 28 done
+[  8915.2s]   seq-quant layer 35 done
+[  8915.6s] generate: bs=18 (kv/seq=174 MiB)
+[ 16421.8s] RESULT gptq_w3g128_c4: acc=0.7915 tok=388.1 wt2=15.503
+[ 16421.9s] AUDIT gptq_w3g128_c4: harmful=194 helpful=27 {'n_diverged': 1319, 'frac_top20_entropy': 0.8059135708870356, 'mean_entropy_percentile': 0.8725480846919464, 'median_entropy_at_div': 0.5237034559249878}
+[ 16474.5s]   seq-quant layer 0 done
+[ 16822.5s]   seq-quant layer 7 done
+[ 17170.8s]   seq-quant layer 14 done
+[ 17519.2s]   seq-quant layer 21 done
+[ 17868.3s]   seq-quant layer 28 done
+[ 18217.7s]   seq-quant layer 35 done
+[ 18218.1s] generate: bs=18 (kv/seq=174 MiB)
+[ 22129.8s] RESULT gptq_w3g128_forq_fisher: acc=0.8855 tok=311.6 wt2=18.139
+[ 22129.9s] AUDIT gptq_w3g128_forq_fisher: harmful=74 helpful=31 {'n_diverged': 1317, 'frac_top20_entropy': 0.9521640091116174, 'mean_entropy_percentile': 0.9237733171261343, 'median_entropy_at_div': 0.685511589050293}
+[ 22182.8s]   seq-quant layer 0 done
+[ 22532.9s]   seq-quant layer 7 done
+[ 22882.1s]   seq-quant layer 14 done
+[ 23231.1s]   seq-quant layer 21 done
+[ 23581.1s]   seq-quant layer 28 done
+[ 23932.0s]   seq-quant layer 35 done
+[ 23932.4s] generate: bs=17 (kv/seq=174 MiB)
+[ 28699.6s] RESULT gptq_w3g128_margin_c08: acc=0.8969 tok=317.3 wt2=17.568
+[ 28699.7s] AUDIT gptq_w3g128_margin_c08: harmful=62 helpful=34 {'n_diverged': 1316, 'frac_top20_entropy': 0.9521276595744681, 'mean_entropy_percentile': 0.9254386664614489, 'median_entropy_at_div': 0.6872022747993469}
+[ 28701.4s] DONE

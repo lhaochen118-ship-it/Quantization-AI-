@@ -380,6 +380,25 @@ def test_offline_asset_decompressed_gz():
     print("ok offline assets: Kaggle-decompressed .gz fallback + content-hash check")
 
 
+def test_gptq_hessian_guards():
+    """Non-finite H -> explicit FloatingPointError (no silent repair); indefinite H -> damping escalation recorded;
+    a healthy H is untouched (bit-identical to the reference path, covered by test_gptq_matches_reference)."""
+    torch.manual_seed(0)
+    W = torch.randn(8, 16)
+    X = torch.randn(64, 16)
+    H = X.t() @ X
+    Hn = H.clone(); Hn[3, 5] = float("inf")
+    try:
+        G["gptq_quantize"](W, Hn, [3] * 8, group=8); raise AssertionError("non-finite H accepted")
+    except FloatingPointError:
+        pass
+    Hi = H.clone(); Hi[0, 1] = Hi[1, 0] = 5 * float(H.diag().max())    # indefinite but finite
+    G["PROV"].pop("gptq_damp_escalations", None)
+    Q = G["gptq_quantize"](W, Hi, [3] * 8, group=8)
+    assert torch.isfinite(Q).all() and G["PROV"].get("gptq_damp_escalations"), G["PROV"].get("gptq_damp_escalations")
+    print("ok GPTQ Hessian guards: non-finite raises, indefinite -> damping escalation")
+
+
 def test_bits_ledger():
     assert G["row_bits_cost"](3, 2048, 128) == 3 * 2048 + 16 * 19
     assert G["matrix_bits"]([3] * 4, 256, 128) == 4 * (3 * 256 + 2 * 19) + 32 * 256
@@ -398,5 +417,5 @@ def test_answer_extract():
 if __name__ == "__main__":
     test_bits_ledger(); test_answer_extract(); test_gptq_matches_reference(); test_row_independence()
     test_alloc_bruteforce(); test_dct_and_kv(); test_numerics_fp16_and_chunking(); test_attention_and_pipeline()
-    test_fisher_chunked_and_oom_fallback(); test_fisher_nonfinite_backoff(); test_offline_asset_decompressed_gz()
+    test_fisher_chunked_and_oom_fallback(); test_fisher_nonfinite_backoff(); test_offline_asset_decompressed_gz(); test_gptq_hessian_guards()
     print("ALL TESTS PASSED")
