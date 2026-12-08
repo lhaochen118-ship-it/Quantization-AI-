@@ -185,12 +185,22 @@ Gain of best tier variant over GPTQ vs budget (ratio < 1 = tier wins):
 |---|---|---|---|---|---|---|
 | w2g128 | gptq_w2g128_noact | 2.149 | 112.592 | 111.068 | — | — |
 | w2g128 | bf16 | 16.000 | 7.895 | 13.303 | — | — |
-| w2g32 | gptq_w2g32_noact | 2.571 | 21.170 | 27.268 | — | — |
+| w2g32 | tier_row_fisher_at_w2g32 | 2.571 | 18.527 | 25.687 | -0.1180 [-0.1311,-0.1045] | -0.0646 [-0.0739,-0.0552] |
+| w2g32 | gptq_w2g32 | 2.571 | 20.848 | 27.402 | — | — |
+| w2g32 | gptq_w2g32_noact | 2.571 | 21.170 | 27.268 | +0.0153 [+0.0054,+0.0251] | -0.0049 [-0.0097,-0.0000] |
+| w2g32 | rtn_w2g32 | 2.571 | 4367.347 | 6542.618 | — | — |
 | w2g64 | gptq_w2g64_noact | 2.290 | 41.484 | 46.733 | — | — |
 | w3g128 | gptq_w3g128_noact | 3.157 | 9.680 | 15.212 | — | — |
 | w3g32 | gptq_w3g32_noact | 3.602 | 8.849 | 14.389 | — | — |
 | w3g64 | gptq_w3g64_noact | 3.305 | 9.299 | 14.774 | — | — |
 | w4g128 | gptq_w4g128_noact | 4.165 | 8.170 | 13.677 | — | — |
+
+
+Gain of best tier variant over GPTQ vs budget (ratio < 1 = tier wins):
+
+| bpw | GPTQ wt2 | best tier wt2 | ratio | variant |
+|---|---|---|---|---|
+| 2.571 | 20.848 | 18.527 | 0.889 | tier_row_fisher_at_w2g32 |
 
 
 ## B. X-FORQ / SEA-lite / X-B on GSM8K (Qwen3 non-thinking, greedy)

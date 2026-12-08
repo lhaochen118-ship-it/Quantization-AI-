@@ -37,6 +37,14 @@ def plan():
             if jid in base:
                 c = dict(base[jid]["cfg"]); c["variants"] = ["tier_row_kcal", "tier_layer_kcal"]
                 jobs.append({"id": jid + "-kcal", "kind": "gpu", "est_h": base[jid]["est_h"] * 0.6, "prio": 4, "cfg": c})
+    # ---- q4b re-run on RTX PRO 6000 (A20): the T4 q4b jobs spend 4.8 h on kappa per worker and were SIGKILLed after 7 h.
+    # Main contenders only (kcal never beat GPTQ in the 14 q17b/smol17 cells; row_mse collapses everywhere); fp16 forced
+    # so every q4b number (incl. the T4 noact baselines) shares one dtype. Merged into the cell by analyze.py ("-rtx").
+    for b, g in TARGETS:
+        jobs.append({"id": f"wq-q4b-w{b}g{g}-rtx", "kind": "gpu", "est_h": 2.0, "prio": 0,
+                     "cfg": {"job": "wq", "model": "Qwen/Qwen3-4B-Base", "target": [b, g], "dtype": "fp16",
+                             "variants": ["rtn", "gptq", "tier_row_fisher", "tier_layer_fisher", "tier_row_fisher_234"],
+                             "seqlen": 2048, "nsamples": 128}})
     # ---- KV: sigma-delta / causal block-DCT / KIVI-style / topk control ----
     for mname, short, bits_list in [("Qwen/Qwen3-1.7B-Base", "q17b", [2, 3, 4]), ("HuggingFaceTB/SmolLM2-1.7B", "smol17", [2, 3])]:
         for b in bits_list:

@@ -19,12 +19,30 @@ except Exception as _e:
 if __NEED_GPU__ and (_smi is None or _smi.returncode != 0 or not _smi.stdout.strip()):
     print("QLAB_NO_GPU: GPU kernel started without a GPU -> abort", flush=True)
     sys.exit(3)
-_r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-input", __PINS__], capture_output=True, text=True)
+_PIPX = []
+if not __NET__:
+    # Competition-grant tiers (RTX PRO 6000 / L4 x4) forbid internet (A20): model, data and pinned wheels come from the
+    # asset kernel mounted as a kernel source; every library is then forced offline.
+    import glob as _glob, os as _os
+    _man = sorted(_glob.glob(_os.environ.get("QLAB_INPUT_ROOT", "/kaggle/input") + "/**/qlab_assets_manifest.json",
+                             recursive=True))
+    if not _man:
+        print("QLAB_NO_ASSETS: offline kernel without the asset source -> abort", flush=True)
+        sys.exit(4)
+    _A = _os.path.dirname(_man[0])
+    _os.environ.update(QLAB_LOCAL_ROOT=_A, HF_HUB_OFFLINE="1", HF_DATASETS_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    _PIPX = ["--no-index", "--find-links", _os.path.join(_A, "wheels")]
+    print("offline assets:", _A, flush=True)
+_r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-input", *_PIPX, __PINS__],
+                    capture_output=True, text=True)
 print("pip rc", _r.returncode, _r.stdout[-2000:], _r.stderr[-2000:], flush=True)
+if _PIPX and _r.returncode != 0:
+    print("QLAB_PIP_FAILED: pinned wheels not installable offline -> abort", flush=True)
+    sys.exit(5)
 '''.replace("__PINS__", ", ".join(repr(p) for p in PIN))
 
 
-def build_source(cfg, gpu=True):
+def build_source(cfg, gpu=True, net=True):
     # Kernels are built ONLY from the frozen release directory written by release.py (after all tests pass),
     # never from the working copy, so an in-progress edit can never reach Kaggle.
     src = os.environ.get("QLAB_SRC_DIR") or os.path.join(HERE, "release")
@@ -32,19 +50,19 @@ def build_source(cfg, gpu=True):
         raise RuntimeError(f"no tested release in {src}: run release.py first")
     lib = open(os.path.join(src, "qlab.py")).read()
     jobs = open(os.path.join(src, "jobs.py")).read()
-    core = HEADER.replace("__NEED_GPU__", repr(bool(gpu))) + "\n" + lib + "\n\n" + jobs + "\n\nCFG = json.loads(" + repr(json.dumps(cfg)) + ")\n"   # JSON text != Python (false/null)
+    core = HEADER.replace("__NEED_GPU__", repr(bool(gpu))).replace("__NET__", repr(bool(net))) + "\n" + lib + "\n\n" + jobs + "\n\nCFG = json.loads(" + repr(json.dumps(cfg)) + ")\n"   # JSON text != Python (false/null)
     guard = "\nif __name__ == '__main__':\n    main()\n"
     return core + "\n_SELF_SRC = " + repr(core + guard) + "\n" + guard
 
 
-def write_kernel(dirpath, owner, slug, cfg, gpu=True, internet=True, machine_shape=None, competitions=()):
+def write_kernel(dirpath, owner, slug, cfg, gpu=True, internet=True, machine_shape=None, competitions=(), kernel_sources=()):
     # machine_shape + the tier's competition grant decide the hardware (A18): without the grant Kaggle silently gives T4
     os.makedirs(dirpath, exist_ok=True)
     with open(os.path.join(dirpath, "job.py"), "w") as fh:
-        fh.write(build_source(cfg, gpu=gpu))
+        fh.write(build_source(cfg, gpu=gpu, net=internet))
     meta = {"id": f"{owner}/{slug}", "title": slug, "code_file": "job.py", "language": "python",
             "kernel_type": "script", "is_private": True, "enable_gpu": gpu, "enable_tpu": False,
-            "enable_internet": internet, "dataset_sources": [], "kernel_sources": [],
+            "enable_internet": internet, "dataset_sources": [], "kernel_sources": list(kernel_sources),
             "competition_sources": list(competitions), "model_sources": []}
     if machine_shape:
         meta["machine_shape"] = machine_shape

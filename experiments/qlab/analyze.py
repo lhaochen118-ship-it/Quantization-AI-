@@ -77,7 +77,7 @@ def analyze_wq(out):
     for jid0 in jobs("wq-") + jobs("diag-gptq-"):
         # supplement jobs merge into their base cell: wq-X-kcal, wq-X-gptqnoact, diag-gptq-X-<suffix> -> wq-X
         jid = jid0
-        for suf in ("-kcal", "-gptqnoact"):
+        for suf in ("-kcal", "-gptqnoact", "-rtx"):
             if jid.endswith(suf):
                 jid = jid[: -len(suf)]
         if jid.startswith("diag-gptq-"):

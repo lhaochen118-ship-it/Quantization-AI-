@@ -65,7 +65,31 @@ def device_info():
 # ----------------------------------------------------------------------------------------------
 # Data (raw files pinned by HF repo revision recorded in provenance)
 # ----------------------------------------------------------------------------------------------
+# Offline kernels (RTX/L4 competition-grant tiers forbid internet, A20): the asset kernel stages real files (no HF cache
+# symlinks) under QLAB_LOCAL_ROOT/<owner>__<name>/<file>, plus qlab_assets_manifest.json with revision + sha256.
+def local_asset(repo, filename=""):
+    root = os.environ.get("QLAB_LOCAL_ROOT")
+    if not root:
+        return None
+    p = os.path.join(root, repo.replace("/", "__"), filename)
+    if not os.path.exists(p):
+        raise FileNotFoundError(f"offline mode: asset {repo}/{filename} missing under {root}")
+    return p
+
+
+def asset_manifest():
+    root = os.environ.get("QLAB_LOCAL_ROOT")
+    return json.load(open(os.path.join(root, "qlab_assets_manifest.json"))) if root else {}
+
+
 def hf_file(repo, filename, repo_type="dataset"):
+    lp = local_asset(repo, filename)
+    if lp is not None:
+        m = asset_manifest().get(repo, {})
+        PROV.setdefault("data_files", []).append({"repo": repo, "file": filename, "revision": m.get("revision"),
+                                                 "sha256": hashlib.sha256(open(lp, "rb").read()).hexdigest(),
+                                                 "staged_sha256": m.get("files", {}).get(filename), "offline": True})
+        return lp
     from huggingface_hub import hf_hub_download, HfApi
     p = hf_hub_download(repo, filename, repo_type=repo_type)
     try:
@@ -140,8 +164,11 @@ def load_model(name, dtype=None, device=None, attn="sdpa"):
         dtype = torch.bfloat16 if (device == "cpu" or torch.cuda.get_device_capability(0)[0] >= 8) else torch.float16
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from huggingface_hub import HfApi
-    tok = AutoTokenizer.from_pretrained(name)
-    model = AutoModelForCausalLM.from_pretrained(name, dtype=dtype, attn_implementation=attn)
+    src = local_asset(name) or name
+    if src != name:
+        PROV["model_source"] = {"repo": name, "offline_dir": src, "revision": asset_manifest().get(name, {}).get("revision")}
+    tok = AutoTokenizer.from_pretrained(src)
+    model = AutoModelForCausalLM.from_pretrained(src, dtype=dtype, attn_implementation=attn)
     model.to(device).eval()
     model.config.use_cache = False
     if dtype == torch.float16:
@@ -160,7 +187,7 @@ def load_model(name, dtype=None, device=None, attn="sdpa"):
             if nbytes >= 0.6 * free:
                 raise RuntimeError("fp16 overflow and fp32 does not fit on this GPU")
             del model, out; torch.cuda.empty_cache()
-            model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32, attn_implementation=attn)
+            model = AutoModelForCausalLM.from_pretrained(src, dtype=torch.float32, attn_implementation=attn)
             model.to(device).eval(); model.config.use_cache = False
             dtype = torch.float32
         else:

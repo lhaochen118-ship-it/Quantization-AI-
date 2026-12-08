@@ -34,6 +34,7 @@ STATUS_BLOCK = [0.0]
 os.makedirs(WORK, exist_ok=True); os.makedirs(RESULTS, exist_ok=True)
 STATE_F = os.path.join(WORK, "state.json")
 NOGPU_F = os.path.join(WORK, "nogpu.json")   # accounts with no GPU at all, even when T4 is requested (A14)
+ASSET_F = os.path.join(WORK, "assets.json")   # {"slug", "models": [...], "ready": [accounts with a COMPLETE private copy]}
 EXCL_F = os.path.join(WORK, "excluded.json")  # {shape: [accounts]} learned from "must accept this competition's rules"
 STRIKE_F = os.path.join(WORK, "nogpu_strikes.json")
 T4 = STAGES[-1][0]
@@ -80,6 +81,16 @@ def load_nogpu():
     return set(json.load(open(NOGPU_F))) if os.path.exists(NOGPU_F) else set()
 
 
+def load_assets():
+    """RTX/L4 (competition-grant) kernels cannot use the internet (A20): they need the account's own private asset
+    kernel (assets_kernel.py output) as a kernel source, and only for the models staged in it."""
+    return json.load(open(ASSET_F)) if os.path.exists(ASSET_F) else {"slug": None, "models": [], "ready": []}
+
+
+def offline_ok(job):
+    return job["cfg"].get("model") in load_assets()["models"]
+
+
 def excluded(shape):
     learned = json.load(open(EXCL_F)) if os.path.exists(EXCL_F) else {}
     return STATIC_EXCL.get(shape, set()) | set(learned.get(shape, []))
@@ -111,6 +122,8 @@ def pick_account(accs, job):
     cands = []
     if job["kind"] == "gpu":
         nogpu = load_nogpu() | excluded(STAGES[job["stage"]][0])
+        if STAGES[job["stage"]][0] != T4:                       # offline tier: only accounts holding the assets
+            nogpu |= {a["user"] for a in accs} - set(load_assets()["ready"])
     else:
         nogpu = set()
     for a in accs:
@@ -134,8 +147,10 @@ def push(job, acc):
     slug = f"{job['id']}-{job['attempt_total']}".lower().replace("_", "-")[:50]
     d = os.path.join(WORK, "k", slug)
     shutil.rmtree(d, ignore_errors=True)               # no stale files from an earlier build of the same slug
+    offline = bool(accel) and accel != T4
+    srcs = [f"{acc['user']}/{load_assets()['slug']}"] if offline else []
     write_kernel(d, acc["user"], slug, job["cfg"], gpu=(job["kind"] == "gpu"), machine_shape=accel,
-                 competitions=[comp] if comp else [])
+                 competitions=[comp] if comp else [], internet=not offline, kernel_sources=srcs)
     args = ["kernels", "push", "-p", d]                # hardware comes from the metadata (machine_shape + grant)
     rc, out = kg(acc["token"], *args)
     ok = rc == 0 and "successfully pushed" in out
@@ -347,6 +362,9 @@ def main():
                 j["status"] = "TODO"; j["attempt_total"] += 1
                 advance_stage(j)
         for j in sorted([j for j in jobs if j["status"] == "TODO"], key=lambda j: j.get("prio", 5)):
+            if j["kind"] == "gpu" and STAGES[j["stage"]][0] != T4 and not offline_ok(j):
+                j["stage"] = len(STAGES) - 1; j["stage_try"] = 0     # needs internet -> only T4 can run it
+                ev(f"ONLINE-ONLY {j['id']} ({j['cfg'].get('model')} not in offline assets) -> {T4}")
             if j.get("after") and any(x["id"] in j["after"] and x["status"] != "DONE" for x in jobs):
                 continue
             a = pick_account(accs, j)
