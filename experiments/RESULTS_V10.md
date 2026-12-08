@@ -203,7 +203,9 @@ Gain of the tier variant selected on C4 over the best (wt2-selected) GPTQ, repor
 | w3g64 | gptq_w3g64 | 3.305 | 9.214 | 14.870 | — | — |
 | w3g64 | gptq_w3g64_noact | 3.305 | 9.299 | 14.774 | +0.0092 [+0.0058,+0.0126] | -0.0065 [-0.0083,-0.0047] |
 | w3g64 | rtn_w3g64 | 3.305 | 12.069 | 18.469 | — | — |
+| w4g128 | gptq_w4g128 | 4.165 | 8.233 | 13.706 | +0.0076 [+0.0057,+0.0096] | +0.0022 [+0.0012,+0.0032] |
 | w4g128 | gptq_w4g128_noact | 4.165 | 8.170 | 13.677 | — | — |
+| w4g128 | rtn_w4g128 | 4.165 | 8.841 | 14.687 | — | — |
 
 
 Gain of the tier variant selected on C4 over the best (wt2-selected) GPTQ, reported on wt2 (ratio < 1 = tier wins):
@@ -217,7 +219,25 @@ Gain of the tier variant selected on C4 over the best (wt2-selected) GPTQ, repor
 
 acc = exact-match on GSM8K test subset; flips vs the bf16 model; McNemar exact test of `forq_fisher` against each control calibration at the same bit-width.
 
-_no FORQ results yet_
+
+### forq-q17-w4
+
+| run | acc | n | mean tok | trunc | PPL wt2 | harmful | helpful | div@top20% entropy | mean div entropy pct |
+|---|---|---|---|---|---|---|---|---|---|
+| bf16 | 0.821 | 1319 | 300.641 | 0.007 | 16.671 | — | — | — | — |
+| gptq_w4g128_c4 | 0.769 | 1319 | 313.406 | 0.017 | 19.065 | 144 | 75 | 0.940 | 0.925 |
+| gptq_w4g128_forq_fisher | 0.804 | 1319 | 302.564 | 0.009 | 17.938 | 97 | 75 | 0.966 | 0.939 |
+| gptq_w4g128_margin_c08 | 0.806 | 1319 | 300.962 | 0.008 | 18.058 | 93 | 73 | 0.969 | 0.941 |
+| gptq_w4g128_onpolicy | 0.820 | 1319 | 318.029 | 0.012 | 17.359 | 77 | 75 | 0.969 | 0.939 |
+| gptq_w4g128_random_perm | 0.801 | 1319 | 316.270 | 0.012 | 17.775 | 92 | 66 | 0.975 | 0.940 |
+
+
+| FORQ run | control | FORQ-only correct | control-only correct | McNemar p |
+|---|---|---|---|---|
+| gptq_w4g128_forq_fisher | gptq_w4g128_c4 | 141 | 94 | 0.003 |
+| gptq_w4g128_forq_fisher | gptq_w4g128_margin_c08 | 85 | 87 | 0.939 |
+| gptq_w4g128_forq_fisher | gptq_w4g128_onpolicy | 77 | 97 | 0.150 |
+| gptq_w4g128_forq_fisher | gptq_w4g128_random_perm | 77 | 73 | 0.807 |
 
 
 ## C. KV-cache quantization (exact causal emulation, FP residual block B=128)

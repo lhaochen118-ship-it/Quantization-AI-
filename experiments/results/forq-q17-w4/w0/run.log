@@ -1,0 +1,30 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-8df26bfa-8dcf-2543-fe60-3cc949f852c2)\nGPU 1: Tesla T4 (UUID: GPU-f8233fd9-a201-0eca-527e-80d6457f2482)\n"}
+[    50.9s] generate: bs=38 (kv/seq=136 MiB)
+[  1641.6s] RESULT bf16: acc=0.8211 tok=300.6 wt2=16.671
+[  1826.0s] generate: bs=49 (kv/seq=105 MiB)
+[  2879.1s] on-policy calibration: 711 sequences, 262144 tokens
+[  3030.6s]   seq-quant layer 0 done
+[  3247.8s]   seq-quant layer 7 done
+[  3466.5s]   seq-quant layer 14 done
+[  3685.3s]   seq-quant layer 21 done
+[  3873.2s]   seq-quant layer 27 done
+[  3874.1s] generate: bs=38 (kv/seq=136 MiB)
+[  5753.3s] RESULT gptq_w4g128_c4: acc=0.7688 tok=313.4 wt2=19.065
+[  5753.4s] AUDIT gptq_w4g128_c4: harmful=144 helpful=75 {'n_diverged': 1319, 'frac_top20_entropy': 0.9401061410159212, 'mean_entropy_percentile': 0.9245003956886202, 'median_entropy_at_div': 0.6873456835746765}
+[  5779.2s]   seq-quant layer 0 done
+[  5950.8s]   seq-quant layer 7 done
+[  6123.6s]   seq-quant layer 14 done
+[  6295.9s]   seq-quant layer 21 done
+[  6443.0s]   seq-quant layer 27 done
+[  6443.5s] generate: bs=34 (kv/seq=136 MiB)
+[  8097.2s] RESULT gptq_w4g128_forq_fisher: acc=0.8044 tok=302.6 wt2=17.938
+[  8097.3s] AUDIT gptq_w4g128_forq_fisher: harmful=97 helpful=75 {'n_diverged': 1313, 'frac_top20_entropy': 0.9657273419649657, 'mean_entropy_percentile': 0.939166864500823, 'median_entropy_at_div': 0.7044463753700256}
+[  8123.1s]   seq-quant layer 0 done
+[  8293.6s]   seq-quant layer 7 done
+[  8464.3s]   seq-quant layer 14 done
+[  8636.1s]   seq-quant layer 21 done
+[  8783.2s]   seq-quant layer 27 done
+[  8783.6s] generate: bs=29 (kv/seq=136 MiB)
+[ 10695.3s] RESULT gptq_w4g128_margin_c08: acc=0.8059 tok=301.0 wt2=18.058
+[ 10695.4s] AUDIT gptq_w4g128_margin_c08: harmful=93 helpful=73 {'n_diverged': 1316, 'frac_top20_entropy': 0.9688449848024316, 'mean_entropy_percentile': 0.9408346233170446, 'median_entropy_at_div': 0.7107216715812683}
+[ 10696.1s] DONE

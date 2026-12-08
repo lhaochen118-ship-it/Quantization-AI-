@@ -1,0 +1,22 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-8df26bfa-8dcf-2543-fe60-3cc949f852c2)\nGPU 1: Tesla T4 (UUID: GPU-f8233fd9-a201-0eca-527e-80d6457f2482)\n"}
+[    51.1s] generate: bs=38 (kv/seq=136 MiB)
+[  1677.9s] RESULT bf16: acc=0.8211 tok=300.6 wt2=16.671
+[  1886.3s] generate: bs=49 (kv/seq=105 MiB)
+[  2955.2s] on-policy calibration: 711 sequences, 262144 tokens
+[  3112.8s]   seq-quant layer 0 done
+[  3292.4s]   seq-quant layer 7 done
+[  3474.3s]   seq-quant layer 14 done
+[  3657.4s]   seq-quant layer 21 done
+[  3814.6s]   seq-quant layer 27 done
+[  3815.4s] generate: bs=38 (kv/seq=136 MiB)
+[  5520.1s] RESULT gptq_w4g128_onpolicy: acc=0.8196 tok=318.0 wt2=17.359
+[  5520.2s] AUDIT gptq_w4g128_onpolicy: harmful=77 helpful=75 {'n_diverged': 1314, 'frac_top20_entropy': 0.9687975646879756, 'mean_entropy_percentile': 0.9385732007716163, 'median_entropy_at_div': 0.6993372440338135}
+[  5547.8s]   seq-quant layer 0 done
+[  5731.8s]   seq-quant layer 7 done
+[  5918.7s]   seq-quant layer 14 done
+[  6108.6s]   seq-quant layer 21 done
+[  6271.7s]   seq-quant layer 27 done
+[  6272.1s] generate: bs=34 (kv/seq=136 MiB)
+[  8162.0s] RESULT gptq_w4g128_random_perm: acc=0.8014 tok=316.3 wt2=17.775
+[  8162.1s] AUDIT gptq_w4g128_random_perm: harmful=92 helpful=66 {'n_diverged': 1316, 'frac_top20_entropy': 0.9749240121580547, 'mean_entropy_percentile': 0.9404595540015531, 'median_entropy_at_div': 0.7021814286708832}
+[  8162.8s] DONE
