@@ -26,7 +26,7 @@ if not os.path.exists(RULES_F):
 _RULES = json.load(open(RULES_F))
 T4_ONLY = set(_RULES.get("t4_only", []))
 STATIC_EXCL = {"NvidiaRtxPro6000": set(T4_ONLY), "NvidiaL4": set(_RULES.get("no_l4", [])) | T4_ONLY}   # HMM NO_RULES
-NO_OUTPUT_TIMEOUT = int(os.environ.get("QLAB_NO_OUTPUT_TIMEOUT", 1800))   # A30: first output comes after ~610-700 s
+NO_OUTPUT_TIMEOUT = int(os.environ.get("QLAB_NO_OUTPUT_TIMEOUT", 3600))   # A30: first output after 610-1940 s
 MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "1"))
 MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "4"))
 POLL = 60

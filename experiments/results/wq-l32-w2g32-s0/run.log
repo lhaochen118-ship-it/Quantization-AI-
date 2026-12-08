@@ -1,0 +1,32 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-2f8d1e71-53d1-857f-ba0a-d5ac929837d8)\n"}
+[    82.9s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128
+[   106.7s] RESULT bf16: wt2=7.8171 c4=11.3381 {"method": "bf16", "bpw": 16.0}
+[   106.7s] target W2g32: bpw=2.570964
+[   131.6s] RESULT rtn_w2g32: wt2=1694.6606 c4=1180.2170 {"method": "rtn", "bpw": 2.5709635416666665}
+[   135.3s]   seq-quant layer 0 done
+[   158.3s]   seq-quant layer 7 done
+[   181.4s]   seq-quant layer 14 done
+[   204.4s]   seq-quant layer 21 done
+[   224.1s]   seq-quant layer 27 done
+[   245.5s] RESULT gptq_w2g32: wt2=137.8499 c4=47.6523 {"method": "gptq", "bpw": 2.5709635416666665}
+[   249.0s]   seq-quant layer 0 done
+[   272.0s]   seq-quant layer 7 done
+[   295.1s]   seq-quant layer 14 done
+[   318.1s]   seq-quant layer 21 done
+[   337.9s]   seq-quant layer 27 done
+[   359.3s] RESULT gptq_w2g32_noact: wt2=1142.4446 c4=174.3463 {"method": "gptq", "bpw": 2.5709635416666665}
+[   431.2s] pass1 done in 71.7s
+[   452.8s] fisher done in 21.6s
+[   457.8s]   seq-quant layer 0 done
+[   480.5s]   seq-quant layer 7 done
+[   503.2s]   seq-quant layer 14 done
+[   525.9s]   seq-quant layer 21 done
+[   545.4s]   seq-quant layer 27 done
+[   566.9s] RESULT tier_row_fisher_at_w2g32: wt2=59.4347 c4=29.4985 {"method": "tier_row_fisher", "bpw": 2.570962670303526}
+[   571.6s]   seq-quant layer 0 done
+[   594.3s]   seq-quant layer 7 done
+[   617.0s]   seq-quant layer 14 done
+[   639.7s]   seq-quant layer 21 done
+[   659.1s]   seq-quant layer 27 done
+[   680.5s] RESULT tier_row_fisher_234_at_w2g32: wt2=54.4378 c4=26.9382 {"method": "tier_row_fisher_234", "bpw": 2.5708757865996588}
+[   716.6s] DONE
