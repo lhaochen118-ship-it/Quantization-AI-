@@ -1,0 +1,35 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-59bbdd95-77bf-bc0c-bfba-0ce7075b7706)\nGPU 1: Tesla T4 (UUID: GPU-222902d5-68e1-7999-cf39-39b60c83c72e)\n"}
+[   107.1s] model=Qwen/Qwen3-4B-Base wt=146 c4=256 calib=128
+[  1284.3s] RESULT bf16: wt2=7.8953 c4=13.3025 {"method": "bf16", "bpw": 16.0}
+[  1284.6s] target W2g128: bpw=2.149067
+[  1358.6s]   seq-quant layer 0 done
+[  1861.2s]   seq-quant layer 7 done
+[  2367.5s]   seq-quant layer 14 done
+[  2873.4s]   seq-quant layer 21 done
+[  3379.3s]   seq-quant layer 28 done
+[  3885.6s]   seq-quant layer 35 done
+[  5034.7s] RESULT gptq_w2g128: wt2=118.4827 c4=108.2246 {"method": "gptq", "bpw": 2.1490665584415583}
+[  6350.4s] pass1 done in 1314.0s
+[  6871.0s] fisher done in 520.6s
+[ 24598.5s] kappa calibration done in 17727.4s (252 matrices x 3 tiers)
+[ 24667.5s]   seq-quant layer 0 done
+[ 25137.3s]   seq-quant layer 7 done
+[ 25627.1s]   seq-quant layer 14 done
+[ 26120.7s]   seq-quant layer 21 done
+[ 26617.9s]   seq-quant layer 28 done
+[ 27113.9s]   seq-quant layer 35 done
+[ 28222.5s] RESULT tier_row_mse_at_w2g128: wt2=255251.5155 c4=266278.0060 {"method": "tier_row_mse", "bpw": 2.1489539318442517}
+[ 28224.7s] skip tier_row_fisher_234: ValueError('infeasible budget 7755448319.999999 < min cost 7777566720.0')
+Traceback (most recent call last):
+  File "/tmp/qlab_job_self.py", line 922, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/tmp/qlab_job_self.py", line 912, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/qlab_job_self.py", line 870, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/tmp/qlab_job_self.py", line 645, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 7755448319.999999 < min cost 7777566720.0
+
