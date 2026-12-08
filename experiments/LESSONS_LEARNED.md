@@ -137,6 +137,7 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 
 ### A30. NO_OUTPUT_TIMEOUT 600 s quá sát: 18 kernel RTX V11 bị xoá oan sau 10 phút QUEUED
 - Thời gian tới output đầu tiên đo được: RTX 608–615 s, T4 664–697 s → ngưỡng 600 s nằm ngay mép; thêm 3 kernel nguồn (~20 GB model) và 18 job RTX đẩy cùng lúc (hàng đợi RTX nghẽn, vẫn QUEUED sau 11 phút) → toàn bộ bị xoá và đẩy lại, mất vị trí trong hàng.
+- Xác nhận sau khi sửa: các job RTX của 3 model mới có output đầu tiên sau 1314–1331 s (≈ 22 phút) → với 600 s chúng sẽ bị xoá lần nữa.
 - Sửa: `NO_OUTPUT_TIMEOUT` = 1800 s (env `QLAB_NO_OUTPUT_TIMEOUT`). Bài học: ngưỡng watchdog phải ≥ 2–3× thời gian đo được (cùng nguyên tắc A25), không lấy số tròn.
 
 ### A31. Repo public: tên tài khoản Kaggle phải được ẩn danh ở MỌI nơi, kể cả kết quả tải về sau này
