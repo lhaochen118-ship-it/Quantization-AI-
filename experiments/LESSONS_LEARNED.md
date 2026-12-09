@@ -199,3 +199,13 @@ The progress bar shows 60 s for the *first* tensor, i.e. lazy random access (mma
 2. For streamed models, re-shard per layer on a CPU kernel (free) and prefetch layer ℓ+1 during layer ℓ.
 3. Every job logs its load time separately, and any job where loading takes more than 10 % of the run is investigated.
 4. Before planning GPU budgets, audit where the previous round's GPU time actually went.
+
+### A41 (09/12, V14 Phase-0 probe) — a bug fixed in one script was not fixed in its sibling; the probe lost its last stage
+`nll_*.pt` stores Python lists, not tensors. The bug surfaced and was fixed in `theory_v14.py` one hour before the probe ran, but `probe_body.py` kept `v.double()`. The probe crashed after the concurrency stage, so the RTX weight-loading measurement (stage 4) never ran. That cost ~5 min of RTX time; the rest of the probe was kept.
+
+**Rules:**
+1. When a data-format bug is found, grep every script that reads that format (`grep -rn "nll_" scratch/ qlab/ analysis/`) and fix them all.
+2. Run every new probe end-to-end on CPU against stored files (here: the V13 `nll_*.pt`) before pushing.
+3. Put cheap, independent stages first or in separate try-blocks, so one failure does not lose the others.
+
+**Addendum to A40:** `/kaggle/input` is a `fuse.gcsfuse` mount, which is why random, lazy mmap access is so slow. Sequential reads of the per-layer 70B files on a CPU kernel ran at 0.15 GB/s (1 thread) and 0.31 GB/s (8 threads, sha256 included).

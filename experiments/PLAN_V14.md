@@ -138,6 +138,26 @@ Same hypotheses, same models, same cells, same statistics. The only baseline cha
 
 ---
 
+## Phase 0 results (09/12)
+
+| check | result |
+|---|---|
+| RTX PRO 6000 machine | 177 GB RAM (cgroup 188 GB), 48 CPUs, `/dev/shm` 87 GB, local disk (`/`) 2.5 TB free, `/kaggle/working` 20 GB. bf16 GEMM 410 TFLOP/s, TF32 212, pinned H2D 53 GB/s. `/kaggle/input` is `fuse.gcsfuse` |
+| **Anchor (S3)** | V13 release code, new session and machine: Qwen2.5-3B s0 bf16 and GPTQ W3g128 per-window NLL (wt2 + c4) **bit-identical to V13**, calib sha equal. Reusing V13 baselines is valid |
+| **Concurrency (S11)** | same job ×1 / ×2 / ×3 in one session: wall 277 s / 318 s / 446 s, i.e. **2 jobs in 1.15× (−42 % GPU h), 3 jobs in 1.61× (−46 %)**. All 6 runs bit-identical to V13. GPTQ phase 131 → 207 → 289 s (CPU/launch-bound, overlaps well); eval 23 → 47 → 70 s (GPU-bound, no gain) |
+| 70B staging | 10 CPU kernels on 1 account (≤ 4 at a time), 15.4 GB each in ~4 min, ~20 min total, 0 GPU h. Re-sharding verified bit-exact against the original shards on Qwen2.5-3B (98/98 tensors) |
+| 70B mount | one kernel mounts all 10 parts: 141.2 GB, 141 files, 80/80 layers + top, **sha256 all equal**. CPU-machine sequential read 0.15 GB/s (1 thread), 0.31 GB/s (8 threads, with hashing) |
+| RTX weight-loading test | lost to a probe bug (A41); measured instead in the 70B truncated dry run, which needs RTX anyway |
+| Theory T2–T4 (CPU, stored jobs) | see `analysis/THEORY_V14_EXPLORATORY.md`: T2 holds (max relative duality gap 1.9e-6 over 146 jobs). T3: the continuous closed form does **not** predict gains (ρ = 0.07); the discrete proxy ratio does (ρ = 0.60, p = 5e-5), so it becomes the pre-registered predictor, tested out of sample. T4: rotation keeps the dispersion of log f across rows, and increases that of log c |
+
+**Decision:**
+- 70B is feasible: RAM ≥ 160 GB, mount OK.
+- Weights are copied once from gcsfuse to local disk (or read per layer into RAM), then streamed. The plan does not count on the full model fitting in RAM next to the caches (141 + ~20 GB, too tight).
+- Concurrency is adopted for 3B/8B jobs (2–3 per session).
+- Quota until the 12/12 reset: 13 RTX accounts with 1.9–8.3 h each (≈ 62 h).
+
+---
+
 ## WP1 — Kernel that is not slower than uniform (priority 1)
 
 **Diagnosis of V13.**
