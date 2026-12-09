@@ -184,14 +184,34 @@
  },
  "H-SLIM": {
   "name": "H-SLIM",
-  "cells": [],
-  "wins": 0,
+  "cells": [
+   {
+    "ref": "slim_w3g128",
+    "alt": "tier_row_fisher_234_at_w3g128",
+    "dnll": -0.08131232448190029,
+    "ci": [
+     -0.08438787617051567,
+     -0.07825465536131276
+    ],
+    "p": 0.0,
+    "ppl_ref": 10.263565279643466,
+    "ppl_alt": 9.462014921345528,
+    "c4_ref": 15.756252461560912,
+    "c4_alt": 14.952730814449666,
+    "bpw_ref": 3.14844222295852,
+    "bpw_alt": 3.158023526669149,
+    "n_seeds": 3,
+    "model": "q25",
+    "cell": "w3g128",
+    "p_holm": 0.0
+   }
+  ],
+  "wins": 1,
   "losses": 0,
   "complete": false,
   "holds": false,
   "missing": [
    "q25-w2g64",
-   "q25-w3g128",
    "l3b8-w2g64",
    "l3b8-w3g128",
    "l2b13-w2g64",
@@ -246,6 +266,11 @@
     "max_rel_diff": 0.0,
     "identical": true
    },
+   "v13-q25-w2g64-slim-s0": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
    "v13-q25-w3g128-awq-s0": {
     "n": 16,
     "max_rel_diff": 0.0,
@@ -277,6 +302,11 @@
     "identical": true
    },
    "v13-q25-w3g128-slim-s0": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
+   "v13-q25-w3g128-slim-s1": {
     "n": 16,
     "max_rel_diff": 0.0,
     "identical": true
