@@ -942,26 +942,50 @@ def _tier_loop_hi(acc, X, P2, S, ld, col, lmask, stride_xm, pid_m, offs_m, mmask
     return acc
 
 
-@triton.jit(do_not_specialize=["M", "TPS"])
-def qgemm_tier(X, Y, WS, TAB, PERM,
+@triton.jit(do_not_specialize=["M", "TPS", "n2", "n3", "n4", "ch2", "ch3", "ch4"])
+def qgemm_tier(X, Y, WS, PERM,
                A2, ZA2, S2, A3, B3, ZA3, ZB3, S3, A4, C4, ZA4, ZC4, S4,
-               M, K, stride_xm, stride_ym, ld2, ld3, ld4, TPS,
+               M, K, stride_xm, stride_ym, ld2, ld3, ld4, TPS, n2, n3, n4, ch2, ch3, ch4,
                G: tl.constexpr, PERM_STORE: tl.constexpr, ATOMIC: tl.constexpr, USE_DOT: tl.constexpr,
-               BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr, BLOCK_K: tl.constexpr, UNPACK: tl.constexpr):
+               BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr, BLOCK_K: tl.constexpr, UNPACK: tl.constexpr,
+               PERM_ATOMIC: tl.constexpr):
+    # Work item pid -> (bits, tile, K-chunk) by scalar arithmetic (no table load on the critical path, A44): items are
+    # the 4-bit tiles, then the 3-bit, then the 2-bit ones (heavy first); a b-bit tile is cut into K-chunks of ch_b
+    # K-tiles (ch_b = the split-K chunk, smaller for the heavier tiers when balanced). == sp_work_table order.
     pid = tl.program_id(0)
-    pid_k = tl.program_id(1)
     pid_m = tl.program_id(2)
-    tb = TAB + pid * 4
-    bits = tl.load(tb)
-    ti = tl.load(tb + 1)
-    nr = tl.load(tb + 2)
-    r0 = tl.load(tb + 3)
+    KT = K // BLOCK_K
+    kc4 = (KT + ch4 - 1) // ch4
+    kc3 = (KT + ch3 - 1) // ch3
+    kc2 = (KT + ch2 - 1) // ch2
+    i4 = ((n4 + BLOCK_N - 1) // BLOCK_N) * kc4
+    i3 = ((n3 + BLOCK_N - 1) // BLOCK_N) * kc3
+    is4 = pid < i4
+    is3 = (pid >= i4) & (pid < i4 + i3)
+    bits = tl.where(is4, 4, tl.where(is3, 3, 2))
+    q = tl.where(is4, pid, tl.where(is3, pid - i4, pid - i4 - i3))
+    kc = tl.where(is4, kc4, tl.where(is3, kc3, kc2))
+    ch = tl.where(is4, ch4, tl.where(is3, ch3, ch2))
+    nb = tl.where(is4, n4, tl.where(is3, n3, n2))
+    rs = tl.where(is4, n2 + n3, tl.where(is3, n2, 0))
+    ti = q // kc
+    t0 = (q - ti * kc) * ch
+    t1 = tl.minimum(t0 + ch, KT)
+    nr = tl.minimum(nb - ti * BLOCK_N, BLOCK_N)
+    r0 = rs + ti * BLOCK_N
     loc = tl.arange(0, BLOCK_N)
     col = ti * BLOCK_N + loc                    # column inside the tier's sub-matrix (multiple of BLOCK_N + arange)
     smask = loc < nr                            # exact rows of this tile (store)
-    KT = K // BLOCK_K
-    t0 = pid_k * TPS
-    t1 = tl.minimum(t0 + TPS, KT)
+    grow = r0 + loc                             # global sorted row
+    # split-K partials go to the fp32 workspace in SORTED row order (contiguous, coalesced atomics); the permutation
+    # is applied by ws_cast_perm. Without split-K the fp16 result is scattered to perm[row] directly (perm loaded
+    # before the K loop so that its latency is hidden).
+    # PERM_ATOMIC: split-K partials are atomically added at the permuted position instead (perm also loaded here,
+    # before the K loop), and the plain ws_cast finishes.
+    if PERM_STORE and (PERM_ATOMIC or not ATOMIC):
+        oc = tl.load(PERM + grow, mask=smask, other=0)
+    else:
+        oc = grow
     if USE_DOT:
         offs_m = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
         mmask = offs_m < M
@@ -980,11 +1004,6 @@ def qgemm_tier(X, Y, WS, TAB, PERM,
     else:
         acc = _tier_acc(acc, X, A4, C4, ZA4, ZC4, S4, ld4, col, col < ld4, stride_xm, pid_m, offs_m, mmask,
                         t0, t1, G, 2, USE_DOT, BLOCK_K, BLOCK_N, UNPACK)
-    grow = r0 + loc                             # global sorted row
-    if PERM_STORE:
-        oc = tl.load(PERM + grow, mask=smask, other=0)
-    else:
-        oc = grow
     if USE_DOT:
         po = offs_m[:, None] * stride_ym + oc[None, :]
         msk = mmask[:, None] & smask[None, :]
@@ -998,15 +1017,111 @@ def qgemm_tier(X, Y, WS, TAB, PERM,
             tl.atomic_add(WS + po, acc, mask=smask)
         else:
             tl.store(Y + po, acc.to(tl.float16), mask=smask)
+
+
+@triton.jit
+def ws_cast_perm(WS, Y, PERM, numel, N, BLOCK: tl.constexpr):
+    # WS [M, N] fp32 in sorted row order -> Y[m, PERM[j]] = fp16(WS[m, j]); WS re-zeroed (coalesced read + zero)
+    offs = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+    msk = offs < numel
+    v = tl.load(WS + offs, mask=msk, other=0.0)
+    j = offs % N
+    oc = tl.load(PERM + j, mask=msk, other=0)
+    tl.store(Y + (offs - j) + oc, v.to(tl.float16), mask=msk)
+    tl.store(WS + offs, tl.zeros((BLOCK,), dtype=tl.float32), mask=msk)
 '''
-SP_KERNEL_SRC = SP_KERNEL_SRC + SP_KERNEL_SRC_V14      # one module: V13 kernels unchanged + qgemm_tier
+# unpack = 4 -> qgemm_tier_lohi (V14 kernel v3, "low plane in original order"). Since w - z = (a - z_lo) + 4 (p - z_hi),
+# the low 2-bit plane of EVERY row (A, ZA, S) is stored in the ORIGINAL row order and handled by "lo" work items
+# that are exactly the uniform 2-bit kernel (global tiles, coalesced, no permutation); the 3- and 4-bit rows add
+# 4 (p - z_hi) from their compacted high planes (B/ZB or C/ZC, tier order) in light "hi" work items that scatter
+# into those rows (index lists I3/I4 = perm of the tier rows, loaded before the K loop). One launch; all items
+# atomically add into the fp32 workspace in original order, then the plain ws_cast (as uniform split-K).
+# Same bytes as the tier storage (I3/I4 replace perm). Items: lo tiles x K-chunks, then 3-bit, then 4-bit tiles.
+SP_KERNEL_SRC_V14_SPLIT = r'''
+
+
+@triton.jit
+def _lohi_hi(acc, X, P, ZP, S, ldP, ldS, cp, pmask, oc, stride_xm, pid_m, offs_m, mmask, t0, t1,
+             G: tl.constexpr, NB: tl.constexpr, USE_DOT: tl.constexpr, BLOCK_K: tl.constexpr,
+             BLOCK_N: tl.constexpr):
+    for t in range(t0, t1):
+        gi = (t * BLOCK_K) // G
+        p = _plane_v2(P, ldP, cp, pmask, t, NB, BLOCK_K, BLOCK_N, 2)
+        z = _zero(ZP, ldP, cp, pmask, gi, NB)
+        s = tl.load(S + gi * ldS + oc, mask=pmask, other=0.0).to(tl.float32)
+        wd = (p - z[None, :]) * 4
+        offs_k = t * BLOCK_K + tl.arange(0, BLOCK_K)
+        if USE_DOT:
+            x = tl.load(X + offs_m[:, None] * stride_xm + offs_k[None, :], mask=mmask[:, None], other=0.0)
+            acc += tl.dot(x, wd.to(tl.float16)) * s[None, :]
+        else:
+            x = tl.load(X + pid_m * stride_xm + offs_k).to(tl.float32)
+            acc += tl.sum(x[:, None] * wd.to(tl.float32), axis=0) * s
+    return acc
+
+
+@triton.jit(do_not_specialize=["M", "TPS", "n3", "n4", "KC", "NT", "NT3", "TPSH"])
+def qgemm_tier_lohi(X, WS, A, ZA, S, B, ZB, I3, C, ZC, I4,
+                    M, N, K, stride_xm, ldA, ld3, ld4, n3, n4, TPS, KC, NT, NT3, TPSH,
+                    G: tl.constexpr, USE_DOT: tl.constexpr, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr,
+                    BLOCK_K: tl.constexpr):
+    pid = tl.program_id(0)
+    pid_m = tl.program_id(2)
+    KT = K // BLOCK_K
+    KCH = (KT + TPSH - 1) // TPSH               # K-chunks of a hi tile (TPSH K-tiles each)
+    i_lo = NT * KC
+    i_3 = i_lo + NT3 * KCH
+    loc = tl.arange(0, BLOCK_N)
+    if USE_DOT:
+        offs_m = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+        mmask = offs_m < M
+        acc = tl.zeros((BLOCK_M, BLOCK_N), dtype=tl.float32)
+    else:
+        offs_m = pid_m
+        mmask = pid_m < M
+        acc = tl.zeros((BLOCK_N,), dtype=tl.float32)
+    if pid < i_lo:                              # lo item: the uniform 2-bit body on original rows
+        ti = pid // KC
+        t0 = (pid - ti * KC) * TPS
+        t1 = tl.minimum(t0 + TPS, KT)
+        oc = ti * BLOCK_N + loc
+        om = oc < N
+        acc = _tier_loop_lo(acc, X, A, ZA, ZA, S, ldA, oc, om, stride_xm, pid_m, offs_m, mmask, t0, t1,
+                            G, 0, USE_DOT, BLOCK_K, BLOCK_N)
+    elif pid < i_3:                             # 3-bit hi item: + 4 (b - zb) over the 1-bit plane
+        q = pid - i_lo
+        ti = q // KCH
+        t0 = (q - ti * KCH) * TPSH
+        t1 = tl.minimum(t0 + TPSH, KT)
+        c = ti * BLOCK_N + loc
+        om = c < n3
+        oc = tl.load(I3 + c, mask=om, other=0)
+        acc = _lohi_hi(acc, X, B, ZB, S, ld3, ldA, c, om, oc, stride_xm, pid_m, offs_m, mmask, t0, t1,
+                       G, 1, USE_DOT, BLOCK_K, BLOCK_N)
+    else:                                       # 4-bit hi item: + 4 (c - zc) over the high 2-bit plane
+        q = pid - i_3
+        ti = q // KCH
+        t0 = (q - ti * KCH) * TPSH
+        t1 = tl.minimum(t0 + TPSH, KT)
+        c = ti * BLOCK_N + loc
+        om = c < n4
+        oc = tl.load(I4 + c, mask=om, other=0)
+        acc = _lohi_hi(acc, X, C, ZC, S, ld4, ldA, c, om, oc, stride_xm, pid_m, offs_m, mmask, t0, t1,
+                       G, 2, USE_DOT, BLOCK_K, BLOCK_N)
+    if USE_DOT:
+        tl.atomic_add(WS + offs_m[:, None] * N + oc[None, :], acc, mask=mmask[:, None] & om[None, :])
+    else:
+        tl.atomic_add(WS + pid_m * N + oc, acc, mask=om)
+'''
+SP_KERNEL_SRC = SP_KERNEL_SRC + SP_KERNEL_SRC_V14 + SP_KERNEL_SRC_V14_SPLIT   # one module: V13 kernels + V14
 
 SP_TIERS = (2, 3, 4)
 SP_LD_ALIGN = 16
 
 
 def sp_block_table(counts, BN):
-    """Per-program block table for tier sizes counts = (n2, n3, n4) (rows sorted by bits) and tile width BN.
+    """Per-program block table for tier sizes counts = (n2, n3, n4) (rows sorted by bits) and tile width BN, 4-bit
+    tiles first, then 3-bit, then 2-bit.
     Row = [bits, local tile index (tile covers sub-matrix columns ti*BN ..), n_rows (<= BN), global sorted row start].
     Every tile is uniform in bits; programs = sum_b ceil(n_b / BN) <= ceil(N / BN) + 2."""
     rows, g0 = [], 0
@@ -1015,6 +1130,9 @@ def sp_block_table(counts, BN):
         for ti in range(_sp_cdiv(n, BN)):
             rows.append((b, ti, min(BN, n - ti * BN), g0 + ti * BN))
         g0 += n
+    # heavy tiles first (4-bit, then 3-bit, then 2-bit): programs start roughly in pid order, so the 1.5-2x longer
+    # 3/4-bit programs overlap the 2-bit ones instead of forming the tail of the last wave (A44)
+    rows.sort(key=lambda r: -r[0])
     return torch.tensor(rows, dtype=torch.int32).view(-1, 4)
 
 
@@ -1044,7 +1162,45 @@ def sp_build_tiers(P, ld_align=SP_LD_ALIGN):
         T["tier"][b] = d
         alloc += sum(d[k].numel() * d[k].element_size() for k in ("A", "ZA", "S", "P2", "Z2") if k in d)
     T["bytes_alloc"] = alloc
+    # unpack 4 (qgemm_tier_lohi): low plane / low zero / scales in ORIGINAL row order + compacted padded high planes
+    # (the tier storage's P2/Z2) + their original-row index lists (padded with zeros, masked)
+    pm = P["perm"]
+    if pm is None:
+        Ao, ZAo, So = P["A"], P["ZA"], P["S"]
+    else:
+        pl = pm.long()
+        Ao, ZAo, So = (torch.empty_like(P[k]).index_copy_(1, pl, P[k]) for k in ("A", "ZA", "S"))
+    lh = {"A": Ao, "ZA": ZAo, "S": So}
+    for b, st, n in ((3, n2, n3), (4, n2 + n3, n4)):
+        d = T["tier"].get(b)
+        if d is None:
+            lh[b] = None
+            continue
+        idx = torch.zeros(d["ld"], dtype=torch.int32, device=P["A"].device)
+        idx[:n] = pm[st:st + n] if pm is not None else torch.arange(st, st + n, dtype=torch.int32, device=idx.device)
+        lh[b] = (d["P2"], d["Z2"], idx, d["ld"])
+    T["lohi"] = lh
     return T
+
+
+# relative cost of one K tile per bit width, per balance level (1 = plane bytes; 2, 3 = also the heavier unpack ALU)
+SP_TIER_WEIGHTS = {1: {2: 1.0, 3: 1.5, 4: 2.0}, 2: {2: 1.0, 3: 2.0, 4: 2.5}, 3: {2: 1.0, 3: 3.0, 4: 3.0}}
+
+
+def sp_tier_chunk(tps, bits, balance):
+    return max(1, int(round(tps / SP_TIER_WEIGHTS[int(balance)][bits]))) if balance else tps
+
+
+def sp_work_table(tab, KT, tps, balance=0):
+    """Block table [bits, ti, nr, r0] -> work items [bits, ti, nr, r0, t0, t1] in table order (heavy first). Each tile
+    is cut into K-chunks of tps K-tiles (= the uniform split-K); balance = level > 0 gives b-bit tiles chunks of
+    round(tps / w[b]) K-tiles, w = SP_TIER_WEIGHTS[balance], so every work item costs about the same (A44)."""
+    rows = []
+    for bits, ti, nr, r0 in tab.tolist():
+        c = sp_tier_chunk(tps, bits, balance)
+        for t0 in range(0, KT, c):
+            rows.append((bits, ti, nr, r0, t0, min(KT, t0 + c)))
+    return torch.tensor(rows, dtype=torch.int32).view(-1, 6)
 
 
 def sp_tier_table(T, BN, dev):
@@ -1053,7 +1209,8 @@ def sp_tier_table(T, BN, dev):
     return T["tabs"][BN]
 
 
-def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None, perm_store=True):
+def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None, perm_store=True,
+                   perm_mode="cast"):
     """tier_dispatch runner: one qgemm_tier launch (+ ws_cast iff split-K > 1). Returns (fn, info) like sp_runner.
     perm_store: scatter to the original row order (default); False -> sorted order (diagnostic).
     unpack: 0/1 = the V13 _plane modes; 2 (default) = mode 1 with the 1-bit plane expanded through the 2-bit layout
@@ -1070,8 +1227,11 @@ def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None
     BM = min(64, max(16, _sp_next_pow2(M))) if use_dot else 1
     nmb = _sp_cdiv(M, BM) if use_dot else M
     KT = K // BK
-    tab = sp_tier_table(T, BN, dev)
-    ntile = tab.shape[0]
+    balance = unpack // 10              # unpack + 10 * level: K-chunks weighted by bit width (sp_work_table)
+    unpack = unpack % 10
+    split4 = unpack == 4
+    tab = None if split4 else sp_tier_table(T, BN, dev)
+    ntile = _sp_cdiv(N, BN) if split4 else tab.shape[0]
     nprog = ntile * nmb
     if split_k is None:
         sk = max(1, min(KT, _sp_cdiv(waves * sms, nprog)))
@@ -1079,13 +1239,21 @@ def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None
         sk = max(1, min(KT, int(split_k)))
     tps = _sp_cdiv(KT, sk)
     sk = _sp_cdiv(KT, tps)
-    atomic = sk > 1
+    chs = [sp_tier_chunk(tps, b, balance) for b in SP_TIERS]
+    if split4:          # lo items over all rows + hi items over the 3- and 4-bit rows; always atomic
+        n2, n3, n4 = (int(c) for c in T["counts"])
+        kc, nt3, nt4 = _sp_cdiv(KT, tps), _sp_cdiv(n3, BN), _sp_cdiv(n4, BN)
+        nitems = ntile * kc + (nt3 + nt4) * _sp_cdiv(KT, tps)
+        perm_store = True
+    else:
+        nitems = sum(_sp_cdiv(n, BN) * _sp_cdiv(KT, c) for n, c in zip(T["counts"], chs))   # == len(sp_work_table)
+    atomic = sk > 1 or nitems > ntile or split4
     perm_store = bool(perm_store) and T["perm"] is not None
     di, df, dh = _sp_dummy(dev, torch.int32), _sp_dummy(dev, torch.float32), _sp_dummy(dev, torch.float16)
     y = torch.empty(M, N, dtype=torch.float16, device=dev)
     ws = torch.zeros(M, N, dtype=torch.float32, device=dev) if atomic else df
     targs, lds = [], []
-    for b in SP_TIERS:
+    for b in ([] if split4 else SP_TIERS):
         d = T["tier"].get(b)
         if d is None:
             ptrs = [di, di, dh] if b == 2 else [di, di, di, di, dh]
@@ -1094,27 +1262,45 @@ def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None
             ptrs = [d["A"], d["ZA"], d["S"]] if b == 2 else [d["A"], d["P2"], d["ZA"], d["Z2"], d["S"]]
             lds.append(d["ld"])
         targs += ptrs
-    args = (x, y, ws, tab, T["perm"] if perm_store else di, *targs, M, K, x.stride(0), N, *lds, tps)
     nw = 4 if BN * BK <= 8192 else 8
-    kw = dict(G=g, PERM_STORE=perm_store, ATOMIC=atomic, USE_DOT=use_dot, BLOCK_M=BM, BLOCK_N=BN, BLOCK_K=BK,
-              UNPACK=unpack, num_warps=nw)
-    grid = (ntile, sk, nmb)
-    qt, wc = km.qgemm_tier, km.ws_cast
+    if split4:
+        lh = T["lohi"]
+        h3 = lh[3] or (di, di, di, SP_LD_ALIGN)
+        h4 = lh[4] or (di, di, di, SP_LD_ALIGN)
+        args = (x, ws, lh["A"], lh["ZA"], lh["S"], h3[0], h3[1], h3[2], h4[0], h4[1], h4[2],
+                M, N, K, x.stride(0), lh["A"].stride(0), h3[3], h4[3], n3, n4, tps, kc, ntile, nt3, tps)
+        kw = dict(G=g, USE_DOT=use_dot, BLOCK_M=BM, BLOCK_N=BN, BLOCK_K=BK, num_warps=nw)
+        qt = km.qgemm_tier_lohi
+    else:
+        args = (x, y, ws, T["perm"] if perm_store else di, *targs, M, K, x.stride(0), N, *lds, tps,
+                *[int(c) for c in T["counts"]], *chs)
+        kw = dict(G=g, PERM_STORE=perm_store, ATOMIC=atomic, USE_DOT=use_dot, BLOCK_M=BM, BLOCK_N=BN, BLOCK_K=BK,
+                  UNPACK=unpack, PERM_ATOMIC=perm_mode == "atomic", num_warps=nw)
+        qt = km.qgemm_tier
+    grid = (nitems, 1, nmb)
+    wc = km.ws_cast
     cgrid = (_sp_cdiv(M * N, 1024),)
 
     ck = {}
+
+    cperm = atomic and perm_store and not split4 and perm_mode != "atomic"
+    wcp, permt = km.ws_cast_perm, T["perm"]
 
     def fn():
         k = qt[grid](*args, **kw)
         if not ck:          # first call: keep the compiled kernel (register / spill diagnostics)
             ck["k"] = k
-        if atomic:
+        if cperm:
+            wcp[cgrid](ws, y, permt, M * N, N, BLOCK=1024)
+        elif atomic:
             wc[cgrid](ws, y, M * N, BLOCK=1024)
         return y
-    npart = int((tab[:, 2] < BN).sum()) if ntile else 0
+    npart = (int(N % BN != 0) if split4 else int((tab[:, 2] < BN).sum())) if ntile else 0
     info = {"launches": 1 + int(atomic), "out_order": "orig" if (perm_store or T["perm"] is None) else "sorted",
             "backend": "triton", "config": {"BN": BN, "BK": BK, "BM": BM, "split": [sk], "warps": nw,
-                                            "unpack": unpack, "tiles": ntile, "partial_tiles": npart,
+                                            "unpack": unpack, "balance": balance,
+                                            "items": nitems,
+                                            "tiles": ntile, "partial_tiles": npart,
                                             "uniform_tiles": _sp_cdiv(N, BN)}, "_ck": ck}
     return fn, info
 
@@ -1677,6 +1863,11 @@ def _v14_version(model, mi, name, N, K, cell, kind, ctx, cnts):
     seed = ctx["seed"] * 100003 + mi * 101 + (17 if cell == "w2g64" else 0)
     if kind == "u":
         return sp_build(W, torch.full((N,), ub), ug)
+    if kind in ("d2", "d2n"):       # diagnostic: all rows 2-bit at the tier group (+ random perm for d2), not equal bytes
+        P = sp_build(W, torch.full((N,), 2), SP_TIER_GROUP)
+        if kind == "d2":
+            P["perm"] = torch.randperm(N, generator=torch.Generator().manual_seed(seed)).to(W.device).to(torch.int32)
+        return P
     c = cnts[(cell, kind)][name]
     return sp_build(W, sp_bits_from_counts(c, seed + (7 if kind == "ta" else 0)), SP_TIER_GROUP)
 
@@ -1700,8 +1891,12 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
                                                           "ratio": Tb / Ub, "counts": c}
     need = set()
     bases = [m.split("@")[0] for m in methods]
-    for meth in bases:
+    for meth in methods:
         for cell in cells:
+            if "@all2" in meth:
+                need.add(("d2n" if "@all2np" in meth else "d2", cell))
+                continue
+            meth = meth.split("@")[0]
             if meth in ("uniform", "uniform_dispatch"):
                 need.add(("u", cell))
             elif meth in ("tier_dispatch",) or meth.startswith("v13_"):
@@ -1721,7 +1916,7 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
         for (kind, cell) in sorted(need):
             P = _v14_version(model, mi, name, N, K, cell, kind, ctx, cnts)
             d[("ref", kind, cell)] = sp_ref(P, X[K])
-            if kind in ("t", "ta") or "uniform_dispatch" in bases:
+            if kind in ("t", "ta", "d2", "d2n") or "uniform_dispatch" in bases:
                 d[("T", kind, cell)] = sp_build_tiers(P)
             keepP = (kind == "u" and "uniform" in bases) or (kind == "t" and any(m.startswith("v13_")
                                                                                    for m in methods))
@@ -1737,19 +1932,24 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
     v2m = ("uniform_dispatch", "tier_dispatch", "tier_aligned")
 
     def mk(meth, cell, d, x, kc):      # kc = (BLOCK_N, BLOCK_K, unpack)
+        ps = "sorted" not in meth.split("@")[1:]       # diagnostic: output in sorted row order (no scatter)
+        kd = kind_of(meth)
+        meth_opts = meth.split("@")[1:]
         meth = meth.split("@")[0]
         if meth == "uniform":
             return sp_runner(d[("P", "u", cell)], x, "fused", kc[:2], kc[2], sms)
         if meth == "uniform_dispatch":
             return sp_tier_runner(d[("T", "u", cell)], x, kc[:2], kc[2], sms)
         if meth == "tier_dispatch":
-            return sp_tier_runner(d[("T", "t", cell)], x, kc[:2], kc[2], sms)
+            return sp_tier_runner(d[("T", kd, cell)], x, kc[:2], kc[2], sms, perm_store=ps,
+                                  perm_mode="atomic" if "pa" in meth_opts else "cast")
         if meth == "tier_aligned":
             return sp_tier_runner(d[("T", "ta", cell)], x, kc[:2], kc[2], sms)
         if meth.startswith("v13_"):
             return sp_runner(d[("P", "t", cell)], x, meth[4:], kc[:2], kc[2], sms)
         raise ValueError(meth)
-    kind_of = lambda meth: "u" if meth.startswith("uniform") else ("ta" if meth.startswith("tier_aligned") else "t")
+    kind_of = lambda meth: ("d2n" if "@all2np" in meth else "d2" if "@all2" in meth else "u" if meth.startswith("uniform")
+                            else "ta" if meth.startswith("tier_aligned") else "t")
 
     def variant(meth):  # diagnostic method variants "<method>@<opt>[@<opt>]": uN = only unpack N, c13 = V13 configs
         base, opts = meth.split("@")[0], meth.split("@")[1:]

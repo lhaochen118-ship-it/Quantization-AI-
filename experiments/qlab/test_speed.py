@@ -212,7 +212,16 @@ def test_tier_dispatch_exact(ns):
              ((10, 20, 34), 256, 128, 64, 128, 2, None, 2, True),
              ((45, 100, 55), 256, 64, 32, 64, 1, 2, 3, True),    # unpack 3: split-loop 3/4-bit body
              ((10, 20, 34), 256, 128, 64, 64, 1, 1, 3, False),   # unpack 3, BK < g
-             ((45, 100, 55), 256, 64, 32, 64, 3, 1, 3, True)]    # unpack 3 on the dot path
+             ((45, 100, 55), 256, 64, 32, 64, 3, 1, 3, True),    # unpack 3 on the dot path
+             ((45, 100, 55), 256, 64, 32, 64, 1, 2, 4, True),    # unpack 4: split kernel, unaligned tier starts
+             ((45, 100, 55), 256, 64, 64, 64, 3, 1, 4, True),    # unpack 4, dot path
+             ((0, 96, 0), 256, 128, 32, 128, 1, 1, 4, False),    # unpack 4, all 3-bit, no perm
+             ((70, 0, 58), 256, 64, 32, 64, 1, None, 4, True),   # unpack 4, empty 3-bit tier
+             ((96, 0, 0), 256, 64, 32, 64, 2, 2, 4, False),      # unpack 4, all 2-bit (no high pass)
+             ((10, 20, 34), 256, 128, 64, 64, 1, 1, 4, True),    # unpack 4, BK < g
+             ((45, 100, 55), 512, 64, 32, 64, 1, 1, 12, True),   # unpack 2 + balanced K-chunks (no split-K)
+             ((45, 100, 55), 512, 64, 32, 64, 3, 2, 12, True),   # balanced, split-K, dot path
+             ((0, 40, 24), 512, 128, 32, 64, 1, 3, 13, True)]    # unpack 3 + balanced
     n = 0
     for (counts, K, g, BN, BK, M, sk, u, perm) in cases:
         P = mkP(counts, K, g, g0, cpu, perm=perm)
@@ -221,23 +230,24 @@ def test_tier_dispatch_exact(ns):
         ref = ref_fn(P, x)                                   # fp32, original row order
         assert torch.equal(ref * 64, (ref * 64).round()) and ref.abs().max() < 2 ** 14     # exact: multiples of 2^-6
         for ps in ((True, False) if perm else (True,)):
-            fn, info = runner(T, x, (BN, BK), unpack=u, split_k=sk, perm_store=ps)
-            y1 = fn().clone()
-            y2 = fn()                                        # split-K workspace re-zeroed by the cast kernel
-            exp = ref.half() if info["out_order"] == "orig" else ref[:, P["perm"].long()].half()
-            assert torch.equal(y1, exp) and torch.equal(y2, exp), (counts, K, g, BN, BK, M, sk, u, ps, info,
-                                                                  (y1.float() - exp.float()).abs().max())
-            assert info["out_order"] == ("orig" if (ps or not perm) else "sorted")
-            assert info["launches"] == 1 + int(info["config"]["split"][0] > 1)
-            nt = sum(-(-c // BN) for c in counts)
-            assert info["config"]["tiles"] == nt and nt <= -(-sum(counts) // BN) + 2
-            n += 1
+            for pm in (("cast", "atomic") if (ps and perm and u in (2, 12)) else ("cast",)):
+                fn, info = runner(T, x, (BN, BK), unpack=u, split_k=sk, perm_store=ps, perm_mode=pm)
+                y1 = fn().clone()
+                y2 = fn()                                        # split-K workspace re-zeroed by the cast kernel
+                exp = ref.half() if info["out_order"] == "orig" else ref[:, P["perm"].long()].half()
+                assert torch.equal(y1, exp) and torch.equal(y2, exp), (counts, K, g, BN, BK, M, sk, u, ps, pm, info,
+                                                                      (y1.float() - exp.float()).abs().max())
+                assert info["out_order"] == ("orig" if (ps or not perm or u == 4) else "sorted")
+                assert info["launches"] == 1 + int(info["config"]["items"] > info["config"]["tiles"] or u == 4)
+                nt = sum(-(-c // BN) for c in counts) if u != 4 else -(-sum(counts) // BN)
+                assert info["config"]["tiles"] == nt and nt <= -(-sum(counts) // BN) + 2
+                n += 1
         # same bits as the V13 one-launch scatter kernel (fused_perm) on the same packed matrix
         if perm and M == 1:
             f13, i13 = ns["sp_runner"](P, x, "fused_perm", (BN, BK), unpack=1, split_k=1)
             assert torch.equal(f13(), ref.half())
     print(f"ok tier_dispatch bit-exact vs fp32 reference: {n} runs (split boundary tiles, all-one-tier, empty tier, "
-          f"perm scatter / sorted, M=1 GEMV / M>1 dot, split-K, unpack 0/1/2/3)")
+          f"perm scatter / sorted, M=1 GEMV / M>1 dot, split-K, unpack 0/1/2/3/4)")
 
 
 def test_tier_dispatch_random(ns):
@@ -370,17 +380,17 @@ km = ns["sp_kernels"]()
 import triton
 from triton.backends.compiler import GPUTarget
 P = lambda t: "*" + t
-sig = {"X": P("fp16"), "Y": P("fp16"), "WS": P("fp32"), "TAB": P("i32"), "PERM": P("i32"), "A2": P("i32"),
+sig = {"X": P("fp16"), "Y": P("fp16"), "WS": P("fp32"), "PERM": P("i32"), "A2": P("i32"),
        "ZA2": P("i32"), "S2": P("fp16"), "A3": P("i32"), "B3": P("i32"), "ZA3": P("i32"), "ZB3": P("i32"),
        "S3": P("fp16"), "A4": P("i32"), "C4": P("i32"), "ZA4": P("i32"), "ZC4": P("i32"), "S4": P("fp16"),
        "M": "i32", "K": "i32", "stride_xm": "i32", "stride_ym": "i32", "ld2": "i32", "ld3": "i32", "ld4": "i32",
-       "TPS": "i32"}
+       "TPS": "i32", "n2": "i32", "n3": "i32", "n4": "i32", "ch2": "i32", "ch3": "i32", "ch4": "i32"}
 div = [k for k in sig if sig[k][0] == "*"] + ["K", "stride_xm", "stride_ym", "ld2", "ld3", "ld4"]
 n = 0
 for arch in (89, 120):
     for dot, at, u in ((False, True, 2), (True, False, 2), (False, False, 1), (False, True, 3)):
         cons = dict(G=128, PERM_STORE=True, ATOMIC=at, USE_DOT=dot, BLOCK_M=16 if dot else 1, BLOCK_N=64,
-                    BLOCK_K=128, UNPACK=u)
+                    BLOCK_K=128, UNPACK=u, PERM_ATOMIC=False)
         names = list(sig) + list(cons)
         src = triton.compiler.ASTSource(fn=km.qgemm_tier, signature=dict(sig, **{k: "constexpr" for k in cons}),
                                         constexprs=cons, attrs={(names.index(k),): [["tt.divisibility", 16]] for k in div})
