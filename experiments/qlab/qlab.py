@@ -1457,11 +1457,69 @@ def snapshot_weights(model):
     # offloaded model: the snapshot does not fit in RAM -> one file per layer on local disk
     eng.sync()
     import tempfile
-    os.makedirs(SNAP_ROOT, exist_ok=True)
-    d = tempfile.mkdtemp(dir=SNAP_ROOT)
+    root = _snap_root(sum(p.numel() * p.element_size() for p in decoder_layers(model).parameters()) / 1e9)
+    d = tempfile.mkdtemp(dir=root)
+    t0 = time.time()
     for li, l in enumerate(decoder_layers(model)):
-        torch.save({n: get_sub(l, n).weight.data.detach().cpu() for n in LINEAR_NAMES}, os.path.join(d, f"L{li:03d}.pt"))
+        f = os.path.join(d, f"L{li:03d}.pt")
+        torch.save({n: get_sub(l, n).weight.data.detach().cpu() for n in LINEAR_NAMES}, f)
+        _drop_page_cache(f, sync=True)     # V14 (A44): 141 GB of dirty page cache counts against the cgroup limit
+        if li % 20 == 0:
+            log(f"  snapshot layer {li} {host_mem_str()}")
+    log(f"snapshot to disk: {len(decoder_layers(model))} layers in {time.time() - t0:.0f}s {host_mem_str()}")
     return {"__disk__": d, "n": len(decoder_layers(model))}
+
+
+def _fs_of(path):
+    best = ("", "?")
+    for ln in open("/proc/mounts"):
+        _, mnt, fs = ln.split()[:3]
+        if path.startswith(mnt) and len(mnt) >= len(best[0]):
+            best = (mnt, fs)
+    return best[1]
+
+
+def _snap_root(need_gb):
+    """First candidate on a real disk (not RAM-backed) with room for the snapshot (V14, A44)."""
+    import shutil
+    for c in (SNAP_ROOT, "/var/tmp/qlab_snap", "/root/qlab_snap"):
+        try:
+            os.makedirs(c, exist_ok=True)
+            fs, free = _fs_of(os.path.realpath(c)), shutil.disk_usage(c).free / 1e9
+        except OSError:
+            continue
+        log(f"snapshot root candidate {c}: fs={fs} free={free:.0f} GB need={need_gb:.0f} GB")
+        if fs not in ("tmpfs", "ramfs") and free > need_gb * 1.1:
+            return c
+    raise RuntimeError("no disk location for the weight snapshot")
+
+
+def _drop_page_cache(path, sync=False):
+    try:
+        fd = os.open(path, os.O_RDONLY)
+        try:
+            if sync:
+                os.fsync(fd)
+            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+        finally:
+            os.close(fd)
+    except (OSError, AttributeError):
+        pass
+
+
+def host_mem_str():
+    """RSS of this process and the container cgroup's charged memory (page cache included), in GB."""
+    try:
+        import resource
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+        cur = None
+        for f in ("/sys/fs/cgroup/memory.current", "/sys/fs/cgroup/memory/memory.usage_in_bytes"):
+            if os.path.exists(f):
+                cur = int(open(f).read()) / 1e9
+                break
+        return f"[maxrss {rss:.1f} GB, cgroup {cur if cur is None else round(cur, 1)} GB]"
+    except Exception as e:
+        return f"[mem n/a {e}]"
 
 
 def restore_weights(model, snap):
@@ -1469,10 +1527,13 @@ def restore_weights(model, snap):
         eng = offload_engine(model)
         eng.sync()
         for li, l in enumerate(decoder_layers(model)):
-            sd = torch.load(os.path.join(snap["__disk__"], f"L{li:03d}.pt"))
+            f = os.path.join(snap["__disk__"], f"L{li:03d}.pt")
+            sd = torch.load(f)
             for n, w in sd.items():
                 m = get_sub(l, n)
                 m.weight.data.copy_(w.to(m.weight.device))
+            del sd
+            _drop_page_cache(f)
         eng.invalidate()
         return
     for (li, n), w in snap.items():
