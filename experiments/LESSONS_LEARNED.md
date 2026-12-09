@@ -147,3 +147,7 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 
 ### A32. Đã viết lại lịch sử nhánh làm việc để xoá tên tài khoản (người dùng đồng ý, 08/12)
 - `git filter-repo` với blob- và message-callback dùng cùng ánh xạ accNN; làm trên bản clone riêng, kiểm tra cây cuối giống hệt và 0 tên còn lại, rồi `--force-with-lease`. main và các nhánh khác vốn sạch.
+
+### A33. Pooling seeds that share eval windows (audit 09/12)
+- DerSimonian–Laird assumes independent per-seed estimates; our seeds reuse the same eval windows (ρ up to 0.9) → p-values anti-conservative.
+- Correlation-aware re-analysis keeps every C1/C2 verdict (see `analysis/V11_AUDIT.md`). Next protocol: bootstrap windows jointly across seeds.
