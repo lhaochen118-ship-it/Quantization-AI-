@@ -67,6 +67,7 @@ def run(arch, cfg, zs_docs=None):
             gg = torch.Generator().manual_seed(1000 + seed)
             return [torch.randint(0, 300, (L,), generator=gg) for _ in range(n)]
         ns["calib_c4"] = fake_calib
+        ns["calib_wikitext2"] = lambda tok, n, L, seed=0: (seen.__setitem__("wt2", True), fake_calib(tok, n, L, seed))[1]
         ns["job_wq"](cfg)
         rows = [json.loads(l) for l in open(os.path.join(d, "results.jsonl"))]
         summ = json.load(open(os.path.join(d, "summary.json"))) if os.path.exists(os.path.join(d, "summary.json")) else {}
@@ -123,6 +124,35 @@ def main():
         assert r["zeroshot"]["arc_easy"]["n"] == 3 and "acc_norm" in r["zeroshot"]["arc_easy"]
         assert "acc_norm" not in r["zeroshot"]["winogrande"] and "ppl" in r["zeroshot"]["lambada_openai"]
     print("ok llama zeroshot:", {r["tag"]: r["zeroshot"]["arc_easy"]["acc"] for r in rows})
+    # V13: AWQ base (official RTN quantizer + tier with the AWQ RTN quantizer + GPTQ/tier on AWQ weights),
+    # deterministic Fisher + reproducibility probe, WikiText2 calibration
+    for arch in ("llama", "qwen2"):
+        cfg = dict(base, model=f"tiny-{arch}", seed=0, base="awq", fisher_det=True, fisher_probe=2, calib="wikitext2",
+                   tag_suffix="_awq", variants=["awq_rtn", "gptq", "tier_row_fisher_234", "tier_row_fisher_234_rtnq"])
+        rows, summ, prov, seen = run(arch, cfg)
+        tags = {r["tag"]: r for r in rows}
+        assert seen.get("wt2") and prov["calib_source"] == "wikitext2" and prov["base"] == "awq", prov
+        assert prov["fisher_det"] is True and prov["fisher_probe"]["identical"] is True, prov["fisher_probe"]
+        assert len(prov["awq_ratios"]) == 2, prov.get("awq_ratios")
+        for t in ("awq_rtn_w3g64_awq", "gptq_w3g64_awq", "tier_row_fisher_234_at_w3g64_awq", "tier_row_fisher_234_rtnq_at_w3g64_awq"):
+            assert t in tags and torch.isfinite(torch.tensor(tags[t]["ppl_wikitext2"])), (arch, t, sorted(tags))
+        bud = tags["awq_rtn_w3g64_awq"]["bpw"]
+        assert bud < tags["gptq_w3g64_awq"]["bpw"], (bud, tags["gptq_w3g64_awq"]["bpw"])   # no act-order index charged
+        assert tags["tier_row_fisher_234_rtnq_at_w3g64_awq"]["bpw"] <= bud + 1e-9, (tags["tier_row_fisher_234_rtnq_at_w3g64_awq"]["bpw"], bud)
+        print(f"ok {arch} awq base: " + " ".join(f"{t}={tags[t]['ppl_wikitext2']:.1f}" for t in tags))
+    # V13: rotation base (QuIP-style incoherence around GPTQ) for both GPTQ and tier
+    cfg = dict(base, model="tiny-qwen2", seed=1, base="rot", tag_suffix="_rot", variants=["gptq", "tier_row_fisher_234"])
+    rows, summ, prov, seen = run("qwen2", cfg)
+    tags = {r["tag"]: r for r in rows}
+    assert prov["base"] == "rot" and {"gptq_w3g64_rot", "tier_row_fisher_234_at_w3g64_rot"} <= set(tags), sorted(tags)
+    print("ok qwen2 rot base:", {t: round(tags[t]["ppl_wikitext2"], 1) for t in tags})
+    # V13: SliM-LLM reproduction (W2, g32 so that the activation-aware group search has candidates)
+    cfg = dict(base, model="tiny-llama", seed=0, target=[2, 32], variants=["gptq", "slim"])
+    rows, summ, prov, seen = run("llama", cfg)
+    tags = {r["tag"]: r for r in rows}
+    assert "slim_w2g32" in tags and torch.isfinite(torch.tensor(tags["slim_w2g32"]["ppl_wikitext2"])), sorted(tags)
+    assert abs(tags["slim_w2g32"]["bpw"] - tags["gptq_w2g32"]["bpw"]) < 0.2, (tags["slim_w2g32"]["bpw"], tags["gptq_w2g32"]["bpw"])
+    print("ok llama slim:", {t: (round(tags[t]["ppl_wikitext2"], 1), round(tags[t]["bpw"], 3)) for t in tags})
     print("JOBS SMOKE OK")
 
 

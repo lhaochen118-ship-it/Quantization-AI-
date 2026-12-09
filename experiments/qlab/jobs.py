@@ -195,7 +195,10 @@ def job_wq(cfg):
     seqlen, nsamp = cfg.get("seqlen", 2048), cfg.get("nsamples", 128)
     wt = eval_windows_wikitext(tok, seqlen)[: cfg.get("max_eval_windows")]
     c4 = eval_windows_c4(tok, seqlen)[: cfg.get("max_eval_windows")]
-    calib = calib_c4(tok, nsamp, seqlen, seed=seed)
+    calib = (calib_wikitext2 if cfg.get("calib") == "wikitext2" else calib_c4)(tok, nsamp, seqlen, seed=seed)
+    PROV["calib_source"] = cfg.get("calib", "c4")
+    FISHER_DET["on"] = bool(cfg.get("fisher_det", False)); PROV["fisher_det"] = FISHER_DET["on"]
+    SFX = cfg.get("tag_suffix", "")
     PROV["calib_sha256"] = sha256_tensor(torch.stack(calib))
     PROV["eval_sha256"] = {"wikitext2": sha256_tensor(torch.stack(wt)), "c4": sha256_tensor(torch.stack(c4))}
     log(f"model={cfg['model']} wt={len(wt)} c4={len(c4)} calib={len(calib)}")
@@ -206,6 +209,9 @@ def job_wq(cfg):
 
     def bpw_uniform(b, g):
         return sum(matrix_bits([b] * r, c, g, True) for (r, c) in shapes.values()) / total_w
+
+    def bpw_uniform_rtn(b, g):                  # V13: RTN/AWQ storage (no act-order permutation index)
+        return sum(matrix_bits([b] * r, c, g, False) for (r, c) in shapes.values()) / total_w
 
     def evaluate(tag, extra):
         t = time.time()
@@ -230,6 +236,26 @@ def job_wq(cfg):
 
     ref = {}
     ref["bf16"] = evaluate("bf16", {"method": "bf16", "bpw": 16.0})
+    base = cfg.get("base")                      # V13: tier on top of another quantizer's reparametrisation
+    PROV["base"] = base
+    if base == "awq":
+        t = time.time()
+        awq_transform(model, calib, cfg["target"][0], cfg["target"][1], dev)
+        PROV["awq_s"] = time.time() - t
+        log(f"awq transform done in {PROV['awq_s']:.0f}s")
+        snap = snapshot_weights(model)          # quantizers start from the AWQ-transformed FP weights
+    elif base == "rot":
+        ROT["on"] = True; ROT["seed"] = seed
+    elif base is not None:
+        raise ValueError(f"unknown base {base}")
+    if cfg.get("fisher_probe"):                 # V13: is the output Fisher bit-reproducible on this GPU?
+        f1 = output_fisher(model, calib[: cfg["fisher_probe"]], dev)
+        f2 = output_fisher(model, calib[: cfg["fisher_probe"]], dev)
+        PROV["fisher_probe"] = {"n": cfg["fisher_probe"], "max_rel_diff": max(
+            float(((f1[k] - f2[k]).abs().max() / f1[k].abs().max().clamp_min(1e-30))) for k in f1),
+            "identical": all(torch.equal(f1[k], f2[k]) for k in f1)}
+        log(f"fisher probe: {PROV['fisher_probe']}")
+        del f1, f2
     want = cfg.get("variants", ["rtn", "gptq", "tier_row_fisher", "tier_row_mse", "tier_layer_fisher", "tier_row_fisher_234"])
 
     b0, g0 = cfg["target"]                      # uniform config that defines this shard's byte budget
@@ -243,7 +269,25 @@ def job_wq(cfg):
             for n in LINEAR_NAMES:
                 m = get_sub(l, n)
                 m.weight.data.copy_(rtn_quantize_weight(m.weight.data, [b0] * m.out_features, g0).to(m.weight.dtype))
-        ref["rtn"] = evaluate(f"rtn_w{b0}g{g0}", {"method": "rtn", "bits": b0, "group": g0, "bpw": budget_bpw})
+        ref["rtn"] = evaluate(f"rtn_w{b0}g{g0}" + SFX, {"method": "rtn", "bits": b0, "group": g0, "bpw": budget_bpw})
+        restore_weights(model, snap)
+    if "awq_rtn" in want:                       # official AWQ quantizer on the AWQ-transformed weights
+        for li, l in enumerate(layers):
+            for n in LINEAR_NAMES:
+                m = get_sub(l, n)
+                m.weight.data.copy_(awq_pseudo_quantize(m.weight.data, b0, g0))
+        ref["awq_rtn"] = evaluate(f"awq_rtn_w{b0}g{g0}" + SFX, {"method": "awq_rtn", "bits": b0, "group": g0,
+                                                               "bpw": bpw_uniform_rtn(b0, g0)})
+        restore_weights(model, snap)
+    if "slim" in want:                          # SliM-LLM (GPTQ-based), same calibration set and driver
+        t = time.time()
+        alloc_s, bpw_s = slim_sequential(model, calib, b0, g0, dev)
+        qt = time.time() - t
+        ref["slim"] = evaluate(f"slim_w{b0}g{g0}" + SFX, {"method": "slim", "bits": b0, "group": g0, "bpw": bpw_s,
+                                                          "budget_bpw": budget_bpw,
+                                                          "quant_s": qt})
+        torch.save({f"{k[0]}|{k[1]}": torch.tensor(v, dtype=torch.int8) for k, v in alloc_s.items()},
+                   os.path.join(OUT, "alloc_slim.pt"))
         restore_weights(model, snap)
     if "gptq" in want:
         t = time.time()
@@ -251,7 +295,7 @@ def job_wq(cfg):
         sequential_quantize(model, calib, lambda li, names, mods, H: gptq_group(
             mods, H, [[b0] * m.out_features for m in mods], group=g0, act_order=ao, percdamp=pd), dev)
         qt = time.time() - t
-        ref["gptq"] = evaluate(f"gptq_w{b0}g{g0}" + cfg.get("tag_suffix", ""),
+        ref["gptq"] = evaluate(f"gptq_w{b0}g{g0}" + SFX,
                                {"method": "gptq", "bits": b0, "group": g0, "bpw": budget_bpw, "quant_s": qt,
                                 "act_order": ao, "percdamp": pd, "dtype": PROV["model"]["dtype"]})
         restore_weights(model, snap)
@@ -260,7 +304,7 @@ def job_wq(cfg):
         sequential_quantize(model, calib, lambda li, names, mods, H: gptq_group(
             mods, H, [[b0] * m.out_features for m in mods], group=g0, act_order=False), dev)
         qt = time.time() - t
-        ref["gptq_noact"] = evaluate(f"gptq_w{b0}g{g0}_noact", {"method": "gptq", "bits": b0, "group": g0,
+        ref["gptq_noact"] = evaluate(f"gptq_w{b0}g{g0}_noact" + SFX, {"method": "gptq", "bits": b0, "group": g0,
                                                                 "bpw": budget_bpw, "quant_s": qt, "act_order": False,
                                                                 "percdamp": 0.01, "dtype": PROV["model"]["dtype"]})
         restore_weights(model, snap)
@@ -271,6 +315,7 @@ def job_wq(cfg):
     # ---------------- pass 1: operational distortion-rate curves (FP inputs) --------------------
     t = time.time()
     E = {}      # (li, name) -> [rows, len(TIERS_FULL)] float64 per-row output error (per token)
+    E_rq = {}   # V13: AWQ-quantizer per-row output error for tiers [2,3,4]
     E_rtn = {}  # (li, name) -> [rows, len(KAPPA_TIERS)] RTN per-row output error (for kappa calibration)
 
     def per_group(li, names, mods, H):
@@ -284,9 +329,13 @@ def job_wq(cfg):
             errs[b] = row_output_error(W, Q[k * R:(k + 1) * R], H)
         M = torch.stack([errs[b] for b in TIERS_FULL], 1).double().cpu()
         Mr = torch.stack([row_output_error(W, rtn_quantize_weight(W, [b] * R, TG), H) for b in KAPPA_TIERS], 1).double().cpu()
+        if "tier_row_fisher_234_rtnq" in want:   # V13: curves for the AWQ (zero-point, no zero-in-range) RTN quantizer
+            Mq = torch.stack([row_output_error(W, awq_rtn_rows(W, [b] * R, TG), H) for b in KAPPA_TIERS], 1).double().cpu()
         o = 0
         for n, m in zip(names, mods):
-            E[(li, n)] = M[o:o + m.out_features]; E_rtn[(li, n)] = Mr[o:o + m.out_features]; o += m.out_features
+            E[(li, n)] = M[o:o + m.out_features]; E_rtn[(li, n)] = Mr[o:o + m.out_features]
+            if "tier_row_fisher_234_rtnq" in want: E_rq[(li, n)] = Mq[o:o + m.out_features]
+            o += m.out_features
         del Q, Wrep
 
     collect_fp_layer_stats(model, calib, dev, per_group)
@@ -404,11 +453,27 @@ def job_wq(cfg):
         bits = {k: [tiers[ch[i]]] * shapes[k][0] for i, k in enumerate(keys)}
         return bits, float(D[np.arange(len(keys)), ch].sum())
 
-    def exact_bpw(bits):
+    def alloc_rows_rtnq(tiers=(2, 3, 4)):
+        """V13: tier allocation for an RTN quantizer (AWQ base): distortion curves = RTN per-row output error."""
+        Ds, Cs, idx = [], [], []
+        for k in keys:
+            r, c = shapes[k]
+            e = E_rq[k][:, [KAPPA_TIERS.index(b) for b in tiers]].numpy()
+            Ds.append(e * fis[k].double().cpu().numpy()[:, None])
+            Cs.append(np.tile(np.array([row_bits_cost(b, c, TG) for b in tiers], dtype=np.float64), (r, 1)))
+            idx.append((k, r))
+        D, C = np.concatenate(Ds), np.concatenate(Cs)
+        ch = lagrangian_alloc(D, C, bpw_uniform_rtn(b0, g0) * total_w - sum(20 * r for (r, c) in shapes.values()))   # AWQ-RTN's bytes; no g_idx
+        bits, o = {}, 0
+        for k, r in idx:
+            bits[k] = [tiers[j] for j in ch[o:o + r]]; o += r
+        return bits, float(D[np.arange(len(ch)), ch].sum())
+
+    def exact_bpw(bits, act_order=True):
         tot = 0.0
         for k in keys:
             r, c = shapes[k]
-            tot += matrix_bits(bits[k], c, TG, True)
+            tot += matrix_bits(bits[k], c, TG, act_order)
         return tot / total_w
 
     def pred_uniform(weighted):
@@ -426,6 +491,7 @@ def job_wq(cfg):
         ("tier_row_mse", lambda: alloc_rows(False, TIERS_FULL)),
         ("tier_layer_fisher", lambda: alloc_layers(True, TIERS_FULL)),
         ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+        ("tier_row_fisher_234_rtnq", lambda: alloc_rows_rtnq()),
         ("tier_row_calib", lambda: alloc_rows(True, TIERS_FULL, "tier")),
         ("tier_layer_calib", lambda: alloc_layers(True, TIERS_FULL, "tier")),
         ("tier_row_kcal", lambda: alloc_rows(True, TIERS_FULL, "pool")),
@@ -441,8 +507,8 @@ def job_wq(cfg):
             log(f"skip {name}: {e!r}\n{traceback.format_exc()}")
             summary["variants"][name] = {"skipped": repr(e)}
             continue
-        bpw = exact_bpw(bits)
-        assert bpw <= budget_bpw + 1e-9, (name, bpw, budget_bpw)
+        bpw = exact_bpw(bits, act_order=not name.endswith("_rtnq"))   # RTN tier stores no act-order index
+        assert bpw <= (bpw_uniform_rtn(b0, g0) if name.endswith("_rtnq") else budget_bpw) + 1e-9, (name, bpw, budget_bpw)
         hist = {}
         for k in keys:
             for b in bits[k]:
@@ -453,11 +519,17 @@ def job_wq(cfg):
             per_mod.setdefault(k[1], []).append(float(np.mean(bits[k])))
         t = time.time()
 
-        def qfn(li, names, mods, H, bits=bits):
-            return gptq_group(mods, H, [bits[(li, n)] for n in names], group=TG, act_order=TAO)
-        sequential_quantize(model, calib, qfn, dev)
+        if name.endswith("_rtnq"):              # RTN quantizer: no calibration pass needed
+            for li, l in enumerate(layers):
+                for n in LINEAR_NAMES:
+                    m = get_sub(l, n)
+                    m.weight.data.copy_(awq_rtn_rows(m.weight.data, bits[(li, n)], TG).to(m.weight.dtype))
+        else:
+            def qfn(li, names, mods, H, bits=bits):
+                return gptq_group(mods, H, [bits[(li, n)] for n in names], group=TG, act_order=TAO)
+            sequential_quantize(model, calib, qfn, dev)
         qt = time.time() - t
-        nwt, nc4 = evaluate(f"{name}_at_w{b0}g{g0}" + cfg.get("tag_suffix", ""), {"method": name, "bpw": bpw, "budget_bpw": budget_bpw,
+        nwt, nc4 = evaluate(f"{name}_at_w{b0}g{g0}" + SFX, {"method": name, "bpw": bpw, "budget_bpw": budget_bpw,
                                                       "pred_distortion": pred, "weight_frac_by_tier": frac,
                                                       "mean_bits_by_module": {m: float(np.mean(v)) for m, v in per_mod.items()},
                                                       "quant_s": qt})
@@ -1027,4 +1099,5 @@ def main():
         i, n = int(wid), int(os.environ["QLAB_NWORKERS"])
         CFG[key] = CFG[key][i::n]
         PROV["worker"] = [i, n]
-    {"wq": job_wq, "forq": job_forq, "kv": job_kv, "cnrg": job_cnrg}[CFG["job"]](CFG)
+    {"wq": job_wq, "forq": job_forq, "kv": job_kv, "cnrg": job_cnrg,
+     "speed": lambda c: globals()["job_speed"](c)}[CFG["job"]](CFG)

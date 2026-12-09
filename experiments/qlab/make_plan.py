@@ -133,6 +133,59 @@ def plan():
     jobs.append({"id": "wq-l3b8-w2g128-fb", "kind": "gpu", "est_h": 1.5, "prio": 0, "no_t4": True, "rtx_only": True,
                  "cfg": {"job": "wq", "model": "unsloth/llama-3-8b", "target": [2, 128], "variants": ["tier_row_fisher"],
                          "seed": 0, "dtype": "bf16", "seqlen": 2048, "nsamples": 128}})
+    # ==== V13 (PROTOCOL_V13.md, locked before running). All on RTX PRO 6000 (one hardware type: needed for H-DET), ====
+    # deterministic Fisher everywhere, PPL only (no zero-shot), C4 calibration unless stated.
+    C13 = {"job": "wq", "dtype": "bf16", "seqlen": 2048, "nsamples": 128, "fisher_det": True, "fisher_probe": 16}
+    M13 = [("Qwen/Qwen2.5-3B", "q25", [0, 1, 2], 1.0), ("unsloth/llama-3-8b", "l3b8", [0], 2.5)]
+    for mname, short, seeds, h in M13:
+        for b, g in [[2, 64], [3, 128]]:
+            for sd in seeds:
+                # H-ORTH (AWQ): AWQ-RTN vs tier with AWQ's RTN quantizer; AWQ+GPTQ vs tier(GPTQ) on AWQ weights
+                jobs.append({"id": f"v13-{short}-w{b}g{g}-awq-s{sd}", "kind": "gpu", "est_h": h, "prio": 0,
+                             "no_t4": True, "rtx_only": True,
+                             "cfg": {**C13, "model": mname, "target": [b, g], "seed": sd, "base": "awq", "tag_suffix": "_awq",
+                                     "variants": ["awq_rtn", "tier_row_fisher_234_rtnq", "gptq", "tier_row_fisher_234"]}})
+                # H-ORTH (rotation): QuIP-style incoherence + GPTQ vs tier(GPTQ) on rotated weights
+                jobs.append({"id": f"v13-{short}-w{b}g{g}-rot-s{sd}", "kind": "gpu", "est_h": h, "prio": 0,
+                             "no_t4": True, "rtx_only": True,
+                             "cfg": {**C13, "model": mname, "target": [b, g], "seed": sd, "base": "rot", "tag_suffix": "_rot",
+                                     "variants": ["gptq", "tier_row_fisher_234"]}})
+                # H-SLIM: SliM-LLM vs tier vs GPTQ, same calibration/eval/job (also H-DET re-run of plain tier)
+                jobs.append({"id": f"v13-{short}-w{b}g{g}-slim-s{sd}", "kind": "gpu", "est_h": h * 1.5, "prio": 0,
+                             "no_t4": True, "rtx_only": True,
+                             "cfg": {**C13, "model": mname, "target": [b, g], "seed": sd,
+                                     "variants": ["gptq", "tier_row_fisher_234", "slim"]}})
+    # V-SLIM / V-AWQ validation against published Llama-3-8B numbers (WikiText2 calibration, as in those papers)
+    for b, g in [[2, 128], [3, 128]]:
+        jobs.append({"id": f"v13-l3b8-w{b}g{g}-val-wt2", "kind": "gpu", "est_h": 2.5, "prio": 0, "no_t4": True, "rtx_only": True,
+                     "cfg": {**C13, "model": "unsloth/llama-3-8b", "target": [b, g], "seed": 0, "calib": "wikitext2",
+                             "tag_suffix": "_wt2", "variants": ["gptq", "slim"]}})
+    jobs.append({"id": "v13-l3b8-w3g128-val-awq-wt2", "kind": "gpu", "est_h": 1.5, "prio": 0, "no_t4": True, "rtx_only": True,
+                 "cfg": {**C13, "model": "unsloth/llama-3-8b", "target": [3, 128], "seed": 0, "calib": "wikitext2",
+                         "base": "awq", "tag_suffix": "_awq_wt2", "variants": ["awq_rtn"]}})
+    # H-13B: Llama-2-13B, seed 0
+    L13 = "unsloth/llama-2-13b"
+    for b, g in [[2, 64], [3, 128]]:
+        jobs.append({"id": f"v13-l2b13-w{b}g{g}-slim", "kind": "gpu", "est_h": 4.0, "prio": 0, "no_t4": True, "rtx_only": True,
+                     "cfg": {**C13, "model": L13, "target": [b, g], "seed": 0,
+                             "variants": ["gptq", "gptq_noact", "tier_row_fisher_234", "slim"]}})
+    for b, g in [[3, 128], [4, 128]]:
+        jobs.append({"id": f"v13-l2b13-w{b}g{g}-awq", "kind": "gpu", "est_h": 3.0, "prio": 0, "no_t4": True, "rtx_only": True,
+                     "cfg": {**C13, "model": L13, "target": [b, g], "seed": 0, "base": "awq", "tag_suffix": "_awq",
+                             "variants": ["awq_rtn", "tier_row_fisher_234_rtnq", "gptq", "tier_row_fisher_234"]}})
+    jobs.append({"id": "v13-l2b13-w3g128-rot", "kind": "gpu", "est_h": 3.0, "prio": 0, "no_t4": True, "rtx_only": True,
+                 "cfg": {**C13, "model": L13, "target": [3, 128], "seed": 0, "base": "rot", "tag_suffix": "_rot",
+                         "variants": ["gptq", "tier_row_fisher_234"]}})
+    # H-DET: two identical deterministic runs of the V12 Llama-3.2-3B W2g64 cell (tier must be bit-identical)
+    for r in ("a", "b"):
+        jobs.append({"id": f"v13-l32-w2g64-det-{r}", "kind": "gpu", "est_h": 0.5, "prio": 0, "no_t4": True, "rtx_only": True,
+                     "cfg": {**C13, "model": "unsloth/Llama-3.2-3B", "target": [2, 64], "seed": 0,
+                             "variants": ["tier_row_fisher_234"]}})
+    # SPEED: Triton mixed-bit GEMV, Llama-3-8B shapes, on both GPU types
+    jobs.append({"id": "v13-speed-rtx", "kind": "gpu", "est_h": 0.5, "prio": 0, "no_t4": True, "rtx_only": True,
+                 "cfg": {"job": "speed", "M": [1, 8, 32], "iters": 200}})
+    jobs.append({"id": "v13-speed-l4", "kind": "gpu", "est_h": 0.5, "prio": 0, "no_t4": True, "l4_only": True,
+                 "cfg": {"job": "speed", "M": [1, 8, 32], "iters": 200}})
     # ---- CNRG on CPU: singles, all pairs, random subsets (sizes 4, 8) ----
     L = 28
     items = [[]] + [[i] for i in range(L)] + [list(p) for p in itertools.combinations(range(L), 2)]

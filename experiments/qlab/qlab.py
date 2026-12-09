@@ -198,6 +198,16 @@ def load_model(name, dtype=None, device=None, attn="sdpa"):
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from huggingface_hub import HfApi
     src = local_asset(name) or name
+    parts = [os.path.join(r, name.replace("/", "__")) for r in _asset_roots()
+             if os.path.isdir(os.path.join(r, name.replace("/", "__")))]
+    if len(parts) > 1:                 # V13: shards split over several kernels (Kaggle output limit) -> merged dir
+        src = os.path.join("/tmp", "qlab_merged_" + name.replace("/", "__"))
+        os.makedirs(src, exist_ok=True)
+        for d in parts:
+            for f in os.listdir(d):
+                if os.path.isfile(os.path.join(d, f)) and not os.path.exists(os.path.join(src, f)):
+                    os.symlink(os.path.join(d, f), os.path.join(src, f))
+        PROV["model_parts"] = parts
     if src != name:
         PROV["model_source"] = {"repo": name, "offline_dir": src, "revision": asset_manifest().get(name, {}).get("revision")}
     tok = AutoTokenizer.from_pretrained(src)
@@ -323,8 +333,36 @@ def rtn_quantize_weight(W, bits_rows, group):
 # act_order=True uses dynamic groups in permuted order (desc_act / g_idx format, Marlin/ExLlama-legal).
 # Rows are independent given H, so per-row bits give exactly the same row as a uniform run at that bit.
 # ----------------------------------------------------------------------------------------------
+# ---- V13: QuIP-style incoherence processing on the INPUT side (exact reparametrization y = (xU)(WU)^T; needs an
+# online Kronecker rotation of x at inference). U = A (x) B, A/B random orthogonal (seeded), |A| ~ sqrt(n).
+ROT = {"on": False, "seed": 0, "cache": {}}
+
+
+def _rand_orth(n, gen):
+    q, r = torch.linalg.qr(torch.randn(n, n, generator=gen, dtype=torch.float64))
+    return q * torch.sign(torch.diagonal(r)).unsqueeze(0)
+
+
+def rot_matrix(n, dev):
+    key = (n, str(dev), ROT["seed"])
+    if key not in ROT["cache"]:
+        d = min((d for d in range(1, n + 1) if n % d == 0), key=lambda d: abs(d - math.sqrt(n)))
+        gen = torch.Generator().manual_seed(1000003 * ROT["seed"] + n)
+        ROT["cache"][key] = torch.kron(_rand_orth(d, gen), _rand_orth(n // d, gen)).float().to(dev)
+    return ROT["cache"][key]
+
+
 @torch.no_grad()
 def gptq_quantize(W, H, bits_rows, group=128, blocksize=128, percdamp=0.01, act_order=True):
+    if not ROT["on"]:
+        return _gptq_core(W, H, bits_rows, group, blocksize, percdamp, act_order)
+    U = rot_matrix(W.shape[1], W.device)
+    Q = _gptq_core(W.float() @ U, U.t() @ H.float() @ U, bits_rows, group, blocksize, percdamp, act_order)
+    return Q @ U.t()
+
+
+@torch.no_grad()
+def _gptq_core(W, H, bits_rows, group=128, blocksize=128, percdamp=0.01, act_order=True):
     W = W.clone().float()
     rows, cols = W.shape
     dev = W.device
@@ -584,6 +622,9 @@ def gptq_group(mods, H, bits_per_module, group=128, act_order=True, percdamp=0.0
     return out
 
 
+FISHER_DET = {"on": False}
+
+
 # ----------------------------------------------------------------------------------------------
 # Output-channel Fisher (diag of E[(dL/dy)^2]) for every decoder linear, via backward hooks.
 # ----------------------------------------------------------------------------------------------
@@ -609,6 +650,19 @@ def output_fisher(model, samples, dev):
     # checkpointed: the [T, 150k] fp32 logits/softmax are never all alive (they OOM a 16 GB T4 at T=2048).
     # Context: 2048 (the calibration length) by default; >3B models on small GPUs use 512. If a context still
     # does not fit, restart the whole estimate at ctx/4 (never mix contexts). The used ctx is in PROV.
+    # V13: deterministic Fisher (A35): deterministic kernels + math SDPA backward, so allocations are bit-reproducible
+    import contextlib
+    _det = contextlib.ExitStack()
+    if FISHER_DET["on"]:
+        torch.use_deterministic_algorithms(True, warn_only=True)
+        from torch.nn.attention import sdpa_kernel, SDPBackend
+        _det.enter_context(sdpa_kernel(SDPBackend.MATH))
+        _det.callback(torch.use_deterministic_algorithms, False)
+    with _det:
+        return _output_fisher_body(model, samples, dev, fis, handles, ntok, eh)
+
+
+def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
     nparam = sum(p.numel() for p in model.parameters())
     gmem = torch.cuda.get_device_properties(0).total_memory / 2**30 if torch.cuda.is_available() else 1e9
     ctx = 2048 if gmem > 40 or nparam < 2.5e9 else 512
@@ -717,6 +771,347 @@ def paired_bootstrap(a, b, B=10000, seed=0):
     bs = d[idx].mean(axis=1)
     return {"mean_diff": float(d.mean()), "ci95": [float(np.quantile(bs, 0.025)), float(np.quantile(bs, 0.975))],
             "p_le0": float((bs <= 0).mean())}
+
+
+# ==============================================================================================
+# V13 baselines ported from the reference code (read-only clones, commits in PROVENANCE):
+#   AWQ      mit-han-lab/llm-awq @ d6e797a (auto_scale.py, auto_clip.py, quantizer.py)
+#   SliM-LLM Aaronhuang-778/SliM-LLM @ cfdf5ff (slim_gptq.py, utils/bitsearch.py, utils/mixed_quantizer.py)
+# Differences from the references are listed in experiments/PROTOCOL_V13.md (numerics in fp32 instead of fp16,
+# our calibration set / true-sequential driver, Hessians normalised per token).
+# ==============================================================================================
+def calib_wikitext2(tok, nsamples, seqlen, seed=0):
+    # GPTQ-repo convention: train split joined by "\n\n", random windows
+    import pandas as pd
+    p = hf_file("Salesforce/wikitext", "wikitext-2-raw-v1/train-00000-of-00001.parquet")
+    ids = tok("\n\n".join(pd.read_parquet(p)["text"].tolist()), return_tensors="pt").input_ids[0]
+    rng = random.Random(seed)
+    out = []
+    for _ in range(nsamples):
+        i = rng.randint(0, ids.numel() - seqlen - 1)
+        out.append(ids[i:i + seqlen])
+    return out
+
+
+@torch.no_grad()
+def awq_pseudo_quantize(w, n_bit, group):
+    """llm-awq pseudo_quantize_tensor(zero_point=True) (fp32 arithmetic)."""
+    shp, dt = w.shape, w.dtype
+    w = w.float().reshape(-1, group)
+    mx = w.amax(dim=1, keepdim=True); mn = w.amin(dim=1, keepdim=True)
+    maxint = 2 ** n_bit - 1
+    s = (mx - mn).clamp(min=1e-5) / maxint
+    z = (-torch.round(mn / s)).clamp_(0, maxint)
+    return ((torch.clamp(torch.round(w / s) + z, 0, maxint) - z) * s).reshape(shp).to(dt)
+
+
+def awq_rtn_rows(W, bits_rows, group):
+    """Per-row-bit version of awq_pseudo_quantize (rows with the same bit width share one call)."""
+    W = W.float(); Q = W.clone()
+    br = torch.as_tensor(bits_rows, device=W.device).view(-1)
+    for b in br.unique().tolist():
+        m = br == b
+        if b == 0: Q[m] = 0
+        elif b < 16: Q[m] = awq_pseudo_quantize(W[m], int(b), group)
+    return Q
+
+
+def _run_block(block, x, kw, is_attn):
+    out = block(hidden_states=x, position_embeddings=kw.get("position_embeddings"),
+                attention_mask=kw.get("attention_mask")) if is_attn else block(x)
+    return out[0] if isinstance(out, (tuple, list)) else out
+
+
+@torch.no_grad()
+def awq_transform(model, samples, n_bit, group, dev, chunk=8):
+    """AWQ scale search + clipping (llm-awq run_awq, llama/qwen2 path), applied IN PLACE as an exact
+    reparametrisation (scales folded into the preceding RMSNorm / up_proj / v_proj, clipping into the weights).
+    Layer inputs are the FP outputs of the previous (unquantised) layers, as in the reference."""
+    mt = getattr(model.config, "model_type", "")
+    if mt not in ("llama", "qwen2", "qwen3", "mistral"):
+        raise NotImplementedError(f"AWQ port covers llama/qwen2-style blocks, not {mt}")
+    layers = decoder_layers(model)
+    cache = capture_layer0_inputs(model, samples, dev)
+    T = cache[0][0].shape[-2]; N = len(cache)
+    log_hist = []
+    for li, layer in enumerate(layers):
+        at, mlp = layer.self_attn, layer.mlp
+        lin = {"q": at.q_proj, "k": at.k_proj, "v": at.v_proj, "o": at.o_proj,
+               "gate": mlp.gate_proj, "up": mlp.up_proj, "down": mlp.down_proj}
+        feat = {k: torch.empty(N * T, lin[k].in_features, dtype=next(layer.parameters()).dtype, device=cache[0][0].device)
+                for k in ("q", "o", "gate", "down")}
+        cur = {"i": 0}
+        hs_ = [lin[k].register_forward_hook(lambda m, i, o, k=k: (feat[k][cur["i"] * T:(cur["i"] + 1) * T].copy_(i[0].reshape(T, -1)), None)[1])
+               for k in ("q", "o", "gate", "down")]
+        for si in range(N):                         # FP layer outputs = next layer inputs (computed before scaling)
+            cur["i"] = si
+            hs, kw = cache[si]
+            cache[si] = (run_layer(layer, hs, kw), kw)
+        for h in hs_:
+            h.remove()
+        kw0 = cache[0][1]
+
+        def search(block, linears, x, is_attn):
+            x_max = x.abs().float().mean(0)                                       # get_act_scale
+            X = x.view(N, T, -1)
+            org = [_run_block(block, X[a:a + chunk].to(dev), kw0, is_attn).float() for a in range(0, N, chunk)]
+            orig_w = [l_.weight.data.clone() for l_ in linears]
+            best, best_r, best_s, hist = float("inf"), -1, None, []
+            for r in range(20):
+                ratio = r / 20
+                sc = x_max.pow(ratio).clamp(min=1e-4).view(-1)
+                sc = sc / (sc.max() * sc.min()).sqrt()
+                for l_, w0 in zip(linears, orig_w):
+                    w = w0.float() * sc.view(1, -1)
+                    l_.weight.data.copy_((awq_pseudo_quantize(w, n_bit, group).float() / sc.view(1, -1)).to(w0.dtype))
+                se, cnt = 0.0, 0
+                for j, a in enumerate(range(0, N, chunk)):
+                    o = _run_block(block, X[a:a + chunk].to(dev), kw0, is_attn).float()
+                    se += float((org[j] - o).pow(2).sum()); cnt += o.numel()
+                loss = se / cnt
+                hist.append(loss)
+                if loss < best:
+                    best, best_r, best_s = loss, ratio, sc.clone()
+                for l_, w0 in zip(linears, orig_w):
+                    l_.weight.data.copy_(w0)
+            if best_r == -1:
+                raise RuntimeError(f"AWQ scale search failed: {hist}")
+            return best_s, best_r
+
+        plan = [("ln_in", [lin["q"], lin["k"], lin["v"]], "q", at, True)]
+        if lin["v"].weight.shape == lin["o"].weight.shape:
+            plan.append(("v", [lin["o"]], "o", lin["o"], False))
+        plan += [("ln_post", [lin["gate"], lin["up"]], "gate", mlp, False), ("up", [lin["down"]], "down", lin["down"], False)]
+        found = [(prev, ls, fk, *search(blk, ls, feat[fk], att)) for prev, ls, fk, blk, att in plan]   # all searched unscaled
+        ratios = []
+        for prev, ls, fk, sc, ratio in found:                                    # apply_scale
+            ratios.append(ratio)
+            scd = sc.to(ls[0].weight.device)
+            if prev == "ln_in" or prev == "ln_post":
+                ln = layer.input_layernorm if prev == "ln_in" else layer.post_attention_layernorm
+                ln.weight.data.copy_((ln.weight.data.float() / scd).to(ln.weight.dtype))
+            else:
+                fc1 = lin[prev]
+                fc1.weight.data[-scd.numel():].copy_((fc1.weight.data[-scd.numel():].float() / scd.view(-1, 1)).to(fc1.weight.dtype))
+            for l_ in ls:
+                l_.weight.data.copy_((l_.weight.data.float() * scd.view(1, -1)).to(l_.weight.dtype))
+            feat[fk].div_(scd.view(1, -1).to(feat[fk].dtype))
+        for k, fk in (("v", "q"), ("o", "o"), ("gate", "gate"), ("up", "gate"), ("down", "down")):   # auto_clip (skip q, k)
+            w = lin[k].weight.data
+            mv = _awq_clip_layer(w, feat[fk], n_bit, group)
+            co = w.shape[0]
+            wr = w.float().reshape(co, -1, group)
+            wr = torch.clamp(wr, -mv.view(co, -1, 1), mv.view(co, -1, 1))
+            lin[k].weight.data.copy_(wr.reshape(w.shape).to(w.dtype))
+        log_hist.append(ratios)
+        del feat
+        if li % 7 == 0 or li == len(layers) - 1:
+            log(f"  awq layer {li} ratios {ratios}")
+    del cache
+    PROV["awq_ratios"] = log_hist
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+@torch.no_grad()
+def _awq_clip_layer(w, input_feat, n_bit, group, n_grid=20, max_shrink=0.5, n_sample_token=512):
+    """llm-awq auto_clip_layer -> best max |w| per (row, group), shape [rows, ngroups]."""
+    co = w.shape[0]
+    x = input_feat.reshape(1, input_feat.shape[0], -1, group)
+    x = x[:, 0::max(1, x.shape[1] // n_sample_token)].float().to(w.device)   # max(1,.) only matters for <512 tokens
+    w4 = w.float().reshape(co, 1, -1, group)
+    # reference: 256 or 64 rows per batch (memory only, results identical); smaller here for long rows in fp32
+    ob = next(o for o in (256, 128, 64, 32, 16, 8, 4, 2, 1) if co % o == 0 and o * x.shape[1] * w.shape[1] * 4 <= 2 ** 31)
+    out = []
+    for i in range(co // ob):
+        wb = w4[i * ob:(i + 1) * ob]
+        org_max = wb.abs().amax(dim=-1, keepdim=True)
+        best_max = org_max.clone(); min_err = torch.ones_like(org_max) * 1e9
+        org_out = (x * wb).sum(dim=-1)
+        for s in range(int(max_shrink * n_grid)):
+            mx = org_max * (1 - s / n_grid)
+            cw = torch.clamp(wb, -mx, mx)
+            q = awq_pseudo_quantize(cw, n_bit, group)
+            err = ((x * q).sum(dim=-1) - org_out).pow(2).mean(dim=1).view(min_err.shape)
+            better = err < min_err
+            min_err[better] = err[better]; best_max[better] = mx[better]
+        out.append(best_max)
+    return torch.cat(out, 0).squeeze(1).squeeze(-1)
+
+
+# ---- SliM-LLM (GPTQ-based variant): salience-determined bit allocation (SBA) over column groups + salience-weighted
+# quantizer calibration (SQC), bits in {b-1, b, b+1} with equally many lower/higher groups.
+@torch.no_grad()
+def _slim_chol_inv_upper(H):
+    return torch.linalg.cholesky(torch.cholesky_inverse(torch.linalg.cholesky(H)), upper=True)
+
+
+def _slim_salience(W, Hinv, g):
+    d = torch.diag(Hinv).reshape(1, -1)
+    v = W ** 2 / d ** 2
+    return np.array([float(v[:, a:a + g].sum()) for a in range(0, W.shape[1], g)])
+
+
+def _slim_block_rtn(w, b):
+    """bitsearch.block_quantize: per-row asymmetric min/max (incl. 0) RTN over the block; b == 1 -> binary."""
+    if b == 1:
+        z = w.mean(1, keepdim=True); s = w.abs().mean(1, keepdim=True)
+        return torch.sign(w - z) * s + z
+    maxq = 2 ** b - 1
+    xmin = torch.minimum(w.min(1)[0], torch.zeros(1, device=w.device))
+    xmax = torch.maximum(w.max(1)[0], torch.zeros(1, device=w.device))
+    t = (xmin == 0) & (xmax == 0); xmin[t] = -1; xmax[t] = 1
+    s = ((xmax - xmin) / maxq).unsqueeze(1); z = torch.round(-xmin / s.squeeze(1)).unsqueeze(1)
+    return s * (torch.clamp(torch.round(w / s) + z, 0, maxq) - z)
+
+
+def _slim_labels(sal, k):
+    lab = [1] * len(sal)
+    o = sal.argsort()
+    for i in o[:k]:
+        lab[i] = 0
+    for i in o[-k:]:
+        lab[i] = 2
+    return lab
+
+
+def _slim_sqc_fit(w, b, norm=2.4):
+    """mixed_quantizer.Quantizer.fit with lambda_salience = 1 (salient + non-salient errors summed = total error)."""
+    if b == 1:
+        return w.abs().mean(1), w.mean(1)
+    maxq = 2 ** b - 1
+    xmin = torch.minimum(w.min(1)[0], torch.zeros(1, device=w.device))
+    xmax = torch.maximum(w.max(1)[0], torch.zeros(1, device=w.device))
+    t = (xmin == 0) & (xmax == 0); xmin[t] = -1; xmax[t] = 1
+    scale = (xmax - xmin) / maxq; zero = torch.round(-xmin / scale)
+    best = torch.full([w.shape[0]], float("inf"), device=w.device)
+    for p in torch.cat([torch.ones(1), torch.linspace(1.0, 1.1, 51)[1:], torch.linspace(1.0, 0.9, 51)[1:]]).tolist():
+        s1 = (p * xmax - p * xmin) / maxq; z1 = torch.round(-(p * xmin) / s1)
+        q = s1.unsqueeze(1) * (torch.clamp(torch.round(w / s1.unsqueeze(1)) + z1.unsqueeze(1), 0, maxq) - z1.unsqueeze(1))
+        err = (q - w).abs().pow(norm).sum(1)
+        better = err < best
+        best[better] = err[better]; scale[better] = s1[better]; zero[better] = z1[better]
+    return scale, zero
+
+
+def _slim_q(w, b, scale, zero):
+    if b == 1:
+        return torch.sign(w - zero) * scale + zero
+    maxq = 2 ** b - 1
+    return scale * (torch.clamp(torch.round(w / scale) + zero, 0, maxq) - zero)
+
+
+@torch.no_grad()
+def slim_quantize(W, H_tok, X, b, g, T, percdamp=0.01):
+    """W [rows, cols]; H_tok = (1/ntok) sum x x^T (ours); X = list of per-sample inputs [T, cols]; returns (Q, block_bits).
+    Reference scaling of H: 2/nsamples * sum x x^T = 2*T*H_tok (sequences of length T)."""
+    W = W.clone().float(); cols = W.shape[1]; dev = W.device
+    H = H_tok.clone().float() * (2.0 * T)
+    dead = torch.diag(H) == 0
+    H[dead, dead] = 1
+    H[range(cols), range(cols)] += 0.01                     # get_salience mutates self.H in place (kept, as in the reference)
+    nb = math.ceil(cols / g)
+    # ---- SBA: activation-aware search of the number of lower/higher groups (KL of the layer output, summed tokens)
+    sal = _slim_salience(W, _slim_chol_inv_upper(H.clone()), g)
+    cands = list(range(1, nb // 2))
+    if cands:
+        err = np.zeros(len(cands))
+        tf32 = torch.backends.cuda.matmul.allow_tf32
+        torch.backends.cuda.matmul.allow_tf32 = True
+        per = max(1, int(4e9 // (W.numel() * 4)))           # candidate matrices held at once (<= ~4 GB, A39)
+        try:
+            for c0 in range(0, len(cands), per):
+                Wt = []
+                for k in cands[c0:c0 + per]:
+                    lab = _slim_labels(sal, k); tmp = torch.zeros_like(W)
+                    for bi, a in enumerate(range(0, cols, g)):
+                        tmp[:, a:a + g] = _slim_block_rtn(W[:, a:a + g], b - 1 if lab[bi] == 0 else (b + 1 if lab[bi] == 2 else b))
+                    Wt.append(tmp)
+                for x in X:
+                    x = x.to(dev).float()
+                    lt2 = torch.log(F.softmax(x @ W.t(), dim=-1).clamp(min=1e-6))
+                    for j, wt in enumerate(Wt):
+                        t1 = F.softmax(x @ wt.t(), dim=-1).clamp(min=1e-6)
+                        err[c0 + j] += float((t1 * (torch.log(t1) - lt2)).sum())
+                    del lt2
+                del Wt
+        finally:
+            torch.backends.cuda.matmul.allow_tf32 = tf32
+        k_best = cands[int(np.argmin(err / len(X)))]
+    else:
+        k_best = 0
+    # ---- fasterquant: GPTQ over column groups (static, no act-order) with SQC per group. The reference recomputes
+    # `dead` on the already-mutated H (none left), so dead columns are NOT zeroed there either.
+    H[range(cols), range(cols)] += percdamp * torch.mean(torch.diag(H))
+    Hinv = _slim_chol_inv_upper(H)
+    lab = _slim_labels(_slim_salience(W, Hinv, g), k_best) if k_best else [1] * nb
+    bits = [b - 1 if l == 0 else (b + 1 if l == 2 else b) for l in lab]
+    Q = torch.zeros_like(W)
+    for bi, a in enumerate(range(0, cols, g)):
+        e = min(a + g, cols)
+        W1 = W[:, a:e].clone(); Q1 = torch.zeros_like(W1); Err1 = torch.zeros_like(W1); Hinv1 = Hinv[a:e, a:e]
+        scale, zero = _slim_sqc_fit(W1, bits[bi])
+        for i in range(e - a):
+            w = W1[:, i]; d = Hinv1[i, i]
+            q = _slim_q(w, bits[bi], scale, zero)
+            Q1[:, i] = q
+            err1 = (w - q) / d
+            W1[:, i:] -= err1.unsqueeze(1).matmul(Hinv1[i, i:].unsqueeze(0))
+            Err1[:, i] = err1
+        Q[:, a:e] = Q1
+        W[:, e:] -= Err1.matmul(Hinv[a:e, e:])
+    return Q, bits
+
+
+def slim_matrix_bits(bits, rows, cols, g):
+    """storage: per (row, group) b*g codes + fp16 scale + b-bit zero (1-bit groups: fp16 scale + fp16 mean);
+    + 2 bits per group for the group bit id (shared by all rows)."""
+    tot = 0.0
+    for bi, a in enumerate(range(0, cols, g)):
+        n = min(g, cols - a); b = bits[bi]
+        tot += rows * (b * n + (32 if b == 1 else 16 + b))
+    return tot + 2 * len(bits)
+
+
+@torch.no_grad()
+def slim_sequential(model, samples, b, g, dev):
+    """Driver as in the SliM-LLM reference (run.py quant_sequential): all sublayer statistics (H, per-sample inputs)
+    come from ONE pass through the not-yet-quantised layer, then every linear is quantised; the next layer's inputs are
+    the quantised layer's outputs. (Not true-sequential inside a layer, unlike our GPTQ driver.)"""
+    layers = decoder_layers(model)
+    cache = capture_layer0_inputs(model, samples, dev)
+    T = cache[0][0].shape[-2]
+    alloc, tot_bits, tot_w = {}, 0.0, 0
+    for li, layer in enumerate(layers):
+        heads = [get_sub(layer, grp[0]) for grp in LINEAR_GROUPS]
+        accs = [HessAcc(m.in_features, dev) for m in heads]; Xs = [[] for _ in heads]
+
+        def mk(a, xl):
+            def hk(m, i, o):
+                a.add(i[0]); xl.append(i[0].reshape(-1, i[0].shape[-1]).detach())
+            return hk                                                # returns None: output untouched
+        hs_ = [m.register_forward_hook(mk(a, xl)) for m, a, xl in zip(heads, accs, Xs)]
+        for hs, kw in cache:
+            run_layer(layer, hs, kw)
+        for h in hs_:
+            h.remove()
+        for grp, a, X in zip(LINEAR_GROUPS, accs, Xs):
+            H = a.get()
+            for n in grp:
+                m = get_sub(layer, n)
+                Q, bits = slim_quantize(m.weight.data, H, X, b, g, T)
+                m.weight.data.copy_(Q.to(m.weight.dtype))
+                alloc[(li, n)] = bits
+                tot_bits += slim_matrix_bits(bits, *m.weight.shape, g); tot_w += m.weight.numel()
+            X.clear(); del H
+        del accs, Xs
+        for si in range(len(cache)):
+            hs, kw = cache[si]
+            cache[si] = (run_layer(layer, hs, kw), kw)
+        if li % 7 == 0 or li == len(layers) - 1:
+            log(f"  slim layer {li} done")
+    del cache
+    return alloc, tot_bits / tot_w
 
 
 def snapshot_weights(model):

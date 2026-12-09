@@ -5,7 +5,8 @@ import hashlib, os, shutil, subprocess, sys, time, ast
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 dest = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "release")
-for f in ("qlab.py", "jobs.py"):
+SRC_FILES = [f for f in ("qlab.py", "speed.py", "jobs.py") if os.path.exists(os.path.join(HERE, f))]
+for f in SRC_FILES:
     ast.parse(open(os.path.join(HERE, f)).read())
 r = subprocess.run([sys.executable, os.path.join(HERE, "test_qlab.py")], capture_output=True, text=True)
 if r.returncode != 0 or "ALL TESTS PASSED" not in r.stdout:
@@ -19,10 +20,18 @@ if os.path.exists(_smk):
     if r.returncode != 0 or "JOBS SMOKE OK" not in r.stdout:
         print(r.stdout[-3000:], r.stderr[-3000:])
         sys.exit("JOBS SMOKE FAILED: release not updated")
+_spt = os.path.join(HERE, "test_speed.py")
+if os.path.exists(_spt):
+    # kernels must really be exercised: a python with triton (QLAB_SPEED_PYTHON) and QLAB_REQUIRE_TRITON=1
+    r = subprocess.run([os.environ.get("QLAB_SPEED_PYTHON", sys.executable), _spt], capture_output=True, text=True, timeout=1800,
+                       env=dict(os.environ, TRITON_INTERPRET=os.environ.get("TRITON_INTERPRET", "1"), QLAB_REQUIRE_TRITON="1"))
+    if r.returncode != 0 or "SPEED TESTS OK" not in r.stdout:
+        print(r.stdout[-3000:], r.stderr[-3000:])
+        sys.exit("SPEED TESTS FAILED: release not updated")
 tmp = dest + ".tmp"
 shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
 h = hashlib.sha256()
-for f in ("qlab.py", "jobs.py"):
+for f in SRC_FILES:
     shutil.copy2(os.path.join(HERE, f), os.path.join(tmp, f))
     h.update(open(os.path.join(HERE, f), "rb").read())
 # plan gate: every job of plan.json must build into a parseable script whose CFG evaluates to the job's cfg

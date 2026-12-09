@@ -414,8 +414,31 @@ def test_answer_extract():
     print("ok answer extraction")
 
 
+def test_rotation_v13():
+    """QuIP-style incoherence: U orthogonal, seeded; rotated GPTQ keeps 16-bit rows exact, zeroes 0-bit rows,
+    and lowers the max |w| / rms ratio (incoherence) of outlier-heavy weights."""
+    torch.manual_seed(0)
+    W = torch.randn(32, 96); W[:, 5] *= 40
+    X = torch.randn(400, 96); H = X.t() @ X / 400
+    G['ROT'].update(on=True, seed=3); G['ROT']["cache"].clear()
+    try:
+        U = G['rot_matrix'](96, "cpu")
+        assert torch.allclose(U.t() @ U, torch.eye(96), atol=1e-5)
+        bits = torch.tensor([16] * 8 + [0] * 8 + [3] * 16)
+        Q = G['gptq_quantize'](W, H, bits, group=32)
+        assert torch.allclose(Q[:8], W[:8], atol=1e-4) and Q[8:16].abs().max() < 1e-5
+        Wr = W @ U
+        assert (Wr.abs().max() / Wr.pow(2).mean().sqrt()) < (W.abs().max() / W.pow(2).mean().sqrt())
+        G['ROT']["seed"] = 4
+        assert not torch.allclose(G['rot_matrix'](96, "cpu"), U)
+    finally:
+        G['ROT'].update(on=False, seed=0); G['ROT']["cache"].clear()
+    print("ok rotation (QuIP-style incoherence) exactness + seeding")
+
+
 if __name__ == "__main__":
     test_bits_ledger(); test_answer_extract(); test_gptq_matches_reference(); test_row_independence()
     test_alloc_bruteforce(); test_dct_and_kv(); test_numerics_fp16_and_chunking(); test_attention_and_pipeline()
     test_fisher_chunked_and_oom_fallback(); test_fisher_nonfinite_backoff(); test_offline_asset_decompressed_gz(); test_gptq_hessian_guards()
+    test_rotation_v13()
     print("ALL TESTS PASSED")

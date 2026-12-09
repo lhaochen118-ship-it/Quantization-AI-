@@ -16,7 +16,11 @@ DATA = [("Salesforce/wikitext", "wikitext-2-raw-v1/test-00000-of-00001.parquet")
         ("allenai/c4", "en/c4-validation.00000-of-00008.json.gz"),
         ("openai/gsm8k", "main/test-00000-of-00001.parquet"),
         ("openai/gsm8k", "main/train-00000-of-00001.parquet")]
-ZS_DATA = [("allenai/ai2_arc", "ARC-Easy/test-00000-of-00001.parquet"),
+# V13: model shards can be split over several kernels (Kaggle output <= ~20 GB): QLAB_ASSET_FILES = JSON list of
+# extra patterns; config/tokenizer files are always included so every part carries a complete manifest entry
+PATTERNS = json.loads(os.environ.get("QLAB_ASSET_FILES", '["*.safetensors"]'))
+ZS_DATA = [("Salesforce/wikitext", "wikitext-2-raw-v1/train-00000-of-00001.parquet"),   # V13 SliM-LLM validation calib
+           ("allenai/ai2_arc", "ARC-Easy/test-00000-of-00001.parquet"),
            ("allenai/ai2_arc", "ARC-Challenge/test-00000-of-00001.parquet"),
            ("Rowan/hellaswag", "data/validation-00000-of-00001.parquet"),
            ("baber/piqa", "piqa_validation.parquet"),
@@ -48,7 +52,7 @@ def main():
         d = os.path.join(OUT, m.replace("/", "__"))
         rev = api.model_info(m).sha
         snapshot_download(m, revision=rev, local_dir=d,
-                          allow_patterns=["*.json", "*.safetensors", "*.txt", "*.model", "*.jinja"])
+                          allow_patterns=["*.json", "*.txt", "*.model", "*.jinja", *PATTERNS])
         man[m] = {"revision": rev, "files": {f: sha256(os.path.join(d, f)) for f in sorted(os.listdir(d))
                                             if os.path.isfile(os.path.join(d, f))}}
         print("model", m, rev, len(man[m]["files"]), "files", flush=True)

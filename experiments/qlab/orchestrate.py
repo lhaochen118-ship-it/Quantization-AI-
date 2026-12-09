@@ -104,20 +104,28 @@ def asset_sources(user, model=None, zs=False):
     mk = a.get("model_kernels", {}).get(model)
     if a.get("dataset"):
         zk = [f"{user}/{a['zs_kernel']['slug']}"] if zs and a.get("zs_kernel") else []
-        return ([f"{user}/{mk['slug']}"] if mk else []) + zk, [a["dataset"]]
+        mks = (mk.get("slugs") or [mk["slug"]]) if mk else []        # V13: a model may be split over several kernels
+        return [f"{user}/{s}" for s in mks] + zk, [a["dataset"]]
     return [f"{user}/{a['slug']}"], []
 
 
 def offline_ok(job):
     a = load_assets()
+    if job["cfg"].get("job") == "speed":       # V13: synthetic weights, needs no staged model
+        return True
     return job["cfg"].get("model") in a["models"] or job["cfg"].get("model") in a.get("model_kernels", {})
+
+
+def needs_zs(cfg):
+    """the zs-data kernel carries the zero-shot sets and (V13) the WikiText2 train split used for calibration"""
+    return bool(cfg.get("zeroshot")) or cfg.get("calib") == "wikitext2"
 
 
 def asset_holders(job):
     """Accounts that can run `job` offline: None = any (shared dataset), else the set holding the private copy."""
     a = load_assets()
     mk = a.get("model_kernels", {}).get(job["cfg"].get("model"))
-    zk = set(a.get("zs_kernel", {}).get("ready", [])) if job["cfg"].get("zeroshot") else None
+    zk = set(a.get("zs_kernel", {}).get("ready", [])) if needs_zs(job["cfg"]) else None
     if mk is not None:
         return set(mk.get("ready", [])) & zk if zk is not None else set(mk.get("ready", []))
     if zk is not None:
@@ -185,7 +193,7 @@ def push(job, acc):
     d = os.path.join(WORK, "k", slug)
     shutil.rmtree(d, ignore_errors=True)               # no stale files from an earlier build of the same slug
     offline = bool(accel) and accel != T4
-    ksrc, dsrc = asset_sources(acc["user"], job["cfg"].get("model"), bool(job["cfg"].get("zeroshot"))) if offline else ([], [])
+    ksrc, dsrc = asset_sources(acc["user"], job["cfg"].get("model"), needs_zs(job["cfg"])) if offline else ([], [])
     write_kernel(d, acc["user"], slug, job["cfg"], gpu=(job["kind"] == "gpu"), machine_shape=accel,
                  competitions=[comp] if comp else [], internet=not offline, kernel_sources=ksrc, dataset_sources=dsrc)
     job["release_sha"] = release_sha()
@@ -282,6 +290,11 @@ def check(job, accs):
 def advance_stage(j):
     """One failed attempt in the current tier (stuck queue or NO_GPU); after STAGES[i][1] attempts fall to the next."""
     j["stage_try"] += 1
+    if j.get("l4_only"):                       # V13 speed job pinned to L4
+        if j["stage_try"] >= STAGES[1][1]:
+            j["stage_try"] = 0
+            ev(f"RETRY {j['id']} on {STAGES[1][0]} (l4_only)")
+        return
     if j.get("rtx_only"):                      # 8B models (V12): L4 24 GB would change Fisher ctx / cache placement
         if j["stage_try"] >= STAGES[0][1]:
             j["stage_try"] = 0
@@ -425,7 +438,7 @@ def main():
     known = {j["id"] for j in jobs}
     for p in plan:
         if p["id"] not in known:
-            jobs.append({**p, "status": "TODO", "stage": len(STAGES) - 1 if p.get("t4_only") else 0, "stage_try": 0,
+            jobs.append({**p, "status": "TODO", "stage": len(STAGES) - 1 if p.get("t4_only") else (1 if p.get("l4_only") else 0), "stage_try": 0,
                          "attempt_total": 0, "retries": 0})   # t4_only: same accelerator/dtype as that model's seed 0
     # re-attach running jobs after a restart (status polls spread over STATUS_EVERY, not all at once)
     for j in jobs:

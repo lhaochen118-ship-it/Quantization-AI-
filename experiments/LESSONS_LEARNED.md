@@ -159,3 +159,26 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 ### A35. Tier allocation is not bit-reproducible on GPU, and Llama is hypersensitive to it
 - Same seed, same calibration sha, same E curves: the output Fisher differs by up to ~2% between runs (bf16 backward on GPU is non-deterministic) → 0.01–0.03% of rows change bit width → Llama-3.2-3B tier PPL 12.62 vs 14.60 (W3g128) and 271 vs 442 (W2g64). Qwen2.5/Phi move ≤2%. GPTQ baselines reproduce exactly.
 - This run-to-run noise is part of the between-seed variance pooled in V11 (it widens Llama's CIs, consistent with C1 failing there). Future: deterministic Fisher (fp32 accumulation / torch.use_deterministic_algorithms) or average several Fisher passes.
+
+### A36 (09/12, V13 code) — forward-hook lambdas that return a value silently replace the module output
+`register_forward_hook(lambda m, i, o: buf.copy_(i[0]))` returns the tensor from `copy_`, and PyTorch takes a
+non-None hook return value as the new module output. In the AWQ port this swapped `gate_proj`'s output for its input
+(shape error caught only by the comparison against llm-awq); in the SliM driver a tuple-returning lambda would have
+replaced q/gate outputs. **Rule:** hooks that only record must be named functions with no return (or end in
+`None`); every new method is compared numerically against its reference implementation before release.
+
+### A37 (09/12, V13 code) — reference repos may not run on current transformers as-is
+llm-awq `run_awq` does `layer(inps)[0]`; decoder layers in transformers ≥ 4.48 return a tensor, so `[0]` takes the
+first batch row and silently corrupts layer ≥ 2 inputs (here it surfaced as a shape error). When a reference is used
+as ground truth, patch only such API drift (documented), and check equality on ≥ 2 layers.
+
+### A38 (09/12, V13 design) — equal-bytes ledgers must match the quantizer's real storage
+The uniform budget charges an act-order permutation index (32 bits/column) that RTN/AWQ never store. Giving the
+RTN-tier variant that budget would hand it free bits. V13: AWQ-RTN and tier-RTN are charged without the index
+(`bpw_uniform_rtn`, `exact_bpw(act_order=False)`); SliM is charged its group-bit ids and 1-bit (scale, mean) pairs.
+
+### A39 (09/12, V13 code) — cache only what fits: SliM KL-search candidates
+Caching all candidate matrices of the SliM group search costs (n_groups/2) × |W| × 4 B — about 30 GB for
+Llama-2-13B down_proj at g64. Candidates are now processed in chunks of ≤ 4 GB (identical numbers; verified
+against the reference with forced 3-candidate chunks). Estimate peak memory per new method at the largest locked
+model/cell before release.
