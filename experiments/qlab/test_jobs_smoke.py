@@ -44,7 +44,7 @@ class ByteTok:                     # stand-in tokenizer for the zero-shot path (
         return r
 
 
-def run(arch, cfg, zs_docs=None):
+def run(arch, cfg, zs_docs=None, offload=None):
     torch.manual_seed(0)
     with tempfile.TemporaryDirectory() as d:
         ns = build_ns(d)
@@ -58,6 +58,12 @@ def run(arch, cfg, zs_docs=None):
         if zs_docs:
             ns["zs_docs"] = zs_docs
         ns["load_model"] = fake_load
+
+        def fake_layered(name, dev, **k):        # V14: the same tiny model behind the offload engine
+            m, t = fake_load(name)
+            ns["offload_model"](m, dev, offload)
+            return m, t
+        ns["load_model_layered"] = fake_layered
         ns["eval_windows_wikitext"] = lambda tok, L: [torch.randint(0, 300, (L,), generator=g) for _ in range(3)]
         ns["eval_windows_c4"] = lambda tok, L, nsamples=256: [torch.randint(0, 300, (L,), generator=g) for _ in range(3)]
         seen = {}
@@ -161,6 +167,27 @@ def main():
     t = "tier_row_fisher_234_at_w2g32_bs"
     assert prov["budget_bpw_override"] == 3.0 and t in tags and 2.79 < tags[t]["bpw"] <= 3.0 + 1e-9, (prov.get("budget_bpw_override"), tags.get(t))
     print("ok budget override:", tags[t]["bpw"])
+    # V14 WP2: the 70B job configs (L70-B/G/A/R shapes) through job_wq with the offload engine must give exactly the
+    # same results as the resident model (per-row results incl. zero-shot; timings excluded)
+    fake = {"arc_easy": [([("Question: a?\nAnswer:", " yes"), ("Question: a?\nAnswer:", " no")], 1, ["yes", "no"])] * 3}
+    v14 = {"B": dict(variants=[]),
+           "G": dict(variants=["gptq", "tier_row_fisher_234"], skip_bf16=True),
+           "A": dict(variants=["awq_rtn", "tier_row_fisher_234_rtnq", "gptq", "tier_row_fisher_234"], base="awq",
+                     skip_bf16=True, tag_suffix="_awq", zeroshot=False),
+           "R": dict(variants=["gptq", "tier_row_fisher_234"], base="rot", skip_bf16=True, tag_suffix="_rot", zeroshot=False)}
+    drop = {"eval_s", "quant_s", "zeroshot_s", "peak_mem_gb", "alloc_s", "s"}
+    for name, extra in v14.items():
+        cfg = dict(dict(base, model="tiny-llama", seed=0, fisher_det=True, eval_bs=2, zs_tok_budget=64, zeroshot=True,
+                        zeroshot_tasks=["arc_easy"]), **extra)
+        res = []
+        for off in (None, 1):
+            c = dict(cfg, layered=off is not None)
+            rows, summ, prov, seen = run("llama", c, zs_docs=lambda t: fake[t], offload=off)
+            res.append([{k: v for k, v in r.items() if k not in drop} for r in rows])
+            if off is not None:
+                assert prov["offload"]["n_resident"] == 1, prov.get("offload")
+        assert res[0] == res[1] and len(res[0]) == len(extra["variants"]) + (0 if extra.get("skip_bf16") else 1), (name, res)
+        print(f"ok V14 70B-shape job {name} offload == resident: {[r['tag'] for r in res[0]]}")
     print("JOBS SMOKE OK")
 
 

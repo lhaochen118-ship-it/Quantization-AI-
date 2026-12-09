@@ -147,14 +147,14 @@ def zs_loglik(model, tok, reqs, dev, max_len=2048, tok_budget=32768):
     return res
 
 
-def zeroshot_eval(model, tok, dev, tasks=None):
+def zeroshot_eval(model, tok, dev, tasks=None, tok_budget=32768):
     """-> {task: {"acc", "acc_norm"?, "n", "correct": [0/1 per doc], "correct_norm": [...]}} (lambada: + ppl)."""
     out = {}
     for task in tasks or list(ZS_FILES):
         t0 = time.time()
         docs = zs_docs(task)
         flat = [rq for d in docs for rq in d[0]]
-        ll = zs_loglik(model, tok, flat, dev)
+        ll = zs_loglik(model, tok, flat, dev, tok_budget=tok_budget)
         o, cor, corn, nll = 0, [], [], []
         for reqs, gold, choices in docs:
             r = ll[o:o + len(reqs)]; o += len(reqs)
@@ -190,8 +190,13 @@ def job_wq(cfg):
     set_seed(seed)
     TAO = bool(cfg.get("tier_act_order", True))   # GPTQ act_order inside the tier path (E curves + final quantize)
     PROV["calib_seed"] = seed; PROV["tier_group"] = TG; PROV["tier_act_order"] = TAO
-    model, tok = load_model(cfg["model"], dtype={"fp32": torch.float32, "fp16": torch.float16,
-                                                 "bf16": torch.bfloat16}.get(cfg.get("dtype")))
+    if cfg.get("layered"):                     # V14 WP2: per-layer checkpoint + offload engine (Llama-3-70B)
+        model, tok = load_model_layered(cfg["model"], dev, reserve_gb=cfg.get("reserve_gb", 30.0),
+                                        threads=cfg.get("threads", 16))
+    else:
+        model, tok = load_model(cfg["model"], dtype={"fp32": torch.float32, "fp16": torch.float16,
+                                                     "bf16": torch.bfloat16}.get(cfg.get("dtype")))
+    EBS, ZTB = int(cfg.get("eval_bs", 1)), int(cfg.get("zs_tok_budget", 32768))   # V14: 70B batching (protocol)
     seqlen, nsamp = cfg.get("seqlen", 2048), cfg.get("nsamples", 128)
     wt = eval_windows_wikitext(tok, seqlen)[: cfg.get("max_eval_windows")]
     c4 = eval_windows_c4(tok, seqlen)[: cfg.get("max_eval_windows")]
@@ -215,13 +220,13 @@ def job_wq(cfg):
 
     def evaluate(tag, extra):
         t = time.time()
-        p_wt, n_wt = eval_ppl(model, wt, dev)
-        p_c4, n_c4 = eval_ppl(model, c4, dev)
+        p_wt, n_wt = eval_ppl(model, wt, dev, bs=EBS)
+        p_c4, n_c4 = eval_ppl(model, c4, dev, bs=EBS)
         row = {"tag": tag, "model": cfg["model"], "ppl_wikitext2": p_wt, "ppl_c4": p_c4,
                "eval_s": time.time() - t, **extra}
         if cfg.get("zeroshot") and not tag.startswith("rtn"):      # V12: downstream zero-shot (lm-eval conventions)
             t = time.time()
-            zs = zeroshot_eval(model, tok, dev, cfg.get("zeroshot_tasks"))
+            zs = zeroshot_eval(model, tok, dev, cfg.get("zeroshot_tasks"), tok_budget=ZTB)
             row["zeroshot"] = {k: {m: v[m] for m in ("acc", "acc_norm", "ppl", "n") if m in v} for k, v in zs.items()}
             row["zeroshot_s"] = time.time() - t
             torch.save({k: {m: v[m] for m in ("correct", "correct_norm") if m in v} for k, v in zs.items()},
@@ -235,7 +240,8 @@ def job_wq(cfg):
         return n_wt, n_c4
 
     ref = {}
-    ref["bf16"] = evaluate("bf16", {"method": "bf16", "bpw": 16.0})
+    if not cfg.get("skip_bf16"):               # V14 W2: 70B bf16 eval runs in its own job (L70-B)
+        ref["bf16"] = evaluate("bf16", {"method": "bf16", "bpw": 16.0})
     base = cfg.get("base")                      # V13: tier on top of another quantizer's reparametrisation
     PROV["base"] = base
     if base == "awq":
@@ -269,16 +275,18 @@ def job_wq(cfg):
     # ---------------- uniform RTN and GPTQ at the target ------------------------------------
     if "rtn" in want:
         for li, l in enumerate(layers):
-            for n in LINEAR_NAMES:
-                m = get_sub(l, n)
-                m.weight.data.copy_(rtn_quantize_weight(m.weight.data, [b0] * m.out_features, g0).to(m.weight.dtype))
+            with resident(l):                   # V14: offloaded layers are quantized on the GPU
+                for n in LINEAR_NAMES:
+                    m = get_sub(l, n)
+                    m.weight.data.copy_(rtn_quantize_weight(m.weight.data, [b0] * m.out_features, g0).to(m.weight.dtype))
         ref["rtn"] = evaluate(f"rtn_w{b0}g{g0}" + SFX, {"method": "rtn", "bits": b0, "group": g0, "bpw": bpw_uniform(b0, g0)})
         restore_weights(model, snap)
     if "awq_rtn" in want:                       # official AWQ quantizer on the AWQ-transformed weights
         for li, l in enumerate(layers):
-            for n in LINEAR_NAMES:
-                m = get_sub(l, n)
-                m.weight.data.copy_(awq_pseudo_quantize(m.weight.data, b0, g0))
+            with resident(l):                   # V14: offloaded layers are quantized on the GPU
+                for n in LINEAR_NAMES:
+                    m = get_sub(l, n)
+                    m.weight.data.copy_(awq_pseudo_quantize(m.weight.data, b0, g0))
         ref["awq_rtn"] = evaluate(f"awq_rtn_w{b0}g{g0}" + SFX, {"method": "awq_rtn", "bits": b0, "group": g0,
                                                                "bpw": bpw_uniform_rtn(b0, g0)})
         restore_weights(model, snap)
@@ -532,9 +540,10 @@ def job_wq(cfg):
 
         if name.endswith("_rtnq"):              # RTN quantizer: no calibration pass needed
             for li, l in enumerate(layers):
-                for n in LINEAR_NAMES:
-                    m = get_sub(l, n)
-                    m.weight.data.copy_(awq_rtn_rows(m.weight.data, bits[(li, n)], TG).to(m.weight.dtype))
+                with resident(l):               # V14
+                    for n in LINEAR_NAMES:
+                        m = get_sub(l, n)
+                        m.weight.data.copy_(awq_rtn_rows(m.weight.data, bits[(li, n)], TG).to(m.weight.dtype))
         else:
             def qfn(li, names, mods, H, bits=bits):
                 return gptq_group(mods, H, [bits[(li, n)] for n in names], group=TG, act_order=TAO)
