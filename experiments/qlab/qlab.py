@@ -1338,6 +1338,10 @@ def _read_verified(path, sha, block=1 << 26):
             if not n:
                 raise IOError(f"short read {path} at {o}")
             h.update(mv[o:o + n]); o += n
+        try:       # V14 (A46): page cache of the 141 GB input is charged to the container's memory
+            os.posix_fadvise(fh.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+        except (OSError, AttributeError):
+            pass
     if sha is not None and h.hexdigest() != sha:
         raise IOError(f"sha256 mismatch {path}")
     return bytes(buf)
@@ -1441,8 +1445,9 @@ def load_model_layered(name, dev=None, n_resident=None, reserve_gb=24.0, threads
                        "read_s": round(read_s, 1), "read_gbps": round(nbytes[0] / 1e9 / max(read_s, 1e-9), 3),
                        "host_gb": round(sum(lo.nbytes for lo in eng.layers.values()) / 1e9, 2),
                        "threads": threads, "truncated": max_layers}
+    drop_host_caches()
     log(f"layered load {name}: {nbytes[0] / 1e9:.1f} GB in {read_s:.0f}s ({PROV['offload']['read_gbps']} GB/s), "
-        f"{n_resident}/{nl} layers on {dev}")
+        f"{n_resident}/{nl} layers on {dev} {host_mem_str()}")
     return model, tok
 
 
@@ -1466,6 +1471,7 @@ def snapshot_weights(model):
         _drop_page_cache(f, sync=True)     # V14 (A44): 141 GB of dirty page cache counts against the cgroup limit
         if li % 20 == 0:
             log(f"  snapshot layer {li} {host_mem_str()}")
+    drop_host_caches()
     log(f"snapshot to disk: {len(decoder_layers(model))} layers in {time.time() - t0:.0f}s {host_mem_str()}")
     return {"__disk__": d, "n": len(decoder_layers(model))}
 
@@ -1494,6 +1500,17 @@ def _snap_root(need_gb):
     raise RuntimeError("no disk location for the weight snapshot")
 
 
+def drop_host_caches():
+    """Best effort: write back and drop clean page cache (needs root; ignored otherwise). V14 (A46)."""
+    try:
+        os.sync()
+        with open("/proc/sys/vm/drop_caches", "w") as fh:
+            fh.write("1\n")
+        return True
+    except OSError:
+        return False
+
+
 def _drop_page_cache(path, sync=False):
     try:
         fd = os.open(path, os.O_RDONLY)
@@ -1517,7 +1534,13 @@ def host_mem_str():
             if os.path.exists(f):
                 cur = int(open(f).read()) / 1e9
                 break
-        return f"[maxrss {rss:.1f} GB, cgroup {cur if cur is None else round(cur, 1)} GB]"
+        st = {}
+        if os.path.exists("/sys/fs/cgroup/memory.stat"):
+            for ln in open("/sys/fs/cgroup/memory.stat"):
+                k, v = ln.split()
+                if k in ("anon", "file", "file_dirty", "file_writeback", "shmem", "unevictable"):
+                    st[k] = round(int(v) / 1e9, 1)
+        return f"[maxrss {rss:.1f} GB, cgroup {cur if cur is None else round(cur, 1)} GB {st}]"
     except Exception as e:
         return f"[mem n/a {e}]"
 

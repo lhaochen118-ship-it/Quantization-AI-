@@ -253,7 +253,7 @@ def job_wq(cfg):
     SFX = cfg.get("tag_suffix", "")
     PROV["calib_sha256"] = sha256_tensor(torch.stack(calib))
     PROV["eval_sha256"] = {"wikitext2": sha256_tensor(torch.stack(wt)), "c4": sha256_tensor(torch.stack(c4))}
-    log(f"model={cfg['model']} wt={len(wt)} c4={len(c4)} calib={len(calib)}")
+    log(f"model={cfg['model']} wt={len(wt)} c4={len(c4)} calib={len(calib)} {host_mem_str()}")
     snap = snapshot_weights(model)
     layers = decoder_layers(model)
     shapes = {(li, n): tuple(get_sub(l, n).weight.shape) for li, l in enumerate(layers) for n in LINEAR_NAMES}
@@ -284,6 +284,7 @@ def job_wq(cfg):
         append_jsonl("results.jsonl", row)
         torch.save({"wikitext2": n_wt, "c4": n_c4}, os.path.join(OUT, f"nll_{tag}.pt"))
         log(f"RESULT {tag}: wt2={p_wt:.4f} c4={p_c4:.4f} {json.dumps({k: v for k, v in extra.items() if k in ('bpw', 'method')})}")
+        log(f"  host mem after {tag}: {host_mem_str()}")
         return n_wt, n_c4
 
     ref = {}
