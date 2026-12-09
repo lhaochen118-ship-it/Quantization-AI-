@@ -18,6 +18,16 @@ bf16 WikiText2 PPL = 6.138. **H8: 2 significant wins, 0 losses → not met**
 Context only (Huang et al. 2024, arXiv 2404.14047, Table 1, g128; **calibrated on WikiText2, we calibrate on C4** — not comparable as a test): FP16 6.1; GPTQ W4 6.5 / W3 8.2 / W2 210; AWQ W4 6.6 / W3 8.2 / W2 1.7e6; QuIP W4 6.5 / W3 7.5 / W2 85.1; SliM-LLM W4 6.4 / W3 7.7 / W2 39.7; DB-LLM W2 13.6; PB-LLM W2 24.7.
 
 
+### Deviation 1 (exploratory, after results): Llama-3-8B W2g128 with the fallback tier set {0,2,3,4,8,16}
+
+| cell | ref | PPL wt2 ref | PPL wt2 tier | PPL c4 ref | PPL c4 tier | ΔNLL [95% CI] | bpw tier / budget |
+|---|---|---|---|---|---|---|---|
+| w2g128 | gptq_w2g128 | 809.355 | 710.637 | 376.102 | 805.991 | -0.1301 [-0.4570,+0.1772] | 2.1463 / 2.1463 |
+
+
+H8 remains **not met as locked**; this cell is reported separately.
+
+
 ## HZ — zero-shot, mean of 6 tasks (8/8 cells)
 
 | model | cell | bf16 | best GPTQ | tier | Δacc [95% CI] | p (Holm) |
@@ -69,5 +79,5 @@ Per task (best GPTQ → tier, %; acc_norm for ARC/HellaSwag/PIQA, acc for WinoGr
 | smol17 | tier | 20 | 633 | — | -0.00000 |
 
 
-Tier overhead (D-R curves + Fisher, median s): Llama-3.2-3B 93, Llama-3-8B 205, Phi-3.5-mini 109, q17b 661, Qwen2.5-3B 122, q4b 163, smol17 614
+Tier overhead (D-R curves + Fisher, median s): Llama-3.2-3B 93, Llama-3-8B 204, Phi-3.5-mini 109, q17b 661, Qwen2.5-3B 122, q4b 163, smol17 614
 
