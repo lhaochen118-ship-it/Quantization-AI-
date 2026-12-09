@@ -182,3 +182,20 @@ Caching all candidate matrices of the SliM group search costs (n_groups/2) × |W
 Llama-2-13B down_proj at g64. Candidates are now processed in chunks of ≤ 4 GB (identical numbers; verified
 against the reference with forced 3-candidate chunks). Estimate peak memory per new method at the largest locked
 model/cell before release.
+
+### A40 (09/12, V14 planning audit) — model loading was 38.5 % of all V13 GPU hours
+Audit of the 42 V13 kernel logs (boot → `model=` line vs `DONE`): **8.9 of 23.2 GPU h were spent loading weights while the GPU idled.**
+
+| model | load time | share of job time |
+|---|---|---|
+| Llama-2-13B (3 mounted kernel parts, symlinked) | 4 715 s | 62 % |
+| Llama-3-8B | 187 s | 12 % |
+| Qwen2.5-3B | 100 s | 15 % |
+
+The progress bar shows 60 s for the *first* tensor, i.e. lazy random access (mmap) by `from_pretrained` over the mounted `/kaggle/input` filesystem. At that rate 70B weights would take ~7 h per job.
+
+**Rules:**
+1. Read shards sequentially, in large blocks and with several threads, into RAM or local disk before loading.
+2. For streamed models, re-shard per layer on a CPU kernel (free) and prefetch layer ℓ+1 during layer ℓ.
+3. Every job logs its load time separately, and any job where loading takes more than 10 % of the run is investigated.
+4. Before planning GPU budgets, audit where the previous round's GPU time actually went.

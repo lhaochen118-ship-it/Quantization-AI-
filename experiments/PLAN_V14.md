@@ -10,29 +10,91 @@ the V13 review, in priority order:
 3. there is no theory;
 4. tier loses to SliM-LLM at W2 on small models.
 
-## GPU-saving rules (no loss of accuracy or of evidence)
-| rule | saving |
-|---|---|
-| Theory is computed on CPU from the 156 `dr_curves.pt` already stored (E per row per bit, output Fisher F; V10–V13, 7.8 GB) | ~0 GPU h for 3 of 4 theory results |
-| One 15-minute RTX probe and one CPU mount probe **before** staging 141 GB of 70B weights on several accounts | avoids building assets that cannot run |
-| 70B: one seed, W3g128 only (the regime the user asked for); zero-shot only for fp16, best GPTQ, and tier | zero-shot is ~80 % of 70B time |
-| No SliM at 70B (≈ 20 h per job, over the 12 h session limit); the 2-D study runs at 3B/8B where SliM was already run | ~40 GPU h |
-| Several methods per job (one calibration, one Fisher, one eval cache), as in V13 | — |
-| Kernel development runs in the Triton CPU interpreter (correctness); GPU is used only for timing | — |
-| Deterministic Fisher (H-DET held in V13): tier jobs that need the same Fisher recompute it; no job chaining | robustness, ~15 min/job |
+## GPU-saving rules (no loss of accuracy or of evidence) — revised after auditing the V13 logs
 
-Estimated GPU, including about 30 % retries:
+Audit of the 42 V13 kernel logs (`kaggle_log.txt`, time from boot to `model=` versus `DONE`) shows that most GPU
+time was spent on things other than computation.
 
-| block | GPU h |
-|---|---|
-| 70B | ≈ 30 RTX |
-| 2-D | ≈ 16 RTX |
-| 8B seeds | ≈ 2 RTX |
-| kernel | ≈ 2 (L4 + RTX) |
-| theory check | ≈ 1 (L4) |
-| **total** | **≈ 50–65 GPU h** |
+**S1. Model loading cost 38.5 % of all V13 GPU hours (8.9 of 23.2 GPU h).** The GPU sat idle meanwhile.
 
-About 2 accounts' weekly quota; 13 asset-holding accounts are available.
+| model | load time | share of job |
+|---|---|---|
+| Llama-2-13B (3 mounted parts) | 4 715 s, ≈ 5.5 MB/s | 62 % |
+| Llama-3-8B | 187 s | 12 % |
+| Qwen2.5-3B | 100 s | 15 % |
+
+At the 13B rate, 141 GB of 70B weights would take ~7 h *per job*.
+
+The cause is `from_pretrained` doing random, lazy (mmap) access to safetensors on the mounted `/kaggle/input`
+filesystem. Fix:
+1. Read every shard **sequentially, with large blocks and several threads**, into host RAM, or into local disk if RAM is short.
+2. Then load from there.
+3. For 70B, re-shard the weights **on the free CPU asset kernels** into one file per decoder layer, so streaming reads each layer exactly once, sequentially. While the GPU computes layer ℓ, a background thread prefetches layer ℓ+1 (double buffering).
+
+The Phase-0 probe measures the sequential throughput and the time saved on 13B before anything else is built. This is lesson A40.
+
+**S2. Merge per-model work into few jobs, and share the FP pass.** A 70B job set of 3 instead of 5, with no method dropped:
+- One full-precision pass already produces everything that does not depend on a quantized model:
+  - bf16 PPL and bf16 zero-shot;
+  - H (input Gram) and the D-R curves for the GPTQ base;
+  - the output Fisher.
+- Each quantized variant still gets its own true-sequential pass. That is the method, and it is not shortcut.
+
+**S3. Reuse V13 results instead of rerunning them, but only with a bit-exact reproduction check.**
+- V13 already holds, for Qwen2.5-3B seeds 0–2 and Llama-3-8B seed 0, the per-window NLL of:
+  - slim, gptq, and tier (GPTQ) at W2g64 and W3g128;
+  - Deviation-1 tier at SliM's bytes.
+- These come from the same calibration seed (sha recorded), the same eval windows, the same RTX hardware, and deterministic code (GPTQ reproduces exactly; Fisher shown deterministic in H-DET).
+- The V14 2-D jobs on those cells compute only `tier_slim`, plus one **anchor**: gptq, recomputed.
+- The analysis requires all of these to be identical before it reuses the V13 numbers:
+  - the anchor's per-window NLL vs V13;
+  - the calibration sha256;
+  - the bf16 per-window NLL.
+- If any differs, that cell falls back to a full in-job comparison (the job config already carries the full method list behind a flag).
+
+Only Llama-3-8B seeds 1–2 need full jobs.
+
+**S4. 70B baseline pruning backed by data.**
+- GPTQ without act-order is dropped at 70B W3g128.
+- In all 9 Llama-family W3g128 runs of V11–V13, act-order was better (noact/act PPL ratio):
+  - Llama-3-8B: 1.285;
+  - Llama-2-13B: 1.005;
+  - Llama-3.2-3B: 63–139.
+- Noact was ahead only on Phi-3.5 (0.97). This saves one 70B sequential pass (~36 min).
+- Stated in the protocol, with this table.
+
+**S5. Zero-shot is the 70B cost driver: HellaSwag is 69 % of zero-shot time (105 of 152 s on 3B).**
+- Shared-context scoring of HellaSwag encodes the context once for the 4 endings. It is mathematically identical to per-choice scoring, and is checked against the V12 8B/3B numbers before use.
+- This roughly halves zero-shot time.
+- Zero-shot runs only for fp16, GPTQ, and tier.
+
+**S6. Move every non-GPU step to free CPU kernels or to this container.**
+- On CPU kernels: re-sharding, tokenisation of eval/zero-shot sets, and sha checks.
+- In this container:
+  - theory T2–T4, from the 156 stored `dr_curves.pt` (7.8 GB);
+  - kernel correctness, in the Triton interpreter.
+- The T1 proxy-fidelity check runs **inside** the Llama-3-8B seed-1 job, which has the model, Fisher and curves loaded already: ~10 extra minutes instead of a separate job.
+
+**S7. Fail fast instead of failing after 8 h.**
+1. A **2-layer truncated Llama-3-70B dry run**: `num_hidden_layers=2`, real 70B widths, every code path (streaming Fisher, AWQ, rot, tier, zero-shot), ~10 min on RTX.
+2. CPU tests on tiny random Llamas with 70B-like GQA ratios.
+3. A peak-memory estimator checked against the dry run.
+4. Each job saves results per variant as soon as it has them (already done), and each 70B job is estimated at ≤ 6 h.
+
+**S8. Hardware choice.** Kaggle quota is counted in hours whatever the GPU, so everything heavy runs on RTX PRO 6000, the fastest. L4 is used only for the L4 speed timing. No T4.
+
+**Estimate (from V13 phase timings, scaled by parameter count; zero-shot scaled from the 3B log; buffer ≈ 20 %).**
+
+| block | old plan | revised |
+|---|---|---|
+| 70B (3 jobs) | ≈ 30 | ≈ 11 |
+| 2-D + 8B seeds | ≈ 18 | ≈ 11 |
+| kernel timing (L4 + RTX) | ≈ 2 | ≈ 1.5 |
+| T1 check | ≈ 1 | ≈ 0.2 (inside an 8B job) |
+| probe + dry run | ≈ 0.3 | ≈ 0.7 |
+| **total** | **≈ 50–65** | **≈ 25–30 GPU h** |
+
+Same hypotheses, same models, same cells, same statistics. The only change to a baseline is S4.
 
 ---
 
@@ -98,7 +160,7 @@ Code: `speed.py` v2 (background agent, as in V13), `test_speed.py` extended (int
   - PPL difference ≤ 1e-4.
 
 **Phase 0 probes (go/no-go, before staging the 70B assets on more than 1 account).**
-1. RTX probe kernel (15 min), logged and stored. It records:
+1. RTX probe kernel (15 min), logged and stored. It also measures the S1 fix on the mounted 13B parts: old `from_pretrained` time versus sequential multi-threaded pre-read and then load. It records:
    - `/proc/meminfo` and the cgroup memory limit;
    - `nproc`;
    - `df` of `/kaggle/working` and `/tmp`;
@@ -116,18 +178,16 @@ Code: `speed.py` v2 (background agent, as in V13), `test_speed.py` extended (int
 
 If the 8-part mount fails, the same fallback applies.
 
-**Jobs (seed 0; W3g128; C4 calibration 128 × 2048; WikiText2 + C4 PPL at 2048; `fisher_det`; RTX only).** Each job stays ≤ 8 h by estimate from the probe and the 13B timings (×5.4 compute).
+**Jobs (seed 0; W3g128; C4 calibration 128 × 2048; WikiText2 + C4 PPL at 2048; `fisher_det`; RTX only).** Phase times are scaled from the 13B logs (×5.4 compute). Zero-shot is ≈ 35 min per configuration with shared-context HellaSwag.
 
-| job | methods | zero-shot |
+| job | content | est. compute |
 |---|---|---|
-| L70-G | gptq (act), gptq (noact) | fp16, best GPTQ (chosen on wt2) |
-| L70-T | tier_row_fisher_234 (GPTQ) | tier |
-| L70-A1 | awq_rtn, tier_rtnq (AWQ) | — |
-| L70-A2 | gptq (awq), tier (awq) | — |
-| L70-R | gptq (rot), tier (rot) | — |
+| L70-G | bf16 PPL + bf16 zero-shot; pass 1 (GPTQ base) + Fisher; gptq (act) and tier, each with PPL + zero-shot | ≈ 3.8 h |
+| L70-A | AWQ search (≈ 1.5 h); pass 1 (AWQ-GPTQ and AWQ-RTN curves) + Fisher; awq_rtn, tier_rtnq, gptq (awq), tier (awq) | ≈ 3.6 h |
+| L70-R | pass 1 (rot) + Fisher; gptq (rot), tier (rot) | ≈ 1.9 h |
 
 **H-70B (primary).** 4 paired comparisons, Holm:
-- tier vs best GPTQ;
+- tier vs GPTQ (act-order; S4);
 - tier_rtnq vs awq_rtn;
 - tier(awq) vs gptq(awq);
 - tier(rot) vs gptq(rot).
@@ -135,7 +195,7 @@ If the 8-part mount fails, the same fallback applies.
 HOLDS if ≥ 3 significant wins and 0 significant losses.
 
 **H-70B-ZS (secondary).**
-- Mean accuracy over 6 tasks: tier vs best GPTQ.
+- Mean accuracy over 6 tasks: tier vs GPTQ.
 - Paired bootstrap over items, pooled per task. Reported with CI.
 - Claim "non-inferior" only if the lower CI bound is > −0.5 pt.
 
@@ -218,7 +278,7 @@ Output: `analysis/theory_v14.py` → `RESULTS_V14.md` section THEORY. Proofs go 
 |---|---|---|---|
 | 0 | RTX probe; build 8 parts on 1 account; mount probe; WP3 T2–T4 on CPU (runs while waiting) | ≈ 0.3 h | ~0.5 day |
 | 1 | Code: streaming engine and its equivalence gate (main session); kernel v2 (1 background agent); tier_slim and its gate; theory scripts. All tests on CPU, then 1 GPU smoke per new path. Lock `PROTOCOL_V14.md`. | ≈ 2 h | ~1 day |
-| 2 | 70B parts on the job accounts (CPU kernels); release; run all jobs (orchestrator with `rtx_only`; kernel on L4 and RTX) | ≈ 50 h | ~1.5–2 days (70B jobs are the long pole) |
+| 2 | 70B parts on the job accounts (CPU kernels); release; run all jobs (orchestrator with `rtx_only`; kernel on L4 and RTX) | ≈ 25–30 h | ~1.5–2 days (70B jobs are the long pole) |
 | 3 | `analyze_v14.py` → `RESULTS_V14.md`; lessons; update the paper claims | 0 | ~0.5 day |
 
 Total ≈ 3–4 days of wall time if the probe says RAM ≥ 80 GB.
