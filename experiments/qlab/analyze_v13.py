@@ -103,6 +103,20 @@ def main():
             c = pooled_cmp(rows, f"gptq_{cell}", f"slim_{cell}"); c.update(model=short, cell=cell, p_holm=c["p"]); desc.append(c)
     md.append("\n### Descriptive: SliM-LLM vs GPTQ (act-order) in the same jobs (unadjusted p)\n")
     md.append(table(desc) if desc else "_none yet_")
+    # Deviation 1 (exploratory): tier at SliM's measured bytes, tier_group 64 / 128, vs the V13 slim rows (same seed)
+    d1 = []
+    for short in ("q25", "l3b8"):
+        for tg in (64, 128):
+            seed_rows = []
+            for sd in SEEDS[short]:
+                a_ = rows_of([jid(short, "w2g64", "slim", sd)]); b_ = rows_of([f"v13d1-{short}-w2g64-tg{tg}-bs-s{sd}"])
+                if "slim_w2g64" in a_ and f"{T}_at_w2g64_tg{tg}_bs" in b_:
+                    seed_rows.append({**a_, **b_})
+            if len(seed_rows) == len(SEEDS[short]):
+                c = pooled_cmp(seed_rows, "slim_w2g64", f"{T}_at_w2g64_tg{tg}_bs"); c.update(model=short, cell="w2g64"); d1.append(c)
+    fd1 = family(d1, 0, "D1"); res["D1"] = fd1
+    md.append("\n## Deviation 1 (exploratory, after H-SLIM): tier at SliM's measured bytes, W2g64 (Holm over the cells below)\n")
+    md.append(table(d1) if d1 else "_pending_")
     # H-13B
     h13 = []
     for cell in ("w2g64", "w3g128"):
