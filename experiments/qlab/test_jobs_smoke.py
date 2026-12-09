@@ -188,6 +188,14 @@ def main():
                 assert prov["offload"]["n_resident"] == 1, prov.get("offload")
         assert res[0] == res[1] and len(res[0]) == len(extra["variants"]) + (0 if extra.get("skip_bf16") else 1), (name, res)
         print(f"ok V14 70B-shape job {name} offload == resident: {[r['tag'] for r in res[0]]}")
+    # V14 T1 check (S6): runs inside job_wq, one matrix at a time, restores weights exactly (later results unchanged)
+    cfg = dict(base, model="tiny-llama", seed=0, fisher_det=True, variants=["gptq", "tier_row_fisher_234"])
+    r0 = run("llama", cfg)[0]
+    rows, summ, prov, seen = run("llama", dict(cfg, t1_check=True, t1_windows=2))
+    t1 = prov["t1_check"]
+    assert set(t1) >= {"spearman_rho", "cross_row_share_median", "pass_rho"} and -1 <= t1["spearman_rho"] <= 1, t1
+    assert [r["ppl_wikitext2"] for r in rows] == [r["ppl_wikitext2"] for r in r0], "T1 check changed later results"
+    print("ok V14 T1 check:", {k: t1[k] for k in ("spearman_rho", "cross_row_share_median")})
     print("JOBS SMOKE OK")
 
 

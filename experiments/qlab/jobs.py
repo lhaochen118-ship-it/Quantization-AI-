@@ -183,6 +183,53 @@ GPTQ_TIERS = [2, 3, 4, 8]
 KAPPA_TIERS = [2, 3, 4]
 
 
+@torch.no_grad()
+def t1_check(model, layers, fis, E_rtn, wins, dev, TG, sel_layers=None):
+    """PLAN_V14 T1. For each of the 7 module types in 4 layers (first, 1/3, 2/3, last unless given) and each RTN
+    bit width in KAPPA_TIERS: quantize that ONE matrix, measure dL = mean token NLL change on held-out windows
+    (C4-val eval windows; never calibration), and compare with pred = 1/2 * sum_r f_r * E_r(b) (output Fisher x
+    per-row output error, both per token). Writes t1_check.json: rows + Spearman rho(pred, dL) and the measured
+    cross-row share |2 dL - sum f E| / sum f E (median). Pre-registered: rho >= 0.8, median share <= 0.2."""
+    L = len(layers)
+    sel = sel_layers or sorted({0, L // 3, (2 * L) // 3, L - 1})
+
+    def mean_nll():
+        tot, n = 0.0, 0
+        for w in wins:
+            x = w.view(1, -1).to(dev)
+            hs = model.model(x).last_hidden_state
+            v = token_nll(model.lm_head, hs[0, :-1], x[0, 1:])
+            tot += float(v.double().sum()); n += v.numel()
+        return tot / n
+    t = time.time()
+    base = mean_nll()
+    rows = [{"layer": li, "name": n, "bits": b,
+             "pred": 0.5 * float((fis[(li, n)].double().cpu() * E_rtn[(li, n)][:, j]).sum()), "dl": None}
+            for li in sel for n in LINEAR_NAMES for j, b in enumerate(KAPPA_TIERS)]
+    for r in rows:                             # one matrix quantized at a time, restored exactly afterwards
+        m = get_sub(layers[r["layer"]], r["name"])
+        with resident(layers[r["layer"]]):
+            W0 = m.weight.data.clone()
+            m.weight.data.copy_(rtn_quantize_weight(W0, [r["bits"]] * W0.shape[0], TG).to(W0.dtype))
+        r["dl"] = mean_nll() - base
+        with resident(layers[r["layer"]]):
+            m.weight.data.copy_(W0)
+        del W0
+    pred = np.array([r["pred"] for r in rows]); dl = np.array([r["dl"] for r in rows])
+
+    def rank(a):
+        o = np.argsort(a, kind="stable"); rk = np.empty(len(a)); rk[o] = np.arange(len(a)); return rk
+    rho = float(np.corrcoef(rank(pred), rank(dl))[0, 1]) if len(rows) > 2 else float("nan")
+    share = np.abs(dl - pred) / np.maximum(pred, 1e-30)      # = |2 dL - sum f E| / sum f E
+    out = {"rows": rows, "base_nll": base, "spearman_rho": rho, "cross_row_share_median": float(np.median(share)),
+           "pass_rho": rho >= 0.8, "pass_share": float(np.median(share)) <= 0.2, "layers": sel, "n_windows": len(wins),
+           "s": time.time() - t}
+    dump_json("t1_check.json", out)
+    PROV["t1_check"] = {k: out[k] for k in ("spearman_rho", "cross_row_share_median", "pass_rho", "pass_share", "s")}
+    log(f"T1 check: rho={rho:.3f} share_median={out['cross_row_share_median']:.3f} ({out['s']:.0f}s)")
+    return out
+
+
 def job_wq(cfg):
     dev = DEV
     seed = int(cfg.get("seed", 0))             # calibration-sample seed (V11: >=3 seeds per main cell)
@@ -367,6 +414,9 @@ def job_wq(cfg):
     torch.save({"E": {f"{k[0]}|{k[1]}": v for k, v in E.items()},
                 "F": {f"{k[0]}|{k[1]}": v.cpu() for k, v in fis.items()}, "tiers": TIERS_FULL},
                os.path.join(OUT, "dr_curves.pt"))
+
+    if cfg.get("t1_check"):                    # V14 WP3 T1 (S6): measured dL vs the Fisher-diagonal prediction
+        t1_check(model, layers, fis, E_rtn, c4[: cfg.get("t1_windows", 32)], dev, TG, cfg.get("t1_layers"))
 
     keys = sorted(E.keys())
     kappa, kraw, kpool = {}, {}, {}
