@@ -152,6 +152,34 @@ def test_layered_loader():
         with torch.no_grad():
             assert torch.equal(a(x).logits, b(x).logits)
         assert len(G["offload_engine"](b).layers) == 3
+        # V14 (A46): source-file snapshot and AWQ replay restore the exact bits without a disk copy
+        def state(m):
+            return {k: v.detach().clone() for k, v in m.state_dict().items()}
+        def scramble(m):
+            with torch.no_grad():
+                for p in G["decoder_layers"](m).parameters():
+                    p.data.add_(1.0)
+        def same(s1, s2):
+            return s1.keys() == s2.keys() and all(torch.equal(s1[k], s2[k]) for k in s1)
+        s0 = state(b)
+        snap = G["snapshot_weights"](b, from_source=True)
+        assert "__src__" in snap
+        scramble(b); assert not same(state(b), s0)
+        G["restore_weights"](b, snap); assert same(state(b), s0), "source restore not exact"
+        cal = samples(4)
+        G["awq_transform"](b, cal, 3, 32, "cpu", chunk=2)
+        s_awq = state(b); assert not same(s_awq, s0)
+        try:
+            G["snapshot_weights"](b, from_source=True); raise AssertionError("AWQ-transformed weights not refused")
+        except AssertionError as e:
+            assert "AWQ" in str(e), e
+        snap2 = G["snapshot_weights"](b, from_source="awq")
+        scramble(b); G["restore_weights"](b, snap2); assert same(state(b), s_awq), "AWQ replay not exact"
+        # the transform itself equals the resident model's AWQ (bit-identical)
+        c = AutoModelForCausalLM.from_pretrained(ref, dtype=torch.bfloat16, attn_implementation="sdpa").eval()
+        G["configure_arch"](c)
+        G["awq_transform"](c, cal, 3, 32, "cpu", chunk=2)
+        sc_ = state(c); assert all(torch.equal(sc_[k], s_awq[k]) for k in sc_), "offloaded AWQ != resident AWQ"
         # a corrupted file must be caught by the sha check
         f = os.path.join(root, "p1", repo.replace("/", "__"), "layers", "L003.safetensors")
         raw = bytearray(open(f, "rb").read()); raw[-1] ^= 1; open(f, "wb").write(bytes(raw))

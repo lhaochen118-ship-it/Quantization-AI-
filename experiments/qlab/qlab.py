@@ -901,26 +901,22 @@ def awq_transform(model, samples, n_bit, group, dev, chunk=8):
                 plan.append(("v", [lin["o"]], "o", lin["o"], False))
             plan += [("ln_post", [lin["gate"], lin["up"]], "gate", mlp, False), ("up", [lin["down"]], "down", lin["down"], False)]
             found = [(prev, ls, fk, *search(blk, ls, feat[fk], att)) for prev, ls, fk, blk, att in plan]   # all searched unscaled
-            ratios = []
+            ratios, ops = [], []
+            names = {id(m): k for k, m in lin.items()}
             for prev, ls, fk, sc, ratio in found:                                    # apply_scale
                 ratios.append(ratio)
                 scd = sc.to(ls[0].weight.device)
-                if prev == "ln_in" or prev == "ln_post":
-                    ln = layer.input_layernorm if prev == "ln_in" else layer.post_attention_layernorm
-                    ln.weight.data.copy_((ln.weight.data.float() / scd).to(ln.weight.dtype))
-                else:
-                    fc1 = lin[prev]
-                    fc1.weight.data[-scd.numel():].copy_((fc1.weight.data[-scd.numel():].float() / scd.view(-1, 1)).to(fc1.weight.dtype))
-                for l_ in ls:
-                    l_.weight.data.copy_((l_.weight.data.float() * scd.view(1, -1)).to(l_.weight.dtype))
+                op = ("s", prev, [names[id(l_)] for l_ in ls], scd)
+                _awq_apply(layer, lin, op)
+                ops.append(("s", op[1], op[2], scd.detach().cpu()))
                 feat[fk].div_(scd.view(1, -1).to(device=feat[fk].device, dtype=feat[fk].dtype))
             for k, fk in (("v", "q"), ("o", "o"), ("gate", "gate"), ("up", "gate"), ("down", "down")):   # auto_clip (skip q, k)
-                w = lin[k].weight.data
-                mv = _awq_clip_layer(w, feat[fk], n_bit, group)
-                co = w.shape[0]
-                wr = w.float().reshape(co, -1, group)
-                wr = torch.clamp(wr, -mv.view(co, -1, 1), mv.view(co, -1, 1))
-                lin[k].weight.data.copy_(wr.reshape(w.shape).to(w.dtype))
+                mv = _awq_clip_layer(lin[k].weight.data, feat[fk], n_bit, group)
+                _awq_apply(layer, lin, ("c", k, mv, group))
+                ops.append(("c", k, mv.detach().cpu(), group))
+            if offloaded:          # V14 (A46): replayable record -> restore = source files + replay, no 141 GB copy
+                model._qlab_awq_ops = getattr(model, "_qlab_awq_ops", {})
+                model._qlab_awq_ops[li] = ops
             log_hist.append(ratios)
             del feat
             if li % 7 == 0 or li == len(layers) - 1:
@@ -929,6 +925,38 @@ def awq_transform(model, samples, n_bit, group, dev, chunk=8):
     PROV["awq_ratios"] = log_hist
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
+
+
+@torch.no_grad()
+def _awq_apply(layer, lin, op):
+    """One AWQ weight edit: ("s", prev, linear names, scales) = apply_scale; ("c", name, max_val, group) = clip.
+    Used by awq_transform and by the replay in restore_weights, so both produce identical bits."""
+    if op[0] == "s":
+        _, prev, ls, sc = op
+        ls = [lin[n] for n in ls]
+        scd = sc.to(ls[0].weight.device)
+        if prev == "ln_in" or prev == "ln_post":
+            ln = layer.input_layernorm if prev == "ln_in" else layer.post_attention_layernorm
+            ln.weight.data.copy_((ln.weight.data.float() / scd.to(ln.weight.device)).to(ln.weight.dtype))
+        else:
+            fc1 = lin[prev]
+            fc1.weight.data[-scd.numel():].copy_((fc1.weight.data[-scd.numel():].float() / scd.view(-1, 1)).to(fc1.weight.dtype))
+        for l_ in ls:
+            l_.weight.data.copy_((l_.weight.data.float() * scd.view(1, -1)).to(l_.weight.dtype))
+    else:
+        _, k, mv, group = op
+        w = lin[k].weight.data
+        mv = mv.to(w.device)
+        co = w.shape[0]
+        wr = w.float().reshape(co, -1, group)
+        wr = torch.clamp(wr, -mv.view(co, -1, 1), mv.view(co, -1, 1))
+        lin[k].weight.data.copy_(wr.reshape(w.shape).to(w.dtype))
+
+
+def _awq_lin(layer):
+    at, mlp = layer.self_attn, layer.mlp
+    return {"q": at.q_proj, "k": at.k_proj, "v": at.v_proj, "o": at.o_proj,
+            "gate": mlp.gate_proj, "up": mlp.up_proj, "down": mlp.down_proj}
 
 
 @torch.no_grad()
@@ -1439,6 +1467,7 @@ def load_model_layered(name, dev=None, n_resident=None, reserve_gb=24.0, threads
         if i >= n_resident:
             eng.layers[i] = _LayerOffload(layer, i, eng, pin=pin)
     model._qlab_eng = eng
+    model._qlab_src = {"files": {k: v for k, v in files.items() if k != "top" and k < nl}, "threads": threads}
     PROV["model"] = {"name": name, "revision": parts[0][1].get("revision"), "dtype": str(dtype),
                      "format": "qlab-per-layer-v14", "parts": [d for d, _ in parts]}
     PROV["offload"] = {"n_layers": nl, "n_resident": n_resident, "read_gb": round(nbytes[0] / 1e9, 2),
@@ -1454,8 +1483,18 @@ def load_model_layered(name, dev=None, n_resident=None, reserve_gb=24.0, threads
 SNAP_ROOT = os.environ.get("QLAB_SNAP_ROOT", "/tmp/qlab_snap")
 
 
-def snapshot_weights(model):
+def snapshot_weights(model, from_source=False):
+    """from_source=True: the caller asserts the weights are still exactly those loaded by load_model_layered;
+    the snapshot is then a reference to the (sha-verified) input files and nothing is written (V14, A46)."""
     eng = offload_engine(model)
+    if from_source and eng is not None and getattr(model, "_qlab_src", None) is not None:
+        ops = getattr(model, "_qlab_awq_ops", None)
+        if from_source == "awq":
+            assert ops is not None and len(ops) == len(decoder_layers(model)), "no complete AWQ record to replay"
+        else:
+            assert not ops, "weights were AWQ-transformed: use from_source='awq'"
+        log(f"snapshot: source files{' + AWQ replay' if ops else ''} (no disk copy)")
+        return {"__src__": model._qlab_src, "awq_ops": ops if from_source == "awq" else None}
     if eng is None:
         return {(li, n): get_sub(l, n).weight.data.detach().clone().cpu()
                 for li, l in enumerate(decoder_layers(model)) for n in LINEAR_NAMES}
@@ -1546,6 +1585,43 @@ def host_mem_str():
 
 
 def restore_weights(model, snap):
+    if "__src__" in snap:
+        from safetensors.torch import load as st_load
+        from concurrent.futures import ThreadPoolExecutor
+        eng = offload_engine(model)
+        eng.sync()
+        layers, src = decoder_layers(model), snap["__src__"]
+        t0 = time.time()
+
+        def rd(li):
+            path, sha = src["files"][li]
+            return li, st_load(_read_verified(path, sha))
+        from collections import deque
+        with ThreadPoolExecutor(src["threads"]) as ex:     # at most `threads` layers in flight
+            q, it = deque(), iter(range(len(layers)))
+            for li in it:
+                q.append(ex.submit(rd, li))
+                if len(q) >= src["threads"]:
+                    break
+            while q:
+                li, sd = q.popleft().result()
+                nxt = next(it, None)
+                if nxt is not None:
+                    q.append(ex.submit(rd, nxt))
+                pre = f"model.layers.{li}."
+                for k, t in sd.items():
+                    assert k.startswith(pre), k
+                    mod_name, leaf = k[len(pre):].rsplit(".", 1)
+                    prm = layers[li].get_submodule(mod_name)._parameters[leaf]
+                    prm.data.copy_(t.to(prm.device))
+                del sd
+                if snap.get("awq_ops"):
+                    with resident(layers[li]):     # replay on the same device as the original transform
+                        for op in snap["awq_ops"][li]:
+                            _awq_apply(layers[li], _awq_lin(layers[li]), op)
+        eng.invalidate()
+        log(f"restore from source files: {time.time() - t0:.0f}s {host_mem_str()}")
+        return
     if "__disk__" in snap:
         eng = offload_engine(model)
         eng.sync()

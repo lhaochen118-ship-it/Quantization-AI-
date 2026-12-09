@@ -254,7 +254,7 @@ def job_wq(cfg):
     PROV["calib_sha256"] = sha256_tensor(torch.stack(calib))
     PROV["eval_sha256"] = {"wikitext2": sha256_tensor(torch.stack(wt)), "c4": sha256_tensor(torch.stack(c4))}
     log(f"model={cfg['model']} wt={len(wt)} c4={len(c4)} calib={len(calib)} {host_mem_str()}")
-    snap = snapshot_weights(model)
+    snap = snapshot_weights(model, from_source=True)      # weights == loaded files (no-op flag for resident models)
     layers = decoder_layers(model)
     shapes = {(li, n): tuple(get_sub(l, n).weight.shape) for li, l in enumerate(layers) for n in LINEAR_NAMES}
     total_w = sum(r * c for r, c in shapes.values())
@@ -297,7 +297,7 @@ def job_wq(cfg):
         awq_transform(model, calib, cfg["target"][0], cfg["target"][1], dev)
         PROV["awq_s"] = time.time() - t
         log(f"awq transform done in {PROV['awq_s']:.0f}s")
-        snap = snapshot_weights(model)          # quantizers start from the AWQ-transformed FP weights
+        snap = snapshot_weights(model, from_source="awq")   # quantizers start from the AWQ-transformed FP weights
     elif base == "rot":
         ROT["on"] = True; ROT["seed"] = seed
     elif base is not None:

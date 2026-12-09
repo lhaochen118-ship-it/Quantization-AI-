@@ -240,3 +240,19 @@ The dry run only snapshotted 2 layers. The real jobs snapshot all 80 layers (141
 **Rules:**
 1. A dry run must exercise each stage at full size, at least once, wherever memory or IO scales with model size (snapshot, restore). Two layers are not enough.
 2. Log host memory at every stage boundary, so a silent kill can be placed.
+
+### A46 (09/12, V14 70B jobs v2/v3) — the disk snapshot still counted as container memory; replaced by source files + AWQ replay
+The new logging (A45) showed where the memory went:
+- Pinned host weights appear as `shmem`, 105 GB.
+- Every snapshot file written to `/tmp` (overlay) stayed charged as `file` memory, about 1.7 GB per layer. `fsync` + `fadvise(DONTNEED)` did not release it.
+- The container reached its limit around snapshot layer 60–80 and was killed without a traceback.
+Cost: 2 × 4 short RTX attempts.
+
+**Fix:** offloaded models write no snapshot at all.
+- `snapshot_weights(model, from_source=True)` refers to the sha-verified input files, and `restore_weights` re-reads them (≈ 2 min at 1.1 GB/s).
+- After AWQ, `from_source="awq"` re-reads the files and replays the recorded AWQ edits (scales + clip values, ≈ 2 GB host) with the same `_awq_apply` code on the same device.
+- Tests: the source restore is bit-exact, the AWQ replay is bit-exact, and offloaded AWQ equals resident AWQ.
+
+**Rules:**
+1. On Kaggle, local-disk writes on the overlay root are not free of memory accounting. Treat any large temporary file as RAM unless a measurement shows otherwise.
+2. When debugging a silent kill, log `memory.stat` (anon / file / shmem), not only RSS.
