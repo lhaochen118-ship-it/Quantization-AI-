@@ -256,3 +256,8 @@ Cost: 2 × 4 short RTX attempts.
 **Rules:**
 1. On Kaggle, local-disk writes on the overlay root are not free of memory accounting. Treat any large temporary file as RAM unless a measurement shows otherwise.
 2. When debugging a silent kill, log `memory.stat` (anon / file / shmem), not only RSS.
+
+### A47 (09/12, V14 L70-B v4) — zero-shot token budget too large for 70B on the GPU
+`zs_tok_budget` = 262 144 tokens per forward pass means 128×2048 tokens. One MLP intermediate is 14 GiB at 70B width (28 672), and three of them are alive at once. The PPL eval at bs 16 passed; the zero-shot pass then hit OOM. The dry run scored only 20 items, so the batch was never full. Fix: 65 536 tokens (memory only, the same for every 70B configuration; protocol amended before any 70B result). Speed cost is small: compute per batch (~22 s) still dwarfs the 2 s host→GPU stream of the offloaded layers.
+
+**Rule:** a dry run must use the production batch size for every batched stage, with enough items to fill one full batch.

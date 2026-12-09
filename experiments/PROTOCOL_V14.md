@@ -34,7 +34,7 @@ and C4-val PPL at 2048; GPTQ act-order, percdamp 0.01; tier group 128 with act-o
 {2,3,4} (`tier_row_fisher_234`); byte ledger as V13 (mixed-row matrix: +16 bits/row permutation + 4 bits/row tier id).
 
 ## A. Llama-3-70B (`NousResearch/Meta-Llama-3-70B`, revision pinned in the manifests), W3g128, seed 0
-70B-only settings: offload engine (`layered`), `eval_bs` 16, `zs_tok_budget` 262 144 (same for every 70B
+70B-only settings: offload engine (`layered`), `eval_bs` 16, `zs_tok_budget` 65 536 (amended before any 70B result: 262 144 OOMed the GPU in the L70-B zero-shot; memory only) (same for every 70B
 configuration, so all paired comparisons are unaffected), V12 zero-shot scorer (per choice, lm-eval semantics),
 tasks as V12. Fisher on 128 samples in every job (no import between jobs).
 
