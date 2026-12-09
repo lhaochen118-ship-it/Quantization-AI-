@@ -209,7 +209,10 @@ def test_tier_dispatch_exact(ns):
              ((0, 40, 24), 512, 128, 32, 128, 1, 3, 2, True),    # empty 2-bit tier, K split in 3
              ((64, 32, 32), 256, 64, 32, 64, 3, 2, 2, True),     # tile-aligned tiers: no partial tile
              ((10, 20, 34), 256, 128, 32, 64, 1, 1, 1, True),    # BK < g
-             ((10, 20, 34), 256, 128, 64, 128, 2, None, 2, True)]
+             ((10, 20, 34), 256, 128, 64, 128, 2, None, 2, True),
+             ((45, 100, 55), 256, 64, 32, 64, 1, 2, 3, True),    # unpack 3: split-loop 3/4-bit body
+             ((10, 20, 34), 256, 128, 64, 64, 1, 1, 3, False),   # unpack 3, BK < g
+             ((45, 100, 55), 256, 64, 32, 64, 3, 1, 3, True)]    # unpack 3 on the dot path
     n = 0
     for (counts, K, g, BN, BK, M, sk, u, perm) in cases:
         P = mkP(counts, K, g, g0, cpu, perm=perm)
@@ -234,7 +237,7 @@ def test_tier_dispatch_exact(ns):
             f13, i13 = ns["sp_runner"](P, x, "fused_perm", (BN, BK), unpack=1, split_k=1)
             assert torch.equal(f13(), ref.half())
     print(f"ok tier_dispatch bit-exact vs fp32 reference: {n} runs (split boundary tiles, all-one-tier, empty tier, "
-          f"perm scatter / sorted, M=1 GEMV / M>1 dot, split-K, unpack 0/1/2)")
+          f"perm scatter / sorted, M=1 GEMV / M>1 dot, split-K, unpack 0/1/2/3)")
 
 
 def test_tier_dispatch_random(ns):
@@ -375,7 +378,7 @@ sig = {"X": P("fp16"), "Y": P("fp16"), "WS": P("fp32"), "TAB": P("i32"), "PERM":
 div = [k for k in sig if sig[k][0] == "*"] + ["K", "stride_xm", "stride_ym", "ld2", "ld3", "ld4"]
 n = 0
 for arch in (89, 120):
-    for dot, at, u in ((False, True, 2), (True, False, 2), (False, False, 1)):
+    for dot, at, u in ((False, True, 2), (True, False, 2), (False, False, 1), (False, True, 3)):
         cons = dict(G=128, PERM_STORE=True, ATOMIC=at, USE_DOT=dot, BLOCK_M=16 if dot else 1, BLOCK_N=64,
                     BLOCK_K=128, UNPACK=u)
         names = list(sig) + list(cons)
@@ -391,7 +394,7 @@ print("COMPILED", n)
         r = subprocess.run([sys.executable, "-c", code, os.path.join(HERE, "speed.py"), d], capture_output=True,
                            text=True, env={k: v for k, v in os.environ.items() if k != "TRITON_INTERPRET"})
     if "COMPILED" in r.stdout:
-        print("ok qgemm_tier compiles to PTX for sm_89 and sm_120 (GEMV/dot, atomic/store, unpack 1/2; 128-bit / cp.async loads)")
+        print("ok qgemm_tier compiles to PTX for sm_89 and sm_120 (GEMV/dot, atomic/store, unpack 1/2/3; 128-bit / cp.async loads)")
     elif "nvidia" in (r.stderr or "").lower() and "backend" in (r.stderr or "").lower():
         print("WARNING: no Triton NVIDIA backend -> compile check SKIPPED")
     else:

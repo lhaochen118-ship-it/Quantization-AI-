@@ -430,9 +430,13 @@ def sp_runner(P, x, mode="fused", kconf=(64, 128), unpack=1, sms=4, waves=2, spl
     qg, wc = km.qgemm, km.ws_cast
     cgrid = (_sp_cdiv(M * N, 1024),)
 
+    ck = {}
+
     def fn():
         for grid, args, kw in launches:
-            qg[grid](*args, **kw)
+            k = qg[grid](*args, **kw)
+            if not ck:      # first call: keep the compiled kernel (register / spill diagnostics)
+                ck["k"] = k
         if atomic:
             wc[cgrid](ws, y, M * N, BLOCK=1024)
         if out is not None:
@@ -441,8 +445,19 @@ def sp_runner(P, x, mode="fused", kconf=(64, 128), unpack=1, sms=4, waves=2, spl
         return y
     info = {"launches": len(launches) + int(atomic) + int(out is not None), "out_order": out_order,
             "backend": "triton", "config": {"BN": BN, "BK": BK, "BM": BM, "split": [p[3] for p in plan],
-                                            "warps": nw, "unpack": unpack}}
+                                            "warps": nw, "unpack": unpack}, "_ck": ck}
     return fn, info
+
+
+def _sp_kstats(info):
+    """{'regs', 'spills'} of the runner's compiled Triton kernel (after its first call), {} if unavailable."""
+    k = (info.get("_ck") or {}).get("k")
+    out = {}
+    for a, b in (("n_regs", "regs"), ("n_spills", "spills")):
+        v = getattr(k, a, None)
+        if isinstance(v, int):
+            out[b] = v
+    return out
 
 
 def sp_ref(P, x):
@@ -849,6 +864,18 @@ def _tier_acc(acc, X, A, P2, ZA, ZP2, S, ld, col, lmask, stride_xm, pid_m, offs_
               G: tl.constexpr, EXTRA: tl.constexpr, USE_DOT: tl.constexpr, BLOCK_K: tl.constexpr,
               BLOCK_N: tl.constexpr, UNPACK: tl.constexpr):
     # == the uniform qgemm loop on one sub-matrix. EXTRA: 0 -> 2-bit, 1 -> 3-bit (B plane), 2 -> 4-bit (C plane)
+    # UNPACK 3 = split loop: w - z = (a - z) + 4 p is linear in the planes, so the 3/4-bit body runs the 2-bit loop
+    # (low plane a, full zero) and then a second loop over the high plane p alone. Each loop holds one
+    # [BLOCK_K, BLOCK_N] code tensor -> the kernel's register count (max over its bodies) stays at the 2-bit
+    # body's level instead of being set by the rare 3/4-bit tiles. DRAM traffic unchanged (each plane read once;
+    # x and the scales are re-read from L1/L2).
+    if UNPACK == 3:
+        acc = _tier_loop_lo(acc, X, A, ZA, ZP2, S, ld, col, lmask, stride_xm, pid_m, offs_m, mmask, t0, t1,
+                            G, EXTRA, USE_DOT, BLOCK_K, BLOCK_N)
+        if EXTRA > 0:
+            acc = _tier_loop_hi(acc, X, P2, S, ld, col, lmask, stride_xm, pid_m, offs_m, mmask, t0, t1,
+                                G, EXTRA, USE_DOT, BLOCK_K, BLOCK_N)
+        return acc
     for t in range(t0, t1):
         gi = (t * BLOCK_K) // G
         q = _plane_v2(A, ld, col, lmask, t, 2, BLOCK_K, BLOCK_N, UNPACK)
@@ -868,6 +895,50 @@ def _tier_acc(acc, X, A, P2, ZA, ZP2, S, ld, col, lmask, stride_xm, pid_m, offs_
         else:
             x = tl.load(X + pid_m * stride_xm + offs_k).to(tl.float32)
             acc += tl.sum(x[:, None] * wd.to(tl.float32), axis=0) * s
+    return acc
+
+
+@triton.jit
+def _tier_loop_lo(acc, X, A, ZA, ZP2, S, ld, col, lmask, stride_xm, pid_m, offs_m, mmask, t0, t1,
+                  G: tl.constexpr, EXTRA: tl.constexpr, USE_DOT: tl.constexpr, BLOCK_K: tl.constexpr,
+                  BLOCK_N: tl.constexpr):
+    # split loop, pass 1: low 2-bit plane minus the FULL zero point (zero high bits from ZP2 when EXTRA > 0)
+    for t in range(t0, t1):
+        gi = (t * BLOCK_K) // G
+        q = _plane(A, ld, col, lmask, t, 2, BLOCK_K, BLOCK_N, 1)
+        z = _zero(ZA, ld, col, lmask, gi, 2)
+        if EXTRA == 1:
+            z = z | (_zero(ZP2, ld, col, lmask, gi, 1) << 2)
+        if EXTRA == 2:
+            z = z | (_zero(ZP2, ld, col, lmask, gi, 2) << 2)
+        s = tl.load(S + gi * ld + col, mask=lmask, other=0.0).to(tl.float32)
+        wd = q - z[None, :]
+        offs_k = t * BLOCK_K + tl.arange(0, BLOCK_K)
+        if USE_DOT:
+            x = tl.load(X + offs_m[:, None] * stride_xm + offs_k[None, :], mask=mmask[:, None], other=0.0)
+            acc += tl.dot(x, wd.to(tl.float16)) * s[None, :]
+        else:
+            x = tl.load(X + pid_m * stride_xm + offs_k).to(tl.float32)
+            acc += tl.sum(x[:, None] * wd.to(tl.float32), axis=0) * s
+    return acc
+
+
+@triton.jit
+def _tier_loop_hi(acc, X, P2, S, ld, col, lmask, stride_xm, pid_m, offs_m, mmask, t0, t1,
+                  G: tl.constexpr, NB: tl.constexpr, USE_DOT: tl.constexpr, BLOCK_K: tl.constexpr,
+                  BLOCK_N: tl.constexpr):
+    # split loop, pass 2: the high plane (NB = 1: 3-bit B plane, NB = 2: 4-bit C plane), weight 4
+    for t in range(t0, t1):
+        gi = (t * BLOCK_K) // G
+        p = _plane_v2(P2, ld, col, lmask, t, NB, BLOCK_K, BLOCK_N, 2) << 2
+        s = tl.load(S + gi * ld + col, mask=lmask, other=0.0).to(tl.float32)
+        offs_k = t * BLOCK_K + tl.arange(0, BLOCK_K)
+        if USE_DOT:
+            x = tl.load(X + offs_m[:, None] * stride_xm + offs_k[None, :], mask=mmask[:, None], other=0.0)
+            acc += tl.dot(x, p.to(tl.float16)) * s[None, :]
+        else:
+            x = tl.load(X + pid_m * stride_xm + offs_k).to(tl.float32)
+            acc += tl.sum(x[:, None] * p.to(tl.float32), axis=0) * s
     return acc
 
 
@@ -1031,8 +1102,12 @@ def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None
     qt, wc = km.qgemm_tier, km.ws_cast
     cgrid = (_sp_cdiv(M * N, 1024),)
 
+    ck = {}
+
     def fn():
-        qt[grid](*args, **kw)
+        k = qt[grid](*args, **kw)
+        if not ck:          # first call: keep the compiled kernel (register / spill diagnostics)
+            ck["k"] = k
         if atomic:
             wc[cgrid](ws, y, M * N, BLOCK=1024)
         return y
@@ -1040,7 +1115,7 @@ def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None
     info = {"launches": 1 + int(atomic), "out_order": "orig" if (perm_store or T["perm"] is None) else "sorted",
             "backend": "triton", "config": {"BN": BN, "BK": BK, "BM": BM, "split": [sk], "warps": nw,
                                             "unpack": unpack, "tiles": ntile, "partial_tiles": npart,
-                                            "uniform_tiles": _sp_cdiv(N, BN)}}
+                                            "uniform_tiles": _sp_cdiv(N, BN)}, "_ck": ck}
     return fn, info
 
 
@@ -1373,7 +1448,12 @@ SP_CELLS = {"w3g128": (3, 128), "w2g64": (2, 64)}   # uniform bits, group; tier 
 SP_TIER_GROUP = 128
 SP_E2E_DIMS = {"hidden": 4096, "inter": 14336, "heads": 32, "kv_heads": 8, "head_dim": 128, "layers": 32,
                "vocab": 128256, "ctx": 1024, "rope_theta": 500000.0, "model": "llama3_8b"}
-SP_V14_CONFIGS = [(32, 128), (64, 128), (128, 128), (64, 64)]     # == V13 autotune space (BLOCK_N, BLOCK_K)
+# (BLOCK_N, BLOCK_K) autotune space, the same for every method. V13 space was [(32,128), (64,128), (128,128), (64,64)];
+# since BLOCK_K = min(BLOCK_K, g), uniform g64 effectively searched {32,64,128} x 64 while the g128 kernels (W3g128
+# uniform, all tier kernels) could not use BLOCK_K = 64 with BLOCK_N != 64. V14 adds the BLOCK_K = 64 shapes for every
+# method (A44 in LESSONS_LEARNED): equal tuning effort, disclosed.
+SP_V14_CONFIGS = [(32, 128), (64, 128), (128, 128), (32, 64), (64, 64), (128, 64), (256, 64)]
+SP_V13_CONFIGS = [(32, 128), (64, 128), (128, 128), (64, 64)]
 SP_V14_TASKS = [   # (name, model, methods), run in this priority order under the time budget
     ("core_8b", "llama3_8b", ["fp16", "uniform", "tier_dispatch"]),
     ("e2e", "llama3_8b", None),
@@ -1619,7 +1699,8 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
             R["equal_bytes"][f"{model}|{cell}|{kind}"] = {"tier_bytes": Tb, "uniform_bytes": Ub,
                                                           "ratio": Tb / Ub, "counts": c}
     need = set()
-    for meth in methods:
+    bases = [m.split("@")[0] for m in methods]
+    for meth in bases:
         for cell in cells:
             if meth in ("uniform", "uniform_dispatch"):
                 need.add(("u", cell))
@@ -1640,9 +1721,9 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
         for (kind, cell) in sorted(need):
             P = _v14_version(model, mi, name, N, K, cell, kind, ctx, cnts)
             d[("ref", kind, cell)] = sp_ref(P, X[K])
-            if kind in ("t", "ta") or "uniform_dispatch" in methods:
+            if kind in ("t", "ta") or "uniform_dispatch" in bases:
                 d[("T", kind, cell)] = sp_build_tiers(P)
-            keepP = (kind == "u" and "uniform" in methods) or (kind == "t" and any(m.startswith("v13_")
+            keepP = (kind == "u" and "uniform" in bases) or (kind == "t" and any(m.startswith("v13_")
                                                                                    for m in methods))
             d[("P", kind, cell)] = P if keepP else {"perm": P["perm"], "bytes": P["bytes"], "bpw": P["bpw"],
                                                     "n2": P["n2"], "n3": P["n3"], "n4": P["n4"], "g": P["g"]}
@@ -1656,6 +1737,7 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
     v2m = ("uniform_dispatch", "tier_dispatch", "tier_aligned")
 
     def mk(meth, cell, d, x, kc):      # kc = (BLOCK_N, BLOCK_K, unpack)
+        meth = meth.split("@")[0]
         if meth == "uniform":
             return sp_runner(d[("P", "u", cell)], x, "fused", kc[:2], kc[2], sms)
         if meth == "uniform_dispatch":
@@ -1667,7 +1749,13 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
         if meth.startswith("v13_"):
             return sp_runner(d[("P", "t", cell)], x, meth[4:], kc[:2], kc[2], sms)
         raise ValueError(meth)
-    kind_of = lambda meth: "u" if meth.startswith("uniform") else ("ta" if meth == "tier_aligned" else "t")
+    kind_of = lambda meth: "u" if meth.startswith("uniform") else ("ta" if meth.startswith("tier_aligned") else "t")
+
+    def variant(meth):  # diagnostic method variants "<method>@<opt>[@<opt>]": uN = only unpack N, c13 = V13 configs
+        base, opts = meth.split("@")[0], meth.split("@")[1:]
+        cf = SP_V13_CONFIGS if "c13" in opts else configs
+        us = [int(o[1:]) for o in opts if o[:1] == "u"] or (ctx["v2_unpacks"] if base in v2m else [unpack])
+        return base, cf, us
     peak = ctx["peak"]
     for M in Ms:
         parts = {}
@@ -1693,8 +1781,8 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
                     ref = d[("ref", kind, cell)][:M]
                     best = None
                     seen = set()
-                    cands = [(c[0], min(c[1], Pm["g"]), u) for c in configs
-                             for u in (ctx["v2_unpacks"] if meth in v2m else [unpack])]
+                    _, cf, us = variant(meth)
+                    cands = [(c[0], min(c[1], Pm["g"]), u) for c in cf for u in us]
                     for kc in cands:
                         if kc in seen:
                             continue
@@ -1723,7 +1811,7 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
                                    "frac_peak": (byt / ms / 1e6 / peak) if peak else None,
                                    "bpw": Pm["bpw"], "rows_234": [Pm["n2"], Pm["n3"], Pm["n4"]],
                                    "out_order": info["out_order"], "launches": info["launches"],
-                                   "rel_err": err, "config": info["config"]})
+                                   "rel_err": err, "config": dict(info["config"], **_sp_kstats(info))})
                     parts.setdefault((meth, cell), []).append((fn, ms, byt))
             ctx["check_time"](f"{tname} M={M} {name}")
         log(f"bench_v14: {tname} M={M} linears done ({ctx['elapsed']():.0f}s)")
