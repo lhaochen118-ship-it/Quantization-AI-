@@ -1649,6 +1649,8 @@ SP_V13_CONFIGS = [(32, 128), (64, 128), (128, 128), (64, 64)]
 # 2 = qgemm_tier, 22 = qgemm_tier + K-chunks balanced by bit width, 4 / 14 / 24 = qgemm_tier_lohi (low plane in
 # original order, hi items for the 3/4-bit rows; 14/24 = shorter hi K-chunks). See A44.
 SP_V14_UNPACKS = [2, 22, 4, 14, 24]
+# layer-level tuning (every method, A44): re-rank each linear's top-k per-linear configs inside the layer graph
+SP_V14_LAYER_TOPK = 3
 SP_V14_TASKS = [   # (name, model, methods), run in this priority order under the time budget
     ("core_8b", "llama3_8b", ["fp16", "uniform", "tier_dispatch"]),
     ("e2e", "llama3_8b", None),
@@ -1966,6 +1968,8 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
         us = [int(o[1:]) for o in opts if o[:1] == "u"] or (ctx["v2_unpacks"] if base in v2m else [unpack])
         return base, cf, us
     peak = ctx["peak"]
+    layer_topk = int(ctx["cfg"].get("layer_topk", SP_V14_LAYER_TOPK))
+    layer_iters = int(ctx["cfg"].get("layer_tune_iters", 30))
     for M in Ms:
         parts = {}
         for name in modules:
@@ -1990,6 +1994,7 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
                     ref = d[("ref", kind, cell)][:M]
                     best = None
                     seen = set()
+                    ranked = []
                     _, cf, us = variant(meth)
                     cands = [(c[0], min(c[1], Pm["g"]), u) for c in cf for u in us]
                     for kc in cands:
@@ -2003,6 +2008,7 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
                         except Exception as e:
                             R["errors"].append(f"{model}/{name}/{cell}/{meth}/M={M} cfg {kc}: {repr(e)[:300]}")
                             continue
+                        ranked.append((t, kc))
                         if best is None or t < best[0]:
                             best = (t, f, inf, kc)
                     if best is None:
@@ -2021,7 +2027,10 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
                                    "bpw": Pm["bpw"], "rows_234": [Pm["n2"], Pm["n3"], Pm["n4"]],
                                    "out_order": info["out_order"], "launches": info["launches"],
                                    "rel_err": err, "config": dict(info["config"], **_sp_kstats(info))})
-                    parts.setdefault((meth, cell), []).append((fn, ms, byt))
+                    alt = {"name": name, "kc": kc, "ranked": [k for _, k in sorted(ranked, key=lambda r: r[0])],
+                           "make": (lambda kc, meth=meth, cell=cell, d=d, x=x: mk(meth, cell, d, x, kc)),
+                           "ref": ref, "Pm": Pm}
+                    parts.setdefault((meth, cell), []).append((fn, ms, byt, alt))
             ctx["check_time"](f"{tname} M={M} {name}")
         log(f"bench_v14: {tname} M={M} linears done ({ctx['elapsed']():.0f}s)")
         # ---- layer = the 7 linears in one CUDA graph, cold L2, median of `iters`
@@ -2030,6 +2039,15 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
                 continue
             fns = [p[0] for p in pl]
             byt = sum(p[2] for p in pl)
+            ltune = None
+            if layer_topk > 1 and meth != "fp16":
+                try:
+                    fns, ltune = _v14_layer_tune(fns, [p[3] for p in pl], layer_topk, layer_iters, flush, tol)
+                    for p, kc in zip(pl, ltune["configs"]):
+                        ctx["chosen"][(model, p[3]["name"], M, cell, meth)] = list(kc)
+                except Exception as e:
+                    R["errors"].append(f"layer tune {model}/{meth}/{cell}/M={M}: {repr(e)[:300]}")
+                    fns = [p[0] for p in pl]
             try:
                 ms, how = _v14_bench_graph(fns, iters, warmup, flush)
             except Exception as e:
@@ -2037,7 +2055,7 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
                 continue
             rec("layer", {"model": model, "M": M, "cell": cell, "method": meth, "ms": ms, "timing": how,
                           "ms_sum_linear": sum(p[1] for p in pl), "bytes": byt, "gbps": byt / ms / 1e6,
-                          "frac_peak": (byt / ms / 1e6 / peak) if peak else None})
+                          "frac_peak": (byt / ms / 1e6 / peak) if peak else None, "layer_tune": ltune})
         lay = {(r["method"], r["cell"]): r["ms"] for r in R["layer"] if r["model"] == model and r["M"] == M}
         msg = []
         for cell in cells:
@@ -2048,6 +2066,30 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
         log(f"bench_v14: {tname} M={M} layer ratios vs uniform: " + ", ".join(msg))
         del parts
     del data, X
+
+
+def _v14_layer_tune(fns, alts, topk, iters, flush, tol):
+    """Layer-level config choice (identical for every method): start from the per-linear winners, then one
+    coordinate-descent pass over the linears trying each one's next topk-1 per-linear configs, timed as the WHOLE
+    layer graph (same timing as the reported layer number, `iters` replays). Keeps a change only if the layer gets
+    faster. Each candidate is checked for correctness first. Returns (fns, info)."""
+    fns = list(fns)
+    cur = [a["kc"] for a in alts]
+    t0, _ = _v14_bench_graph(fns, iters, 3, flush)
+    best_t, tried = t0, 0
+    for i, a in enumerate(alts):
+        for kc in [k for k in a["ranked"] if k != cur[i]][:topk - 1]:
+            f, inf = a["make"](kc)
+            f()
+            if not sp_relerr(f(), a["ref"], a["Pm"], inf["out_order"]) <= tol:
+                continue
+            trial = fns[:i] + [f] + fns[i + 1:]
+            t, _ = _v14_bench_graph(trial, iters, 3, flush)
+            tried += 1
+            if t < best_t:
+                best_t, fns, cur[i] = t, trial, kc
+    return fns, {"configs": [list(k) for k in cur], "per_linear_configs": [list(a["kc"]) for a in alts],
+                 "t_start": t0, "t_best": best_t, "tried": tried, "topk": topk, "iters": iters}
 
 
 def _v14_rms(h, w, out):

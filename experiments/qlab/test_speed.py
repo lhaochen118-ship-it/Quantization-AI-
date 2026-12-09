@@ -338,7 +338,8 @@ def test_bench_v14(ns_builder):
         ns = ns_builder(d)
         shapes = {"q": (128, 128), "k": (64, 128), "down": (128, 256)}
         cfg = {"models": {"tiny": shapes}, "primary_model": "tiny", "Ms": [1, 2], "iters": 1, "warmup": 1,
-               "tune_iters": 1, "configs": [(32, 128)], "align": 32, "reserve_scale": 0,
+               "tune_iters": 1, "configs": [(32, 128)], "align": 32, "reserve_scale": 0, "v2_unpacks": [2, 4],
+               "layer_topk": 2,
                "task_list": [("core", "tiny", ["fp16", "uniform", "tier_dispatch"]), ("e2e", "tiny", None),
                              ("extra", "tiny", ["uniform_dispatch", "tier_aligned", "v13_fused"])],
                "e2e_dims": {"hidden": 128, "inter": 256, "heads": 4, "kv_heads": 2, "head_dim": 32, "layers": 1,
@@ -354,6 +355,10 @@ def test_bench_v14(ns_builder):
         for r in J["linear"]:
             if r["method"] != "fp16":
                 assert r["rel_err"] < 1e-2 and r["config"]["BN"] == 32
+        for r in J["layer"]:            # layer-level config choice ran for every quantized method
+            if r["method"] != "fp16":
+                lt = r["layer_tune"]
+                assert lt and len(lt["configs"]) == 3 and lt["t_best"] <= lt["t_start"] and lt["topk"] == 2, r
         h = J["hspeed"]
         assert set(h["primary"]) == {"w3g128", "w2g64"} and "primary_pass" in h
         for e in h["primary"].values():
