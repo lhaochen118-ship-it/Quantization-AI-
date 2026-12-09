@@ -1214,7 +1214,11 @@ def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None
     """tier_dispatch runner: one qgemm_tier launch (+ ws_cast iff split-K > 1). Returns (fn, info) like sp_runner.
     perm_store: scatter to the original row order (default); False -> sorted order (diagnostic).
     unpack: 0/1 = the V13 _plane modes; 2 (default) = mode 1 with the 1-bit plane expanded through the 2-bit layout
-    (3-bit body ~ as many registers as the 4-bit body instead of 2-3x: see _plane_v2)."""
+    (3-bit body ~ as many registers as the 4-bit body instead of 2-3x: see _plane_v2); 3 = split-loop 3/4-bit body;
+    4 = qgemm_tier_lohi (low plane in original row order: no output permutation on the 2-bit path). + 10 * level:
+    balanced K-chunks (heavier tiers get shorter chunks; for 4: shorter hi chunks).
+    perm_mode (qgemm_tier with split-K): "atomic" (default) = perm loaded before the K loop, partials atomically
+    added at the permuted row, plain ws_cast; "cast" = sorted workspace + ws_cast_perm."""
     M, K = x.shape
     N, g = T["N"], T["g"]
     assert K == T["K"]
@@ -1641,6 +1645,10 @@ SP_E2E_DIMS = {"hidden": 4096, "inter": 14336, "heads": 32, "kv_heads": 8, "head
 # method (A44 in LESSONS_LEARNED): equal tuning effort, disclosed.
 SP_V14_CONFIGS = [(32, 128), (64, 128), (128, 128), (32, 64), (64, 64), (128, 64), (256, 64)]
 SP_V13_CONFIGS = [(32, 128), (64, 128), (128, 128), (64, 64)]
+# v2-kernel variants tuned per linear for EVERY v2 method (uniform_dispatch, tier_dispatch, tier_aligned):
+# 2 = qgemm_tier, 22 = qgemm_tier + K-chunks balanced by bit width, 4 / 14 / 24 = qgemm_tier_lohi (low plane in
+# original order, hi items for the 3/4-bit rows; 14/24 = shorter hi K-chunks). See A44.
+SP_V14_UNPACKS = [2, 22, 4, 14, 24]
 SP_V14_TASKS = [   # (name, model, methods), run in this priority order under the time budget
     ("core_8b", "llama3_8b", ["fp16", "uniform", "tier_dispatch"]),
     ("e2e", "llama3_8b", None),
@@ -1700,7 +1708,7 @@ def bench_v14(cfg=None):
     budget_s = float(cfg.get("budget_s", 1380))
     configs = [tuple(c) for c in cfg.get("configs", SP_V14_CONFIGS)]
     align = int(cfg.get("align", 128))
-    v2_unpacks = [int(u) for u in cfg.get("v2_unpacks", [2])]
+    v2_unpacks = [int(u) for u in cfg.get("v2_unpacks", SP_V14_UNPACKS)]
     models = {k: {m: tuple(s) for m, s in v.items()} for k, v in (cfg.get("models") or SP_MODELS).items()}
     cells = {k: tuple(v) for k, v in (cfg.get("cells") or SP_CELLS).items()}
     fracs = {c: dict(SP_TIER_FRACS[c]) for c in cells}
