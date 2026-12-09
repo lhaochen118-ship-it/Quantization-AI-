@@ -390,7 +390,7 @@
     "n_seeds": 3,
     "model": "q25",
     "cell": "w2g64",
-    "p_holm": 1.5359218306014937e-84
+    "p_holm": 1.9199022882518671e-84
    },
    {
     "ref": "slim_w3g128",
@@ -453,6 +453,26 @@
     "p_holm": 0.00020969523462688504
    },
    {
+    "ref": "slim_w2g64",
+    "alt": "tier_row_fisher_234_at_w2g64",
+    "dnll": -0.017921380767653074,
+    "ci": [
+     -0.024732063048949343,
+     -0.011081759993919317
+    ],
+    "p": 2.434283198762685e-07,
+    "ppl_ref": 9.716830041610324,
+    "ppl_alt": 9.544242156414185,
+    "c4_ref": 11.993676723326478,
+    "c4_alt": 12.260659382996955,
+    "bpw_ref": 2.327613666629003,
+    "bpw_alt": 2.2856468708259015,
+    "n_seeds": 1,
+    "model": "l2b13",
+    "cell": "w2g64",
+    "p_holm": 7.302849596288055e-07
+   },
+   {
     "ref": "slim_w3g128",
     "alt": "tier_row_fisher_234_at_w3g128",
     "dnll": -0.01364135528088391,
@@ -470,16 +490,14 @@
     "n_seeds": 1,
     "model": "l2b13",
     "cell": "w3g128",
-    "p_holm": 8.086423945354787e-35
+    "p_holm": 1.0781898593806382e-34
    }
   ],
-  "wins": 3,
+  "wins": 4,
   "losses": 1,
-  "complete": false,
+  "complete": true,
   "holds": false,
-  "missing": [
-   "l2b13-w2g64"
-  ],
+  "missing": [],
   "superior": false,
   "non_inferior": false,
   "flag_bytes": []
@@ -487,6 +505,26 @@
  "H-13B": {
   "name": "H-13B",
   "cells": [
+   {
+    "ref": "gptq_w2g64_noact",
+    "alt": "tier_row_fisher_234_at_w2g64",
+    "dnll": -0.168470628006886,
+    "ci": [
+     -0.17688541079165343,
+     -0.16044950895132334
+    ],
+    "p": 0.0,
+    "ppl_ref": 11.295548218321883,
+    "ppl_alt": 9.544242156414185,
+    "c4_ref": 13.680625794799045,
+    "c4_alt": 12.260659382996955,
+    "bpw_ref": 2.2857438016528926,
+    "bpw_alt": 2.2856468708259015,
+    "n_seeds": 1,
+    "model": "l2b13",
+    "cell": "w2g64",
+    "p_holm": 0.0
+   },
    {
     "ref": "gptq_w3g128",
     "alt": "tier_row_fisher_234_at_w3g128",
@@ -508,13 +546,18 @@
     "p_holm": 1.2086429002261592e-92
    }
   ],
-  "wins": 1,
+  "wins": 2,
   "losses": 0,
-  "complete": false,
-  "holds": false
+  "complete": true,
+  "holds": true
  },
  "H-DET": {
   "probes": {
+   "v13-l2b13-w2g64-slim": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
    "v13-l2b13-w3g128-awq": {
     "n": 16,
     "max_rel_diff": 0.0,
