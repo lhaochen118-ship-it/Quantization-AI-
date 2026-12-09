@@ -57,14 +57,33 @@
     "model": "q25",
     "cell": "w2g64",
     "p_holm": 3.184073e-317
+   },
+   {
+    "ref": "gptq_w3g128_rot",
+    "alt": "tier_row_fisher_234_at_w3g128_rot",
+    "dnll": -0.048878950310128504,
+    "ci": [
+     -0.051196843443632685,
+     -0.046601833429563824
+    ],
+    "p": 0.0,
+    "ppl_ref": 9.522205751874088,
+    "ppl_alt": 9.067971614852853,
+    "c4_ref": 15.023510578608105,
+    "c4_alt": 14.51096752731209,
+    "bpw_ref": 3.158110119047619,
+    "bpw_alt": 3.1580274033588496,
+    "n_seeds": 3,
+    "model": "q25",
+    "cell": "w3g128",
+    "p_holm": 0.0
    }
   ],
-  "wins": 1,
+  "wins": 2,
   "losses": 0,
   "complete": false,
   "holds": false,
   "missing": [
-   "q25-w3g128",
    "l3b8-w2g64",
    "l3b8-w3g128",
    "l2b13-w3g128"
@@ -165,12 +184,32 @@
     "max_rel_diff": 0.0,
     "identical": true
    },
+   "v13-q25-w3g128-awq-s0": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
+   "v13-q25-w3g128-awq-s1": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
    "v13-q25-w3g128-rot-s0": {
     "n": 16,
     "max_rel_diff": 0.0,
     "identical": true
    },
    "v13-q25-w3g128-rot-s1": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
+   "v13-q25-w3g128-rot-s2": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
+   "v13-q25-w3g128-slim-s0": {
     "n": 16,
     "max_rel_diff": 0.0,
     "identical": true
