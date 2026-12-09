@@ -1,0 +1,62 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-87faf974-bdda-115d-a7ab-1d6a3ea12c31)\n"}
+[   219.7s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128
+[   223.1s] target W3g128: bpw=3.154147
+[   261.8s]   slim layer 0 done
+[   520.9s]   slim layer 7 done
+[   780.2s]   slim layer 14 done
+[  1039.3s]   slim layer 21 done
+[  1298.6s]   slim layer 28 done
+[  1409.6s]   slim layer 31 done
+[  1451.0s] RESULT slim_w3g128: wt2=8.4952 c4=12.5462 {"method": "slim", "bpw": 3.1484402876633863}
+[  1458.2s]   seq-quant layer 0 done
+[  1504.5s]   seq-quant layer 7 done
+[  1550.8s]   seq-quant layer 14 done
+[  1597.0s]   seq-quant layer 21 done
+[  1643.2s]   seq-quant layer 28 done
+[  1663.0s]   seq-quant layer 31 done
+[  1704.5s] RESULT gptq_w3g128: wt2=8.3036 c4=13.0427 {"method": "gptq", "bpw": 3.1541466346153846}
+[  1733.0s]   tier_slim layer 0 done
+[  1928.3s]   tier_slim layer 7 done
+[  2123.6s]   tier_slim layer 14 done
+[  2319.4s]   tier_slim layer 21 done
+[  2514.6s]   tier_slim layer 28 done
+[  2598.3s]   tier_slim layer 31 done
+[  2598.9s] S10 gate: fast-search patterns == reference on all 224 matrices
+[  2598.9s] tier_slim budget = SliM bytes: 3.148440 bpw (+0.0005 tolerance), search=fast
+[  2804.0s]   tier_slim curves layer 0 done
+[  4232.2s]   tier_slim curves layer 7 done
+[  5650.9s]   tier_slim curves layer 14 done
+[  7068.0s]   tier_slim curves layer 21 done
+[  8488.8s]   tier_slim curves layer 28 done
+[  9103.7s]   tier_slim curves layer 31 done
+[  9246.0s]   gate forced tier b=3 tg=128 vs slim(reference): bit-identical
+[  9330.3s]   gate forced tier b=2 tg=64 vs slim(fast): bit-identical
+[  9418.5s]   gate forced tier b=3 tg=64 vs slim(fast): bit-identical
+[  9506.8s]   gate forced tier b=4 tg=64 vs slim(fast): bit-identical
+[  9636.7s]   tier_slim layer 0 done
+[ 10560.7s]   tier_slim layer 7 done
+[ 11479.8s]   tier_slim layer 14 done
+[ 12396.3s]   tier_slim layer 21 done
+[ 13315.5s]   tier_slim layer 28 done
+[ 13711.2s]   tier_slim layer 31 done
+[ 13752.3s] RESULT tier_slim_tg64_at_w3g128: wt2=7.7913 c4=11.8548 {"method": "tier_slim", "bpw": 3.148333966015623}
+[ 13805.5s]   gate forced tier b=2 tg=128 vs slim(fast): bit-identical
+[ 13856.4s]   gate forced tier b=3 tg=128 vs slim(fast): bit-identical
+[ 13907.4s]   gate forced tier b=4 tg=128 vs slim(fast): bit-identical
+[ 13981.8s]   tier_slim layer 0 done
+[ 14510.2s]   tier_slim layer 7 done
+[ 15038.9s]   tier_slim layer 14 done
+[ 15566.0s]   tier_slim layer 21 done
+[ 16095.5s]   tier_slim layer 28 done
+[ 16324.5s]   tier_slim layer 31 done
+[ 16365.8s] RESULT tier_slim_tg128_at_w3g128: wt2=7.7618 c4=11.8198 {"method": "tier_slim", "bpw": 3.148335611017851}
+[ 16546.4s] pass1 done in 180.1s
+[ 16546.4s] fisher done in 0.0s
+[ 16555.4s]   seq-quant layer 0 done
+[ 16601.7s]   seq-quant layer 7 done
+[ 16648.0s]   seq-quant layer 14 done
+[ 16694.3s]   seq-quant layer 21 done
+[ 16740.6s]   seq-quant layer 28 done
+[ 16760.4s]   seq-quant layer 31 done
+[ 16801.9s] RESULT tier_row_fisher_234_at_w3g128: wt2=7.9015 c4=12.1305 {"method": "tier_row_fisher_234", "bpw": 3.1540553180071025}
+[ 16870.3s] DONE
