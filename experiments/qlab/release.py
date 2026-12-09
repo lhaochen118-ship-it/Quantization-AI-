@@ -5,7 +5,7 @@ import hashlib, os, shutil, subprocess, sys, time, ast
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 dest = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "release")
-SRC_FILES = [f for f in ("qlab.py", "speed.py", "jobs.py") if os.path.exists(os.path.join(HERE, f))]
+SRC_FILES = [f for f in ("qlab.py", "speed.py", "jobs.py", "tier_slim.py") if os.path.exists(os.path.join(HERE, f))]
 for f in SRC_FILES:
     ast.parse(open(os.path.join(HERE, f)).read())
 r = subprocess.run([sys.executable, os.path.join(HERE, "test_qlab.py")], capture_output=True, text=True)
@@ -20,6 +20,19 @@ if os.path.exists(_smk):
     if r.returncode != 0 or "JOBS SMOKE OK" not in r.stdout:
         print(r.stdout[-3000:], r.stderr[-3000:])
         sys.exit("JOBS SMOKE FAILED: release not updated")
+_tts = os.path.join(HERE, "test_tier_slim.py")
+if os.path.exists(_tts):
+    r = subprocess.run([sys.executable, _tts], capture_output=True, text=True, timeout=1800)
+    if r.returncode != 0 or "TIER_SLIM TESTS OK" not in r.stdout:
+        print(r.stdout[-3000:], r.stderr[-3000:])
+        sys.exit("TIER_SLIM TESTS FAILED: release not updated")
+for _tf, _ok in (("test_offload.py", "ALL OFFLOAD TESTS PASSED"), ("test_gate_v14.py", "GATE V14 SMOKE OK")):   # V14
+    _p = os.path.join(HERE, _tf)
+    if os.path.exists(_p):
+        r = subprocess.run([sys.executable, _p], capture_output=True, text=True, timeout=1800)
+        if r.returncode != 0 or _ok not in r.stdout:
+            print(r.stdout[-3000:], r.stderr[-3000:])
+            sys.exit(f"{_tf} FAILED: release not updated")
 _spt = os.path.join(HERE, "test_speed.py")
 if os.path.exists(_spt):
     # kernels must really be exercised: a python with triton (QLAB_SPEED_PYTHON) and QLAB_REQUIRE_TRITON=1

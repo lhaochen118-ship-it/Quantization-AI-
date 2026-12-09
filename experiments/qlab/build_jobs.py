@@ -58,6 +58,8 @@ def build_source(cfg, gpu=True, net=True):
     jobs = open(os.path.join(src, "jobs.py")).read()
     if os.path.exists(os.path.join(src, "speed.py")):   # V13: Triton mixed-bit GEMV (job "speed")
         lib = lib + "\n\n" + open(os.path.join(src, "speed.py")).read()
+    if os.path.exists(os.path.join(src, "tier_slim.py")):   # V14 WP4: tier_slim (uses qlab + jobs globals at call time)
+        jobs = jobs + "\n\n" + open(os.path.join(src, "tier_slim.py")).read()
     core = HEADER.replace("__NEED_GPU__", repr(bool(gpu))).replace("__NET__", repr(bool(net))) + "\n" + lib + "\n\n" + jobs + "\n\nCFG = json.loads(" + repr(json.dumps(cfg)) + ")\n"   # JSON text != Python (false/null)
     guard = "\nif __name__ == '__main__':\n    main()\n"
     return core + "\n_SELF_SRC = " + repr(core + guard) + "\n" + guard

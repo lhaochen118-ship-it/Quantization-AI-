@@ -282,6 +282,9 @@ def job_wq(cfg):
         ref["awq_rtn"] = evaluate(f"awq_rtn_w{b0}g{g0}" + SFX, {"method": "awq_rtn", "bits": b0, "group": g0,
                                                                "bpw": bpw_uniform_rtn(b0, g0)})
         restore_weights(model, snap)
+    slim_ref_alloc = cfg.get("slim_ref_alloc")  # V14 W5: V13 alloc_slim.pt patterns ({"li|name": [bits]} or a .pt path)
+    if isinstance(slim_ref_alloc, str):
+        slim_ref_alloc = torch.load(slim_ref_alloc)
     if "slim" in want:                          # SliM-LLM (GPTQ-based), same calibration set and driver
         t = time.time()
         alloc_s, bpw_s = slim_sequential(model, calib, b0, g0, dev)
@@ -291,6 +294,7 @@ def job_wq(cfg):
                                                           "quant_s": qt})
         torch.save({f"{k[0]}|{k[1]}": torch.tensor(v, dtype=torch.int8) for k, v in alloc_s.items()},
                    os.path.join(OUT, "alloc_slim.pt"))
+        slim_ref_alloc = alloc_s                 # V14 W5: reference patterns for the in-job S10 gate
         restore_weights(model, snap)
     if "gptq" in want:
         t = time.time()
@@ -311,7 +315,11 @@ def job_wq(cfg):
                                                                 "bpw": bpw_uniform(b0, g0), "quant_s": qt, "act_order": False,
                                                                 "percdamp": 0.01, "dtype": PROV["model"]["dtype"]})
         restore_weights(model, snap)
-    if not any(v.startswith("tier") for v in want):
+    fis_ts = None
+    if "tier_slim" in want:                     # V14 WP4 (reuse jobs: variants = ["gptq", "tier_slim"], S3)
+        fis_ts = run_tier_slim(cfg, want, model, calib, dev, snap, shapes, total_w, b0, g0, SFX, ref, evaluate,
+                               slim_ref_alloc)
+    if not any(v.startswith("tier") and v != "tier_slim" for v in want):
         finish({"job": "wq", "cfg": cfg})
         return
 
@@ -345,7 +353,7 @@ def job_wq(cfg):
     t_pass1 = time.time() - t
     log(f"pass1 done in {t_pass1:.1f}s")
     t = time.time()
-    fis = output_fisher(model, calib[: cfg.get("fisher_samples", 128)], dev)
+    fis = fis_ts if fis_ts is not None else output_fisher(model, calib[: cfg.get("fisher_samples", 128)], dev)
     t_fisher = time.time() - t
     log(f"fisher done in {t_fisher:.1f}s")
     torch.save({"E": {f"{k[0]}|{k[1]}": v for k, v in E.items()},
@@ -564,6 +572,121 @@ def job_wq(cfg):
                               * (float(kfac(k, [b], "pool")[0, 0]) if kpool else 1.0) for k in keys))}
     dump_json("summary.json", summary)
     finish({"job": "wq", "cfg": cfg})
+
+
+# ==============================================================================================
+# V14 WP4 — tier_slim inside job_wq (code in tier_slim.py, inlined after this file by build_jobs.py)
+#   1. S10/W5 gate (ii): slim pass with the FAST search at (b0, g0); its patterns must equal the reference patterns
+#      (in-job slim pass, or V13 alloc_slim.pt via cfg["slim_ref_alloc"]) on every matrix; on a mismatch tier_slim
+#      falls back to the reference search (logged; result correct, slower).
+#   2. budget = SliM's bytes (ledger of the reference patterns == SliM's measured bpw); tolerance +0.0005 bpw.
+#   3. pass 1 (FP inputs, one statistics pass): per-row SliM D-R curves at t in {2,3,4} for every tg.
+#   4. per tg: Lagrangian row allocation (Fisher x curves), final sequential pass with the budget tracker;
+#      W5 gate (i) on layer 0: every row forced to tier b == slim at b (b0/g0 vs the reference slim_quantize,
+#      b in {2,3,4} at tg vs slim with the same search), asserted -> the variant is skipped on failure.
+# ==============================================================================================
+def run_tier_slim(cfg, want, model, calib, dev, snap, shapes, total_w, b0, g0, SFX, ref, evaluate, slim_ref_alloc):
+    TS_TG = [int(x) for x in cfg.get("tier_slim_groups", [64, 128])]
+    tol = float(cfg.get("tier_slim_tol_bpw", 0.0005))
+    info = {"tgs": TS_TG, "tol_bpw": tol, "variants": {}}
+    PROV["tier_slim"] = info
+    # ---- (1) S10 gate: fast-search slim pass vs reference patterns
+    t = time.time()
+    a_fast, bpw_fast = slim_sequential_fast(model, calib, b0, g0, dev)
+    info["t_slim_fast"] = time.time() - t
+    torch.save({f"{k[0]}|{k[1]}": torch.tensor(v, dtype=torch.int8) for k, v in a_fast.items()},
+               os.path.join(OUT, "alloc_slim_fast.pt"))
+    if cfg.get("tier_slim_eval_slim_fast"):     # optional extra anchor: == V13 slim per-window NLL if the gate passes
+        evaluate(f"slim_fast_w{b0}g{g0}" + SFX, {"method": "slim_fast", "bits": b0, "group": g0, "bpw": bpw_fast,
+                                                 "quant_s": info["t_slim_fast"]})
+    restore_weights(model, snap)
+    search = "fast"
+    if slim_ref_alloc is not None:
+        ok, det = gate_fast_vs_reference(a_fast, slim_ref_alloc)
+        info["gate_fast_vs_ref"] = {"ok": ok, "n": det["n"], "mismatch": det["mismatch"][:100],
+                                    "missing": det["missing"][:100]}
+        if not ok:
+            search = "reference"
+            log(f"S10 GATE MISMATCH on {len(det['mismatch'])} matrices ({len(det['missing'])} missing): "
+                f"tier_slim falls back to the reference search")
+        else:
+            log(f"S10 gate: fast-search patterns == reference on all {det['n']} matrices")
+        slim_bits = slim_bits_from_alloc(slim_ref_alloc, shapes, g0)
+    else:
+        info["gate_fast_vs_ref"] = None
+        log("S10 gate NOT RUN: no reference SliM patterns (cfg slim_ref_alloc / in-job slim) -> reference search")
+        search = "reference"
+        slim_bits = bpw_fast * total_w
+    info["search"] = search; info["slim_bpw"] = slim_bits / total_w; info["slim_fast_bpw"] = bpw_fast
+    budget_bpw_ts = slim_bits / total_w
+    log(f"tier_slim budget = SliM bytes: {budget_bpw_ts:.6f} bpw (+{tol} tolerance), search={search}")
+    # ---- (2) pass 1: per-row SliM D-R curves (FP inputs), every tg
+    t = time.time()
+    curves = tier_slim_curves(model, calib, dev, tgs=TS_TG, search=search)
+    info["t_pass1"] = time.time() - t
+    for tg, cv in curves.items():
+        torch.save({"E": {f"{k[0]}|{k[1]}": v["E"] for k, v in cv.items()},
+                    "C": {f"{k[0]}|{k[1]}": v["C"] for k, v in cv.items()},
+                    "patterns": {f"{k[0]}|{k[1]}": {t_: torch.tensor(p, dtype=torch.int8) for t_, p in v["patterns"].items()}
+                                 for k, v in cv.items()}, "tiers": list(TS_TIERS), "tg": tg},
+                   os.path.join(OUT, f"dr_curves_tier_slim_tg{tg}.pt"))
+    t = time.time()
+    fis = output_fisher(model, calib[: cfg.get("fisher_samples", 128)], dev)
+    info["t_fisher"] = time.time() - t
+    # ---- (3) allocation + final pass per tg
+    for tg in TS_TG:
+        name = f"tier_slim_tg{tg}"
+        try:
+            alloc, pred, planned, fixed = alloc_tier_slim(curves[tg], fis, tg, slim_bits, allocator=lagrangian_alloc)
+        except ValueError as e:             # infeasible budget: skip this tg, keep the other
+            log(f"skip {name}: {e!r}")
+            info["variants"][name] = {"skipped": repr(e)}
+            continue
+        tracker = BudgetTracker(alloc, planned, fis)
+        # b in {2,3,4} at tg vs slim with the same search (tier machinery); tier_slim_gate_ref_all: vs the reference
+        gates = [(b, tg, "reference" if cfg.get("tier_slim_gate_ref_all") else search) for b in TS_TIERS]
+        if tg == TS_TG[0]:
+            gates = [(b0, g0, "reference")] + gates
+        t = time.time()
+        try:
+            res = tier_slim_sequential(model, calib, tracker, tg, dev, search=search, gate_forced=gates)
+        except AssertionError as e:         # W5 gate (i) failed on layer 0: do not report this variant
+            log(f"GATE FAILED {name}: {e}")
+            info["variants"][name] = {"gate_failed": str(e)[:2000]}
+            restore_weights(model, snap)
+            continue
+        qt = time.time() - t
+        bpw = res["bpw"]
+        over = bpw > budget_bpw_ts + tol
+        if over:
+            log(f"WARNING {name}: bpw {bpw:.6f} > budget {budget_bpw_ts:.6f} + {tol}")
+        hist = {}
+        for k, tr in res["alloc"].items():
+            for b in tr:
+                hist[b] = hist.get(b, 0) + shapes[k][1]
+        frac = {str(b): v / total_w for b, v in sorted(hist.items())}
+        tag = f"{name}_at_w{b0}g{g0}" + SFX
+        nwt, nc4 = evaluate(tag, {"method": "tier_slim", "tier_group": tg, "bpw": bpw, "budget_bpw": budget_bpw_ts,
+                                  "over_budget": over, "pred_distortion": pred, "weight_frac_by_tier": frac,
+                                  "search": search, "tracker_moves": dict(tracker.moves),
+                                  "tracker_carry_bits": tracker.carry, "gates": res["gates"], "quant_s": qt})
+        restore_weights(model, snap)
+        v = {"bpw": bpw, "budget_bpw": budget_bpw_ts, "over_budget": over, "pred": pred, "frac": frac,
+             "planned_bpw": (sum(planned.values()) + fixed) / total_w, "gates": res["gates"],
+             "tracker_moves": dict(tracker.moves), "quant_s": qt}
+        for rn in ("gptq", "slim"):
+            if rn in ref:
+                v[f"vs_{rn}_wt2"] = paired_bootstrap(ref[rn][0], nwt); v[f"vs_{rn}_c4"] = paired_bootstrap(ref[rn][1], nc4)
+        info["variants"][name] = v
+        torch.save({"tiers": {f"{k[0]}|{k[1]}": torch.tensor(tr, dtype=torch.int8) for k, tr in res["alloc"].items()},
+                    "patterns": {f"{k[0]}|{k[1]}": {t_: torch.tensor(p, dtype=torch.int8) for t_, p in pt.items()}
+                                 for k, pt in res["patterns"].items()}},
+                   os.path.join(OUT, f"alloc_{name}.pt"))
+        info["fast_stats"] = dict(FAST_STATS)
+        dump_json("summary_tier_slim.json", info)
+    info["fast_stats"] = dict(FAST_STATS)
+    dump_json("summary_tier_slim.json", info)
+    return fis
 
 
 # ==============================================================================================
@@ -1065,6 +1188,138 @@ def job_cnrg(cfg):
     finish({"job": "cnrg", "cfg": {k: v for k, v in cfg.items() if k != "items"}, "n_items": len(cfg["items"])})
 
 
+# ----------------------------------------------------------------------------------------------
+# V14 gate session jobs (PLAN_V14 W3). mode "offload_gate": Qwen2.5-3B resident vs offloaded must be bit-identical
+# (+ GPU check of the fast SliM search on the first layers). mode "dry70b": RTX kernel bench (optional, first, GPU
+# otherwise idle), then the full 80-layer 70B load and every 70B code path on a few samples, timed.
+# ----------------------------------------------------------------------------------------------
+def _gate_sha(t):
+    return hashlib.sha256(t.detach().contiguous().cpu().view(-1).view(torch.uint8).numpy().tobytes()).hexdigest()[:16]
+
+
+def _gate_pipeline(model, tok, calib, wins, zsreq, dev, R, tag):
+    t = time.time()
+    R[tag + "_fisher"] = {f"{k[0]}|{k[1]}": _gate_sha(v) for k, v in output_fisher(model, calib, dev).items()}
+    R.setdefault("time", {})[tag + "_fisher"] = time.time() - t; t = time.time()
+    hs = {}
+    collect_fp_layer_stats(model, calib, dev, lambda li, nm, ms, H: hs.__setitem__(f"{li}|{nm[0]}", _gate_sha(H)))
+    R[tag + "_H"] = hs; R["time"][tag + "_stats"] = time.time() - t; t = time.time()
+    snap = snapshot_weights(model)
+    sequential_quantize(model, calib, lambda li, nm, ms, H: [gptq_quantize(m.weight.data.float(), H, [3] * m.out_features,
+                                                                             group=128) for m in ms], dev)
+    R[tag + "_gptq_w"] = {f"{li}|{n}": _gate_sha(get_sub(l, n).weight.data)
+                          for li, l in enumerate(decoder_layers(model)) for n in LINEAR_NAMES}
+    R["time"][tag + "_gptq"] = time.time() - t; t = time.time()
+    R[tag + "_nll_q_bs1"] = eval_ppl(model, wins, dev, bs=1)[1]
+    R[tag + "_nll_q_bs4"] = eval_ppl(model, wins, dev, bs=4)[1]
+    R["time"][tag + "_eval"] = time.time() - t; t = time.time()
+    restore_weights(model, snap)
+    R[tag + "_restored_w"] = {f"{li}|{n}": _gate_sha(get_sub(l, n).weight.data)
+                              for li, l in enumerate(decoder_layers(model)) for n in LINEAR_NAMES}
+    R[tag + "_zs"] = zs_loglik(model, tok, zsreq, dev)
+    R["time"][tag + "_zs_restore"] = time.time() - t
+
+
+def _cu(fn):
+    """torch.cuda.<fn>() on GPU machines, 0 on CPU (tests)."""
+    return getattr(torch.cuda, fn)() if torch.cuda.is_available() else 0
+
+
+def job_gate_v14(cfg):
+    dev = DEV
+    R = {"mode": cfg["mode"]}
+
+    def save():
+        dump_json("gate_summary.json", R)
+    if cfg["mode"] == "offload_gate":
+        FISHER_DET["on"] = True
+        model, tok = load_model(cfg["model"])
+        calib = calib_c4(tok, cfg.get("nsamples", 16), 2048, seed=0)
+        wins = eval_windows_wikitext(tok, 2048)[: cfg.get("windows", 8)]
+        zsreq = [rq for d in zs_docs("arc_easy")[: cfg.get("zs_docs", 100)] for rq in d[0]]
+        _gate_pipeline(model, tok, calib, wins, zsreq, dev, R, "res"); save()
+        del model; gc.collect(); _cu("empty_cache")
+        model, tok = load_model(cfg["model"])
+        offload_model(model, dev, cfg.get("n_resident", 18))
+        _gate_pipeline(model, tok, calib, wins, zsreq, dev, R, "off")
+        R["offload_stats"] = dict(offload_engine(model).stats)
+        keys = [k[4:] for k in R if k.startswith("res_")]
+        R["equal"] = {k: R["res_" + k] == R["off_" + k] for k in keys}
+        R["GATE_OFFLOAD_PASS"] = all(R["equal"].values())
+        log("offload gate:", json.dumps(R["equal"]), "PASS" if R["GATE_OFFLOAD_PASS"] else "FAIL"); save()
+        # fast SliM search on GPU numerics (TF32 reference): first n layers, both cells, patterns must be identical
+        del model; gc.collect(); _cu("empty_cache")
+        model, tok = load_model(cfg["model"])
+        model.model.layers = model.model.layers[: cfg.get("slim_layers", 4)]
+        model.config.num_hidden_layers = len(model.model.layers)
+        snap = snapshot_weights(model)
+        R["slim_fast_gate"] = {}
+        for b, g in ((2, 64), (3, 128)):
+            t = time.time(); ref, bref = slim_sequential(model, calib, b, g, dev); tr = time.time() - t
+            restore_weights(model, snap)
+            t = time.time(); fast, bfast = slim_sequential_fast(model, calib, b, g, dev); tf = time.time() - t
+            restore_weights(model, snap)
+            ok, info = gate_fast_vs_reference(fast, ref)
+            R["slim_fast_gate"][f"W{b}g{g}"] = {"ok": ok, "info": info, "bpw": [bref, bfast], "t_ref": tr, "t_fast": tf}
+            log(f"slim fast gate W{b}g{g}: ok={ok} ref {tr:.0f}s fast {tf:.0f}s"); save()
+        R["GATE_SLIM_FAST_PASS"] = all(v["ok"] for v in R["slim_fast_gate"].values())
+    elif cfg["mode"] == "dry70b":
+        if cfg.get("bench"):
+            t = time.time(); R["bench"] = {"hspeed": bench_v14(cfg.get("bench_cfg")).get("hspeed"), "s": time.time() - t}
+            save(); _cu("empty_cache")
+        FISHER_DET["on"] = True
+        import resource
+        t = time.time()
+        model, tok = load_model_layered(cfg["model"], dev, threads=cfg.get("threads", 16), reserve_gb=cfg.get("reserve_gb", 24.0))
+        R["load"] = dict(PROV["offload"], s=time.time() - t)
+        R["mem_after_load"] = {"cuda_alloc_gb": _cu("memory_allocated") / 1e9,
+                               "rss_gb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6}
+        log("70B loaded", json.dumps(R["load"])); save()
+        tm = R.setdefault("time", {})
+        wins = eval_windows_wikitext(tok, 2048)[: cfg.get("windows", 4)]
+        t = time.time(); p, nll = eval_ppl(model, wins, dev, bs=cfg.get("eval_bs", 2)); tm["eval_per_window"] = (time.time() - t) / len(wins)
+        R["nll_bf16"] = nll; save()
+        calib = calib_c4(tok, cfg.get("nsamples", 128), 2048, seed=0)
+        _cu("reset_peak_memory_stats")
+        t = time.time(); f = output_fisher(model, calib[: cfg.get("fisher_samples", 2)], dev)
+        tm["fisher_per_sample"] = (time.time() - t) / cfg.get("fisher_samples", 2)
+        R["fisher_peak_gb"] = _cu("max_memory_allocated") / 1e9
+        R["fisher_finite"] = all(bool(torch.isfinite(v).all()) for v in f.values()); del f; save()
+        zsreq = [rq for d in zs_docs("hellaswag")[: cfg.get("zs_docs", 200)] for rq in d[0]]
+        ntok = sum(len(c) + len(x) for c, x in zsreq)
+        t = time.time(); zs_loglik(model, tok, zsreq, dev, tok_budget=cfg.get("zs_tok_budget", 262144))
+        tm["zs_hellaswag_s_per_doc"] = (time.time() - t) / cfg.get("zs_docs", 200); R["zs_chars"] = ntok
+        R["offload_stats_full"] = dict(offload_engine(model).stats); save()
+        # per-layer paths on 2 layers: the first (GPU-resident) and the last (offloaded)
+        L = decoder_layers(model)
+        model.model.layers = nn.ModuleList([L[0], L[len(L) - 1]]); model.config.num_hidden_layers = 2
+        _cu("reset_peak_memory_stats")
+        t = time.time(); snap = snapshot_weights(model); tm["snapshot_2l"] = time.time() - t
+        n_dr = [0]
+
+        def dr(li, nm, ms, H):          # pass-1 cost: GPTQ at 3 tiers for every module (as the tier D-R curves)
+            for m in ms:
+                for b in (2, 3, 4):
+                    gptq_quantize(m.weight.data.float(), H, [b] * m.out_features, group=128); n_dr[0] += 1
+        t = time.time(); collect_fp_layer_stats(model, calib, dev, dr); tm["pass1_dr_per_layer"] = (time.time() - t) / 2
+        t = time.time(); sequential_quantize(model, calib, lambda li, nm, ms, H: [gptq_quantize(m.weight.data.float(), H,
+                                             [3] * m.out_features, group=128) for m in ms], dev)
+        tm["gptq_seq_per_layer"] = (time.time() - t) / 2
+        t = time.time(); restore_weights(model, snap); tm["restore_2l"] = time.time() - t
+        t = time.time(); awq_transform(model, calib, 3, cfg.get("awq_group", 128), dev); tm["awq_per_layer"] = (time.time() - t) / 2
+        restore_weights(model, snap)
+        ROT["on"] = True
+        t = time.time(); sequential_quantize(model, calib, lambda li, nm, ms, H: [gptq_quantize(m.weight.data.float(), H,
+                                             [3] * m.out_features, group=128) for m in ms], dev)
+        tm["rot_gptq_seq_per_layer"] = (time.time() - t) / 2; ROT["on"] = False
+        R["perlayer_peak_gb"] = _cu("max_memory_allocated") / 1e9
+        R["rss_max_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+        R["DRY70B_PASS"] = True
+        log("dry70b times", json.dumps(tm))
+    save()
+    finish({"job": "gate_v14", "mode": cfg["mode"]})
+
+
 SPLIT_KEY = {"wq": "variants", "forq": "runs", "kv": "configs"}
 
 
@@ -1103,4 +1358,5 @@ def main():
         CFG[key] = CFG[key][i::n]
         PROV["worker"] = [i, n]
     {"wq": job_wq, "forq": job_forq, "kv": job_kv, "cnrg": job_cnrg,
-     "speed": lambda c: globals()["job_speed"](c)}[CFG["job"]](CFG)
+     "speed": lambda c: globals()["job_speed"](c), "speed_v14": lambda c: globals()["job_speed_v14"](c),
+     "gate_v14": job_gate_v14}[CFG["job"]](CFG)

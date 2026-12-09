@@ -304,6 +304,7 @@ def test_inlined_job_namespace():
     _, bpw = G["slim_sequential"](m, s, 3, 16, "cpu")
     w_ref = weights(m)
     qlab.restore_weights(m, w0)
+    calls.clear()                                          # qlab.slim_sequential uses resident() too (V14)
     a, bpw_f = G["slim_sequential_fast"](m, s, 3, 16, "cpu")
     assert same_weights(w_ref, weights(m)) and bpw == bpw_f
     assert len(calls) == len(qlab.decoder_layers(m))
