@@ -534,7 +534,8 @@ def capture_layer0_inputs(model, samples, dev):
 def run_layer(layer, hs, kw):
     """Run one decoder layer; the input may live in host RAM (see cache_device), the output goes back there."""
     cdev = hs.device
-    dev = next(layer.parameters()).device
+    lo = getattr(layer, "_qlab_off", None)            # V14 offloaded layer: compute device, not the host copy
+    dev = lo.dev if lo is not None else next(layer.parameters()).device
     out = layer(hs.to(dev, non_blocking=True), **kw)
     out = out[0] if isinstance(out, (tuple, list)) else out
     return out.to(cdev) if cdev != dev else out
@@ -564,25 +565,26 @@ def sequential_quantize(model, samples, quantize_group_fn, dev, token_weights=No
     cache = capture_layer0_inputs(model, samples, dev)
     cur = {"w": None}
     for li, layer in enumerate(layers):
-        for group in LINEAR_GROUPS:
-            mods = [get_sub(layer, n) for n in group]
-            accs = [HessAcc(mods[0].in_features, dev)]
-            handles = _hook_groups(layer, [group], accs, cur)
-            for si, (hs, kw) in enumerate(cache):
-                cur["w"] = None if token_weights is None else token_weights[si].to(dev)
-                run_layer(layer, hs, kw)
-            for h in handles:
-                h.remove()
-            new_ws = quantize_group_fn(li, group, mods, accs[0].get())
-            for m, Wn in zip(mods, new_ws):
-                m.weight.data.copy_(Wn.to(m.weight.dtype))
-            del accs
-        for si in range(len(cache)):      # in place: never two full caches alive at once
-            hs, kw = cache[si]
-            cache[si] = (run_layer(layer, hs, kw), kw)
-            del hs
-        if li % log_every == 0 or li == len(layers) - 1:
-            log(f"  seq-quant layer {li} done")
+        with resident(layer):      # V14: no-op unless the model is offloaded
+            for group in LINEAR_GROUPS:
+                mods = [get_sub(layer, n) for n in group]
+                accs = [HessAcc(mods[0].in_features, dev)]
+                handles = _hook_groups(layer, [group], accs, cur)
+                for si, (hs, kw) in enumerate(cache):
+                    cur["w"] = None if token_weights is None else token_weights[si].to(dev)
+                    run_layer(layer, hs, kw)
+                for h in handles:
+                    h.remove()
+                new_ws = quantize_group_fn(li, group, mods, accs[0].get())
+                for m, Wn in zip(mods, new_ws):
+                    m.weight.data.copy_(Wn.to(m.weight.dtype))
+                del accs
+            for si in range(len(cache)):      # in place: never two full caches alive at once
+                hs, kw = cache[si]
+                cache[si] = (run_layer(layer, hs, kw), kw)
+                del hs
+            if li % log_every == 0 or li == len(layers) - 1:
+                log(f"  seq-quant layer {li} done")
     del cache
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
@@ -595,18 +597,19 @@ def collect_fp_layer_stats(model, samples, dev, per_group_fn, token_weights=None
     cache = capture_layer0_inputs(model, samples, dev)
     cur = {"w": None}
     for li, layer in enumerate(layers):
-        accs = [HessAcc(get_sub(layer, g[0]).in_features, dev) for g in LINEAR_GROUPS]
-        handles = _hook_groups(layer, LINEAR_GROUPS, accs, cur)
-        for si in range(len(cache)):      # in place: the previous layer's activations are freed as we go
-            cur["w"] = None if token_weights is None else token_weights[si].to(dev)
-            hs, kw = cache[si]
-            cache[si] = (run_layer(layer, hs, kw), kw)
-            del hs
-        for h in handles:
-            h.remove()
-        for gi, group in enumerate(LINEAR_GROUPS):
-            per_group_fn(li, group, [get_sub(layer, n) for n in group], accs[gi].get())
-        del accs
+        with resident(layer):      # V14: no-op unless the model is offloaded
+            accs = [HessAcc(get_sub(layer, g[0]).in_features, dev) for g in LINEAR_GROUPS]
+            handles = _hook_groups(layer, LINEAR_GROUPS, accs, cur)
+            for si in range(len(cache)):      # in place: the previous layer's activations are freed as we go
+                cur["w"] = None if token_weights is None else token_weights[si].to(dev)
+                hs, kw = cache[si]
+                cache[si] = (run_layer(layer, hs, kw), kw)
+                del hs
+            for h in handles:
+                h.remove()
+            for gi, group in enumerate(LINEAR_GROUPS):
+                per_group_fn(li, group, [get_sub(layer, n) for n in group], accs[gi].get())
+            del accs
     del cache
 
 
@@ -658,6 +661,9 @@ def output_fisher(model, samples, dev):
         from torch.nn.attention import sdpa_kernel, SDPBackend
         _det.enter_context(sdpa_kernel(SDPBackend.MATH))
         _det.callback(torch.use_deterministic_algorithms, False)
+    if offload_engine(model) is not None:          # V14: activations + GPU weight copies of 80 layers do not fit
+        offload_engine(model).sync()
+        _det.enter_context(layer_checkpointing(model))
     with _det:
         return _output_fisher_body(model, samples, dev, fis, handles, ntok, eh)
 
@@ -835,78 +841,79 @@ def awq_transform(model, samples, n_bit, group, dev, chunk=8):
     T = cache[0][0].shape[-2]; N = len(cache)
     log_hist = []
     for li, layer in enumerate(layers):
-        at, mlp = layer.self_attn, layer.mlp
-        lin = {"q": at.q_proj, "k": at.k_proj, "v": at.v_proj, "o": at.o_proj,
-               "gate": mlp.gate_proj, "up": mlp.up_proj, "down": mlp.down_proj}
-        feat = {k: torch.empty(N * T, lin[k].in_features, dtype=next(layer.parameters()).dtype, device=cache[0][0].device)
-                for k in ("q", "o", "gate", "down")}
-        cur = {"i": 0}
-        hs_ = [lin[k].register_forward_hook(lambda m, i, o, k=k: (feat[k][cur["i"] * T:(cur["i"] + 1) * T].copy_(i[0].reshape(T, -1)), None)[1])
-               for k in ("q", "o", "gate", "down")]
-        for si in range(N):                         # FP layer outputs = next layer inputs (computed before scaling)
-            cur["i"] = si
-            hs, kw = cache[si]
-            cache[si] = (run_layer(layer, hs, kw), kw)
-        for h in hs_:
-            h.remove()
-        kw0 = cache[0][1]
+        with resident(layer):      # V14: no-op unless the model is offloaded
+            at, mlp = layer.self_attn, layer.mlp
+            lin = {"q": at.q_proj, "k": at.k_proj, "v": at.v_proj, "o": at.o_proj,
+                   "gate": mlp.gate_proj, "up": mlp.up_proj, "down": mlp.down_proj}
+            feat = {k: torch.empty(N * T, lin[k].in_features, dtype=next(layer.parameters()).dtype, device=cache[0][0].device)
+                    for k in ("q", "o", "gate", "down")}
+            cur = {"i": 0}
+            hs_ = [lin[k].register_forward_hook(lambda m, i, o, k=k: (feat[k][cur["i"] * T:(cur["i"] + 1) * T].copy_(i[0].reshape(T, -1)), None)[1])
+                   for k in ("q", "o", "gate", "down")]
+            for si in range(N):                         # FP layer outputs = next layer inputs (computed before scaling)
+                cur["i"] = si
+                hs, kw = cache[si]
+                cache[si] = (run_layer(layer, hs, kw), kw)
+            for h in hs_:
+                h.remove()
+            kw0 = cache[0][1]
 
-        def search(block, linears, x, is_attn):
-            x_max = x.abs().float().mean(0)                                       # get_act_scale
-            X = x.view(N, T, -1)
-            org = [_run_block(block, X[a:a + chunk].to(dev), kw0, is_attn).float() for a in range(0, N, chunk)]
-            orig_w = [l_.weight.data.clone() for l_ in linears]
-            best, best_r, best_s, hist = float("inf"), -1, None, []
-            for r in range(20):
-                ratio = r / 20
-                sc = x_max.pow(ratio).clamp(min=1e-4).view(-1)
-                sc = sc / (sc.max() * sc.min()).sqrt()
-                for l_, w0 in zip(linears, orig_w):
-                    w = w0.float() * sc.view(1, -1)
-                    l_.weight.data.copy_((awq_pseudo_quantize(w, n_bit, group).float() / sc.view(1, -1)).to(w0.dtype))
-                se, cnt = 0.0, 0
-                for j, a in enumerate(range(0, N, chunk)):
-                    o = _run_block(block, X[a:a + chunk].to(dev), kw0, is_attn).float()
-                    se += float((org[j] - o).pow(2).sum()); cnt += o.numel()
-                loss = se / cnt
-                hist.append(loss)
-                if loss < best:
-                    best, best_r, best_s = loss, ratio, sc.clone()
-                for l_, w0 in zip(linears, orig_w):
-                    l_.weight.data.copy_(w0)
-            if best_r == -1:
-                raise RuntimeError(f"AWQ scale search failed: {hist}")
-            return best_s, best_r
+            def search(block, linears, x, is_attn):
+                x_max = x.abs().float().mean(0)                                       # get_act_scale
+                X = x.view(N, T, -1)
+                org = [_run_block(block, X[a:a + chunk].to(dev), kw0, is_attn).float() for a in range(0, N, chunk)]
+                orig_w = [l_.weight.data.clone() for l_ in linears]
+                best, best_r, best_s, hist = float("inf"), -1, None, []
+                for r in range(20):
+                    ratio = r / 20
+                    sc = x_max.pow(ratio).clamp(min=1e-4).view(-1)
+                    sc = sc / (sc.max() * sc.min()).sqrt()
+                    for l_, w0 in zip(linears, orig_w):
+                        w = w0.float() * sc.view(1, -1)
+                        l_.weight.data.copy_((awq_pseudo_quantize(w, n_bit, group).float() / sc.view(1, -1)).to(w0.dtype))
+                    se, cnt = 0.0, 0
+                    for j, a in enumerate(range(0, N, chunk)):
+                        o = _run_block(block, X[a:a + chunk].to(dev), kw0, is_attn).float()
+                        se += float((org[j] - o).pow(2).sum()); cnt += o.numel()
+                    loss = se / cnt
+                    hist.append(loss)
+                    if loss < best:
+                        best, best_r, best_s = loss, ratio, sc.clone()
+                    for l_, w0 in zip(linears, orig_w):
+                        l_.weight.data.copy_(w0)
+                if best_r == -1:
+                    raise RuntimeError(f"AWQ scale search failed: {hist}")
+                return best_s, best_r
 
-        plan = [("ln_in", [lin["q"], lin["k"], lin["v"]], "q", at, True)]
-        if lin["v"].weight.shape == lin["o"].weight.shape:
-            plan.append(("v", [lin["o"]], "o", lin["o"], False))
-        plan += [("ln_post", [lin["gate"], lin["up"]], "gate", mlp, False), ("up", [lin["down"]], "down", lin["down"], False)]
-        found = [(prev, ls, fk, *search(blk, ls, feat[fk], att)) for prev, ls, fk, blk, att in plan]   # all searched unscaled
-        ratios = []
-        for prev, ls, fk, sc, ratio in found:                                    # apply_scale
-            ratios.append(ratio)
-            scd = sc.to(ls[0].weight.device)
-            if prev == "ln_in" or prev == "ln_post":
-                ln = layer.input_layernorm if prev == "ln_in" else layer.post_attention_layernorm
-                ln.weight.data.copy_((ln.weight.data.float() / scd).to(ln.weight.dtype))
-            else:
-                fc1 = lin[prev]
-                fc1.weight.data[-scd.numel():].copy_((fc1.weight.data[-scd.numel():].float() / scd.view(-1, 1)).to(fc1.weight.dtype))
-            for l_ in ls:
-                l_.weight.data.copy_((l_.weight.data.float() * scd.view(1, -1)).to(l_.weight.dtype))
-            feat[fk].div_(scd.view(1, -1).to(feat[fk].dtype))
-        for k, fk in (("v", "q"), ("o", "o"), ("gate", "gate"), ("up", "gate"), ("down", "down")):   # auto_clip (skip q, k)
-            w = lin[k].weight.data
-            mv = _awq_clip_layer(w, feat[fk], n_bit, group)
-            co = w.shape[0]
-            wr = w.float().reshape(co, -1, group)
-            wr = torch.clamp(wr, -mv.view(co, -1, 1), mv.view(co, -1, 1))
-            lin[k].weight.data.copy_(wr.reshape(w.shape).to(w.dtype))
-        log_hist.append(ratios)
-        del feat
-        if li % 7 == 0 or li == len(layers) - 1:
-            log(f"  awq layer {li} ratios {ratios}")
+            plan = [("ln_in", [lin["q"], lin["k"], lin["v"]], "q", at, True)]
+            if lin["v"].weight.shape == lin["o"].weight.shape:
+                plan.append(("v", [lin["o"]], "o", lin["o"], False))
+            plan += [("ln_post", [lin["gate"], lin["up"]], "gate", mlp, False), ("up", [lin["down"]], "down", lin["down"], False)]
+            found = [(prev, ls, fk, *search(blk, ls, feat[fk], att)) for prev, ls, fk, blk, att in plan]   # all searched unscaled
+            ratios = []
+            for prev, ls, fk, sc, ratio in found:                                    # apply_scale
+                ratios.append(ratio)
+                scd = sc.to(ls[0].weight.device)
+                if prev == "ln_in" or prev == "ln_post":
+                    ln = layer.input_layernorm if prev == "ln_in" else layer.post_attention_layernorm
+                    ln.weight.data.copy_((ln.weight.data.float() / scd).to(ln.weight.dtype))
+                else:
+                    fc1 = lin[prev]
+                    fc1.weight.data[-scd.numel():].copy_((fc1.weight.data[-scd.numel():].float() / scd.view(-1, 1)).to(fc1.weight.dtype))
+                for l_ in ls:
+                    l_.weight.data.copy_((l_.weight.data.float() * scd.view(1, -1)).to(l_.weight.dtype))
+                feat[fk].div_(scd.view(1, -1).to(feat[fk].dtype))
+            for k, fk in (("v", "q"), ("o", "o"), ("gate", "gate"), ("up", "gate"), ("down", "down")):   # auto_clip (skip q, k)
+                w = lin[k].weight.data
+                mv = _awq_clip_layer(w, feat[fk], n_bit, group)
+                co = w.shape[0]
+                wr = w.float().reshape(co, -1, group)
+                wr = torch.clamp(wr, -mv.view(co, -1, 1), mv.view(co, -1, 1))
+                lin[k].weight.data.copy_(wr.reshape(w.shape).to(w.dtype))
+            log_hist.append(ratios)
+            del feat
+            if li % 7 == 0 or li == len(layers) - 1:
+                log(f"  awq layer {li} ratios {ratios}")
     del cache
     PROV["awq_ratios"] = log_hist
     if torch.cuda.is_available():
@@ -1083,43 +1090,380 @@ def slim_sequential(model, samples, b, g, dev):
     T = cache[0][0].shape[-2]
     alloc, tot_bits, tot_w = {}, 0.0, 0
     for li, layer in enumerate(layers):
-        heads = [get_sub(layer, grp[0]) for grp in LINEAR_GROUPS]
-        accs = [HessAcc(m.in_features, dev) for m in heads]; Xs = [[] for _ in heads]
+        with resident(layer):      # V14: no-op unless the model is offloaded
+            heads = [get_sub(layer, grp[0]) for grp in LINEAR_GROUPS]
+            accs = [HessAcc(m.in_features, dev) for m in heads]; Xs = [[] for _ in heads]
 
-        def mk(a, xl):
-            def hk(m, i, o):
-                a.add(i[0]); xl.append(i[0].reshape(-1, i[0].shape[-1]).detach())
-            return hk                                                # returns None: output untouched
-        hs_ = [m.register_forward_hook(mk(a, xl)) for m, a, xl in zip(heads, accs, Xs)]
-        for hs, kw in cache:
-            run_layer(layer, hs, kw)
-        for h in hs_:
-            h.remove()
-        for grp, a, X in zip(LINEAR_GROUPS, accs, Xs):
-            H = a.get()
-            for n in grp:
-                m = get_sub(layer, n)
-                Q, bits = slim_quantize(m.weight.data, H, X, b, g, T)
-                m.weight.data.copy_(Q.to(m.weight.dtype))
-                alloc[(li, n)] = bits
-                tot_bits += slim_matrix_bits(bits, *m.weight.shape, g); tot_w += m.weight.numel()
-            X.clear(); del H
-        del accs, Xs
-        for si in range(len(cache)):
-            hs, kw = cache[si]
-            cache[si] = (run_layer(layer, hs, kw), kw)
-        if li % 7 == 0 or li == len(layers) - 1:
-            log(f"  slim layer {li} done")
+            def mk(a, xl):
+                def hk(m, i, o):
+                    a.add(i[0]); xl.append(i[0].reshape(-1, i[0].shape[-1]).detach())
+                return hk                                                # returns None: output untouched
+            hs_ = [m.register_forward_hook(mk(a, xl)) for m, a, xl in zip(heads, accs, Xs)]
+            for hs, kw in cache:
+                run_layer(layer, hs, kw)
+            for h in hs_:
+                h.remove()
+            for grp, a, X in zip(LINEAR_GROUPS, accs, Xs):
+                H = a.get()
+                for n in grp:
+                    m = get_sub(layer, n)
+                    Q, bits = slim_quantize(m.weight.data, H, X, b, g, T)
+                    m.weight.data.copy_(Q.to(m.weight.dtype))
+                    alloc[(li, n)] = bits
+                    tot_bits += slim_matrix_bits(bits, *m.weight.shape, g); tot_w += m.weight.numel()
+                X.clear(); del H
+            del accs, Xs
+            for si in range(len(cache)):
+                hs, kw = cache[si]
+                cache[si] = (run_layer(layer, hs, kw), kw)
+            if li % 7 == 0 or li == len(layers) - 1:
+                log(f"  slim layer {li} done")
     del cache
     return alloc, tot_bits / tot_w
 
 
+# ----------------------------------------------------------------------------------------------
+# V14 offload engine: models larger than the GPU (Llama-3-70B on a 96 GB RTX PRO 6000).
+# Decoder layers >= n_resident keep their parameters in (pinned) host RAM. A forward pre-hook installs GPU copies
+# (new Parameter objects, so autograd keeps them alive until that layer's backward), the post-hook puts the host
+# Parameters back. The next layer in the current direction is prefetched on a side stream. Placement never changes an
+# operation, so results are bit-identical to the resident model (gate in PLAN_V14 WP2). Per-layer drivers wrap each
+# layer in resident(layer): its weights stay on the GPU for the whole step and edits are written back to the host.
+# ----------------------------------------------------------------------------------------------
+class OffloadEngine:
+    def __init__(self, dev):
+        self.dev = torch.device(dev)
+        self.layers = {}                  # idx -> _LayerOffload
+        self.pref = None                  # (idx, epoch, gpu tensors, event)
+        self.last = None
+        self.epoch = 0                    # bumped on every host write: a prefetch from an older epoch is dropped
+        self.cuda = self.dev.type == "cuda"
+        self.stream = torch.cuda.Stream(self.dev) if self.cuda else None
+        self.stats = {"fetch": 0, "prefetch_hit": 0, "bytes": 0}
+
+    def invalidate(self):
+        self.epoch += 1
+        self.pref = None
+        self.last = None
+
+    def sync(self):
+        """Put every layer back on the host (after an exception inside a forward) and drop any prefetch."""
+        for lo in self.layers.values():
+            if lo.on_dev and not lo.pinned_resident:
+                lo.uninstall()
+        self.invalidate()
+
+    def take(self, idx):
+        p, self.pref = self.pref, None
+        if p is None or p[0] != idx or p[1] != self.epoch:
+            return None
+        if self.cuda:
+            cs = torch.cuda.current_stream(self.dev)
+            cs.wait_event(p[3])
+            for g in p[2]:
+                g.record_stream(cs)
+        self.stats["prefetch_hit"] += 1
+        return p[2]
+
+    def after(self, idx):
+        nxt = idx + 1 if (self.last is None or idx >= self.last) else idx - 1
+        self.last = idx
+        lo = self.layers.get(nxt)
+        if lo is None or lo.pinned_resident:
+            return
+        if self.cuda:
+            with torch.cuda.stream(self.stream):
+                g = lo.fetch()
+                ev = torch.cuda.Event()
+                ev.record(self.stream)
+        else:
+            g, ev = lo.fetch(), None
+        self.pref = (nxt, self.epoch, g, ev)
+
+
+class _LayerOffload:
+    def __init__(self, layer, idx, eng, pin=True):
+        self.layer, self.idx, self.eng, self.dev = layer, idx, eng, eng.dev
+        self.slots = [(m, n) for m in layer.modules() for n, p in m._parameters.items() if p is not None]
+        self.host = []
+        for m, n in self.slots:
+            t = m._parameters[n].data
+            t = t if t.device.type == "cpu" else t.to("cpu")
+            if pin and eng.cuda and not t.is_pinned():
+                t = t.pin_memory()
+            hp = nn.Parameter(t, requires_grad=False)
+            m._parameters[n] = hp
+            self.host.append(hp)
+        self.nbytes = sum(hp.numel() * hp.element_size() for hp in self.host)
+        self.on_dev = False
+        self.pinned_resident = False      # inside resident(layer)
+        layer._qlab_off = self
+        self.handles = [layer.register_forward_pre_hook(self.pre), layer.register_forward_hook(self.post)]
+
+    def fetch(self):
+        self.eng.stats["fetch"] += 1; self.eng.stats["bytes"] += self.nbytes
+        if not self.eng.cuda:                 # CPU (tests): a real copy, so write-back paths are exercised
+            return [hp.data.clone() for hp in self.host]
+        return [hp.data.to(self.dev, non_blocking=True) for hp in self.host]
+
+    def install(self, gts):
+        for (m, n), g in zip(self.slots, gts):
+            m._parameters[n] = nn.Parameter(g, requires_grad=False)
+        self.on_dev = True
+
+    def uninstall(self):
+        for (m, n), hp in zip(self.slots, self.host):
+            m._parameters[n] = hp
+        self.on_dev = False
+
+    def pre(self, mod, args):
+        if self.pinned_resident:
+            return
+        if self.on_dev:                   # left installed by an exception: start clean
+            self.uninstall()
+        g = self.eng.take(self.idx)
+        self.install(g if g is not None else self.fetch())
+        self.eng.after(self.idx)
+
+    def post(self, mod, args, out):
+        if not self.pinned_resident:
+            self.uninstall()
+
+
+@contextmanager
+def resident(layer):
+    """Keep an offloaded layer's weights on the GPU for a whole per-layer step; write edits back to the host.
+    No-op for a layer that is not offloaded (every model that fits), so those paths stay bit-identical."""
+    lo = getattr(layer, "_qlab_off", None)
+    if lo is None:
+        yield
+        return
+    eng = lo.eng
+    eng.invalidate()
+    if lo.on_dev:
+        lo.uninstall()
+    lo.install(lo.fetch())
+    lo.pinned_resident = True
+    try:
+        yield
+    finally:
+        lo.pinned_resident = False
+        for (m, n), hp in zip(lo.slots, lo.host):
+            cur = m._parameters[n]
+            if cur is not hp:
+                hp.data.copy_(cur.data)
+        if eng.cuda:
+            torch.cuda.current_stream(eng.dev).synchronize()
+        lo.uninstall()
+        eng.invalidate()
+
+
+def offload_engine(model):
+    return getattr(model, "_qlab_eng", None)
+
+
+def offload_model(model, dev, n_resident, pin=True):
+    """Move decoder layers >= n_resident to host RAM behind the hooks (models already loaded, e.g. the Qwen gate)."""
+    eng = OffloadEngine(dev)
+    for i, layer in enumerate(decoder_layers(model)):
+        if i >= n_resident:
+            eng.layers[i] = _LayerOffload(layer, i, eng, pin=pin)
+    model._qlab_eng = eng
+    if eng.cuda:
+        torch.cuda.empty_cache()
+    PROV["offload"] = {"n_layers": len(decoder_layers(model)), "n_resident": n_resident,
+                       "host_gb": round(sum(lo.nbytes for lo in eng.layers.values()) / 1e9, 2)}
+    return eng
+
+
+class _CkptLayer(nn.Module):
+    """Layer-level activation checkpointing (non-reentrant) for the Fisher backward of an offloaded model: the
+    recompute calls the layer again, so its offload hooks run again. Recomputation is deterministic."""
+    def __init__(self, m):
+        super().__init__(); self.m = m
+
+    def forward(self, *a, **kw):
+        # early stop off: the recompute must run the whole layer, so its post-hook frees the GPU copy
+        with torch.utils.checkpoint.set_checkpoint_early_stop(False):
+            return torch.utils.checkpoint.checkpoint(self.m, *a, use_reentrant=False, **kw)
+
+
+@contextmanager
+def layer_checkpointing(model):
+    layers = decoder_layers(model)
+    orig = list(layers)
+    for i, l in enumerate(orig):
+        layers[i] = _CkptLayer(l)
+    try:
+        yield
+    finally:
+        for i, l in enumerate(orig):
+            layers[i] = l
+
+
+# ---------------- V14 per-layer checkpoint format (reshard_kernel.py) ----------------
+def layered_parts(name):
+    """[(model_dir, manifest_entry)] of every qlab-per-layer-v14 part of `name` under the asset roots."""
+    out = []
+    for root in _asset_roots():
+        d = os.path.join(root, name.replace("/", "__"))
+        f = os.path.join(root, "qlab_assets_manifest.json")
+        if os.path.isdir(d) and os.path.exists(f):
+            e = json.load(open(f)).get(name)
+            if e and e.get("format") == "qlab-per-layer-v14":
+                out.append((d, e))
+    return sorted(out, key=lambda x: x[1]["part"])
+
+
+def _read_verified(path, sha, block=1 << 26):
+    """Sequential large-block read of one file into memory (lesson A40) + sha256 check."""
+    h = hashlib.sha256()
+    buf = bytearray(os.path.getsize(path))
+    mv = memoryview(buf)
+    with open(path, "rb", buffering=0) as fh:
+        o = 0
+        while o < len(buf):
+            n = fh.readinto(mv[o:o + block])
+            if not n:
+                raise IOError(f"short read {path} at {o}")
+            h.update(mv[o:o + n]); o += n
+    if sha is not None and h.hexdigest() != sha:
+        raise IOError(f"sha256 mismatch {path}")
+    return bytes(buf)
+
+
+def load_model_layered(name, dev=None, n_resident=None, reserve_gb=24.0, threads=8, attn="sdpa", pin=True,
+                       max_layers=None):
+    """Load a qlab-per-layer-v14 model: parallel sequential reads (sha-verified), layers < n_resident on the GPU,
+    the rest in pinned host RAM behind the offload hooks. n_resident=None: as many as fit after reserve_gb.
+    max_layers: truncate to the first k layers (dry runs only)."""
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+    from safetensors.torch import load as st_load
+    from concurrent.futures import ThreadPoolExecutor
+    dev = torch.device(dev or DEV)
+    parts = layered_parts(name)
+    if not parts:
+        raise FileNotFoundError(f"no qlab-per-layer-v14 parts of {name} under {_asset_roots()}")
+    top = [d for d, e in parts if e.get("has_top")]
+    assert len(top) == 1, f"need exactly one part with top.safetensors, got {len(top)}"
+    cfg = AutoConfig.from_pretrained(top[0])
+    nl = cfg.num_hidden_layers
+    files = {}                                    # key -> (path, sha); key = layer idx or "top"
+    for d, e in parts:
+        for rel, sha in e["files"].items():
+            if rel.startswith("layers/L"):
+                files[int(rel[8:11])] = (os.path.join(d, rel), sha)
+            elif rel == "top.safetensors":
+                files["top"] = (os.path.join(d, rel), sha)
+    missing = [i for i in range(nl) if i not in files]
+    if missing or "top" not in files:
+        raise FileNotFoundError(f"{name}: missing layers {missing[:10]} top={'top' in files}")
+    if max_layers is not None:
+        cfg.num_hidden_layers = nl = max_layers
+    tok = AutoTokenizer.from_pretrained(top[0])
+    dtype = torch.bfloat16 if (dev.type == "cpu" or torch.cuda.get_device_capability(dev)[0] >= 8) else torch.float16
+    with torch.device("meta"):
+        model = AutoModelForCausalLM.from_config(cfg, dtype=dtype, attn_implementation=attn)
+    layer_b = os.path.getsize(files[0][0])
+    if n_resident is None:
+        if dev.type == "cuda":
+            free = torch.cuda.mem_get_info(dev)[0]
+            n_resident = int(max(0, free - os.path.getsize(files["top"][0]) - reserve_gb * 2**30) // layer_b)
+        else:
+            n_resident = nl
+    n_resident = min(n_resident, nl)
+    order = ["top"] + list(range(nl))
+    t0 = time.time(); nbytes = [0]
+
+    def place(key, sd):
+        on_dev = key == "top" or key < n_resident
+        for k, t in sd.items():
+            if t.dtype != dtype and t.is_floating_point():
+                raise TypeError(f"{k}: {t.dtype} != {dtype}")
+            mod_name, leaf = k.rsplit(".", 1)
+            m = model.get_submodule(mod_name)
+            if leaf not in m._parameters:
+                raise KeyError(f"unexpected tensor {k}")
+            t = t.to(dev) if on_dev else (t.pin_memory() if (pin and dev.type == "cuda") else t)
+            m._parameters[leaf] = nn.Parameter(t, requires_grad=False)
+
+    def job(key):
+        path, sha = files[key]
+        raw = _read_verified(path, sha)
+        nbytes[0] += len(raw)
+        sd = st_load(raw)
+        del raw
+        return key, sd
+
+    from collections import deque
+    with ThreadPoolExecutor(threads) as ex:       # at most `threads` files in flight (bounded host memory)
+        q, it = deque(), iter(order)
+        for key in it:
+            q.append(ex.submit(job, key))
+            if len(q) >= threads:
+                break
+        while q:
+            key, sd = q.popleft().result()
+            nxt = next(it, None)
+            if nxt is not None:
+                q.append(ex.submit(job, nxt))
+            place(key, sd)
+            del sd
+    read_s = time.time() - t0
+    # buffers created on meta (rotary inv_freq): rebuild on CPU exactly as from_pretrained does, then move
+    rot = model.model.rotary_emb
+    model.model.rotary_emb = type(rot)(config=model.config).to(dev)
+    bad = [n for n, p in list(model.named_parameters()) + list(model.named_buffers()) if p.device.type == "meta"]
+    if bad:
+        raise RuntimeError(f"unmaterialised tensors: {bad[:5]}")
+    model.eval()
+    model.config.use_cache = False
+    configure_arch(model)
+    eng = OffloadEngine(dev)
+    for i, layer in enumerate(decoder_layers(model)):
+        if i >= n_resident:
+            eng.layers[i] = _LayerOffload(layer, i, eng, pin=pin)
+    model._qlab_eng = eng
+    PROV["model"] = {"name": name, "revision": parts[0][1].get("revision"), "dtype": str(dtype),
+                     "format": "qlab-per-layer-v14", "parts": [d for d, _ in parts]}
+    PROV["offload"] = {"n_layers": nl, "n_resident": n_resident, "read_gb": round(nbytes[0] / 1e9, 2),
+                       "read_s": round(read_s, 1), "read_gbps": round(nbytes[0] / 1e9 / max(read_s, 1e-9), 3),
+                       "host_gb": round(sum(lo.nbytes for lo in eng.layers.values()) / 1e9, 2),
+                       "threads": threads, "truncated": max_layers}
+    log(f"layered load {name}: {nbytes[0] / 1e9:.1f} GB in {read_s:.0f}s ({PROV['offload']['read_gbps']} GB/s), "
+        f"{n_resident}/{nl} layers on {dev}")
+    return model, tok
+
+
+SNAP_ROOT = os.environ.get("QLAB_SNAP_ROOT", "/tmp/qlab_snap")
+
+
 def snapshot_weights(model):
-    return {(li, n): get_sub(l, n).weight.data.detach().clone().cpu()
-            for li, l in enumerate(decoder_layers(model)) for n in LINEAR_NAMES}
+    eng = offload_engine(model)
+    if eng is None:
+        return {(li, n): get_sub(l, n).weight.data.detach().clone().cpu()
+                for li, l in enumerate(decoder_layers(model)) for n in LINEAR_NAMES}
+    # offloaded model: the snapshot does not fit in RAM -> one file per layer on local disk
+    eng.sync()
+    import tempfile
+    os.makedirs(SNAP_ROOT, exist_ok=True)
+    d = tempfile.mkdtemp(dir=SNAP_ROOT)
+    for li, l in enumerate(decoder_layers(model)):
+        torch.save({n: get_sub(l, n).weight.data.detach().cpu() for n in LINEAR_NAMES}, os.path.join(d, f"L{li:03d}.pt"))
+    return {"__disk__": d, "n": len(decoder_layers(model))}
 
 
 def restore_weights(model, snap):
+    if "__disk__" in snap:
+        eng = offload_engine(model)
+        eng.sync()
+        for li, l in enumerate(decoder_layers(model)):
+            sd = torch.load(os.path.join(snap["__disk__"], f"L{li:03d}.pt"))
+            for n, w in sd.items():
+                m = get_sub(l, n)
+                m.weight.data.copy_(w.to(m.weight.device))
+        eng.invalidate()
+        return
     for (li, n), w in snap.items():
         get_sub(decoder_layers(model)[li], n).weight.data.copy_(w.to(get_sub(decoder_layers(model)[li], n).weight.device))
 
