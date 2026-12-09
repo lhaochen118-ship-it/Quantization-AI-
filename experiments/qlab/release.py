@@ -53,8 +53,11 @@ sys.path.insert(0, HERE)
 os.environ["QLAB_SRC_DIR"] = tmp
 open(os.path.join(tmp, "RELEASE_OK"), "w").write("candidate\n")
 from build_jobs import build_source
-plan_f = os.path.join(HERE, "plan.json")
-for job in (json.load(open(plan_f)) if os.path.exists(plan_f) else []):
+_jobs = []
+for _pf in ("plan.json", "plan_v14.json"):     # V14: the V14 sessions must build too
+    plan_f = os.path.join(HERE, _pf)
+    _jobs += json.load(open(plan_f)) if os.path.exists(plan_f) else []
+for job in _jobs:
     src_txt = build_source(job["cfg"], gpu=(job["kind"] == "gpu"))
     if f"if {job['kind'] == 'gpu'} and (_smi is None" not in src_txt:
         sys.exit(f"PLAN GATE FAILED for {job['id']}: no-GPU guard missing/wrong")

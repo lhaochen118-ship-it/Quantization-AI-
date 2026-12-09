@@ -1382,7 +1382,29 @@ def job_gate_v14(cfg):
 SPLIT_KEY = {"wq": "variants", "forq": "runs", "kv": "configs"}
 
 
+def job_multi(cfg):
+    """V14 S11: several jobs in one GPU session, one process each (bit-identical to solo runs, Phase 0).
+    cfg = {"job": "multi", "jobs": {name: sub_cfg}}; outputs in OUT/<name>/."""
+    path = "/tmp/qlab_job_self.py"
+    with open(path, "w") as fh:
+        fh.write(globals()["_SELF_SRC"])
+    procs = {}
+    for name, sub in cfg["jobs"].items():
+        d = os.path.join(OUT, name); os.makedirs(d, exist_ok=True)
+        env = dict(os.environ, QLAB_OUT=d, QLAB_CFG_JSON=json.dumps(sub))
+        procs[name] = subprocess.Popen([sys.executable, path], env=env, stdout=open(os.path.join(d, "stdout.txt"), "w"),
+                                       stderr=subprocess.STDOUT)
+        log(f"multi: started {name}")
+    rcs = {n: p.wait() for n, p in procs.items()}
+    log(f"multi: finished rc={rcs}")
+    finish({"job": "multi", "names": list(cfg["jobs"]), "rc": rcs})
+    if any(rcs.values()):
+        raise SystemExit(f"multi: failure rc={rcs}")
+
+
 def main():
+    if os.environ.get("QLAB_CFG_JSON"):        # V14 job_multi child: its own cfg
+        CFG.clear(); CFG.update(json.loads(os.environ["QLAB_CFG_JSON"]))
     PROV["start_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     log("device:", json.dumps(device_info()))
     key = SPLIT_KEY.get(CFG["job"])
@@ -1418,4 +1440,4 @@ def main():
         PROV["worker"] = [i, n]
     {"wq": job_wq, "forq": job_forq, "kv": job_kv, "cnrg": job_cnrg,
      "speed": lambda c: globals()["job_speed"](c), "speed_v14": lambda c: globals()["job_speed_v14"](c),
-     "gate_v14": job_gate_v14}[CFG["job"]](CFG)
+     "gate_v14": job_gate_v14, "multi": job_multi}[CFG["job"]](CFG)
