@@ -1,10 +1,17 @@
-# PROTOCOL V14 — 70B, 2-D allocation (tier × SliM), kernel parity, theory checks (DRAFT; locked before any result job)
+# PROTOCOL V14 — 70B, 2-D allocation (tier × SliM), kernel parity, theory checks (LOCKED 09/12 before any result job)
 
 Plan: `PLAN_V14.md` (rev. 3). This protocol fixes the jobs, the variants, the statistics and the decision rules
 **before** any job that produces a tested number runs. The gate sessions (offload gate, 70B dry run, kernel bench
 sweep) produce no tested number; they only decide whether the code may be used.
 
-Status line (updated at lock): `LOCK: <date> <commit>`.
+LOCK: 2026-12-09, this commit. Gate results before lock (no tested number among them):
+- Offload gate (Qwen2.5-3B, RTX): Fisher, H, GPTQ weights, NLL bs1/bs4, restored weights, zero-shot loglik all
+  **bit-identical** resident vs offloaded. S10 fast-search gate on GPU (4 layers, both cells): identical patterns.
+- 70B dry run v1: load 141.1 GB in 128 s (1.10 GB/s), eval 1.1 s/window, Fisher 6.0 s/sample, HellaSwag 0.16 s/doc,
+  then **OOM** in the per-layer GPTQ step with 34/80 layers GPU-resident. Fix (memory only, no numeric change):
+  reserve 44 GB (fewer resident layers) + `expandable_segments`. Dry run v2 must pass before the 70B jobs start.
+- H-SPEED is measured by the gate bench sessions (criterion pre-registered in PLAN_V14 WP1, unchanged); its result is
+  reported in RESULTS_V14 as measured there (W3g128 and W2g64, L4 and RTX).
 
 ## Implementations and their checks
 | item | code | check before use |

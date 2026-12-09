@@ -10,6 +10,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torch.utils.checkpoint
 
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")   # V14: less fragmentation (70B dry run)
 T0 = time.time()
 OUT = os.environ.get("QLAB_OUT", "/kaggle/working")
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
