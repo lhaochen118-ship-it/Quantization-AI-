@@ -1210,7 +1210,7 @@ def sp_tier_table(T, BN, dev):
 
 
 def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None, perm_store=True,
-                   perm_mode="cast"):
+                   perm_mode="atomic"):
     """tier_dispatch runner: one qgemm_tier launch (+ ws_cast iff split-K > 1). Returns (fn, info) like sp_runner.
     perm_store: scatter to the original row order (default); False -> sorted order (diagnostic).
     unpack: 0/1 = the V13 _plane modes; 2 (default) = mode 1 with the 1-bit plane expanded through the 2-bit layout
@@ -1243,7 +1243,8 @@ def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None
     if split4:          # lo items over all rows + hi items over the 3- and 4-bit rows; always atomic
         n2, n3, n4 = (int(c) for c in T["counts"])
         kc, nt3, nt4 = _sp_cdiv(KT, tps), _sp_cdiv(n3, BN), _sp_cdiv(n4, BN)
-        nitems = ntile * kc + (nt3 + nt4) * _sp_cdiv(KT, tps)
+        tpsh = sp_tier_chunk(tps, 4, balance)     # hi K-chunk (balanced: shorter, more hi items)
+        nitems = ntile * kc + (nt3 + nt4) * _sp_cdiv(KT, tpsh)
         perm_store = True
     else:
         nitems = sum(_sp_cdiv(n, BN) * _sp_cdiv(KT, c) for n, c in zip(T["counts"], chs))   # == len(sp_work_table)
@@ -1268,7 +1269,7 @@ def sp_tier_runner(T, x, kconf=(64, 128), unpack=2, sms=4, waves=2, split_k=None
         h3 = lh[3] or (di, di, di, SP_LD_ALIGN)
         h4 = lh[4] or (di, di, di, SP_LD_ALIGN)
         args = (x, ws, lh["A"], lh["ZA"], lh["S"], h3[0], h3[1], h3[2], h4[0], h4[1], h4[2],
-                M, N, K, x.stride(0), lh["A"].stride(0), h3[3], h4[3], n3, n4, tps, kc, ntile, nt3, tps)
+                M, N, K, x.stride(0), lh["A"].stride(0), h3[3], h4[3], n3, n4, tps, kc, ntile, nt3, tpsh)
         kw = dict(G=g, USE_DOT=use_dot, BLOCK_M=BM, BLOCK_N=BN, BLOCK_K=BK, num_warps=nw)
         qt = km.qgemm_tier_lohi
     else:
@@ -1942,7 +1943,7 @@ def _v14_model_task(ctx, tname, model, shapes, methods):
             return sp_tier_runner(d[("T", "u", cell)], x, kc[:2], kc[2], sms)
         if meth == "tier_dispatch":
             return sp_tier_runner(d[("T", kd, cell)], x, kc[:2], kc[2], sms, perm_store=ps,
-                                  perm_mode="atomic" if "pa" in meth_opts else "cast")
+                                  perm_mode="cast" if "pc" in meth_opts else "atomic")
         if meth == "tier_aligned":
             return sp_tier_runner(d[("T", "ta", cell)], x, kc[:2], kc[2], sms)
         if meth.startswith("v13_"):

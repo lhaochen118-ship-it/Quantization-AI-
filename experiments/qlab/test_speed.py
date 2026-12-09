@@ -219,6 +219,7 @@ def test_tier_dispatch_exact(ns):
              ((70, 0, 58), 256, 64, 32, 64, 1, None, 4, True),   # unpack 4, empty 3-bit tier
              ((96, 0, 0), 256, 64, 32, 64, 2, 2, 4, False),      # unpack 4, all 2-bit (no high pass)
              ((10, 20, 34), 256, 128, 64, 64, 1, 1, 4, True),    # unpack 4, BK < g
+             ((45, 100, 55), 512, 64, 32, 64, 1, 2, 24, True),   # unpack 4, balanced hi chunks
              ((45, 100, 55), 512, 64, 32, 64, 1, 1, 12, True),   # unpack 2 + balanced K-chunks (no split-K)
              ((45, 100, 55), 512, 64, 32, 64, 3, 2, 12, True),   # balanced, split-K, dot path
              ((0, 40, 24), 512, 128, 32, 64, 1, 3, 13, True)]    # unpack 3 + balanced
@@ -230,16 +231,16 @@ def test_tier_dispatch_exact(ns):
         ref = ref_fn(P, x)                                   # fp32, original row order
         assert torch.equal(ref * 64, (ref * 64).round()) and ref.abs().max() < 2 ** 14     # exact: multiples of 2^-6
         for ps in ((True, False) if perm else (True,)):
-            for pm in (("cast", "atomic") if (ps and perm and u in (2, 12)) else ("cast",)):
+            for pm in (("cast", "atomic") if (ps and perm and u in (2, 12)) else ("atomic",)):
                 fn, info = runner(T, x, (BN, BK), unpack=u, split_k=sk, perm_store=ps, perm_mode=pm)
                 y1 = fn().clone()
                 y2 = fn()                                        # split-K workspace re-zeroed by the cast kernel
                 exp = ref.half() if info["out_order"] == "orig" else ref[:, P["perm"].long()].half()
                 assert torch.equal(y1, exp) and torch.equal(y2, exp), (counts, K, g, BN, BK, M, sk, u, ps, pm, info,
                                                                       (y1.float() - exp.float()).abs().max())
-                assert info["out_order"] == ("orig" if (ps or not perm or u == 4) else "sorted")
-                assert info["launches"] == 1 + int(info["config"]["items"] > info["config"]["tiles"] or u == 4)
-                nt = sum(-(-c // BN) for c in counts) if u != 4 else -(-sum(counts) // BN)
+                assert info["out_order"] == ("orig" if (ps or not perm or u % 10 == 4) else "sorted")
+                assert info["launches"] == 1 + int(info["config"]["items"] > info["config"]["tiles"] or u % 10 == 4)
+                nt = sum(-(-c // BN) for c in counts) if u % 10 != 4 else -(-sum(counts) // BN)
                 assert info["config"]["tiles"] == nt and nt <= -(-sum(counts) // BN) + 2
                 n += 1
         # same bits as the V13 one-launch scatter kernel (fused_perm) on the same packed matrix
