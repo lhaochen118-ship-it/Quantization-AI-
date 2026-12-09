@@ -1,0 +1,35 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-0a557c5c-8d4b-d710-0a68-2c6fd1158ad4)\n"}
+[     0.8s] speed: gpu=NVIDIA RTX PRO 6000 Blackwell Server Edition sms=188 M=[1, 8, 32] iters=200 modules=['q', 'k', 'v', 'o', 'gate', 'up', 'down']
+[    11.3s] speed: built 7 modules x 5 packed versions in 1.0s
+[    12.0s] speed: backend=triton unpack=1 (0=gather,1=reshape)
+[    20.3s] speed: M=1 q done
+[    22.6s] speed: M=1 k done
+[    25.8s] speed: M=1 v done
+[    27.9s] speed: M=1 o done
+[    34.0s] speed: M=1 gate done
+[    35.4s] speed: M=1 up done
+[    39.1s] speed: M=1 down done
+[    40.4s] speed: M=1 layer timings done
+[    51.4s] speed: M=8 q done
+[    54.3s] speed: M=8 k done
+[    58.7s] speed: M=8 v done
+[    61.3s] speed: M=8 o done
+[    69.9s] speed: M=8 gate done
+[    71.5s] speed: M=8 up done
+[    76.4s] speed: M=8 down done
+[    77.7s] speed: M=8 layer timings done
+[    89.5s] speed: M=32 q done
+[    92.2s] speed: M=32 k done
+[    96.9s] speed: M=32 v done
+[    99.7s] speed: M=32 o done
+[   108.9s] speed: M=32 gate done
+[   110.6s] speed: M=32 up done
+[   115.9s] speed: M=32 down done
+[   117.4s] speed: M=32 layer timings done
+[   117.5s] speed summary M=1: fp16=0.3714ms, uniform_w2g64=0.1464ms, uniform_w3g128=0.1850ms, uniform_w4g128=0.1966ms, tier_w3g128_fused=0.2184ms, tier_w3g128_fused_perm=0.2225ms, tier_w3g128_seg=0.2342ms, tier_w3g128_seg_scatter=0.2629ms, tier_w2g64_fused=0.2097ms, tier_w2g64_fused_perm=0.2184ms, tier_w2g64_seg=0.1794ms, tier_w2g64_seg_scatter=0.2082ms
+[   117.5s] speed ratios M=1: fp16/uniform_w2g64=2.536, fp16/uniform_w3g128=2.007, fp16/uniform_w4g128=1.889, tier_w3g128_fused/uniform_w3g128=1.180, fp16/tier_w3g128_fused=1.700, tier_w3g128_fused_perm/uniform_w3g128=1.203, fp16/tier_w3g128_fused_perm=1.669, tier_w3g128_seg/uniform_w3g128=1.266, fp16/tier_w3g128_seg=1.586, tier_w3g128_seg_scatter/uniform_w3g128=1.421, fp16/tier_w3g128_seg_scatter=1.413, tier_w2g64_fused/uniform_w2g64=1.432, fp16/tier_w2g64_fused=1.771, tier_w2g64_fused_perm/uniform_w2g64=1.492, fp16/tier_w2g64_fused_perm=1.700, tier_w2g64_seg/uniform_w2g64=1.225, fp16/tier_w2g64_seg=2.070, tier_w2g64_seg_scatter/uniform_w2g64=1.422, fp16/tier_w2g64_seg_scatter=1.784
+[   117.5s] speed summary M=8: fp16=0.3734ms, uniform_w2g64=0.1413ms, uniform_w3g128=0.1625ms, uniform_w4g128=0.1727ms, tier_w3g128_fused=0.2109ms, tier_w3g128_fused_perm=0.2109ms, tier_w3g128_seg=0.2471ms, tier_w3g128_seg_scatter=0.2765ms, tier_w2g64_fused=0.2035ms, tier_w2g64_fused_perm=0.2056ms, tier_w2g64_seg=0.2184ms, tier_w2g64_seg_scatter=0.2478ms
+[   117.5s] speed ratios M=8: fp16/uniform_w2g64=2.643, fp16/uniform_w3g128=2.298, fp16/uniform_w4g128=2.162, tier_w3g128_fused/uniform_w3g128=1.298, fp16/tier_w3g128_fused=1.770, tier_w3g128_fused_perm/uniform_w3g128=1.298, fp16/tier_w3g128_fused_perm=1.770, tier_w3g128_seg/uniform_w3g128=1.521, fp16/tier_w3g128_seg=1.511, tier_w3g128_seg_scatter/uniform_w3g128=1.701, fp16/tier_w3g128_seg_scatter=1.351, tier_w2g64_fused/uniform_w2g64=1.440, fp16/tier_w2g64_fused=1.835, tier_w2g64_fused_perm/uniform_w2g64=1.455, fp16/tier_w2g64_fused_perm=1.817, tier_w2g64_seg/uniform_w2g64=1.546, fp16/tier_w2g64_seg=1.710, tier_w2g64_seg_scatter/uniform_w2g64=1.754, fp16/tier_w2g64_seg_scatter=1.507
+[   117.5s] speed summary M=32: fp16=0.3905ms, uniform_w2g64=0.1761ms, uniform_w3g128=0.2048ms, uniform_w4g128=0.2135ms, tier_w3g128_fused=0.2191ms, tier_w3g128_fused_perm=0.2553ms, tier_w3g128_seg=0.3379ms, tier_w3g128_seg_scatter=0.3741ms, tier_w2g64_fused=0.2164ms, tier_w2g64_fused_perm=0.2526ms, tier_w2g64_seg=0.3147ms, tier_w2g64_seg_scatter=0.3480ms
+[   117.5s] speed ratios M=32: fp16/uniform_w2g64=2.217, fp16/uniform_w3g128=1.907, fp16/uniform_w4g128=1.829, tier_w3g128_fused/uniform_w3g128=1.070, fp16/tier_w3g128_fused=1.782, tier_w3g128_fused_perm/uniform_w3g128=1.247, fp16/tier_w3g128_fused_perm=1.529, tier_w3g128_seg/uniform_w3g128=1.650, fp16/tier_w3g128_seg=1.155, tier_w3g128_seg_scatter/uniform_w3g128=1.827, fp16/tier_w3g128_seg_scatter=1.044, tier_w2g64_fused/uniform_w2g64=1.228, fp16/tier_w2g64_fused=1.805, tier_w2g64_fused_perm/uniform_w2g64=1.434, fp16/tier_w2g64_fused_perm=1.546, tier_w2g64_seg/uniform_w2g64=1.787, fp16/tier_w2g64_seg=1.241, tier_w2g64_seg_scatter/uniform_w2g64=1.976, fp16/tier_w2g64_seg_scatter=1.122
+[   117.5s] DONE
