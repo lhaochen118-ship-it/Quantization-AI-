@@ -1,0 +1,68 @@
+{
+ "tgs": [
+  64,
+  128
+ ],
+ "tol_bpw": 0.0005,
+ "variants": {
+  "tier_slim_tg64": {
+   "skipped": "ValueError('infeasible budget 16294394880.0 < min cost 16331244544.0')"
+  },
+  "tier_slim_tg128": {
+   "bpw": 2.3385470013778944,
+   "budget_bpw": 2.338627888606145,
+   "over_budget": false,
+   "pred": 1.1160373033925066,
+   "frac": {
+    "2": 0.866372328538161,
+    "3": 0.11009069589468148,
+    "4": 0.02353697556715745
+   },
+   "planned_bpw": 2.338627609782494,
+   "gates": {
+    "forced_b2_g128_fast": true,
+    "forced_b3_g128_fast": true,
+    "forced_b4_g128_fast": true
+   },
+   "tracker_moves": {
+    "down": 1665,
+    "up": 2658
+   },
+   "quant_s": 2568.056051969528,
+   "vs_gptq_wt2": {
+    "mean_diff": -1.9267987156019122,
+    "ci95": [
+     -2.0932816778919,
+     -1.7793121920202255
+    ],
+    "p_le0": 1.0
+   },
+   "vs_gptq_c4": {
+    "mean_diff": -1.2711632335379246,
+    "ci95": [
+     -1.3338941053032334,
+     -1.2175895529092897
+    ],
+    "p_le0": 1.0
+   }
+  }
+ },
+ "t_slim_fast": 1409.5398240089417,
+ "gate_fast_vs_ref": {
+  "ok": true,
+  "n": 224,
+  "mismatch": [],
+  "missing": []
+ },
+ "search": "fast",
+ "slim_bpw": 2.338627888606145,
+ "slim_fast_bpw": 2.338627888606145,
+ "t_pass1": 6513.044670820236,
+ "t_fisher": 78.19407367706299,
+ "fast_stats": {
+  "searches": 2282,
+  "rechecks": 203,
+  "recheck_cands": 520,
+  "min_rel_gap": 5.217059713036597e-07
+ }
+}
