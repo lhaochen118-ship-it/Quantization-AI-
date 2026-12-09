@@ -1,0 +1,31 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-316bfa18-0000-8939-b8cd-0ff71b94dfbe)\n"}
+[    92.4s] model=Qwen/Qwen2.5-3B wt=146 c4=256 calib=128
+[   116.4s] RESULT bf16: wt2=8.0312 c4=13.3604 {"method": "bf16", "bpw": 16.0}
+[   123.7s]   awq layer 0 ratios [0.35, 0.3, 0.55]
+[   173.1s]   awq layer 7 ratios [0.7, 0.35, 0.15]
+[   222.9s]   awq layer 14 ratios [0.4, 0.45, 0.4]
+[   272.6s]   awq layer 21 ratios [0.45, 0.45, 0.25]
+[   322.4s]   awq layer 28 ratios [0.6, 0.45, 0.4]
+[   372.2s]   awq layer 35 ratios [0.7, 0.3, 0.45]
+[   372.3s] awq transform done in 256s
+[   385.3s] fisher probe: {'n': 16, 'max_rel_diff': 0.0, 'identical': True}
+[   385.4s] target W2g64: bpw=2.290923
+[   407.3s] RESULT awq_rtn_w2g64_awq: wt2=148.4615 c4=210.9741 {"method": "awq_rtn", "bpw": 2.28125}
+[   411.4s]   seq-quant layer 0 done
+[   436.5s]   seq-quant layer 7 done
+[   461.6s]   seq-quant layer 14 done
+[   486.7s]   seq-quant layer 21 done
+[   511.9s]   seq-quant layer 28 done
+[   536.9s]   seq-quant layer 35 done
+[   558.7s] RESULT gptq_w2g64_awq: wt2=41.8211 c4=50.3660 {"method": "gptq", "bpw": 2.290922619047619}
+[   671.1s] pass1 done in 112.2s
+[   716.9s] fisher done in 45.9s
+[   722.2s]   seq-quant layer 0 done
+[   747.2s]   seq-quant layer 7 done
+[   772.3s]   seq-quant layer 14 done
+[   797.3s]   seq-quant layer 21 done
+[   822.4s]   seq-quant layer 28 done
+[   847.5s]   seq-quant layer 35 done
+[   869.2s] RESULT tier_row_fisher_234_at_w2g64_awq: wt2=25.1636 c4=32.8056 {"method": "tier_row_fisher_234", "bpw": 2.290865188102693}
+[   893.3s] RESULT tier_row_fisher_234_rtnq_at_w2g64_awq: wt2=36.3439 c4=55.3379 {"method": "tier_row_fisher_234_rtnq", "bpw": 2.281197919146364}
+[   945.5s] DONE
