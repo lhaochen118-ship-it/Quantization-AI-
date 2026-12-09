@@ -151,3 +151,11 @@ cách sửa và **quy tắc phòng ngừa**. Đọc file này trước mỗi đ�
 ### A33. Pooling seeds that share eval windows (audit 09/12)
 - DerSimonian–Laird assumes independent per-seed estimates; our seeds reuse the same eval windows (ρ up to 0.9) → p-values anti-conservative.
 - Correlation-aware re-analysis keeps every C1/C2 verdict (see `analysis/V11_AUDIT.md`). Next protocol: bootstrap windows jointly across seeds.
+
+### A34. V12 locked an infeasible cell (W2g128 for tier {2,3,4})
+- At W2g128 the uniform budget is below the minimum cost of tier {2,3,4} (all rows at 2 bit + per-row tier id/perm + g_idx overhead) → `skip tier_row_fisher_234: infeasible budget` on Llama-3-8B. Only the fallback set with the 0-bit tier (`tier_row_fisher`) is feasible there (V10/V11 already showed this).
+- Fix for future protocols: check budget feasibility of the primary variant for every locked cell before locking (`lagrangian_alloc` min cost vs `bpw_uniform`); this is a pure CPU computation from the shapes.
+
+### A35. Tier allocation is not bit-reproducible on GPU, and Llama is hypersensitive to it
+- Same seed, same calibration sha, same E curves: the output Fisher differs by up to ~2% between runs (bf16 backward on GPU is non-deterministic) → 0.01–0.03% of rows change bit width → Llama-3.2-3B tier PPL 12.62 vs 14.60 (W3g128) and 271 vs 442 (W2g64). Qwen2.5/Phi move ≤2%. GPTQ baselines reproduce exactly.
+- This run-to-run noise is part of the between-seed variance pooled in V11 (it widens Llama's CIs, consistent with C1 failing there). Future: deterministic Fisher (fp32 accumulation / torch.use_deterministic_algorithms) or average several Fisher passes.

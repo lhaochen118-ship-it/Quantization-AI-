@@ -1,0 +1,35 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-8c829be9-29f3-9f8e-475c-b6635c85532f)\n"}
+[   108.0s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128
+[   153.0s] RESULT bf16: wt2=6.1383 c4=9.4473 {"method": "bf16", "bpw": 16.0}
+[   153.1s] target W2g128: bpw=2.146334
+[   159.5s]   seq-quant layer 0 done
+[   201.9s]   seq-quant layer 7 done
+[   244.4s]   seq-quant layer 14 done
+[   286.8s]   seq-quant layer 21 done
+[   329.3s]   seq-quant layer 28 done
+[   347.5s]   seq-quant layer 31 done
+[   388.2s] RESULT gptq_w2g128: wt2=809.3547 c4=376.1018 {"method": "gptq", "bpw": 2.1463341346153846}
+[   394.8s]   seq-quant layer 0 done
+[   437.3s]   seq-quant layer 7 done
+[   479.7s]   seq-quant layer 14 done
+[   522.1s]   seq-quant layer 21 done
+[   564.5s]   seq-quant layer 28 done
+[   582.7s]   seq-quant layer 31 done
+[   623.4s] RESULT gptq_w2g128_noact: wt2=821.5087 c4=454.7719 {"method": "gptq", "bpw": 2.1463341346153846}
+[   789.4s] pass1 done in 165.4s
+[   828.3s] fisher done in 39.0s
+[   828.4s] skip tier_row_fisher_234: ValueError('infeasible budget 14912585728.0 < min cost 14940110848.0')
+Traceback (most recent call last):
+  File "/kaggle/src/script.py", line 1219, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/kaggle/src/script.py", line 1209, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/kaggle/src/script.py", line 1167, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/kaggle/src/script.py", line 798, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 14912585728.0 < min cost 14940110848.0
+
+[   895.0s] DONE
