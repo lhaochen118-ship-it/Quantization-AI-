@@ -153,6 +153,14 @@ def main():
     assert "slim_w2g32" in tags and torch.isfinite(torch.tensor(tags["slim_w2g32"]["ppl_wikitext2"])), sorted(tags)
     assert abs(tags["slim_w2g32"]["bpw"] - tags["gptq_w2g32"]["bpw"]) < 0.2, (tags["slim_w2g32"]["bpw"], tags["gptq_w2g32"]["bpw"])
     print("ok llama slim:", {t: (round(tags[t]["ppl_wikitext2"], 1), round(tags[t]["bpw"], 3)) for t in tags})
+    # V13 deviation 1: explicit byte budget override (tier g64 at SliM's measured bytes)
+    cfg = dict(base, model="tiny-llama", seed=0, target=[2, 32], tier_group=32, budget_bpw=3.0, tag_suffix="_bs",
+               variants=["tier_row_fisher_234"])
+    rows, summ, prov, seen = run("llama", cfg)
+    tags = {r["tag"]: r for r in rows}
+    t = "tier_row_fisher_234_at_w2g32_bs"
+    assert prov["budget_bpw_override"] == 3.0 and t in tags and 2.79 < tags[t]["bpw"] <= 3.0 + 1e-9, (prov.get("budget_bpw_override"), tags.get(t))
+    print("ok budget override:", tags[t]["bpw"])
     print("JOBS SMOKE OK")
 
 

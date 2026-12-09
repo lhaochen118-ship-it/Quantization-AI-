@@ -92,3 +92,18 @@ Statistic: ΔNLL on WikiText2 windows, paired bootstrap (10k).
 
 ## Analysis
 `qlab/analyze_v13.py` → `RESULTS_V13.md`. Any change after seeing V13 results is reported as a deviation.
+
+## Deviation 1 (09/12, after the H-SLIM W2g64 results; user decision) — exploratory, does not change any verdict
+Observed:
+- At W2g64, SliM stores more bytes than the equal-bytes budget: 2.320–2.323 bpw on Qwen2.5-3B and 2.339 bpw on Llama-3-8B, against a 2.29 bpw budget. Its 1-bit groups need an fp16 (scale, mean) pair.
+- SliM also uses g64, while tier used g128.
+- Tier at g64 is infeasible at the GPTQ budget (minimum 2.298 bpw > 2.291 on Qwen2.5-3B), so the locked design could not separate the two effects.
+
+Added 8 jobs (`v13d1-*`), on the same 4 W2g64 cells (Qwen2.5-3B, seeds 0–2; Llama-3-8B, seed 0) with the same calibration, windows and deterministic Fisher:
+- `tier_row_fisher_234` at **SliM's measured bpw of the same seed**;
+- `tier_group` 64 (same grouping as SliM), plus `tier_group` 128 as a bytes-only control.
+
+Comparison and test:
+- Each tier is compared with the `slim_w2g64` row of the matching V13 SliM job: same seed, same calibration samples and identical evaluation windows, so the per-window pairing is valid.
+- Same statistics as H-SLIM: joint-window pooling over seeds; Holm over the 2 models × 2 tier groups.
+- Reported as exploratory, next to the locked H-SLIM verdict, which stays as computed.

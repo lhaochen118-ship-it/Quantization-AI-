@@ -186,6 +186,17 @@ def plan():
                  "cfg": {"job": "speed", "M": [1, 8, 32], "iters": 200}})
     jobs.append({"id": "v13-speed-l4", "kind": "gpu", "est_h": 0.5, "prio": 0, "no_t4": True, "l4_only": True,
                  "cfg": {"job": "speed", "M": [1, 8, 32], "iters": 200}})
+    # V13 deviation 1 (exploratory, after H-SLIM results; PROTOCOL_V13.md): tier at SliM's MEASURED bytes, W2g64,
+    #   tier_group 64 (same groups as SliM) and 128 (bytes-only control); compared with the slim rows of the V13 jobs
+    SLIM_BPW = {("q25", 0): 2.321735027425684, ("q25", 1): 2.3225100770288583, ("q25", 2): 2.3198956686352927,
+                ("l3b8", 0): 2.338627888606145}
+    MN = {"q25": ("Qwen/Qwen2.5-3B", 1.0), "l3b8": ("unsloth/llama-3-8b", 2.0)}
+    for (short, sd), bb in SLIM_BPW.items():
+        for tg in (64, 128):
+            jobs.append({"id": f"v13d1-{short}-w2g64-tg{tg}-bs-s{sd}", "kind": "gpu", "est_h": MN[short][1], "prio": 0,
+                         "no_t4": True, "rtx_only": True,
+                         "cfg": {**C13, "model": MN[short][0], "target": [2, 64], "seed": sd, "tier_group": tg,
+                                 "budget_bpw": bb, "tag_suffix": f"_tg{tg}_bs", "variants": ["tier_row_fisher_234"]}})
     # ---- CNRG on CPU: singles, all pairs, random subsets (sizes 4, 8) ----
     L = 28
     items = [[]] + [[i] for i in range(L)] + [list(p) for p in itertools.combinations(range(L), 2)]

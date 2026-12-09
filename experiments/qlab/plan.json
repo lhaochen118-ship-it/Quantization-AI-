@@ -6145,6 +6145,230 @@
   }
  },
  {
+  "id": "v13d1-q25-w2g64-tg64-bs-s0",
+  "kind": "gpu",
+  "est_h": 1.0,
+  "prio": 0,
+  "no_t4": true,
+  "rtx_only": true,
+  "cfg": {
+   "job": "wq",
+   "dtype": "bf16",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_det": true,
+   "fisher_probe": 16,
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 0,
+   "tier_group": 64,
+   "budget_bpw": 2.321735027425684,
+   "tag_suffix": "_tg64_bs",
+   "variants": [
+    "tier_row_fisher_234"
+   ]
+  }
+ },
+ {
+  "id": "v13d1-q25-w2g64-tg128-bs-s0",
+  "kind": "gpu",
+  "est_h": 1.0,
+  "prio": 0,
+  "no_t4": true,
+  "rtx_only": true,
+  "cfg": {
+   "job": "wq",
+   "dtype": "bf16",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_det": true,
+   "fisher_probe": 16,
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 0,
+   "tier_group": 128,
+   "budget_bpw": 2.321735027425684,
+   "tag_suffix": "_tg128_bs",
+   "variants": [
+    "tier_row_fisher_234"
+   ]
+  }
+ },
+ {
+  "id": "v13d1-q25-w2g64-tg64-bs-s1",
+  "kind": "gpu",
+  "est_h": 1.0,
+  "prio": 0,
+  "no_t4": true,
+  "rtx_only": true,
+  "cfg": {
+   "job": "wq",
+   "dtype": "bf16",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_det": true,
+   "fisher_probe": 16,
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 1,
+   "tier_group": 64,
+   "budget_bpw": 2.3225100770288583,
+   "tag_suffix": "_tg64_bs",
+   "variants": [
+    "tier_row_fisher_234"
+   ]
+  }
+ },
+ {
+  "id": "v13d1-q25-w2g64-tg128-bs-s1",
+  "kind": "gpu",
+  "est_h": 1.0,
+  "prio": 0,
+  "no_t4": true,
+  "rtx_only": true,
+  "cfg": {
+   "job": "wq",
+   "dtype": "bf16",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_det": true,
+   "fisher_probe": 16,
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 1,
+   "tier_group": 128,
+   "budget_bpw": 2.3225100770288583,
+   "tag_suffix": "_tg128_bs",
+   "variants": [
+    "tier_row_fisher_234"
+   ]
+  }
+ },
+ {
+  "id": "v13d1-q25-w2g64-tg64-bs-s2",
+  "kind": "gpu",
+  "est_h": 1.0,
+  "prio": 0,
+  "no_t4": true,
+  "rtx_only": true,
+  "cfg": {
+   "job": "wq",
+   "dtype": "bf16",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_det": true,
+   "fisher_probe": 16,
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 2,
+   "tier_group": 64,
+   "budget_bpw": 2.3198956686352927,
+   "tag_suffix": "_tg64_bs",
+   "variants": [
+    "tier_row_fisher_234"
+   ]
+  }
+ },
+ {
+  "id": "v13d1-q25-w2g64-tg128-bs-s2",
+  "kind": "gpu",
+  "est_h": 1.0,
+  "prio": 0,
+  "no_t4": true,
+  "rtx_only": true,
+  "cfg": {
+   "job": "wq",
+   "dtype": "bf16",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_det": true,
+   "fisher_probe": 16,
+   "model": "Qwen/Qwen2.5-3B",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 2,
+   "tier_group": 128,
+   "budget_bpw": 2.3198956686352927,
+   "tag_suffix": "_tg128_bs",
+   "variants": [
+    "tier_row_fisher_234"
+   ]
+  }
+ },
+ {
+  "id": "v13d1-l3b8-w2g64-tg64-bs-s0",
+  "kind": "gpu",
+  "est_h": 2.0,
+  "prio": 0,
+  "no_t4": true,
+  "rtx_only": true,
+  "cfg": {
+   "job": "wq",
+   "dtype": "bf16",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_det": true,
+   "fisher_probe": 16,
+   "model": "unsloth/llama-3-8b",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 0,
+   "tier_group": 64,
+   "budget_bpw": 2.338627888606145,
+   "tag_suffix": "_tg64_bs",
+   "variants": [
+    "tier_row_fisher_234"
+   ]
+  }
+ },
+ {
+  "id": "v13d1-l3b8-w2g64-tg128-bs-s0",
+  "kind": "gpu",
+  "est_h": 2.0,
+  "prio": 0,
+  "no_t4": true,
+  "rtx_only": true,
+  "cfg": {
+   "job": "wq",
+   "dtype": "bf16",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_det": true,
+   "fisher_probe": 16,
+   "model": "unsloth/llama-3-8b",
+   "target": [
+    2,
+    64
+   ],
+   "seed": 0,
+   "tier_group": 128,
+   "budget_bpw": 2.338627888606145,
+   "tag_suffix": "_tg128_bs",
+   "variants": [
+    "tier_row_fisher_234"
+   ]
+  }
+ },
+ {
   "id": "cnrg-q06b-s00",
   "kind": "cpu",
   "est_h": 0.7,

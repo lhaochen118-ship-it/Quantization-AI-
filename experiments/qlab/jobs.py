@@ -260,6 +260,9 @@ def job_wq(cfg):
 
     b0, g0 = cfg["target"]                      # uniform config that defines this shard's byte budget
     budget_bpw = bpw_uniform(b0, g0)
+    if cfg.get("budget_bpw") is not None:       # V13 deviation 1: explicit byte budget (e.g. SliM's measured bpw)
+        assert float(cfg["budget_bpw"]) >= budget_bpw - 1e-9, "budget override may only add bytes"
+        budget_bpw = float(cfg["budget_bpw"]); PROV["budget_bpw_override"] = budget_bpw
     budget_bits = budget_bpw * total_w
     log(f"target W{b0}g{g0}: bpw={budget_bpw:.6f}")
 
@@ -269,7 +272,7 @@ def job_wq(cfg):
             for n in LINEAR_NAMES:
                 m = get_sub(l, n)
                 m.weight.data.copy_(rtn_quantize_weight(m.weight.data, [b0] * m.out_features, g0).to(m.weight.dtype))
-        ref["rtn"] = evaluate(f"rtn_w{b0}g{g0}" + SFX, {"method": "rtn", "bits": b0, "group": g0, "bpw": budget_bpw})
+        ref["rtn"] = evaluate(f"rtn_w{b0}g{g0}" + SFX, {"method": "rtn", "bits": b0, "group": g0, "bpw": bpw_uniform(b0, g0)})
         restore_weights(model, snap)
     if "awq_rtn" in want:                       # official AWQ quantizer on the AWQ-transformed weights
         for li, l in enumerate(layers):
@@ -296,7 +299,7 @@ def job_wq(cfg):
             mods, H, [[b0] * m.out_features for m in mods], group=g0, act_order=ao, percdamp=pd), dev)
         qt = time.time() - t
         ref["gptq"] = evaluate(f"gptq_w{b0}g{g0}" + SFX,
-                               {"method": "gptq", "bits": b0, "group": g0, "bpw": budget_bpw, "quant_s": qt,
+                               {"method": "gptq", "bits": b0, "group": g0, "bpw": bpw_uniform(b0, g0), "quant_s": qt,
                                 "act_order": ao, "percdamp": pd, "dtype": PROV["model"]["dtype"]})
         restore_weights(model, snap)
     if "gptq_noact" in want:                   # second GPTQ setting in the SAME job (same calib/seed): best-GPTQ pool
@@ -305,7 +308,7 @@ def job_wq(cfg):
             mods, H, [[b0] * m.out_features for m in mods], group=g0, act_order=False), dev)
         qt = time.time() - t
         ref["gptq_noact"] = evaluate(f"gptq_w{b0}g{g0}_noact" + SFX, {"method": "gptq", "bits": b0, "group": g0,
-                                                                "bpw": budget_bpw, "quant_s": qt, "act_order": False,
+                                                                "bpw": bpw_uniform(b0, g0), "quant_s": qt, "act_order": False,
                                                                 "percdamp": 0.01, "dtype": PROV["model"]["dtype"]})
         restore_weights(model, snap)
     if not any(v.startswith("tier") for v in want):
