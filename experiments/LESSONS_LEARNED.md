@@ -209,3 +209,11 @@ The progress bar shows 60 s for the *first* tensor, i.e. lazy random access (mma
 3. Put cheap, independent stages first or in separate try-blocks, so one failure does not lose the others.
 
 **Addendum to A40:** `/kaggle/input` is a `fuse.gcsfuse` mount, which is why random, lazy mmap access is so slow. Sequential reads of the per-layer 70B files on a CPU kernel ran at 0.15 GB/s (1 thread) and 0.31 GB/s (8 threads, sha256 included).
+
+### A42 (09/12, V14 70B dry run v1) — GPU OOM in the per-layer stage; the resident-layer budget only covered the forward stages
+`load_model_layered(reserve_gb=30)` kept 34/80 Llama-3-70B layers on the GPU. Eval, Fisher (peak 72.4 GB) and zero-shot all passed, then `sequential_quantize` hit OOM in `cholesky_inverse` (3 GB requested with 87.5 GB allocated). The reserve had been sized from the forward pass. It did not count the per-layer GPTQ working set (H per linear, fp32 weight copies, calibration activations) or allocator fragmentation. Cost: about 20 min of RTX time and one re-push.
+
+**Rules:**
+1. Size `reserve_gb` from the most memory-hungry stage (the per-layer quantizer), not from eval. 44 GB is used for 70B on the 96 GB RTX.
+2. Set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` in every job. It is now set in qlab.py before torch initializes CUDA.
+3. A dry run must exercise every stage type a real job will run (load, eval, Fisher, per-layer quantize, snapshot/restore, zero-shot) before the real jobs start.
