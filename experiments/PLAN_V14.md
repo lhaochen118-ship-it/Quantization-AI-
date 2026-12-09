@@ -83,18 +83,58 @@ Only Llama-3-8B seeds 1–2 need full jobs.
 
 **S8. Hardware choice.** Kaggle quota is counted in hours whatever the GPU, so everything heavy runs on RTX PRO 6000, the fastest. L4 is used only for the L4 speed timing. No T4.
 
-**Estimate (from V13 phase timings, scaled by parameter count; zero-shot scaled from the 3B log; buffer ≈ 20 %).**
+**S9. One shared public dataset, mounted by every kernel: `qlab-shared-v14`.** Created 09/12 on acc21, public, 27 MB, next to `qlab-assets`, which is unchanged. It contains:
+1. **Zero-shot task files** at the V12/V13 pinned revisions, sha256 equal to the V12 provenance. Licences are listed in the dataset description: ARC (CC BY-SA), HellaSwag (MIT), PIQA (AFL-3.0), WinoGrande (CC-BY), LAMBADA (CC BY), WikiText-2 train (CC BY-SA). New accounts no longer need a private per-account zero-shot kernel. The files use the qlab asset layout and manifest, so the existing `local_asset` lookup finds them with no code change.
+2. **`pretok/`:** token ids of the WikiText-2 test windows, the C4 validation windows, and the C4 calibration samples (seeds 0–2), for the Qwen2.5 and Llama-3 tokenizers.
+   - The sha256 equals the V13 provenance for all 8 tensors that V13 recorded; Llama-3 seeds 1–2 have no V13 run.
+   - The Llama-3-70B mirror's `tokenizer.json` is byte-identical to Llama-3-8B's, so the 70B jobs use the same files.
+   - Jobs load these instead of parsing the 300 MB C4-train file: −20 to 30 s of GPU time per job, measured here. The tensor sha is still checked and logged.
+3. **Later: the 70B output Fisher from L70-G** (derived statistics, not weights). It is added as a new dataset version for L70-A and L70-R; see S12.
 
-| block | old plan | revised |
-|---|---|---|
-| 70B (3 jobs) | ≈ 30 | ≈ 11 |
-| 2-D + 8B seeds | ≈ 18 | ≈ 11 |
-| kernel timing (L4 + RTX) | ≈ 2 | ≈ 1.5 |
-| T1 check | ≈ 1 | ≈ 0.2 (inside an 8B job) |
-| probe + dry run | ≈ 0.3 | ≈ 0.7 |
-| **total** | **≈ 50–65** | **≈ 25–30 GPU h** |
+**Model weights stay private** in per-account kernels (licences: Llama 2/3, Qwen research licence). The 70B weights are staged on **2 accounts only**: 3 jobs ≈ 11 GPU h fit in one account's 30 h weekly quota, and the second account is for parallelism and backup.
 
-Same hypotheses, same models, same cells, same statistics. The only change to a baseline is S4.
+**S10. Fast SliM group search (the largest remaining lever).**
+- In V13, SliM costs 5.6–10× GPTQ, measured on 8B: 1 186 s (W3g128) and 2 093 s (W2g64) against 211 s. About 80–88 % of that is the KL search over the number k of b±1 groups: for each candidate, a full x·W_kᵀ over 128 × 2048 tokens.
+- `tier_slim` needs about 6 such searches per matrix: 3 tiers in pass 1 and 3 in the final pass. Run naively, the 2-D block would cost ≈ 25 GPU h.
+- Candidates k and k+1 differ in exactly 2 column groups. So y_{k+1} = y_k + x_{G_lo}·ΔW_loᵀ + x_{G_hi}·ΔW_hiᵀ, which costs 2g/K of a full product.
+- The KL formula is unchanged (the reference's clamp(1e-6) included), samples are batched, and an estimated 3–10× is saved on the search.
+- Same algorithm, different rounding order: the reference runs these products in TF32.
+- **Gate:** on Qwen2.5-3B seed 0, both cells, all matrices, the fast search must choose the same k as the reference search on every matrix. If it does not, the fast search is not used. Its cost is one reference SliM run, ≈ 25 min.
+- The **SliM baseline** in the new Llama-3-8B seed 1–2 jobs always uses the reference search (baseline fidelity first). Only `tier_slim` uses the fast search, and it passes the gate "all rows at tier b ≡ slim with fast search".
+
+**S11. Several jobs per RTX session (concurrency), measured before use.**
+- Kaggle counts quota per session hour, not per unit of GPU utilisation. Small-model jobs are partly CPU- and launch-bound (Python column loops in GPTQ and SQC) and use 24–32 GB (Qwen2.5-3B) or 43–51 GB (Llama-3-8B) of the 96 GB.
+- The Phase-0 probe runs the same Qwen pass-1 segment 1×, 2× and 3× concurrently and measures throughput. Results must be **bit-identical** to the solo run.
+- Adopted only if 2 concurrent jobs finish in ≤ 1.4× the solo time (≥ 30 % saving).
+- Expected use: 3 Qwen seeds in one session; 2 Llama-3-8B jobs per session.
+
+**S12. 70B ordering: L70-G first (fail-fast), then L70-A and L70-R import its Fisher.**
+- L70-G is the main result and the first full-size test of the streaming engine. If it fails, no other 70B hours have been spent.
+- The output Fisher is method-independent:
+  - rotation acts on inputs, so f is identical;
+  - AWQ scales v/up rows by 1/s, so f_r becomes s_r² f_r, exactly;
+  - the deterministic Fisher makes it bit-reproducible.
+- L70-A and L70-R therefore load it from `qlab-shared-v14` (−2 × 15 min) and recompute only a 16-sample probe, which must equal the imported values on those samples.
+
+**S13. Merge cells and skip proven re-checks in small-model jobs.**
+- One job per (model, seed) runs both cells W2g64 and W3g128. It shares the load, the data, the Fisher (cell-independent), and the anchor.
+- The bf16 eval and the 2× Fisher determinism probe are skipped in 3B/8B jobs: the probe was identical in 34/34 V13 jobs, and the bf16 per-window NLL is already stored. Both are kept in the 70B jobs (new engine).
+- GPTQ noact is dropped for the Llama-3-8B seed 1–2 jobs too: act-order was better in every 8B cell (noact/act 1.015–2.05).
+
+**S14. No hardware switching for reused cells.** Reused V13 baselines are RTX numbers, so every job that is compared with them runs on RTX only (`rtx_only`), and the anchors check this. L4×4 is used only for the L4 speed timing.
+
+**Estimate (V13 phase timings scaled by parameter count; zero-shot scaled from the 3B log; buffer ≈ 20 %).** The 2-D row of the previous revision missed the ~6 SliM searches per matrix; it is corrected here.
+
+| block | first draft | rev. 1 | rev. 2 (S9–S14) |
+|---|---|---|---|
+| 70B (3 jobs) | ≈ 30 | ≈ 11 | ≈ 10 |
+| 2-D + 8B seeds | ≈ 18 | ≈ 11 (understated; really ≈ 25) | ≈ 10, or ≈ 7 with S11 |
+| kernel timing (L4 + RTX) | ≈ 2 | ≈ 1.5 | ≈ 1.5 |
+| T1 check | ≈ 1 | ≈ 0.2 | ≈ 0.2 |
+| probe + dry run + S10/S11 gates | ≈ 0.3 | ≈ 0.7 | ≈ 1.2 |
+| **total** | **≈ 50–65** | **≈ 25–30 (really ≈ 40)** | **≈ 20–23 GPU h** |
+
+Same hypotheses, same models, same cells, same statistics. The only baseline changes are S4 and S13: GPTQ noact is dropped where data show act-order always wins.
 
 ---
 
@@ -278,7 +318,7 @@ Output: `analysis/theory_v14.py` → `RESULTS_V14.md` section THEORY. Proofs go 
 |---|---|---|---|
 | 0 | RTX probe; build 8 parts on 1 account; mount probe; WP3 T2–T4 on CPU (runs while waiting) | ≈ 0.3 h | ~0.5 day |
 | 1 | Code: streaming engine and its equivalence gate (main session); kernel v2 (1 background agent); tier_slim and its gate; theory scripts. All tests on CPU, then 1 GPU smoke per new path. Lock `PROTOCOL_V14.md`. | ≈ 2 h | ~1 day |
-| 2 | 70B parts on the job accounts (CPU kernels); release; run all jobs (orchestrator with `rtx_only`; kernel on L4 and RTX) | ≈ 25–30 h | ~1.5–2 days (70B jobs are the long pole) |
+| 2 | 70B parts on the job accounts (CPU kernels); release; run all jobs (orchestrator with `rtx_only`; kernel on L4 and RTX) | ≈ 20–23 h | ~1.5–2 days (70B jobs are the long pole) |
 | 3 | `analyze_v14.py` → `RESULTS_V14.md`; lessons; update the paper claims | 0 | ~0.5 day |
 
 Total ≈ 3–4 days of wall time if the probe says RAM ≥ 80 GB.
