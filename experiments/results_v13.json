@@ -21,14 +21,33 @@
     "model": "q25",
     "cell": "w2g64",
     "p_holm": 0.0
+   },
+   {
+    "ref": "gptq_w3g128_awq",
+    "alt": "tier_row_fisher_234_at_w3g128_awq",
+    "dnll": -0.06173344757855329,
+    "ci": [
+     -0.0709963792515708,
+     -0.045650425066033846
+    ],
+    "p": 1.4694517534798794e-17,
+    "ppl_ref": 10.385681931203502,
+    "ppl_alt": 9.763717191539078,
+    "c4_ref": 15.970427854753835,
+    "c4_alt": 15.276159871238427,
+    "bpw_ref": 3.158110119047619,
+    "bpw_alt": 3.158037307251007,
+    "n_seeds": 3,
+    "model": "q25",
+    "cell": "w3g128",
+    "p_holm": 1.4694517534798794e-17
    }
   ],
-  "wins": 1,
+  "wins": 2,
   "losses": 0,
   "complete": false,
   "holds": false,
   "missing": [
-   "q25-w3g128",
    "l3b8-w2g64",
    "l3b8-w3g128",
    "l2b13-w3g128",
@@ -56,7 +75,7 @@
     "n_seeds": 3,
     "model": "q25",
     "cell": "w2g64",
-    "p_holm": 3.184073e-317
+    "p_holm": 6.3681455e-317
    },
    {
     "ref": "gptq_w3g128_rot",
@@ -77,14 +96,33 @@
     "model": "q25",
     "cell": "w3g128",
     "p_holm": 0.0
+   },
+   {
+    "ref": "gptq_w2g64_rot",
+    "alt": "tier_row_fisher_234_at_w2g64_rot",
+    "dnll": -0.8851964692928795,
+    "ci": [
+     -0.9432797702622079,
+     -0.8259912966285455
+    ],
+    "p": 1.5735516856840526e-195,
+    "ppl_ref": 96.79126128480145,
+    "ppl_alt": 39.93927776924968,
+    "c4_ref": 77.59134281152915,
+    "c4_alt": 37.68216805700666,
+    "bpw_ref": 2.2869591346153846,
+    "bpw_alt": 2.2867654034724603,
+    "n_seeds": 1,
+    "model": "l3b8",
+    "cell": "w2g64",
+    "p_holm": 1.5735516856840526e-195
    }
   ],
-  "wins": 2,
+  "wins": 3,
   "losses": 0,
   "complete": false,
-  "holds": false,
+  "holds": true,
   "missing": [
-   "l3b8-w2g64",
    "l3b8-w3g128",
    "l2b13-w3g128"
   ]
@@ -111,14 +149,33 @@
     "model": "q25",
     "cell": "w2g64",
     "p_holm": 0.0
+   },
+   {
+    "ref": "awq_rtn_w3g128_awq",
+    "alt": "tier_row_fisher_234_rtnq_at_w3g128_awq",
+    "dnll": -0.07220016098167771,
+    "ci": [
+     -0.07476747728051174,
+     -0.06965861541484598
+    ],
+    "p": 0.0,
+    "ppl_ref": 10.578379859205942,
+    "ppl_alt": 9.841456848133706,
+    "c4_ref": 16.826444545520342,
+    "c4_alt": 15.81300547212044,
+    "bpw_ref": 3.1484375,
+    "bpw_alt": 3.1483596742648747,
+    "n_seeds": 3,
+    "model": "q25",
+    "cell": "w3g128",
+    "p_holm": 0.0
    }
   ],
-  "wins": 1,
+  "wins": 2,
   "losses": 0,
   "complete": false,
   "holds": false,
   "missing": [
-   "q25-w3g128",
    "l3b8-w2g64",
    "l3b8-w3g128",
    "l2b13-w3g128",
@@ -154,6 +211,11 @@
  },
  "H-DET": {
   "probes": {
+   "v13-l3b8-w2g64-rot-s0": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
    "v13-q25-w2g64-awq-s0": {
     "n": 16,
     "max_rel_diff": 0.0,
@@ -194,6 +256,11 @@
     "max_rel_diff": 0.0,
     "identical": true
    },
+   "v13-q25-w3g128-awq-s2": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
    "v13-q25-w3g128-rot-s0": {
     "n": 16,
     "max_rel_diff": 0.0,
@@ -210,6 +277,11 @@
     "identical": true
    },
    "v13-q25-w3g128-slim-s0": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
+   "v13-q25-w3g128-slim-s2": {
     "n": 16,
     "max_rel_diff": 0.0,
     "identical": true
