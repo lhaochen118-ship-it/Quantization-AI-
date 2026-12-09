@@ -34,7 +34,17 @@ def tiny(arch):
     return m
 
 
-def run(arch, cfg):
+class ByteTok:                     # stand-in tokenizer for the zero-shot path (ids = bytes mod vocab)
+    pad_token_id = 0
+
+    def __call__(self, text, add_special_tokens=False, return_tensors=None):
+        class R:
+            pass
+        r = R(); r.input_ids = [b % 300 for b in text.encode()]
+        return r
+
+
+def run(arch, cfg, zs_docs=None):
     torch.manual_seed(0)
     with tempfile.TemporaryDirectory() as d:
         ns = build_ns(d)
@@ -43,8 +53,10 @@ def run(arch, cfg):
         def fake_load(name, dtype=None, device=None, attn="sdpa"):
             ns["configure_arch"](model)
             ns["PROV"]["model"] = {"name": name, "revision": "tiny", "dtype": str(next(model.parameters()).dtype)}
-            return model, None
+            return model, (ByteTok() if zs_docs else None)
         g = torch.Generator().manual_seed(123)
+        if zs_docs:
+            ns["zs_docs"] = zs_docs
         ns["load_model"] = fake_load
         ns["eval_windows_wikitext"] = lambda tok, L: [torch.randint(0, 300, (L,), generator=g) for _ in range(3)]
         ns["eval_windows_c4"] = lambda tok, L, nsamples=256: [torch.randint(0, 300, (L,), generator=g) for _ in range(3)]
@@ -99,6 +111,18 @@ def main():
     tags = {r["tag"]: r for r in rows}
     assert prov["tier_act_order"] is False and "tier_row_fisher_234_at_w3g64_tnoact" in tags, (prov.get("tier_act_order"), sorted(tags))
     print("ok llama tier_act_order=False:", tags["tier_row_fisher_234_at_w3g64_tnoact"]["ppl_wikitext2"])
+    # V12: zero-shot path inside job_wq (scorer itself is checked against lm-eval in ZS_CHECK.md)
+    fake = {"arc_easy": [([("Question: a?\nAnswer:", " yes"), ("Question: a?\nAnswer:", " no")], 1, ["yes", "no"])] * 3,
+            "winogrande": [([("Tom put _", " here."), ("Ann put _", " here.")], 0, ["Tom put", "Ann put"])] * 2,
+            "lambada_openai": [([("the cat sat on the", " mat")], 0, ["mat"])] * 2}
+    cfg = dict(base, model="tiny-llama", seed=0, variants=["gptq", "tier_row_fisher_234"], zeroshot=True,
+               zeroshot_tasks=list(fake))
+    rows, summ, prov, seen = run("llama", cfg, zs_docs=lambda t: fake[t])
+    for r in rows:
+        assert set(r["zeroshot"]) == set(fake), r.get("zeroshot")
+        assert r["zeroshot"]["arc_easy"]["n"] == 3 and "acc_norm" in r["zeroshot"]["arc_easy"]
+        assert "acc_norm" not in r["zeroshot"]["winogrande"] and "ppl" in r["zeroshot"]["lambada_openai"]
+    print("ok llama zeroshot:", {r["tag"]: r["zeroshot"]["arc_easy"]["acc"] for r in rows})
     print("JOBS SMOKE OK")
 
 

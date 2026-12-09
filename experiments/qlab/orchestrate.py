@@ -96,14 +96,15 @@ def load_assets():
     return json.load(open(ASSET_F)) if os.path.exists(ASSET_F) else {"slug": None, "models": [], "ready": []}
 
 
-def asset_sources(user, model=None):
+def asset_sources(user, model=None, zs=False):
     """(kernel_sources, dataset_sources) that give an offline kernel of `user` the staged assets: the shared dataset
     (data, wheels, open models) plus, for a model under "model_kernels" (licence-restricted weights kept private:
     Llama-3.2, Qwen2.5), that account's own private model kernel."""
     a = load_assets()
     mk = a.get("model_kernels", {}).get(model)
     if a.get("dataset"):
-        return ([f"{user}/{mk['slug']}"] if mk else []), [a["dataset"]]
+        zk = [f"{user}/{a['zs_kernel']['slug']}"] if zs and a.get("zs_kernel") else []
+        return ([f"{user}/{mk['slug']}"] if mk else []) + zk, [a["dataset"]]
     return [f"{user}/{a['slug']}"], []
 
 
@@ -116,8 +117,11 @@ def asset_holders(job):
     """Accounts that can run `job` offline: None = any (shared dataset), else the set holding the private copy."""
     a = load_assets()
     mk = a.get("model_kernels", {}).get(job["cfg"].get("model"))
+    zk = set(a.get("zs_kernel", {}).get("ready", [])) if job["cfg"].get("zeroshot") else None
     if mk is not None:
-        return set(mk.get("ready", []))
+        return set(mk.get("ready", [])) & zk if zk is not None else set(mk.get("ready", []))
+    if zk is not None:
+        return zk
     if a.get("dataset"):
         return None
     return set(a.get("ready", []))
@@ -181,7 +185,7 @@ def push(job, acc):
     d = os.path.join(WORK, "k", slug)
     shutil.rmtree(d, ignore_errors=True)               # no stale files from an earlier build of the same slug
     offline = bool(accel) and accel != T4
-    ksrc, dsrc = asset_sources(acc["user"], job["cfg"].get("model")) if offline else ([], [])
+    ksrc, dsrc = asset_sources(acc["user"], job["cfg"].get("model"), bool(job["cfg"].get("zeroshot"))) if offline else ([], [])
     write_kernel(d, acc["user"], slug, job["cfg"], gpu=(job["kind"] == "gpu"), machine_shape=accel,
                  competitions=[comp] if comp else [], internet=not offline, kernel_sources=ksrc, dataset_sources=dsrc)
     job["release_sha"] = release_sha()
@@ -278,6 +282,11 @@ def check(job, accs):
 def advance_stage(j):
     """One failed attempt in the current tier (stuck queue or NO_GPU); after STAGES[i][1] attempts fall to the next."""
     j["stage_try"] += 1
+    if j.get("rtx_only"):                      # 8B models (V12): L4 24 GB would change Fisher ctx / cache placement
+        if j["stage_try"] >= STAGES[0][1]:
+            j["stage_try"] = 0
+            ev(f"RETRY {j['id']} on {STAGES[0][0]} (rtx_only)")
+        return
     if j["stage_try"] >= STAGES[j["stage"]][1] and j["stage"] < len(STAGES) - 1:
         j["stage"] += 1; j["stage_try"] = 0
         if j.get("no_t4") and STAGES[j["stage"]][0] == T4:

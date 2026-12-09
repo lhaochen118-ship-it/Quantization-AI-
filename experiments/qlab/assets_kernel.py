@@ -8,12 +8,20 @@ OUT = os.environ.get("QLAB_ASSET_OUT", "/kaggle/working")
 PIN = ["transformers==5.26.0", "huggingface_hub==2.6.0", "tokenizers==0.23.3", "safetensors==0.8.0"]
 MODELS = json.loads(os.environ.get("QLAB_ASSET_MODELS", '["Qwen/Qwen3-4B-Base"]'))
 # QLAB_ASSET_DATA=0: model-only kernel (V11 per-account private model copies); data + wheels come from the shared dataset
-WITH_DATA = os.environ.get("QLAB_ASSET_DATA", "1") != "0"
+# QLAB_ASSET_DATA=zs: zero-shot task data only (V12; per-account private kernel, mounted next to the shared dataset)
+_MODE = os.environ.get("QLAB_ASSET_DATA", "1")
+WITH_DATA = _MODE == "1"
 DATA = [("Salesforce/wikitext", "wikitext-2-raw-v1/test-00000-of-00001.parquet"),
         ("allenai/c4", "en/c4-train.00000-of-01024.json.gz"),
         ("allenai/c4", "en/c4-validation.00000-of-00008.json.gz"),
         ("openai/gsm8k", "main/test-00000-of-00001.parquet"),
         ("openai/gsm8k", "main/train-00000-of-00001.parquet")]
+ZS_DATA = [("allenai/ai2_arc", "ARC-Easy/test-00000-of-00001.parquet"),
+           ("allenai/ai2_arc", "ARC-Challenge/test-00000-of-00001.parquet"),
+           ("Rowan/hellaswag", "data/validation-00000-of-00001.parquet"),
+           ("baber/piqa", "piqa_validation.parquet"),
+           ("allenai/winogrande", "winogrande_xl/validation-00000-of-00001.parquet"),
+           ("EleutherAI/lambada_openai", "default/test/default.parquet")]
 
 
 def sha256(p):
@@ -28,6 +36,7 @@ def main():
     t0 = time.time()
     r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-input", *PIN], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-2000:]
+    os.makedirs(OUT, exist_ok=True)
     if WITH_DATA:
         # wheels for the SAME interpreter/platform as the GPU kernels (same Kaggle image), dependencies included
         r = subprocess.run([sys.executable, "-m", "pip", "download", "-q", "--no-input", "--only-binary", ":all:",
@@ -43,7 +52,7 @@ def main():
         man[m] = {"revision": rev, "files": {f: sha256(os.path.join(d, f)) for f in sorted(os.listdir(d))
                                             if os.path.isfile(os.path.join(d, f))}}
         print("model", m, rev, len(man[m]["files"]), "files", flush=True)
-    for repo, fn in (DATA if WITH_DATA else []):
+    for repo, fn in (DATA if WITH_DATA else ZS_DATA if _MODE == "zs" else []):
         d = os.path.join(OUT, repo.replace("/", "__"))
         rev = man.get(repo, {}).get("revision") or api.dataset_info(repo).sha
         p = hf_hub_download(repo, fn, repo_type="dataset", revision=rev, local_dir=d)

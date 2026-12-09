@@ -58,6 +58,124 @@ def lagrangian_alloc(D, C, budget):
 
 
 # ==============================================================================================
+# Zero-shot multiple-choice / LAMBADA scorer (V12). Faithful to lm-evaluation-harness v0.4 defaults:
+#   prompts, choices, target delimiter " ", no BOS (add_special_tokens=False), context/continuation split on the
+#   joint encoding, acc = argmax summed loglik, acc_norm = argmax loglik / len(choice chars), winogrande = partial
+#   scoring, lambada_openai = greedy exact match of the last word (+ perplexity of the target).
+# ==============================================================================================
+ZS_FILES = {"arc_easy": ("allenai/ai2_arc", "ARC-Easy/test-00000-of-00001.parquet"),
+            "arc_challenge": ("allenai/ai2_arc", "ARC-Challenge/test-00000-of-00001.parquet"),
+            "hellaswag": ("Rowan/hellaswag", "data/validation-00000-of-00001.parquet"),
+            "piqa": ("baber/piqa", "piqa_validation.parquet"),
+            "winogrande": ("allenai/winogrande", "winogrande_xl/validation-00000-of-00001.parquet"),
+            "lambada_openai": ("EleutherAI/lambada_openai", "default/test/default.parquet")}
+
+
+def _hs_pre(text):
+    import re
+    text = text.strip().replace(" [title]", ". ")
+    text = re.sub("\\[.*?\\]", "", text)
+    return text.replace("  ", " ")
+
+
+def zs_docs(task):
+    """-> list of (requests [(context, continuation)], gold index, choice strings) ; lambada: one request each."""
+    import pandas as pd
+    df = pd.read_parquet(hf_file(*ZS_FILES[task]))
+    out = []
+    for d in df.to_dict("records"):
+        if task in ("arc_easy", "arc_challenge"):
+            labels = list(d["choices"]["label"]); texts = list(d["choices"]["text"])
+            ctx = f"Question: {d['question']}\nAnswer:"
+            out.append(([(ctx, " " + t) for t in texts], labels.index(d["answerKey"]), texts))
+        elif task == "hellaswag":
+            ctx = _hs_pre(d["activity_label"] + ": " + d["ctx_a"] + " " + d["ctx_b"].capitalize())
+            ch = [_hs_pre(e) for e in d["endings"]]
+            out.append(([(ctx, " " + c) for c in ch], int(d["label"]), ch))
+        elif task == "piqa":
+            ch = [d["sol1"], d["sol2"]]
+            out.append(([(f"Question: {d['goal']}\nAnswer:", " " + c) for c in ch], int(d["label"]), ch))
+        elif task == "winogrande":
+            i = d["sentence"].index("_")
+            cont = " " + d["sentence"][i + 1:].strip()
+            ctxs = [d["sentence"][:i] + o for o in (d["option1"], d["option2"])]
+            out.append(([(c, cont) for c in ctxs], int(d["answer"]) - 1, ctxs))
+        elif task == "lambada_openai":
+            ctx, last = d["text"].rsplit(" ", 1)
+            out.append(([(ctx, " " + last)], 0, [last]))
+    return out
+
+
+def _zs_encode(tok, ctx, cont):
+    # lm-eval: trailing spaces of the context move to the continuation; split the JOINT encoding
+    n = len(ctx) - len(ctx.rstrip())
+    if n:
+        cont = ctx[-n:] + cont; ctx = ctx[:-n]
+    whole = tok(ctx + cont, add_special_tokens=False).input_ids
+    c = tok(ctx, add_special_tokens=False).input_ids
+    return whole[:len(c)], whole[len(c):]
+
+
+@torch.no_grad()
+def zs_loglik(model, tok, reqs, dev, max_len=2048, tok_budget=32768):
+    """reqs: [(ctx, cont)] -> [(sum loglik of cont, greedy exact)] ; batched by length, logits only at cont positions."""
+    enc = []
+    for ctx, cont in reqs:
+        c, t = _zs_encode(tok, ctx, cont)
+        ids = (c + t)[-(max_len + 1):]
+        enc.append((ids, len(t)))
+    order = sorted(range(len(enc)), key=lambda i: -len(enc[i][0]))
+    res = [None] * len(enc)
+    pad = tok.pad_token_id if tok.pad_token_id is not None else 0
+    i = 0
+    while i < len(order):
+        L = len(enc[order[i]][0]) - 1
+        bs = max(1, tok_budget // max(L, 1))
+        idx = order[i:i + bs]; i += bs
+        x = torch.full((len(idx), L), pad, dtype=torch.long)
+        for r, k in enumerate(idx):
+            ids = enc[k][0][:-1]; x[r, :len(ids)] = torch.tensor(ids)
+        hs = model.model(x.to(dev)).last_hidden_state            # right padding + causal mask: prefix unaffected
+        for r, k in enumerate(idx):
+            ids, nt = enc[k]
+            n_in = len(ids) - 1
+            pos = torch.arange(n_in - nt, n_in, device=dev)
+            lp = F.log_softmax(model.lm_head(hs[r, pos]).float(), -1)
+            tgt = torch.tensor(ids[-nt:], device=dev)
+            res[k] = (float(lp.gather(-1, tgt[:, None]).sum()), bool((lp.argmax(-1) == tgt).all()))
+        del hs
+    return res
+
+
+def zeroshot_eval(model, tok, dev, tasks=None):
+    """-> {task: {"acc", "acc_norm"?, "n", "correct": [0/1 per doc], "correct_norm": [...]}} (lambada: + ppl)."""
+    out = {}
+    for task in tasks or list(ZS_FILES):
+        t0 = time.time()
+        docs = zs_docs(task)
+        flat = [rq for d in docs for rq in d[0]]
+        ll = zs_loglik(model, tok, flat, dev)
+        o, cor, corn, nll = 0, [], [], []
+        for reqs, gold, choices in docs:
+            r = ll[o:o + len(reqs)]; o += len(reqs)
+            if task == "lambada_openai":
+                cor.append(int(r[0][1])); nll.append(-r[0][0]); continue
+            s = np.array([x[0] for x in r])
+            cor.append(int(s.argmax() == gold))
+            if task != "winogrande":
+                corn.append(int((s / np.array([len(c) for c in choices], dtype=np.float64)).argmax() == gold))
+        rec = {"acc": float(np.mean(cor)), "n": len(cor), "correct": cor, "s": time.time() - t0}
+        if corn:
+            rec["acc_norm"] = float(np.mean(corn)); rec["correct_norm"] = corn
+        if nll:
+            rec["ppl"] = float(math.exp(np.mean(nll)))
+        out[task] = rec
+        log(f"  zeroshot {task}: acc={rec['acc']:.4f}" + (f" acc_norm={rec['acc_norm']:.4f}" if corn else "")
+            + (f" ppl={rec['ppl']:.3f}" if nll else "") + f" n={len(cor)} ({rec['s']:.0f}s)")
+    return out
+
+
+# ==============================================================================================
 # JOB wq — weight quantization suite
 # ==============================================================================================
 TIERS_FULL = [0, 2, 3, 4, 8, 16]
@@ -95,6 +213,16 @@ def job_wq(cfg):
         p_c4, n_c4 = eval_ppl(model, c4, dev)
         row = {"tag": tag, "model": cfg["model"], "ppl_wikitext2": p_wt, "ppl_c4": p_c4,
                "eval_s": time.time() - t, **extra}
+        if cfg.get("zeroshot") and not tag.startswith("rtn"):      # V12: downstream zero-shot (lm-eval conventions)
+            t = time.time()
+            zs = zeroshot_eval(model, tok, dev, cfg.get("zeroshot_tasks"))
+            row["zeroshot"] = {k: {m: v[m] for m in ("acc", "acc_norm", "ppl", "n") if m in v} for k, v in zs.items()}
+            row["zeroshot_s"] = time.time() - t
+            torch.save({k: {m: v[m] for m in ("correct", "correct_norm") if m in v} for k, v in zs.items()},
+                       os.path.join(OUT, f"zs_{tag}.pt"))
+        if torch.cuda.is_available():
+            row["peak_mem_gb"] = torch.cuda.max_memory_allocated() / 2**30   # since the last reset (quantization)
+            torch.cuda.reset_peak_memory_stats()
         append_jsonl("results.jsonl", row)
         torch.save({"wikitext2": n_wt, "c4": n_c4}, os.path.join(OUT, f"nll_{tag}.pt"))
         log(f"RESULT {tag}: wt2={p_wt:.4f} c4={p_c4:.4f} {json.dumps({k: v for k, v in extra.items() if k in ('bpw', 'method')})}")

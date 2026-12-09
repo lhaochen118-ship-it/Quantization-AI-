@@ -115,6 +115,19 @@ def plan():
             if short != "smol17":
                 cfg["dtype"] = "bf16"
             jobs.append({"id": f"wq-{short}-w{b}g{g}-tnoact", "kind": "gpu", "est_h": 0.8, "prio": 2, "cfg": cfg, **extra})
+    # ==== V12 (PROTOCOL_V12.md, locked before running): Llama-3-8B + downstream zero-shot, seed 0 ====
+    V12 = ["gptq", "gptq_noact", "tier_row_fisher_234"]
+    for mname, short in NEW:                          # zero-shot on the 3B models (PPL of seed 0 re-measured)
+        for b, g in [[2, 64], [3, 128]]:
+            jobs.append({"id": f"wq-{short}-w{b}g{g}-zs", "kind": "gpu", "est_h": 1.0, "prio": 0, "no_t4": True,
+                         "cfg": {"job": "wq", "model": mname, "target": [b, g], "variants": V12, "seed": 0,
+                                 "dtype": "bf16", "seqlen": 2048, "nsamples": 128, "zeroshot": True}})
+    for b, g in [[2, 64], [2, 128], [3, 128], [4, 128]]:   # scale-up: Llama-3-8B (RTX PRO 6000 only)
+        jobs.append({"id": f"wq-l3b8-w{b}g{g}", "kind": "gpu", "est_h": 3.0 if [b, g] in ([2, 64], [3, 128]) else 2.0,
+                     "prio": 0, "no_t4": True, "rtx_only": True,
+                     "cfg": {"job": "wq", "model": "unsloth/llama-3-8b", "target": [b, g], "variants": V12, "seed": 0,
+                             "dtype": "bf16", "seqlen": 2048, "nsamples": 128,
+                             "zeroshot": [b, g] in ([2, 64], [3, 128])}})
     # ---- CNRG on CPU: singles, all pairs, random subsets (sizes 4, 8) ----
     L = 28
     items = [[]] + [[i] for i in range(L)] + [list(p) for p in itertools.combinations(range(L), 2)]
