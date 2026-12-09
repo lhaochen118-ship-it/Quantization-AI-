@@ -5130,6 +5130,29 @@
   }
  },
  {
+  "id": "wq-l3b8-w2g128-fb",
+  "kind": "gpu",
+  "est_h": 1.5,
+  "prio": 0,
+  "no_t4": true,
+  "rtx_only": true,
+  "cfg": {
+   "job": "wq",
+   "model": "unsloth/llama-3-8b",
+   "target": [
+    2,
+    128
+   ],
+   "variants": [
+    "tier_row_fisher"
+   ],
+   "seed": 0,
+   "dtype": "bf16",
+   "seqlen": 2048,
+   "nsamples": 128
+  }
+ },
+ {
   "id": "cnrg-q06b-s00",
   "kind": "cpu",
   "est_h": 0.7,

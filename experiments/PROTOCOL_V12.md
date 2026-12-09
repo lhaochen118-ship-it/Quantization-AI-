@@ -45,3 +45,9 @@ pipeline. Their zero-shot table is not used (the extracted layout is ambiguous).
 ## Analysis
 `qlab/analyze_v12.py` → `RESULTS_V12.md`. Any change to these rules after seeing V12 results is reported as a
 deviation.
+
+## Deviation 1 (09/12, after the V12 results; user decision)
+W2g128 turned out infeasible for tier {2,3,4} (LESSONS A34), so H8 had only 3 cells and is **not met as locked**
+(2 wins, 1 tie). Added one job: Llama-3-8B W2g128 with the V11 fallback variant `tier_row_fisher` (tier set
+{0,2,3,4,8,16}), seed 0, reference = best GPTQ from `wq-l3b8-w2g128` (GPTQ reproduces exactly across runs, A35).
+Reported separately as exploratory; it does not change the locked H8 verdict.

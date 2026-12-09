@@ -76,6 +76,19 @@ def main():
     md.append("\nContext only (Huang et al. 2024, arXiv 2404.14047, Table 1, g128; **calibrated on WikiText2, we calibrate on C4** — "
               "not comparable as a test): FP16 6.1; GPTQ W4 6.5 / W3 8.2 / W2 210; AWQ W4 6.6 / W3 8.2 / W2 1.7e6; "
               "QuIP W4 6.5 / W3 7.5 / W2 85.1; SliM-LLM W4 6.4 / W3 7.7 / W2 39.7; DB-LLM W2 13.6; PB-LLM W2 24.7.\n")
+    # ---- deviation 1: W2g128 with the fallback tier set (exploratory, does not change H8)
+    g_rows = rows_of(["wq-l3b8-w2g128"]); fb = rows_of(["wq-l3b8-w2g128-fb"]).get("tier_row_fisher_at_w2g128")
+    ref, _ = refs(g_rows, 2, 128)
+    if ref is not None and fb is not None:
+        m, se, lo, hi = boot(nll(ref), nll(fb))
+        res["deviation1"] = {"ref": ref["tag"], "ppl_ref": ref["ppl_wikitext2"], "ppl_tier": fb["ppl_wikitext2"],
+                             "c4_ref": ref["ppl_c4"], "c4_tier": fb["ppl_c4"], "dnll": m, "ci": [lo, hi],
+                             "bpw_tier": fb["bpw"], "bpw_ref": ref["bpw"]}
+        md.append("\n### Deviation 1 (exploratory, after results): Llama-3-8B W2g128 with the fallback tier set {0,2,3,4,8,16}\n")
+        md.append(md_table(["cell", "ref", "PPL wt2 ref", "PPL wt2 tier", "PPL c4 ref", "PPL c4 tier", "ΔNLL [95% CI]", "bpw tier / budget"],
+                           [["w2g128", ref["tag"], f"{ref['ppl_wikitext2']:.3f}", f"{fb['ppl_wikitext2']:.3f}", f"{ref['ppl_c4']:.3f}",
+                             f"{fb['ppl_c4']:.3f}", f"{m:+.4f} [{lo:+.4f},{hi:+.4f}]", f"{fb['bpw']:.4f} / {ref['bpw']:.4f}"]]))
+        md.append("\nH8 remains **not met as locked**; this cell is reported separately.\n")
     # ---- HZ
     hz = []
     for short, cells in [("l32", [[2, 64], [3, 128]]), ("q25", [[2, 64], [3, 128]]), ("phi35", [[2, 64], [3, 128]]),

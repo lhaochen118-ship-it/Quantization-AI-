@@ -128,6 +128,11 @@ def plan():
                      "cfg": {"job": "wq", "model": "unsloth/llama-3-8b", "target": [b, g], "variants": V12, "seed": 0,
                              "dtype": "bf16", "seqlen": 2048, "nsamples": 128,
                              "zeroshot": [b, g] in ([2, 64], [3, 128])}})
+    # V12 deviation 1 (after results; PROTOCOL_V12.md): W2g128 is infeasible for tier {2,3,4} -> V11 fallback set
+    #   (tier_row_fisher, with the 0-bit tier) on Llama-3-8B; reference = GPTQ rows of wq-l3b8-w2g128 (same seed)
+    jobs.append({"id": "wq-l3b8-w2g128-fb", "kind": "gpu", "est_h": 1.5, "prio": 0, "no_t4": True, "rtx_only": True,
+                 "cfg": {"job": "wq", "model": "unsloth/llama-3-8b", "target": [2, 128], "variants": ["tier_row_fisher"],
+                         "seed": 0, "dtype": "bf16", "seqlen": 2048, "nsamples": 128}})
     # ---- CNRG on CPU: singles, all pairs, random subsets (sizes 4, 8) ----
     L = 28
     items = [[]] + [[i] for i in range(L)] + [list(p) for p in itertools.combinations(range(L), 2)]
