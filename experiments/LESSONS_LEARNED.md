@@ -231,3 +231,12 @@ After the A42 fix, GPTQ ran through, then `awq_transform` hit OOM. The captured 
 3. **Infrastructure.** The two spare accounts given for this work (acc for RTX, acc for L4) are listed `t4_only` in `work/account_rules.json`. Both RTX/L4 pushes started with no GPU (`QLAB_NO_GPU`, A14/A18). **Rule:** check `account_rules.json` (t4_only / no_l4) before choosing an account for a GPU tier.
 4. **T4 dev check (only GPU those accounts reach, about 0.1 GPU h, not an H-SPEED GPU):** layer ratio tier/uniform M=1. W2g64: 1.27 with the new space vs 1.30 on the old space. unpack=3 gave 1.58: the split loop is slower on sm_75, so it is not in the default `v2_unpacks` ([2]) and stays an opt-in. Even with an identical config and registers (gate (256,64), 62 regs), the tier 2-bit body is about 17 % slower than V13 uniform on T4; v2-on-uniform `uniform_dispatch` is 1.15. The remaining gap is therefore in the v2 kernel structure, not only in the tier data. It must be measured on RTX/L4 with accounts that have the grant.
 Tool: register counts without a GPU: `triton.compile(ASTSource, GPUTarget("cuda", 89, 32))`, then the bundled `ptxas -v` on `asm["ptx"]`.
+
+### A45 (09/12, V14 70B jobs v1) — all four 70B jobs died silently right after data load (full-model disk snapshot)
+The dry run only snapshotted 2 layers. The real jobs snapshot all 80 layers (141 GB) to local disk. Each one died seconds after `model=...` with no traceback, the signature of a host OOM kill. The most likely cause is 141 GB of dirty page cache charged to the container cgroup on top of ~110 GB of pinned, unreclaimable weights (cgroup limit 188 GB). Cost: ~4×5 min of RTX time.
+
+**Fix:** fsync each layer file and `posix_fadvise(DONTNEED)` it after writing and after reading. The snapshot root is checked to be a real disk (not tmpfs) with enough free space. Host memory (max RSS and cgroup `memory.current`) is logged every 20 layers.
+
+**Rules:**
+1. A dry run must exercise each stage at full size, at least once, wherever memory or IO scales with model size (snapshot, restore). Two layers are not enough.
+2. Log host memory at every stage boundary, so a silent kill can be placed.
