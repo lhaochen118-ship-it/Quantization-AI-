@@ -838,6 +838,7 @@ def awq_transform(model, samples, n_bit, group, dev, chunk=8):
     if mt not in ("llama", "qwen2", "qwen3", "mistral"):
         raise NotImplementedError(f"AWQ port covers llama/qwen2-style blocks, not {mt}")
     layers = decoder_layers(model)
+    offloaded = offload_engine(model) is not None
     cache = capture_layer0_inputs(model, samples, dev)
     T = cache[0][0].shape[-2]; N = len(cache)
     log_hist = []
@@ -846,8 +847,11 @@ def awq_transform(model, samples, n_bit, group, dev, chunk=8):
             at, mlp = layer.self_attn, layer.mlp
             lin = {"q": at.q_proj, "k": at.k_proj, "v": at.v_proj, "o": at.o_proj,
                    "gate": mlp.gate_proj, "up": mlp.up_proj, "down": mlp.down_proj}
-            feat = {k: torch.empty(N * T, lin[k].in_features, dtype=next(layer.parameters()).dtype, device=cache[0][0].device)
-                    for k in ("q", "o", "gate", "down")}
+            # V14 (A43): offloaded (70B) models keep the captured features in pinned host RAM (28 GB/layer at 70B);
+            # every consumer moves chunks to `dev`, so the values are unchanged.
+            fdev = "cpu" if offloaded else cache[0][0].device
+            feat = {k: torch.empty(N * T, lin[k].in_features, dtype=next(layer.parameters()).dtype, device=fdev,
+                                   pin_memory=offloaded and torch.cuda.is_available()) for k in ("q", "o", "gate", "down")}
             cur = {"i": 0}
             hs_ = [lin[k].register_forward_hook(lambda m, i, o, k=k: (feat[k][cur["i"] * T:(cur["i"] + 1) * T].copy_(i[0].reshape(T, -1)), None)[1])
                    for k in ("q", "o", "gate", "down")]
@@ -860,7 +864,13 @@ def awq_transform(model, samples, n_bit, group, dev, chunk=8):
             kw0 = cache[0][1]
 
             def search(block, linears, x, is_attn):
-                x_max = x.abs().float().mean(0)                                       # get_act_scale
+                if offloaded:      # chunked fp32 column mean on the GPU (no full-size abs/float copies)
+                    acc = torch.zeros(x.shape[1], dtype=torch.float32, device=dev)
+                    for a in range(0, x.shape[0], 16384):
+                        acc += x[a:a + 16384].to(dev).abs().float().sum(0)
+                    x_max = acc / x.shape[0]
+                else:
+                    x_max = x.abs().float().mean(0)                                   # get_act_scale
                 X = x.view(N, T, -1)
                 org = [_run_block(block, X[a:a + chunk].to(dev), kw0, is_attn).float() for a in range(0, N, chunk)]
                 orig_w = [l_.weight.data.clone() for l_ in linears]
@@ -903,7 +913,7 @@ def awq_transform(model, samples, n_bit, group, dev, chunk=8):
                     fc1.weight.data[-scd.numel():].copy_((fc1.weight.data[-scd.numel():].float() / scd.view(-1, 1)).to(fc1.weight.dtype))
                 for l_ in ls:
                     l_.weight.data.copy_((l_.weight.data.float() * scd.view(1, -1)).to(l_.weight.dtype))
-                feat[fk].div_(scd.view(1, -1).to(feat[fk].dtype))
+                feat[fk].div_(scd.view(1, -1).to(device=feat[fk].device, dtype=feat[fk].dtype))
             for k, fk in (("v", "q"), ("o", "o"), ("gate", "gate"), ("up", "gate"), ("down", "down")):   # auto_clip (skip q, k)
                 w = lin[k].weight.data
                 mv = _awq_clip_layer(w, feat[fk], n_bit, group)

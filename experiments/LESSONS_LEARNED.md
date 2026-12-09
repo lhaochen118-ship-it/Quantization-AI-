@@ -217,3 +217,10 @@ The progress bar shows 60 s for the *first* tensor, i.e. lazy random access (mma
 1. Size `reserve_gb` from the most memory-hungry stage (the per-layer quantizer), not from eval. 44 GB is used for 70B on the 96 GB RTX.
 2. Set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` in every job. It is now set in qlab.py before torch initializes CUDA.
 3. A dry run must exercise every stage type a real job will run (load, eval, Fisher, per-layer quantize, snapshot/restore, zero-shot) before the real jobs start.
+
+### A43 (09/12, V14 70B dry run v2) — AWQ feature buffers were sized for small models; OOM at 70B
+After the A42 fix, GPTQ ran through, then `awq_transform` hit OOM. The captured layer inputs sit on the GPU: 128×2048 tokens × (3×8192 + 28672) columns in bf16 is 28 GB. `x.abs().float().mean(0)` then asked for another 14 + 28 GB of temporaries. A42 sized the memory budget from GPTQ alone and did not check every per-layer method.
+
+**Fix:** when the model is offloaded, the features go to pinned host RAM (host RAM has room: 100 GB RSS out of 177 GB). Every consumer already moved chunks to the GPU. `x_max` is computed as a chunked fp32 column sum on the GPU. The CPU offload tests remain bit-identical. Resident models (≤ 8B) keep the old code path unchanged.
+
+**Rule:** for each per-layer method, write the peak memory down as a formula (tokens × width × bytes, temporaries included) and evaluate it at the largest model before the dry run. The dry run then confirms the estimate instead of finding the problem.
