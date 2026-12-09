@@ -22,7 +22,7 @@ def plan():
     S = []
     z = {"zeroshot": True}
     l70 = dict(COMMON, model=L70, target=[3, 128], seed=0, layered=True, eval_bs=16, zs_tok_budget=262144,
-               reserve_gb=44.0, threads=16)
+               reserve_gb=50.0, threads=16)
     S.append({"id": "v14-l70-b", "kind": "gpu", "model": L70, "zs": True, "est_h": 1.1,
               "cfg": dict(l70, variants=[], **z)})
     S.append({"id": "v14-l70-g", "kind": "gpu", "model": L70, "zs": True, "est_h": 4.0,

@@ -12,6 +12,12 @@ LOCK: 2026-12-09, this commit. Gate results before lock (no tested number among 
   reserve 44 GB (fewer resident layers) + `expandable_segments`. Dry run v2 must pass before the 70B jobs start.
 - H-SPEED is measured by the gate bench sessions (criterion pre-registered in PLAN_V14 WP1, unchanged); its result is
   reported in RESULTS_V14 as measured there (W3g128 and W2g64, L4 and RTX).
+- 70B dry run v2: per-layer GPTQ passed; **OOM in AWQ** (28 GB feature buffers + full-size temporaries on GPU).
+  Fix: offloaded models keep AWQ features in pinned host RAM and compute the activation scale as a chunked fp32 sum
+  (differs from the one-shot mean only by fp32 summation order; resident models unchanged). See LESSONS A43.
+- 70B dry run v3: **DRY70B_PASS**. Per layer: pass-1 D-R 36 s, GPTQ 23 s, AWQ 77 s, rot+GPTQ 25 s; Fisher 6.0 s/sample;
+  eval 1.33 s/window; peak GPU 95.7 GB of 102 GB, max RSS 138 GB of 177 GB. Because an offloaded layer being
+  quantised (+ one prefetched) adds ~3.4 GB on top of that peak, the real 70B jobs use reserve 50 GB (memory only).
 
 ## Implementations and their checks
 | item | code | check before use |
