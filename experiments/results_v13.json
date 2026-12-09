@@ -75,7 +75,7 @@
     "n_seeds": 3,
     "model": "q25",
     "cell": "w2g64",
-    "p_holm": 6.3681455e-317
+    "p_holm": 9.5522183e-317
    },
    {
     "ref": "gptq_w3g128_rot",
@@ -115,15 +115,34 @@
     "n_seeds": 1,
     "model": "l3b8",
     "cell": "w2g64",
-    "p_holm": 1.5735516856840526e-195
+    "p_holm": 3.1471033713681052e-195
+   },
+   {
+    "ref": "gptq_w3g128_rot",
+    "alt": "tier_row_fisher_234_at_w3g128_rot",
+    "dnll": -0.038180937505459284,
+    "ci": [
+     -0.04177157653944456,
+     -0.03466691785344155
+    ],
+    "p": 1.251023502163769e-96,
+    "ppl_ref": 7.9132834887748995,
+    "ppl_alt": 7.616842122482074,
+    "c4_ref": 12.433035518537924,
+    "c4_alt": 11.922917614890816,
+    "bpw_ref": 3.1541466346153846,
+    "bpw_alt": 3.1540553180071025,
+    "n_seeds": 1,
+    "model": "l3b8",
+    "cell": "w3g128",
+    "p_holm": 1.251023502163769e-96
    }
   ],
-  "wins": 3,
+  "wins": 4,
   "losses": 0,
   "complete": false,
   "holds": true,
   "missing": [
-   "l3b8-w3g128",
    "l2b13-w3g128"
   ]
  },
@@ -186,6 +205,26 @@
   "name": "H-SLIM",
   "cells": [
    {
+    "ref": "slim_w2g64",
+    "alt": "tier_row_fisher_234_at_w2g64",
+    "dnll": 0.3187943454247972,
+    "ci": [
+     0.28563836571693024,
+     0.35026702928641174
+    ],
+    "p": 3.839804576503734e-85,
+    "ppl_ref": 27.40231082925256,
+    "ppl_alt": 37.692639283392346,
+    "c4_ref": 34.43657321482968,
+    "c4_alt": 44.80299273565552,
+    "bpw_ref": 2.3213802576966116,
+    "bpw_alt": 2.290857222555386,
+    "n_seeds": 3,
+    "model": "q25",
+    "cell": "w2g64",
+    "p_holm": 3.839804576503734e-85
+   },
+   {
     "ref": "slim_w3g128",
     "alt": "tier_row_fisher_234_at_w3g128",
     "dnll": -0.08131232448190029,
@@ -207,18 +246,17 @@
    }
   ],
   "wins": 1,
-  "losses": 0,
+  "losses": 1,
   "complete": false,
   "holds": false,
   "missing": [
-   "q25-w2g64",
    "l3b8-w2g64",
    "l3b8-w3g128",
    "l2b13-w2g64",
    "l2b13-w3g128"
   ],
   "superior": false,
-  "non_inferior": true,
+  "non_inferior": false,
   "flag_bytes": []
  },
  "H-13B": {
@@ -232,6 +270,16 @@
  "H-DET": {
   "probes": {
    "v13-l3b8-w2g64-rot-s0": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
+   "v13-l3b8-w3g128-rot-s0": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
+   "v13-l3b8-w3g128-val-awq-wt2": {
     "n": 16,
     "max_rel_diff": 0.0,
     "identical": true
@@ -267,6 +315,16 @@
     "identical": true
    },
    "v13-q25-w2g64-slim-s0": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
+   "v13-q25-w2g64-slim-s1": {
+    "n": 16,
+    "max_rel_diff": 0.0,
+    "identical": true
+   },
+   "v13-q25-w2g64-slim-s2": {
     "n": 16,
     "max_rel_diff": 0.0,
     "identical": true
@@ -322,7 +380,15 @@
   "holds": false,
   "det_ppl": null
  },
- "VAL": [],
+ "VAL": [
+  [
+   "awq_rtn",
+   "w3g128",
+   8.2,
+   "8.197",
+   "yes"
+  ]
+ ],
  "SPEED": {
   "v13-speed-rtx": {
    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
