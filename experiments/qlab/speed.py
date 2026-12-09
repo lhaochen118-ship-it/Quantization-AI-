@@ -1650,7 +1650,7 @@ SP_V13_CONFIGS = [(32, 128), (64, 128), (128, 128), (64, 64)]
 # original order, hi items for the 3/4-bit rows; 14/24 = shorter hi K-chunks). See A44.
 SP_V14_UNPACKS = [2, 22, 4, 14, 24]
 # layer-level tuning (every method, A44): re-rank each linear's top-k per-linear configs inside the layer graph
-SP_V14_LAYER_TOPK = 3
+SP_V14_LAYER_TOPK = 5
 SP_V14_TASKS = [   # (name, model, methods), run in this priority order under the time budget
     ("core_8b", "llama3_8b", ["fp16", "uniform", "tier_dispatch"]),
     ("e2e", "llama3_8b", None),
