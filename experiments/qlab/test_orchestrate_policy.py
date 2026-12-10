@@ -46,10 +46,16 @@ def test_tier_cycle():
 
 
 def test_pinned_and_t4():
-    j = job(rtx_only=True)
+    j = job(rtx_only=True)                 # owner rule 10/12 (2nd): rtx_only also falls back to L4 x4 after 5 RTX
+    seen = []
+    for _ in range(2 * O.TIER_TRIES):
+        seen.append(j["stage"]); O.advance_stage(j)
+    assert seen == [0] * O.TIER_TRIES + [1] * O.TIER_TRIES and j["stage"] == 0, seen
+    k = job(l4_only=True, stage=1)
     for _ in range(3 * O.TIER_TRIES):
-        O.advance_stage(j)
-        assert j["stage"] == 0
+        O.advance_stage(k)
+        assert k["stage"] == 1
+    assert O.QUEUE_TIMEOUT_BY[O.STAGES[0][0]] == 2100
     t = job(stage=len(O.STAGES) - 1)
     for _ in range(50):
         O.advance_stage(t)

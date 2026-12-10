@@ -37,6 +37,9 @@ STATIC_EXCL = {"NvidiaRtxPro6000": set(T4_ONLY), "NvidiaL4": set(_RULES.get("no_
 # A30 measured 610-1940 s to first output on a congested RTX queue; the owner's rule (10/12) is nonetheless to cancel an
 # attempt that is still QUEUED after 15 min and re-push. Only a confirmed QUEUED status triggers it (never RUNNING).
 QUEUE_TIMEOUT = int(os.environ.get("QLAB_QUEUE_TIMEOUT", "900"))
+# owner rule 10/12 (2nd): an RTX PRO attempt still QUEUED after 35 min is cancelled, the code is checked (and fixed if
+# broken) before the re-push; 5 such RTX attempts -> fallback to L4 x4 for every job (rtx_only included).
+QUEUE_TIMEOUT_BY = {"NvidiaRtxPro6000": int(os.environ.get("QLAB_QUEUE_TIMEOUT_RTX", "2100"))}
 MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "2"))
 MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "5"))
 POLL = int(os.environ.get("QLAB_POLL", "30"))          # V15: a freed slot is refilled within ~POLL s
@@ -344,7 +347,7 @@ def check(job, accs):
     return st
 
 
-def code_check(j):
+def code_check(j, why=None):
     """Run after every full round of RTX attempts (user rule: 5 failed RTX attempts -> check the code for errors).
     Automatic part: the shipped release files compile and the kernel metadata of the next tier is well formed.
     The event CODECHECK also asks the agent to read the job's code and last logs by hand. Returns False -> NEEDS_FIX."""
@@ -371,7 +374,7 @@ def code_check(j):
         j["status"] = "NEEDS_FIX"; j["error_class"] = "CODE"; j["error_last"] = "; ".join(problems)[:400]
         ev(f"CODECHECK-FAIL {j['id']}: {j['error_last']}")
         return False
-    ev(f"CODECHECK {j['id']}: {STAGES[0][1]} RTX attempts failed; compile + metadata OK -> agent: review code/logs")
+    ev(f"CODECHECK {j['id']}: {why or f'{STAGES[0][1]} RTX attempts failed'}; compile + metadata OK -> agent: review code/logs")
     return True
 
 
@@ -401,9 +404,10 @@ def advance_stage(j):
     j["stage_try"] = 0
     if s == 0 and not code_check(j):
         return
-    if j.get("rtx_only") or j.get("l4_only"):          # 8B Fisher ctx / V13 speed: hardware must not change
-        ev(f"RETRY {j['id']} on {STAGES[s][0]} ({'rtx_only' if j.get('rtx_only') else 'l4_only'}: new round)")
+    if j.get("l4_only"):                               # V13 speed jobs: hardware must not change
+        ev(f"RETRY {j['id']} on {STAGES[s][0]} (l4_only: new round)")
         return
+    # owner rule 10/12 (2nd): rtx_only jobs also fall back RTX -> L4 x4 after 5 RTX attempts (then cycle back)
     j["stage"] = 1 - s
     ev(f"{'FALLBACK' if s == 0 else 'CYCLE'} {j['id']} -> {STAGES[j['stage']][0]}")
 
@@ -606,14 +610,17 @@ def main():
             elif st == "RUNNING" or j["seen_output"]:
                 j["status"] = "RUNNING"
             elif (st == "QUEUED" and j["kind"] == "gpu" and j.get("accel") != T4
-                  and time.time() - j["pushed_at"] > QUEUE_TIMEOUT):
+                  and time.time() - j["pushed_at"] > QUEUE_TIMEOUT_BY.get(j.get("accel"), QUEUE_TIMEOUT)):
                 # only a *confirmed* QUEUED RTX/L4 kernel is abandoned (user rule 10/12: 15 min x 5 per tier).
                 # T4 is never cancelled for queueing: re-pushing it would only lose the queue position.
                 tok = token_of(accs, j["owner"])
                 rc, out = kg(tok, "kernels", "delete", "-y", f"{j['owner']}/{j['slug']}")
-                ev(f"STUCK {j['id']} {j['owner']}/{j['slug']} accel={j['accel']} QUEUED > {QUEUE_TIMEOUT // 60} min -> deleted ({rc})")
+                tmo = QUEUE_TIMEOUT_BY.get(j.get("accel"), QUEUE_TIMEOUT)
+                ev(f"STUCK {j['id']} {j['owner']}/{j['slug']} accel={j['accel']} QUEUED > {tmo // 60} min -> deleted ({rc})")
                 release(j, accs)
                 j["status"] = "TODO"; j["attempt_total"] += 1
+                if j.get("accel") == STAGES[0][0] and not code_check(j, why="RTX queue timeout"):
+                    continue                    # NEEDS_FIX: no re-push before the code is fixed (owner rule)
                 advance_stage(j)
         requeue_fixed(jobs)
         for j in sorted([j for j in jobs if j["status"] == "TODO"], key=lambda j: j.get("prio", 5)):
@@ -630,6 +637,10 @@ def main():
                 ev(f"T4-PREFERRED {j['id']} -> T4-only account")
             a = pick_account(accs, j)
             if a is None:
+                if j["kind"] == "gpu" and j["stage"] == 1 and pick_account(
+                        [dict(x, gpu_active=0, cooldown=0) for x in accs], j) is None:
+                    j["stage"] = 0; j["stage_try"] = 0     # no account could EVER take it on L4 (quota/rules): back to RTX
+                    ev(f"L4-INFEASIBLE {j['id']} (no account with L4 + {j['est_h'] * 1.3 + 0.3:.1f}h quota) -> RTX")
                 continue
             push(j, a)
         save_state(jobs)

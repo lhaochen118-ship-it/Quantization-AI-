@@ -1,6 +1,6 @@
 # Quy tắc vận hành Kaggle: GPU, CPU, tài khoản
 
-> **Bắt buộc.** Cập nhật 10/12/2026 theo yêu cầu của chủ dự án. Thay thế quy tắc cũ "RTX ×3 → L4 ×3 → T4, huỷ sau 10 phút".
+> **Bắt buộc.** Cập nhật 10/12/2026 (lần 2, 16:35 UTC) theo yêu cầu của chủ dự án: RTX chờ quá **35 phút** thì huỷ, kiểm tra code (có lỗi thì sửa triệt để) rồi mới đẩy lại; 5 lần không được thì fallback L4 ×4. Thay thế quy tắc "15 phút" và quy tắc cũ "RTX ×3 → L4 ×3 → T4, huỷ sau 10 phút".
 > Bộ điều phối `experiments/qlab/orchestrate.py` đã cài đặt quy tắc này và có test riêng (`experiments/qlab/test_orchestrate_policy.py`).
 > Quy tắc tiết kiệm token và giờ máy nằm ở [`../quy_tac_toi_uu/`](../quy_tac_toi_uu/README.md).
 
@@ -8,26 +8,28 @@
 
 ```
 VÒNG RTX  (RTX PRO 6000, machine_shape NvidiaRtxPro6000 + competition_sources ["generalist-gaming-agent"])
-  đẩy job → sau 15 phút vẫn QUEUED → huỷ (kernels delete) → đẩy lại
+  đẩy job → sau 35 phút vẫn QUEUED → huỷ (kernels delete) → KIỂM TRA CODE (mục 2; có lỗi → NEEDS_FIX,
+  sửa triệt để, release lại) → đẩy lại
   lặp tối đa 5 lần
-  hết 5 lần mà chưa chạy được → KIỂM TRA CODE (mục 2)
+  hết 5 lần mà chưa chạy được → kiểm tra code lần nữa → fallback VÒNG L4 ×4
 VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-developer-agent"])
   đẩy job → sau 15 phút vẫn QUEUED → huỷ → đẩy lại
   lặp tối đa 5 lần
   hết 5 lần → quay lại VÒNG RTX
 ```
 
-- **Một lần "không được"** là một trong hai trường hợp: kernel vẫn ở trạng thái QUEUED sau 15 phút, hoặc guard GPU trong kernel in `NO_GPU`, nghĩa là Kaggle cấp máy không có GPU.
+- **Một lần "không được"** là một trong hai trường hợp: kernel vẫn ở trạng thái QUEUED sau 35 phút (RTX) / 15 phút (L4), hoặc guard GPU trong kernel in `NO_GPU`, nghĩa là Kaggle cấp máy không có GPU.
 - **Không tính là một lần thử:**
   - lỗi "Maximum batch GPU session count": tài khoản nghỉ 5 phút, job chuyển sang tài khoản khác;
   - lỗi "must accept this competition's rules": loại cặp (tài khoản, tầng) vĩnh viễn;
   - lỗi hết quota tuần.
 - **Không tự rơi xuống T4.** Job lớn cứ lặp giữa RTX và L4. T4 chỉ dành cho job được đánh dấu chạy được trên T4 (mục 3).
 - **Job ghim tầng:**
-  - `rtx_only` (ví dụ model 8B: L4 24 GB làm đổi ctx của Fisher): chỉ lặp vòng RTX, vẫn kiểm tra code sau mỗi 5 lần.
+  - `rtx_only` (ví dụ model 8B): từ 10/12 lần 2 **cũng fallback sang L4 ×4** sau 5 lần RTX (quy tắc chủ dự án). L4 24 GB/GPU làm đổi ctx của Fisher, nhưng mọi biến thể trong cùng job dùng chung Fisher nên so sánh trong job vẫn hợp lệ. Số liệu tái lập chéo phần cứng (E00) phải ghi phần cứng.
   - `l4_only`: chỉ lặp vòng L4.
 - **Chỉ huỷ khi chắc chắn trạng thái là QUEUED.** Không bao giờ huỷ job đã RUNNING hoặc job có trạng thái chưa rõ, ví dụ khi bị rate-limit (QL-B10).
-- **Lưu ý (QL-A30):** khi hàng đợi RTX nghẽn, từng đo được 10–32 phút từ lúc đẩy tới output đầu tiên. Huỷ ở phút 15 làm mất vị trí trong hàng. Chủ dự án đã chọn ngưỡng 15 phút; muốn đổi thì đặt biến môi trường `QLAB_QUEUE_TIMEOUT`.
+- **Lưu ý (QL-A30):** khi hàng đợi RTX nghẽn, từng đo được 10–32 phút từ lúc đẩy tới output đầu tiên. Huỷ ở phút 15 làm mất vị trí trong hàng. Chủ dự án đã chọn ngưỡng 35 phút cho RTX (`QLAB_QUEUE_TIMEOUT_RTX` = 2100) và giữ 15 phút cho L4 (`QLAB_QUEUE_TIMEOUT`).
+- **Không có tài khoản nào chạy được L4** (thiếu luật cuộc thi hoặc thiếu quota cho job): job quay lại vòng RTX ngay (`L4-INFEASIBLE`), không nằm chờ.
 
 ## 2. Kiểm tra code sau 5 lần RTX thất bại
 
