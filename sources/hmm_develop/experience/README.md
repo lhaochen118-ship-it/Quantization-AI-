@@ -12,7 +12,7 @@ Chọn lọc từ repo **HMM-Develop**, nhánh `hmm-core-localization`, commit `
 | 2 | [`02_KINH_NGHIEM_PHUONG_PHAP.md`](02_KINH_NGHIEM_PHUONG_PHAP.md) | 72 bài học phương pháp (L01–L72): pre-registration, tách calib/test, quy tắc GO/NO-GO/NI, thống kê, baseline công bằng, ablation và cơ chế, registry và tái lập, quy trình phiên, viết paper và novelty. Kèm 8 **template** dán trực tiếp (protocol, decision, issue, hypothesis, claim–evidence, failure analysis, handoff, plan wave) và **bộ công cụ thống kê** có công thức (paired cluster bootstrap, DerSimonian–Laird, Holm, W/T/L theo CI, non-inferiority δ=0.005 nats). |
 | 3 | `src/` | Bản sao nguyên văn (đã ẩn danh) của các file nguồn HMM đáng giữ làm tham chiếu, giữ nguyên đường dẫn tương đối. Mục lục ở cuối trang này. |
 
-Hai tài liệu 01/02 trích dẫn mã của orchestrator `experiments/qlab/` và `experiments/LESSONS_LEARNED.md`. Các file đó nằm trên nhánh làm việc `claude/gracious-euler-v8nigw`, sẽ vào main khi merge nhánh.
+Hai tài liệu 01/02 trích dẫn mã của orchestrator `experiments/qlab/` và `experiments/qlab_docs/LESSONS_LEARNED.md`. Các file đó nằm trên nhánh làm việc `claude/gracious-euler-v8nigw`, sẽ vào main khi merge nhánh.
 
 ## 12 quy tắc cốt lõi
 

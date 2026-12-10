@@ -22,11 +22,11 @@ Tài liệu chuyển giao đầy đủ cho người, hoặc phiên, làm tiếp.
 | Muốn biết | Đọc |
 |---|---|
 | Bối cảnh, lộ trình 12 bước, khảo sát, ý tưởng ban đầu | `README.md`, `integration/INTEGRATED_MASTER_PLAN.md`, `docs/01_survey.md`, `docs/02_topic_selection.md`, `docs/03_deep_dives/`, `docs/07_idea_bank.md`, `state/` |
-| Protocol đã khóa (giả thuyết, luật quyết định) | `experiments/PROTOCOL_V11.md` … `PROTOCOL_V14.md`; V10: `RUN_PLAN_V10.md` |
+| Protocol đã khóa (giả thuyết, luật quyết định) | `experiments/qlab_docs/PROTOCOL_V11.md` … `PROTOCOL_V14.md`; V10: `RUN_PLAN_V10.md` |
 | Kết quả (do script sinh ra) | `RESULTS_V10.md` (+ `RESULTS_V10_INTERPRETATION.md`), `RESULTS_V11.md`, `RESULTS_V12.md`, `RESULTS_V13.md`, `RESULTS_V14.md`, `results_v14.json` |
 | Chẩn đoán | `analysis/SMOL_DIAGNOSIS.md`, `analysis/V11_AUDIT.md`, `analysis/ZS_CHECK.md`, `analysis/THEORY_V14_EXPLORATORY.md`, `KV_SD_MECHANISM.md` |
 | Kế hoạch V14 (lý do của từng quyết định tối ưu thời gian) | `PLAN_V14.md` (rev. 3) |
-| Lỗi và bài học (A1–A48, B1–B13, C1–C4) | `LESSONS_LEARNED.md`, cùng checklist bắt buộc ở cuối file đó |
+| Lỗi và bài học (A1–A48, B1–B13, C1–C4) | `experience_faults/`, `experience_good/` ở gốc repo (ID `QL-A*`, `QL-B*`, checklist `QL-CHK-*`); bảng chuyển ID ở `LESSONS_LEARNED.md` |
 | Dữ liệu thô | `experiments/results/<job id>/` (khoảng 280 job) |
 
 ---
@@ -432,7 +432,7 @@ Tất cả là deviation hoặc thăm dò; không dùng làm claim chính nếu 
 
 **Lưu ý:**
 - `state/STATUS.md` và `state/budget.md` **đã cũ** (cập nhật lần cuối 05/12; ghi 0 GPU-giờ). Số liệu thật nằm trong tài liệu này và các file RESULTS.
-- **Kinh nghiệm điều phối Kaggle** (từ dự án HMM): `experiments/hmm_ref/` là bản chỉ đọc, gồm:
+- **Kinh nghiệm điều phối Kaggle** (từ dự án HMM): `sources/hmm_develop/hmm_ref/` là bản chỉ đọc, gồm:
   - R1–R21;
   - `gpu_dispatch.py` (RTX → L4 → T4);
   - `gpu_guard.py`;

@@ -1,7 +1,12 @@
 # orchestrate.py — runs locally (detached) and drives all Kaggle jobs to completion.
 # Credentials are read from a file OUTSIDE the repository (path in QLAB_ACCOUNTS); never committed.
-# GPU policy per job (user-specified): RTX PRO 6000 (3 attempts) -> L4 x4 (3 attempts) -> T4 x2,
-# an attempt is abandoned (kernel deleted = session cancelled) if no output line appears within 10 min.
+# GPU policy per job (user rule, 10/12/2026; quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md):
+#   RTX PRO 6000: 5 attempts, an attempt that is still QUEUED after 15 min is cancelled (kernel deleted) and re-pushed;
+#   after 5 failed RTX attempts -> automatic code/metadata check (code_check) -> L4 x4: 5 attempts of 15 min each
+#   -> back to the RTX loop (RTX <-> L4 cycle, no automatic fall to T4).
+#   T4 x2 runs only jobs marked t4_ok / t4_only (or needing internet); they go first to the T4-only accounts
+#   (account_rules.json "t4_only", currently the two T4x2-only accounts) so RTX/L4 accounts stay free for big jobs.
+# Slot filling: up to 2 GPU + 5 CPU sessions per account; fill one account completely before using the next.
 import json, os, sys, time, shutil, subprocess, threading, traceback
 from concurrent.futures import ThreadPoolExecutor
 
@@ -15,7 +20,8 @@ RESULTS = os.environ.get("QLAB_RESULTS", os.path.join(HERE, "..", "results"))
 PLAN = os.environ.get("QLAB_PLAN", os.path.join(HERE, "plan.json"))
 # (machine_shape, attempts, competition grant). Verified in HMM-Develop's ledger (107 RTX runs on 21 accounts): RTX PRO 6000
 # and L4 x4 are only granted with the competition source; "NvidiaL4X4" does not exist (server records None -> T4/CPU). A18.
-STAGES = [("NvidiaRtxPro6000", 3, "generalist-gaming-agent"), ("NvidiaL4", 3, "gemma-4-developer-agent"),
+TIER_TRIES = int(os.environ.get("QLAB_TIER_TRIES", "5"))
+STAGES = [("NvidiaRtxPro6000", TIER_TRIES, "generalist-gaming-agent"), ("NvidiaL4", TIER_TRIES, "gemma-4-developer-agent"),
           ("NvidiaTeslaT4", 10**9, None)]
 # Per-account hardware rules live OUTSIDE the (public) repo, next to the account tokens (A31):
 #   {"t4_only": [users whose RTX/L4 requests run on a CPU machine], "no_l4": [users without the L4 competition rules]}
@@ -26,9 +32,11 @@ if not os.path.exists(RULES_F):
 _RULES = json.load(open(RULES_F))
 T4_ONLY = set(_RULES.get("t4_only", []))
 STATIC_EXCL = {"NvidiaRtxPro6000": set(T4_ONLY), "NvidiaL4": set(_RULES.get("no_l4", [])) | T4_ONLY}   # HMM NO_RULES
-NO_OUTPUT_TIMEOUT = int(os.environ.get("QLAB_NO_OUTPUT_TIMEOUT", 3600))   # A30: first output after 610-1940 s
-MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "1"))
-MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "4"))
+# A30 measured 610-1940 s to first output on a congested RTX queue; the owner's rule (10/12) is nonetheless to cancel an
+# attempt that is still QUEUED after 15 min and re-push. Only a confirmed QUEUED status triggers it (never RUNNING).
+QUEUE_TIMEOUT = int(os.environ.get("QLAB_QUEUE_TIMEOUT", "900"))
+MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "2"))
+MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "5"))
 POLL = 60
 # Kaggle rate-limits GetKernelSessionStatus per client IP (B10 in LESSONS_LEARNED): ~110 calls/min got us blocked
 # for hours and every "unknown" status was then mistaken for "no output" -> healthy kernels deleted.
@@ -36,6 +44,7 @@ POLL = 60
 # answer blocks all status calls for STATUS_BACKOFF s, and an unknown status never triggers a deletion.
 LOG_EVERY = 180
 STATUS_EVERY = 600
+STATUS_EVERY_QUEUED = 300   # GPU attempts not yet started: frequent enough for the 15-min queue rule
 STATUS_BACKOFF = 900
 STATUS_BLOCK = [0.0]
 os.makedirs(WORK, exist_ok=True); os.makedirs(RESULTS, exist_ok=True)
@@ -162,7 +171,9 @@ def strike_t4(user, why):
         ev(f"NOGPU-STRIKE {user}: {why} (strike {k[user]}/2)")
 
 
-def pick_account(accs, job):
+def pick_account(accs, job, only=None):
+    """Fill-first (user rule): the first account, in accounts-file order, that still has a free slot of the right kind.
+    T4 jobs go to the T4-only accounts first. `only`: restrict to these users."""
     cands = []
     if job["kind"] == "gpu":
         nogpu = load_nogpu() | excluded(STAGES[job["stage"]][0])
@@ -171,19 +182,20 @@ def pick_account(accs, job):
             nogpu |= {a["user"] for a in accs} - holders
     else:
         nogpu = set()
-    for a in accs:
-        if a["cooldown"] > time.time() or a["user"] in nogpu:
+    on_t4 = job["kind"] == "gpu" and STAGES[job["stage"]][0] == T4
+    for i, a in enumerate(accs):
+        if a["cooldown"] > time.time() or a["user"] in nogpu or (only is not None and a["user"] not in only):
             continue
         if job["kind"] == "gpu":
             if a["gpu_active"] < MAX_GPU_PER_ACC and a["gpu_h"] >= job["est_h"] * 1.3 + 0.3:
-                cands.append((-a["gpu_h"] + a["gpu_active"] * 100, a))
+                cands.append((0 if (on_t4 and a["user"] in T4_ONLY) else 1, i, a))
         else:
             if a["cpu_active"] < MAX_CPU_PER_ACC:
-                cands.append((a["cpu_active"], a))
+                cands.append((0, i, a))
     if not cands:
         return None
-    cands.sort(key=lambda x: x[0])
-    return cands[0][1]
+    cands.sort(key=lambda x: x[:2])
+    return cands[0][2]
 
 
 def push(job, acc):
@@ -262,7 +274,8 @@ def check(job, accs):
         if "__results__.html" in txt:          # notebook finished (logs are only served once it has ended)
             ok = "] DONE" in txt and "worker failure" not in txt
             st = "COMPLETE" if ok else "ERROR"
-    if st is None and now > STATUS_BLOCK[0] and now - job.get("last_status", 0) >= STATUS_EVERY:
+    every = STATUS_EVERY_QUEUED if (job["kind"] == "gpu" and not job["seen_output"]) else STATUS_EVERY
+    if st is None and now > STATUS_BLOCK[0] and now - job.get("last_status", 0) >= every:
         job["last_status"] = now
         rc, out = kg(tok, "kernels", "status", ref)
         if "rate limit" in out.lower():
@@ -287,26 +300,68 @@ def check(job, accs):
     return st
 
 
+def code_check(j):
+    """Run after every full round of RTX attempts (user rule: 5 failed RTX attempts -> check the code for errors).
+    Automatic part: the shipped release files compile and the kernel metadata of the next tier is well formed.
+    The event CODECHECK also asks the agent to read the job's code and last logs by hand. Returns False -> NEEDS_FIX."""
+    import py_compile, tempfile
+    problems = []
+    for f in ("qlab.py", "jobs.py"):
+        p = os.path.join(SRC_DIR, f)
+        if os.path.exists(p):
+            try:
+                py_compile.compile(p, doraise=True)
+            except py_compile.PyCompileError as e:
+                problems.append(f"{f}: {e.msg.strip()[:200]}")
+    for shape, _, comp in STAGES[:2]:
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                write_kernel(d, "check", "check", j["cfg"], gpu=True, machine_shape=shape, competitions=[comp],
+                             internet=False)
+                problems += [f"{shape}: {p}" for p in meta_problems(os.path.join(d, "kernel-metadata.json"), shape, comp)]
+                src = open(os.path.join(d, "job.py")).read()
+                compile(src, "job.py", "exec")
+            except Exception as e:                      # build_source itself failed or job.py is not valid Python
+                problems.append(f"{shape}: build {type(e).__name__}: {str(e)[:200]}")
+    if problems:
+        j["status"] = "NEEDS_FIX"; j["error_class"] = "CODE"; j["error_last"] = "; ".join(problems)[:400]
+        ev(f"CODECHECK-FAIL {j['id']}: {j['error_last']}")
+        return False
+    ev(f"CODECHECK {j['id']}: {STAGES[0][1]} RTX attempts failed; compile + metadata OK -> agent: review code/logs")
+    return True
+
+
+def meta_problems(path, shape, comp):
+    """Metadata mistakes that silently turn an RTX/L4 request into T4 or CPU (A16-A18, A20)."""
+    m = json.load(open(path))
+    out = []
+    if m.get("machine_shape") != shape:
+        out.append(f"machine_shape={m.get('machine_shape')!r}")
+    if m.get("competition_sources") != [comp]:
+        out.append(f"competition_sources={m.get('competition_sources')!r}")
+    if m.get("enable_internet") is not False:
+        out.append("enable_internet must be false with a competition grant (400 Bad Request)")
+    if m.get("enable_gpu") is not True:
+        out.append("enable_gpu must be true")
+    return out
+
+
 def advance_stage(j):
-    """One failed attempt in the current tier (stuck queue or NO_GPU); after STAGES[i][1] attempts fall to the next."""
+    """One failed attempt in the current tier (stuck queue or NO_GPU). After STAGES[i][1] attempts:
+    RTX -> code_check -> L4, L4 -> RTX (cycle). Pinned jobs (rtx_only / l4_only) stay in their tier (code_check after
+    each RTX round). T4 has no attempt limit."""
     j["stage_try"] += 1
-    if j.get("l4_only"):                       # V13 speed job pinned to L4
-        if j["stage_try"] >= STAGES[1][1]:
-            j["stage_try"] = 0
-            ev(f"RETRY {j['id']} on {STAGES[1][0]} (l4_only)")
+    s = j["stage"]
+    if STAGES[s][0] == T4 or j["stage_try"] < STAGES[s][1]:
         return
-    if j.get("rtx_only"):                      # 8B models (V12): L4 24 GB would change Fisher ctx / cache placement
-        if j["stage_try"] >= STAGES[0][1]:
-            j["stage_try"] = 0
-            ev(f"RETRY {j['id']} on {STAGES[0][0]} (rtx_only)")
+    j["stage_try"] = 0
+    if s == 0 and not code_check(j):
         return
-    if j["stage_try"] >= STAGES[j["stage"]][1] and j["stage"] < len(STAGES) - 1:
-        j["stage"] += 1; j["stage_try"] = 0
-        if j.get("no_t4") and STAGES[j["stage"]][0] == T4:
-            j["stage"] = 0                     # fp16-on-T4 overflow / >12 h risk (A22, A26): cycle RTX <-> L4 only
-            ev(f"FALLBACK {j['id']} -> {STAGES[0][0]} (no_t4: cycling)")
-            return
-        ev(f"FALLBACK {j['id']} -> {STAGES[j['stage']][0]}")
+    if j.get("rtx_only") or j.get("l4_only"):          # 8B Fisher ctx / V13 speed: hardware must not change
+        ev(f"RETRY {j['id']} on {STAGES[s][0]} ({'rtx_only' if j.get('rtx_only') else 'l4_only'}: new round)")
+        return
+    j["stage"] = 1 - s
+    ev(f"{'FALLBACK' if s == 0 else 'CYCLE'} {j['id']} -> {STAGES[j['stage']][0]}")
 
 
 def requeue_nogpu(job, accs, why, delete):
@@ -481,13 +536,13 @@ def main():
                         j["status"] = "FAILED"; ev(f"FAILED {j['id']} status={st} {cls}")
             elif st == "RUNNING" or j["seen_output"]:
                 j["status"] = "RUNNING"
-            elif (st == "QUEUED" and j["kind"] == "gpu" and j["stage"] < len(STAGES) - 1 and j.get("accel") != T4
-                  and time.time() - j["pushed_at"] > NO_OUTPUT_TIMEOUT):
-                # only a *confirmed* QUEUED kernel in a non-final stage is abandoned (user rule: RTX x3 -> L4x4 x3
-                # -> T4). T4 is the last resort: re-pushing it would only lose the queue position.
+            elif (st == "QUEUED" and j["kind"] == "gpu" and j.get("accel") != T4
+                  and time.time() - j["pushed_at"] > QUEUE_TIMEOUT):
+                # only a *confirmed* QUEUED RTX/L4 kernel is abandoned (user rule 10/12: 15 min x 5 per tier).
+                # T4 is never cancelled for queueing: re-pushing it would only lose the queue position.
                 tok = token_of(accs, j["owner"])
                 rc, out = kg(tok, "kernels", "delete", "-y", f"{j['owner']}/{j['slug']}")
-                ev(f"STUCK {j['id']} {j['owner']}/{j['slug']} accel={j['accel']} no output in 10 min -> deleted ({rc})")
+                ev(f"STUCK {j['id']} {j['owner']}/{j['slug']} accel={j['accel']} QUEUED > {QUEUE_TIMEOUT // 60} min -> deleted ({rc})")
                 release(j, accs)
                 j["status"] = "TODO"; j["attempt_total"] += 1
                 advance_stage(j)
@@ -500,6 +555,10 @@ def main():
                 continue
             if j.get("no_t4") and not offline_ok(j):
                 continue                       # offline-only job whose model is not staged yet: wait for assets
+            if (j["kind"] == "gpu" and j.get("t4_ok") and STAGES[j["stage"]][0] != T4 and T4_ONLY
+                    and pick_account(accs, {**j, "stage": len(STAGES) - 1}, only=T4_ONLY) is not None):
+                j["stage"] = len(STAGES) - 1; j["stage_try"] = 0       # fits on T4 x2: use the T4-only accounts first
+                ev(f"T4-PREFERRED {j['id']} -> T4-only account")
             a = pick_account(accs, j)
             if a is None:
                 continue

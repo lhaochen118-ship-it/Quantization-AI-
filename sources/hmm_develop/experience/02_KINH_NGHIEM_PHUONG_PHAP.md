@@ -2,7 +2,7 @@
 
 - Nguồn: `/home/user/hmm-develop`, nhánh `hmm-core-localization`, commit `40911ff` (chỉ đọc, không sửa).
 - Đích: `/home/user/Quantization-AI-` (W/KV quantization; Qwen3-1.7B/4B, SmolLM2; `tier_row_fisher*` vs best-GPTQ; ΔNLL wikitext2/c4, gsm8k; ô bit×group; seed).
-- Phạm vi: **chỉ phương pháp và quy trình**, không phải khoa học HMM/VPR. Phần kỹ thuật hạ tầng (Kaggle, sched, L4x4, ENGINEERING_LESSONS) đã có trong `experiments/hmm_ref/`, không lặp lại ở đây.
+- Phạm vi: **chỉ phương pháp và quy trình**, không phải khoa học HMM/VPR. Phần kỹ thuật hạ tầng (Kaggle, sched, L4x4, ENGINEERING_LESSONS) đã có trong `sources/hmm_develop/hmm_ref/`, không lặp lại ở đây.
 - Ký hiệu đường dẫn nguồn: `H:` = `/home/user/hmm-develop/`, `Q:` = `/home/user/Quantization-AI-/`.
 - Trạng thái ở cột "Quant": **CÓ** = repo Quant đã làm; **MỘT PHẦN**; **THIẾU** = gap.
 
@@ -510,9 +510,9 @@ báo: #cải thiện, #xấu đi có ý nghĩa trong họ
 
 ---
 
-## 5. FILE NÊN COPY NGUYÊN VĂN (ngoài những gì đã có trong `experiments/hmm_ref/`)
+## 5. FILE NÊN COPY NGUYÊN VĂN (ngoài những gì đã có trong `sources/hmm_develop/hmm_ref/`)
 
-Gợi ý đích: `Q:experiments/hmm_ref/method/` (giữ nguyên tên). Kiểm secret: `git grep -E "KGAT_[A-Za-z0-9]{8,}"` trên HEAD = **0 kết quả**; `KGAT_` chỉ xuất hiện trong câu cảnh báo bảo mật của handoff. Không có `api_key`/token thật trong các file dưới. **Cảnh báo riêng tư**: `HANDOFF_V10.md`, `AGENTS.md`, `handoff_v4/00` chứa tên tài khoản Kaggle cá nhân và đường dẫn `$SP/secrets/accounts.tsv`; `HANDOFF_CCBF.md` nêu đường dẫn token `~/.kaggle/access_token` (không có giá trị) — nếu copy, lược tên tài khoản.
+Gợi ý đích: `Q:sources/hmm_develop/hmm_ref/method/` (giữ nguyên tên). Kiểm secret: `git grep -E "KGAT_[A-Za-z0-9]{8,}"` trên HEAD = **0 kết quả**; `KGAT_` chỉ xuất hiện trong câu cảnh báo bảo mật của handoff. Không có `api_key`/token thật trong các file dưới. **Cảnh báo riêng tư**: `HANDOFF_V10.md`, `AGENTS.md`, `handoff_v4/00` chứa tên tài khoản Kaggle cá nhân và đường dẫn `$SP/secrets/accounts.tsv`; `HANDOFF_CCBF.md` nêu đường dẫn token `~/.kaggle/access_token` (không có giá trị) — nếu copy, lược tên tài khoản.
 
 | File (H:) | Lý do một dòng |
 |---|---|

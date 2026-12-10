@@ -1,7 +1,7 @@
 # HANDOFF NGHIÊN CỨU — Quantization CPU-only cho NeurIPS (cập nhật 10/12/2026, ~10:30 UTC)
 
 > Tài liệu này gom **toàn bộ giả thuyết, suy luận, hướng phát triển, findings và thí nghiệm (cả positive lẫn negative)** của đợt làm việc ngày 10/12/2026 cho ba hướng A, B, C. Đọc cùng [`HANDOFF_WORK.md`](HANDOFF_WORK.md) (job đang chạy, tài khoản, dataset, bước tiếp theo).
-> Code và kết quả thô của đợt này nằm trong [`experiments/`](experiments/).
+> Code và kết quả thô của đợt này nằm trong [`experiments/`](../experiments/).
 > Tài liệu cũ hơn của repo (handoff V9.0, `docs/`, `state/`) vẫn là bối cảnh nền; tài liệu này **thay thế** phần "chưa chọn hướng" trong `README.md` và `state/STATUS.md`.
 
 ---

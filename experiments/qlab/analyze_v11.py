@@ -1,9 +1,9 @@
-# analyze_v11.py — implements the decision rule of experiments/PROTOCOL_V11.md exactly (locked in 7aef825):
+# analyze_v11.py — implements the decision rule of experiments/qlab_docs/PROTOCOL_V11.md exactly (locked in 7aef825):
 #   per cell x seed: dNLL = NLL(tier primary) - NLL(best-GPTQ of {act_order on, off}, chosen on wt2), paired
 #   bootstrap over eval windows (10k) -> mean, SE; per cell: DerSimonian-Laird random-effects pooling over seeds,
 #   two-sided z p; Holm over the 18 confirmation cells; C1 (>=4/6 sig. wins and no sig. loss per new model),
 #   C2 (sign test on the 18 pooled dNLL). Seed arm (V10 models) and tier_group arm are reported, not tested.
-# Output: experiments/RESULTS_V11.md + experiments/results_v11.json. Pure CPU post-processing.
+# Output: experiments/qlab_docs/RESULTS_V11.md + experiments/results_v11.json. Pure CPU post-processing.
 import json, math, os, re, sys
 from collections import defaultdict
 import numpy as np
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from analyze import RES, jl, job_files, jobs, pt, md_table  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTMD = os.environ.get("QLAB_REPORT_V11", os.path.join(HERE, "..", "RESULTS_V11.md"))
+OUTMD = os.environ.get("QLAB_REPORT_V11", os.path.join(HERE, "..", "qlab_docs", "RESULTS_V11.md"))
 OUTJS = os.path.join(HERE, "..", "results_v11.json")
 PRIMARY, FALLBACK = "tier_row_fisher_234", "tier_row_fisher"
 NEW = {"l32": "Llama-3.2-3B", "q25": "Qwen2.5-3B", "phi35": "Phi-3.5-mini-instruct"}
@@ -105,7 +105,7 @@ def fmt_e(x):
 
 
 def main():
-    res = {"protocol": "experiments/PROTOCOL_V11.md", "primary": PRIMARY}
+    res = {"protocol": "experiments/qlab_docs/PROTOCOL_V11.md", "primary": PRIMARY}
     conf = arm(NEW, CONF_CELLS, (0, 1, 2))
     tested = [c for c in conf if c["pooled"]]
     for c, a in zip(tested, holm([c["pooled"]["p"] for c in tested])):

@@ -1,4 +1,4 @@
-# analyze_v13.py — implements experiments/PROTOCOL_V13.md (H-ORTH-AWQ/ROT/RTN, H-SLIM, H-13B, H-DET, VAL, SPEED).
+# analyze_v13.py — implements experiments/qlab_docs/PROTOCOL_V13.md (H-ORTH-AWQ/ROT/RTN, H-SLIM, H-13B, H-DET, VAL, SPEED).
 # Pure CPU post-processing. Multi-seed cells: per-window ΔNLL averaged over seeds, windows resampled jointly (A33).
 import json, math, os, sys
 import numpy as np
@@ -7,7 +7,7 @@ from analyze import job_files, pt, md_table  # noqa: E402
 from analyze_v11 import boot, holm, rows_of  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTMD = os.path.join(HERE, "..", "RESULTS_V13.md"); OUTJS = os.path.join(HERE, "..", "results_v13.json")
+OUTMD = os.path.join(HERE, "..", "qlab_docs", "RESULTS_V13.md"); OUTJS = os.path.join(HERE, "..", "results_v13.json")
 NAMES = {"q25": "Qwen2.5-3B", "l3b8": "Llama-3-8B", "l2b13": "Llama-2-13B", "l32": "Llama-3.2-3B"}
 SEEDS = {"q25": [0, 1, 2], "l3b8": [0], "l2b13": [0]}
 T = "tier_row_fisher_234"

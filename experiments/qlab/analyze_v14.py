@@ -1,4 +1,4 @@
-# analyze_v14.py — implements experiments/PROTOCOL_V14.md (H-70B, H-70B-ZS, VAL-70B, H-2D, H-2D-b, H-SEED8B,
+# analyze_v14.py — implements experiments/qlab_docs/PROTOCOL_V14.md (H-70B, H-70B-ZS, VAL-70B, H-2D, H-2D-b, H-SEED8B,
 # H-SPEED, T1, S3 reuse anchors). Pure CPU post-processing of experiments/results/. Missing jobs -> "pending".
 import json, math, os, sys
 import numpy as np
@@ -7,7 +7,7 @@ from analyze import job_files, pt, md_table  # noqa: E402
 from analyze_v11 import boot, holm, rows_of  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTMD = os.path.join(HERE, "..", "RESULTS_V14.md"); OUTJS = os.path.join(HERE, "..", "results_v14.json")
+OUTMD = os.path.join(HERE, "..", "qlab_docs", "RESULTS_V14.md"); OUTJS = os.path.join(HERE, "..", "results_v14.json")
 NAMES = {"q25": "Qwen2.5-3B", "l3b8": "Llama-3-8B", "l70": "Llama-3-70B"}
 T = "tier_row_fisher_234"
 CELLS2D = [("q25", "w2g64"), ("q25", "w3g128"), ("l3b8", "w2g64"), ("l3b8", "w3g128")]

@@ -29,6 +29,7 @@
 7. **08:46 — Chuyển C sang nghiên cứu c_Q** (thay vì dừng hẳn C) sau khi cổng R_crit < 1 bit kích hoạt.
 8. Quy tắc chung: hỏi trước khi sửa code repo hoặc mở PR. Ngoại lệ: Long yêu cầu trực tiếp tạo nhánh handoff này (10:20).
 9. 10:20 — Long đổi khung chat, yêu cầu 2 file handoff này trên một nhánh đặt tên theo hướng nghiên cứu hiện tại.
+10. **Sau handoff (10/12):** chủ dự án đặt quy tắc mới. Vòng GPU đổi thành RTX 5 lần × 15 phút → kiểm tra code → L4 5 lần × 15 phút → quay lại RTX. `shenhiye` và `mxuanquy` là 2 tài khoản chỉ có T4 ×2, ưu tiên giao job vừa T4. Mỗi tài khoản 2 GPU + 5 CPU, lấp đầy từng tài khoản. Có thêm 7 quy tắc tối ưu token và giờ máy. Xem [`../quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md`](../quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md) và [`../quy_tac_toi_uu/`](../quy_tac_toi_uu/README.md).
 
 ---
 
@@ -47,7 +48,7 @@
 | `Mucnokieu` (slug `mucnokieu`) | C | kernel `cq-*` |
 | `Mxuanquy` (slug `mxuanquy`) | C | kernel `cq-*` |
 
-Giới hạn: tối đa **5 batch CPU session đồng thời / tài khoản** (lỗi push "Maximum batch CPU session count of 5"). Kaggle CPU: 4 vCPU (2 core + HT), 32 GB RAM, torch 2.11, transformers 5.20, internet bật.
+Tài khoản chỉ có T4 ×2: `shenhiye`, `mxuanquy` (quy tắc mới 10/12). Giới hạn: tối đa **5 batch CPU session đồng thời / tài khoản** (lỗi push "Maximum batch CPU session count of 5"). Kaggle CPU: 4 vCPU (2 core + HT), 32 GB RAM, torch 2.11, transformers 5.20, internet bật.
 
 ---
 
@@ -83,7 +84,7 @@ KAGGLE_API_TOKEN=<token của owner> kaggle kernels status <owner>/<slug>     # 
 KAGGLE_API_TOKEN=<token của owner> kaggle kernels output <owner>/<slug> -p <thư mục>
 ```
 
-**Hướng B** (bảng đầy đủ: [`experiments/vector_search/kaggle/MANIFEST.md`](experiments/vector_search/kaggle/MANIFEST.md); `run.py` + `kernel-metadata.json` nguyên bản từng kernel ở `experiments/vector_search/kaggle/pushed/`):
+**Hướng B** (bảng đầy đủ: [`experiments/vector_search/kaggle/MANIFEST.md`](../experiments/vector_search/kaggle/MANIFEST.md); `run.py` + `kernel-metadata.json` nguyên bản từng kernel ở `experiments/vector_search/kaggle/pushed/`):
 
 | Kernel id (owner/slug) | Output cần tải | Sau khi tải |
 |---|---|---|
@@ -185,7 +186,7 @@ Phụ thuộc: numpy, faiss-cpu (B); torch, transformers (C). Kiểm lúc tạo 
 
 - Báo cáo (Claude Docs): chọn đề tài https://claude.ai/artifact/CqvavwyP74RB7faVkeqfDu · kế hoạch B https://claude.ai/artifact/DWDC9DfTaqiN3s1Km4vkhN · novelty A/B/C https://claude.ai/artifact/Cgo8txBpTy186AsoXmi1d8
 - Lý thuyết nền hướng C trong repo: `docs/03_deep_dives/A_tiered_waterfilling.md`.
-- Kinh nghiệm chạy Kaggle từ dự án trước: `hmm_experience/`.
+- Kinh nghiệm chạy Kaggle từ dự án trước: `sources/hmm_develop/experience/`.
 - Các thread trong project (nếu mở lại cùng project): "Lập kế hoạch thí nghiệm CPU cho đề tài" (B, đang chạy), "Giải thích vách 2 bit qua hao hụt lưới lượng tử" (C, đang chạy), "Mở rộng GPTQ sang lượng tử hoá nhiều layer" (A, đã đóng), "Kiểm tra novelty" (đã xong).
 
 ---
@@ -212,4 +213,4 @@ Phụ thuộc: numpy, faiss-cpu (B); torch, transformers (C). Kiểm lúc tạo 
 
 ## 9. Gợi ý prompt mở đầu cho khung chat mới
 
-> Đọc `HANDOFF_WORK.md` và `HANDOFF_RESEARCH.md` trên nhánh `research/query-aware-vector-quant` của repo lhaochen118-ship-it/Quantization-AI-, cùng memory dự án. Hướng chính là B (query-aware transform cho RaBitQ/TurboQuant). Tiếp tục từ mục 8 "Việc cần làm tiếp". Token Kaggle tôi sẽ dán lại trong chat; không lưu token vào đâu.
+> Đọc `CLAUDE.md`, `handoff/HANDOFF_WORK.md` và `handoff/HANDOFF_RESEARCH.md` trên nhánh `main` của repo lhaochen118-ship-it/Quantization-AI-, cùng memory dự án. Hướng chính là B (query-aware transform cho RaBitQ/TurboQuant). Tiếp tục từ mục 8 "Việc cần làm tiếp". Token Kaggle tôi sẽ dán lại trong chat; không lưu token vào đâu.

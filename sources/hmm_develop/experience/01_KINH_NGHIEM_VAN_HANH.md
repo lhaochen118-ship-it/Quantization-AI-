@@ -2,7 +2,7 @@
 
 - Nguồn: `/home/user/hmm-develop`, nhánh `origin/hmm-core-localization`, commit `40911ff`. Chỉ đọc, không sửa gì.
 - Đích: `/home/user/Quantization-AI-/experiments/qlab/`. Trong file này, đường dẫn `qlab/...` tính từ `experiments/`.
-- Đã đối chiếu với `experiments/LESSONS_LEARNED.md` (A1–A21, B1–B13) và `experiments/hmm_ref/`.
+- Đã đối chiếu với `experiments/qlab_docs/LESSONS_LEARNED.md` (A1–A21, B1–B13) và `sources/hmm_develop/hmm_ref/`.
 - Đường dẫn nguồn HMM ghi tương đối theo gốc repo HMM. Mã A/D là mã trong `research/ISSUES.md` và `research/DECISIONS.md` của HMM.
 - Quy ước mục "Áp dụng":
     - **ĐÃ CÓ**: qlab đã làm.
@@ -864,9 +864,9 @@
 
 ---
 
-## PHẦN 4. FILE NÊN COPY NGUYÊN VĂN (chưa có trong `experiments/hmm_ref/`)
+## PHẦN 4. FILE NÊN COPY NGUYÊN VĂN (chưa có trong `sources/hmm_develop/hmm_ref/`)
 
-Nguồn: `origin/hmm-core-localization@40911ff`. Gợi ý đích: `experiments/hmm_ref/<cùng đường dẫn tương đối>`.
+Nguồn: `origin/hmm-core-localization@40911ff`. Gợi ý đích: `sources/hmm_develop/hmm_ref/<cùng đường dẫn tương đối>`.
 
 **Kiểm tra secret:**
 - Đã quét `KGAT|api_key|token` trên mọi file dưới đây, và `git grep KGAT_[A-Za-z0-9]{6,}` trên toàn nhánh: **không file nào chứa token**.

@@ -99,4 +99,4 @@ GPU thực tế mỗi job nhận được ghi trong `orchestrator_meta.json` (`g
 
 - Orchestrator: `experiments/qlab/orchestrate.py`, danh sách job `experiments/qlab/plan.json` (sinh bởi `make_plan.py`).
 - Kết quả tải về: `experiments/results/<job-id>/` gồm `results.jsonl`, `run.log`, `provenance.json`, `nll_*.pt`, `summary.json`, `kaggle_log.txt`, `orchestrator_meta.json`.
-- Phân tích: `experiments/qlab/analyze.py` sinh `experiments/RESULTS_V10.md`.
+- Phân tích: `experiments/qlab/analyze.py` sinh `experiments/qlab_docs/RESULTS_V10.md`.

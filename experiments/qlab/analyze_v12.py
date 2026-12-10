@@ -1,4 +1,4 @@
-# analyze_v12.py — implements experiments/PROTOCOL_V12.md (H8, HZ, costs). Pure CPU post-processing.
+# analyze_v12.py — implements experiments/qlab_docs/PROTOCOL_V12.md (H8, HZ, costs). Pure CPU post-processing.
 import json, math, os, re, sys, glob
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -6,7 +6,7 @@ from analyze import RES, jl, job_files, pt, md_table  # noqa: E402
 from analyze_v11 import boot, holm, rows_of  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTMD = os.path.join(HERE, "..", "RESULTS_V12.md"); OUTJS = os.path.join(HERE, "..", "results_v12.json")
+OUTMD = os.path.join(HERE, "..", "qlab_docs", "RESULTS_V12.md"); OUTJS = os.path.join(HERE, "..", "results_v12.json")
 PRIMARY = "tier_row_fisher_234"
 ZS_METRIC = {"arc_easy": "acc_norm", "arc_challenge": "acc_norm", "hellaswag": "acc_norm", "piqa": "acc_norm",
              "winogrande": "acc", "lambada_openai": "acc"}

@@ -1,4 +1,4 @@
-# analyze.py — turns experiments/results/<job-id>/... into experiments/RESULTS_V10.md (+ results_tables.json).
+# analyze.py — turns experiments/results/<job-id>/... into experiments/qlab_docs/RESULTS_V10.md (+ results_tables.json).
 # Pure post-processing: reads results.jsonl / audit.jsonl / *.pt saved by jobs.py. No GPU needed.
 import glob, json, math, os, sys, itertools
 from collections import defaultdict
@@ -7,7 +7,7 @@ import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.environ.get("QLAB_RESULTS", os.path.join(HERE, "..", "results"))
-OUTMD = os.environ.get("QLAB_REPORT", os.path.join(HERE, "..", "RESULTS_V10.md"))
+OUTMD = os.environ.get("QLAB_REPORT", os.path.join(HERE, "..", "qlab_docs", "RESULTS_V10.md"))
 
 
 def jl(path):
@@ -325,7 +325,7 @@ def main():
     if os.path.exists(st):
         parts.append("## Run status\n```\n" + open(st).read()[:4000] + "\n```\n")
     open(OUTMD, "w").write("\n\n".join(parts))
-    json.dump(out, open(os.path.join(os.path.dirname(OUTMD), "results_tables.json"), "w"), indent=1, default=str)
+    json.dump(out, open(os.path.join(HERE, "..", "results_tables.json"), "w"), indent=1, default=str)
     print("wrote", OUTMD)
 
 

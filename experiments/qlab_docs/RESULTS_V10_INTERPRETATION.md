@@ -4,7 +4,7 @@ Số liệu gốc nằm ở `RESULTS_V10.md` (do `qlab/analyze.py` sinh) và `re
 
 ## 0. Mức bằng chứng: đọc trước
 
-- **Đây là bằng chứng dev, chưa phải confirmatory.** Giao thức chưa được khoá trước khi chạy và chưa có tập xác nhận chưa từng nhìn. Xem `hmm_experience/02`, gap 1–3 trên `main`.
+- **Đây là bằng chứng dev, chưa phải confirmatory.** Giao thức chưa được khoá trước khi chạy và chưa có tập xác nhận chưa từng nhìn. Xem `sources/hmm_develop/experience/02`, gap 1–3 trên `main`.
 - **Mỗi ô dùng 1 seed calibration.** CI trong bảng là bootstrap theo cửa sổ đánh giá, nên chỉ phản ánh biến thiên của tập test, không phản ánh biến thiên do calibration. Cần ≥ 3 seed cho các ô chính trước khi viết claim.
 - **Cách chọn biến thể (A23).**
     - Biến thể tier được chọn theo PPL C4, rồi báo cáo trên WikiText-2.
@@ -31,7 +31,7 @@ Tóm tắt: biến thể tier chọn trên C4 so với best-GPTQ, đo bằng ΔN
 
 **Diễn giải:**
 - **Phân bổ bit theo hàng dùng Fisher-output (tiered waterfilling) thắng GPTQ ở chế độ 2–3 bit trên cả hai model Qwen3.** Mức thắng giảm dần khi tăng bit; ở 4 bit gần như bằng không. Như vậy giá trị chính nằm ở dải 2–3 bpw.
-- **Không phổ quát:** SmolLM2 thua ở W2g64 và W3g64. Trên ΔNLL C4, W2g64 không có ý nghĩa thống kê (+0.10 [−0.23, +0.37]). Cần giải thích bằng cơ chế: phân tán Fisher giữa các hàng của SmolLM2 có hẹp hơn không? Đây là kiểm tra tiền đề, CCBF lesson trong `hmm_experience/02`. Chưa làm.
+- **Không phổ quát:** SmolLM2 thua ở W2g64 và W3g64. Trên ΔNLL C4, W2g64 không có ý nghĩa thống kê (+0.10 [−0.23, +0.37]). Cần giải thích bằng cơ chế: phân tán Fisher giữa các hàng của SmolLM2 có hẹp hơn không? Đây là kiểm tra tiền đề, CCBF lesson trong `sources/hmm_develop/experience/02`. Chưa làm.
 - **W2g128** là chế độ sụp: Qwen3-1.7B có PPL tier 90 và GPTQ 270. Thắng ở đây (−1.10) là thắng giữa hai mô hình đều hỏng, không nên dùng làm claim chính.
 - **Mỗi thành phần đóng góp bao nhiêu:**
     - `tier_row_mse` sụp ở mọi ô, nên trọng số Fisher-output là cần thiết.
