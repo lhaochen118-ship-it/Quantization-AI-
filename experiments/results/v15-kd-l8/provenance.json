@@ -1,0 +1,119 @@
+{
+ "start_utc": "2026-12-10T16:32:33Z",
+ "model_source": {
+  "repo": "unsloth/llama-3-8b",
+  "offline_dir": "/kaggle/input/notebooks/domanh704/qlab-m-llama3-8b/unsloth__llama-3-8b/",
+  "revision": "b0c09b815d8a74b70622c740f108c995c5041a14"
+ },
+ "arch": {
+  "model_type": "llama",
+  "linear_groups": [
+   [
+    "self_attn.q_proj",
+    "self_attn.k_proj",
+    "self_attn.v_proj"
+   ],
+   [
+    "self_attn.o_proj"
+   ],
+   [
+    "mlp.gate_proj",
+    "mlp.up_proj"
+   ],
+   [
+    "mlp.down_proj"
+   ]
+  ]
+ },
+ "model": {
+  "name": "unsloth/llama-3-8b",
+  "revision": "unknown:OfflineModeIsEnabled('Cannot reach https://huggingface.co/api/models/unsloth/llama-3-8b: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.')",
+  "dtype": "torch.bfloat16"
+ },
+ "data_files": [
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-train.00000-of-01024.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16",
+   "staged_sha256": "8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9",
+   "offline": true,
+   "decompressed": true,
+   "content_sha256_expected": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16"
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-train.00000-of-01024.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16",
+   "staged_sha256": "8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9",
+   "offline": true,
+   "decompressed": true,
+   "content_sha256_expected": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16"
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-train.00000-of-01024.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16",
+   "staged_sha256": "8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9",
+   "offline": true,
+   "decompressed": true,
+   "content_sha256_expected": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16"
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-train.00000-of-01024.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16",
+   "staged_sha256": "8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9",
+   "offline": true,
+   "decompressed": true,
+   "content_sha256_expected": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16"
+  }
+ ],
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 48,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  ],
+  "gpu_mem_gb": [
+   95.0
+  ],
+  "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-f0f6dfed-2f02-864a-7fae-493b78af28ac)\n"
+ },
+ "wall_seconds": 313.1261405944824,
+ "job": "kdiag",
+ "cfg": {
+  "job": "kdiag",
+  "model": "unsloth/llama-3-8b",
+  "runs": [
+   [
+    512,
+    16,
+    0
+   ],
+   [
+    512,
+    16,
+    1
+   ],
+   [
+    2048,
+    8,
+    0
+   ],
+   [
+    2048,
+    8,
+    1
+   ]
+  ],
+  "dtype": null
+ }
+}
