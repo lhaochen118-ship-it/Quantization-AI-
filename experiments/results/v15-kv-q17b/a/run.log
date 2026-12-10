@@ -1,0 +1,25 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-266f3cba-2902-25cb-0f8e-47a8eb7cb85f)\nGPU 1: Tesla T4 (UUID: GPU-8dcdd595-7f75-0391-eb8e-81e42e527b2c)\n"}
+[    81.2s] kvq fp NLL 2.2411 (24 windows, t=26s)
+[   105.8s] RESULT kvq k2 tok: dNLL +8.3415 tv=0.5930 kl=2.39777 t=25s
+[   133.0s] RESULT kvq k2 chan: dNLL +0.2784 tv=0.1952 kl=0.18757 t=27s
+[   162.1s] RESULT kvq k2 chanclip0.9: dNLL +0.2582 tv=0.1892 kl=0.17148 t=29s
+[   189.1s] RESULT kvq k2 chanclip0.8: dNLL +0.2194 tv=0.2285 kl=0.22962 t=27s
+[   341.9s] RESULT kvq k2 chanqm: dNLL +0.1743 tv=0.1589 kl=0.12528 t=153s
+[   371.7s] RESULT kvq k2 had_tok: dNLL +6.2230 tv=0.6371 kl=3.78716 t=30s
+[   398.0s] RESULT kvq k3 tok: dNLL +7.1660 tv=0.4481 kl=1.48012 t=26s
+[   425.5s] RESULT kvq k3 chan: dNLL +0.0328 tv=0.0852 kl=0.03372 t=28s
+[   454.3s] RESULT kvq k3 chanclip0.9: dNLL +0.0327 tv=0.1115 kl=0.05206 t=29s
+[   481.4s] RESULT kvq k3 chanclip0.8: dNLL +0.0725 tv=0.1860 kl=0.13973 t=27s
+[   636.3s] RESULT kvq k3 chanqm: dNLL +0.0214 tv=0.0657 kl=0.02158 t=155s
+[   665.9s] RESULT kvq k3 had_tok: dNLL +2.6787 tv=0.3097 kl=0.85430 t=30s
+[   692.0s] RESULT kvq v2 tok: dNLL +0.2000 tv=0.0000 kl=0.00000 t=26s
+[   718.5s] RESULT kvq v2 chan: dNLL +0.3644 tv=0.0000 kl=0.00000 t=26s
+[   746.4s] RESULT kvq v2 chanclip0.9: dNLL +0.3039 tv=0.0000 kl=0.00000 t=28s
+[   773.0s] RESULT kvq v2 chanclip0.8: dNLL +0.2413 tv=0.0000 kl=0.00000 t=27s
+[   800.1s] RESULT kvq v2 had_tok: dNLL +0.0861 tv=0.0000 kl=0.00000 t=27s
+[   827.5s] RESULT kvq v3 tok: dNLL +0.0202 tv=0.0000 kl=0.00000 t=27s
+[   854.5s] RESULT kvq v3 chan: dNLL +0.0410 tv=0.0000 kl=0.00000 t=27s
+[   881.4s] RESULT kvq v3 chanclip0.9: dNLL +0.0251 tv=0.0000 kl=0.00000 t=27s
+[   908.8s] RESULT kvq v3 chanclip0.8: dNLL +0.0354 tv=0.0000 kl=0.00000 t=27s
+[   936.3s] RESULT kvq v3 had_tok: dNLL +0.0148 tv=0.0000 kl=0.00000 t=27s
+[   936.3s] DONE

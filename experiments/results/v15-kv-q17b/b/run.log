@@ -1,0 +1,19 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-266f3cba-2902-25cb-0f8e-47a8eb7cb85f)\nGPU 1: Tesla T4 (UUID: GPU-8dcdd595-7f75-0391-eb8e-81e42e527b2c)\n"}
+[    80.9s] kvq fp NLL 2.2411 (24 windows, t=26s)
+[   107.5s] RESULT kvq k2 turbo: dNLL +5.6169 tv=0.5525 kl=3.40261 t=27s
+[   804.1s] RESULT kvq k2 sd: dNLL +7.6505 tv=0.9287 kl=19.90657 t=697s
+[  1673.9s] RESULT kvq k2 sdc: dNLL +8.0588 tv=0.9139 kl=18.05292 t=870s
+[  1704.0s] RESULT kvq k3 turbo: dNLL +2.5819 tv=0.2888 kl=0.78781 t=30s
+[  2389.1s] RESULT kvq k3 sd: dNLL +6.8526 tv=0.7393 kl=9.45568 t=685s
+[  3261.8s] RESULT kvq k3 sdc: dNLL +6.8327 tv=0.7202 kl=8.29150 t=873s
+[  3291.7s] RESULT kvq v2 turbo: dNLL +0.0632 tv=0.0000 kl=0.00000 t=30s
+[  3974.5s] RESULT kvq v2 sd: dNLL +0.4258 tv=0.0000 kl=0.00000 t=683s
+[  4829.7s] RESULT kvq v2 sdc: dNLL +0.3567 tv=0.0000 kl=0.00000 t=855s
+[  5227.1s] RESULT kvq v2 vns0.5: dNLL +0.2065 tv=0.0000 kl=0.00000 t=397s
+[  5627.1s] RESULT kvq v2 vns1.0: dNLL +0.4137 tv=0.0000 kl=0.00000 t=400s
+[  5659.1s] RESULT kvq v3 turbo: dNLL +0.0133 tv=0.0000 kl=0.00000 t=32s
+[  6343.1s] RESULT kvq v3 sd: dNLL +0.0320 tv=0.0000 kl=0.00000 t=684s
+[  7205.9s] RESULT kvq v3 sdc: dNLL +0.0289 tv=0.0000 kl=0.00000 t=863s
+[  7610.0s] RESULT kvq v3 vns0.5: dNLL +0.0204 tv=0.0000 kl=0.00000 t=404s
+[  8009.9s] RESULT kvq v3 vns1.0: dNLL +0.0347 tv=0.0000 kl=0.00000 t=400s
+[  8009.9s] DONE

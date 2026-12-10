@@ -136,8 +136,16 @@ _Sinh bởi `qlab/analyze_v16.py`. ΔNLL = alt − ref trên cửa sổ WikiText
 | 0 | bf16 | 92.57 | 13.663 | 19.858 |
 | 0 | gptq_w3g128 | 81.27 | 15.832 | 22.141 |
 | 0 | tier_row_fisher_234_at_w3g128 | 61.71 | 16.819 | 22.735 |
+| 0 | tierF__mixgsm_at_w3g128 | 67.55 | 19.480 | 25.819 |
+| 0 | tierF__gsm8k_at_w3g128 | 70.74 | 19.482 | 25.561 |
+| 0 | tierF__c4_true_at_w3g128 | 77.71 | 15.426 | 21.730 |
+| 0 | tierF__c4_skip1_at_w3g128 | 63.38 | 15.863 | 22.211 |
 | 1 | gptq_w3g128 | 79.30 | 15.588 | 22.248 |
 | 1 | tier_row_fisher_234_at_w3g128 | 66.34 | 16.420 | 22.591 |
+| 1 | tierF__mixgsm_at_w3g128 | 83.78 | 18.356 | 24.478 |
+| 1 | tierF__gsm8k_at_w3g128 | 79.98 | 18.839 | 25.116 |
+| 1 | tierF__c4_true_at_w3g128 | 57.92 | 16.838 | 22.958 |
+| 1 | tierF__c4_skip1_at_w3g128 | 70.66 | 16.526 | 22.678 |
 | 2 | gptq_w3g128 | 77.41 | 15.600 | 22.218 |
 | 2 | tier_row_fisher_234_at_w3g128 | 68.31 | 16.105 | 22.119 |
 | 2 | tierF__mixgsm_at_w3g128 | 78.92 | 18.556 | 24.799 |
@@ -147,7 +155,15 @@ _Sinh bởi `qlab/analyze_v16.py`. ΔNLL = alt − ref trên cửa sổ WikiText
 
 ## D12 — zero-shot Qwen3-4B-Base W3g128
 
-pending
+| job | tag | bpw | PPL wt2 | PPL c4 | zero-shot TB % |
+|---|---|---|---|---|---|
+| v16-zs-q4b-w3g128-s0 | bf16 | 16.0000 | 7.899 | 13.312 | 69.70 |
+| v16-zs-q4b-w3g128-s0 | gptq_w3g128 | 3.1569 | 9.667 | 15.369 | 65.91 |
+| v16-zs-q4b-w3g128-s0 | tier_row_fisher_234_at_w3g128 | 3.1565 | 11.133 | 16.389 | 60.65 |
+| v16-zs-q4b-w3g128-s0 | tierF__c4_skip1_at_w3g128 | 3.1566 | 11.226 | 16.585 | 59.00 |
+| v16-zs-q4b-w3g128-s0 | tierF__mixwt_at_w3g128 | 3.1566 | 10.735 | 16.259 | 61.05 |
+| v16-zs-q4b-w3g128-s0 | tierP__50_at_w3g128 | 3.1568 | 9.970 | 15.525 | 61.06 |
+| v16-zs-q4b-w3g128-s0 | tier_row_kcal_234_at_w3g128 | 3.1568 | 10.322 | 15.813 | 62.25 |
 
 ## D13 — tập bit ở W3
 
@@ -251,3 +267,4 @@ pending
 | v16-fe-q4b-w3g128-s0 | 17 | -0.53 |
 | v16-fe-q4b-w3g128-s1 | 17 | 0.16 |
 | v16-fe-q4b-w3g128-s2 | 17 | 0.71 |
+| v16-zs-q4b-w3g128-s0 | 5 | -0.70 |
