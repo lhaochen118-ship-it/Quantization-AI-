@@ -136,6 +136,28 @@ _Sinh bởi `qlab/analyze_v16.py`. ΔNLL = alt − ref trên cửa sổ WikiText
 
 ## D23 — gộp Fisher bền vững theo chuỗi (seqnorm, median-of-means), C4
 
+### Qwen3-4B-Base w3g128
+
+| variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
+|---|---|---|---|---|---|
+| tier_row_fisher_234 | 9.711 → 9.945 | +0.0204 [+0.0170,+0.0239] | - | - | 3 |
+| tierF__c4_seqnorm | 9.711 → 9.227 | -0.0510 [-0.0536,-0.0484] | -0.0714 [-0.0746,-0.0682] | 1.24 | 3 |
+| tierF__c4_mom | 9.711 → 9.328 | -0.0401 [-0.0428,-0.0373] | -0.0605 [-0.0633,-0.0577] | 1.05 | 3 |
+| tierF__c4_true_seqnorm | 9.711 → 9.221 | -0.0516 [-0.0543,-0.0490] | -0.0720 [-0.0758,-0.0682] | 1.25 | 3 |
+| tierF__wikitext2_seqnorm | 9.711 → 9.174 | -0.0568 [-0.0593,-0.0543] | -0.0772 [-0.0806,-0.0737] | 1.34 | 3 |
+| tierF__oracle | 9.711 → 9.354 | -0.0373 [-0.0401,-0.0346] | -0.0577 [-0.0605,-0.0551] | 1.00 | 3 |
+
+### Qwen3-4B-Base w2g64
+
+| variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
+|---|---|---|---|---|---|
+| tier_row_fisher_234 | 46.452 → 37.414 | -0.2428 [-0.2554,-0.2303] | - | - | 3 |
+| tierF__c4_seqnorm | 46.452 → 31.556 | -0.3874 [-0.3966,-0.3777] | -0.1446 [-0.1559,-0.1339] | 0.54 | 3 |
+| tierF__c4_mom | 46.452 → 30.681 | -0.4146 [-0.4242,-0.4045] | -0.1718 [-0.1829,-0.1609] | 0.64 | 3 |
+| tierF__c4_true_seqnorm | 46.452 → 33.131 | -0.3390 [-0.3490,-0.3288] | -0.0961 [-0.1091,-0.0834] | 0.36 | 3 |
+| tierF__wikitext2_seqnorm | 46.452 → 27.348 | -0.5298 [-0.5387,-0.5209] | -0.2870 [-0.2987,-0.2757] | 1.07 | 3 |
+| tierF__oracle | 46.452 → 27.882 | -0.5105 [-0.5205,-0.5004] | -0.2676 [-0.2780,-0.2575] | 1.00 | 3 |
+
 ### Qwen3-1.7B-Base w3g128
 
 | variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
@@ -151,21 +173,21 @@ _Sinh bởi `qlab/analyze_v16.py`. ΔNLL = alt − ref trên cửa sổ WikiText
 
 | variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
 |---|---|---|---|---|---|
-| tier_row_fisher_234 | 10.184 → 9.468 | -0.0729 [-0.0767,-0.0690] | - | - | 2 |
-| tierF__c4_seqnorm | 10.184 → 9.448 | -0.0750 [-0.0784,-0.0718] | -0.0020 [-0.0050,+0.0004] | 0.49 | 2 |
-| tierF__c4_mom | 10.184 → 9.504 | -0.0691 [-0.0722,-0.0662] | +0.0038 [+0.0008,+0.0064] | -0.91 | 2 |
-| tierF__c4_true_seqnorm | 10.184 → 9.501 | -0.0695 [-0.0729,-0.0661] | +0.0035 [+0.0008,+0.0059] | -0.83 | 2 |
-| tierF__wikitext2_seqnorm | 10.184 → 9.434 | -0.0765 [-0.0812,-0.0705] | -0.0036 [-0.0064,+0.0001] | 0.85 | 2 |
-| tierF__oracle | 10.184 → 9.428 | -0.0771 [-0.0805,-0.0738] | -0.0042 [-0.0066,-0.0019] | 1.00 | 2 |
+| tier_row_fisher_234 | 10.210 → 9.462 | -0.0761 [-0.0794,-0.0727] | - | - | 3 |
+| tierF__c4_seqnorm | 10.210 → 9.456 | -0.0767 [-0.0800,-0.0734] | -0.0006 [-0.0029,+0.0014] | 0.12 | 3 |
+| tierF__c4_mom | 10.210 → 9.501 | -0.0720 [-0.0751,-0.0689] | +0.0041 [+0.0018,+0.0062] | -0.83 | 3 |
+| tierF__c4_true_seqnorm | 10.210 → 9.506 | -0.0714 [-0.0748,-0.0682] | +0.0046 [+0.0026,+0.0066] | -0.93 | 3 |
+| tierF__wikitext2_seqnorm | 10.210 → 9.413 | -0.0813 [-0.0853,-0.0768] | -0.0052 [-0.0074,-0.0027] | 1.06 | 3 |
+| tierF__oracle | 10.210 → 9.415 | -0.0810 [-0.0844,-0.0777] | -0.0049 [-0.0069,-0.0032] | 1.00 | 3 |
 
 ### Tiêu chí headline (không thua GPTQ ở ô nào · giữ ≥ 90% lợi tier trên Llama/Qwen2.5 · lấp ≥ 50% khoảng tier→oracle trên Qwen3)
 
 | variant | không thua | min giữ lợi | TB lấp khoảng Qwen3 |  |
 |---|---|---|---|---|
-| tierF__c4_seqnorm | ✓ | 1.03 | -0.20 |  |
-| tierF__c4_mom | ✓ | 0.95 | -0.49 |  |
-| tierF__c4_true_seqnorm | ✓ | 0.95 | 0.21 |  |
-| tierF__wikitext2_seqnorm | ✓ | 1.05 | 0.70 | **ĐẠT** |
+| tierF__c4_seqnorm | ✓ | 1.01 | 0.52 | **ĐẠT** |
+| tierF__c4_mom | ✓ | 0.95 | 0.40 |  |
+| tierF__c4_true_seqnorm | ✓ | 0.94 | 0.61 | **ĐẠT** |
+| tierF__wikitext2_seqnorm | ✓ | 1.07 | 1.04 | **ĐẠT** |
 
 ## D24 — công bằng: MỌI phương pháp calib WikiText-2 train (GPTQ act làm ref)
 
