@@ -1,6 +1,6 @@
 # CLAUDE.md — đọc trước khi làm bất cứ việc gì trong repo này
 
-Repo nghiên cứu Quantization hướng tới NeurIPS. Bản đồ đầy đủ: [`README.md`](README.md). Tiếng Việt là ngôn ngữ làm việc.
+Repo nghiên cứu Quantization hướng tới NeurIPS, **chỉ giữ các hướng chạy GPU**. Các hướng chạy hoàn toàn bằng CPU (vector search query-aware, Tiered Waterfilling → c_Q, GPTQ = Babai) đã tách ra, do khung chat khác xử lý riêng. Bản đồ đầy đủ: [`README.md`](README.md). Tiếng Việt là ngôn ngữ làm việc.
 
 ## 1. Quy tắc bắt buộc (luôn áp dụng)
 - **Vận hành Kaggle (GPU/CPU/tài khoản):** [`quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md`](quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md).
@@ -14,9 +14,7 @@ Repo nghiên cứu Quantization hướng tới NeurIPS. Bản đồ đầy đủ
 ## 2. Tra cứu nhanh (đọc chỉ mục trước, grep theo ID, không đọc cả file dài)
 | Cần | Mở |
 |---|---|
-| Việc đang chạy, tài khoản, dataset, bước tiếp theo | `handoff/HANDOFF_WORK.md` |
-| Giả thuyết và kết quả hướng B/C/A (10/12) | `handoff/HANDOFF_RESEARCH.md` |
-| Dòng thực nghiệm GPU V10–V14 | `experiments/qlab_docs/HANDOFF.md` |
+| Dòng thực nghiệm GPU V10–V14: giả thuyết, kết quả, việc tiếp | `experiments/qlab_docs/HANDOFF.md` |
 | Lỗi đã mắc (không lặp lại) | `experience_faults/` (chỉ mục: README) |
 | Cách làm hay đã chứng minh | `experience_good/` |
 | Kết quả dương / âm theo hướng | `positive_findings/`, `negative_findings/` |

@@ -39,7 +39,7 @@
 - [ ] Smoke test **chạy hết** trên mô hình tí hon của mọi kiến trúc được hỗ trợ (`test_jobs_smoke.py`). Test phải phủ cả cấu hình của GPU đích, không chỉ cấu hình T4 (QL-A22).
 - [ ] Sửa lỗi ở một file thì tìm và sửa cùng lỗi ở các file anh em (QL-A41).
 - [ ] Không giả định tên lớp hay cấu trúc model (QL-A29). Hook không được trả giá trị ngoài ý muốn (QL-A36).
-- [ ] Đối chiếu với cài đặt tham chiếu khi có. Ví dụ GPTQ fp64 khớp IST-DASLab tới 1e-10 (`direction_c/cq.py`).
+- [ ] Đối chiếu với cài đặt tham chiếu khi có.
 - [ ] Sửa bộ điều phối thì chạy ít nhất một vòng với Kaggle giả lập trước khi khởi động lại (QL-A15, `test_orchestrate_policy.py`).
 - [ ] Checklist đầy đủ trước khi đẩy job: `experience_good/experiences_code.md` (mục `QL-CHK-*`).
 
@@ -56,7 +56,7 @@
 
 ## T5 — Dataset public dùng chung
 
-- [ ] Có dữ liệu hoặc kết quả dùng lại được thì tạo Kaggle dataset **public** trên `nhatlong1103`. Nếu bận thì dùng `yuan1103`. Ghi tên dataset vào `handoff/HANDOFF_WORK.md` §5.
+- [ ] Có dữ liệu hoặc kết quả dùng lại được thì tạo Kaggle dataset **public** trên `nhatlong1103`. Nếu bận thì dùng `yuan1103`. Ghi tên dataset vào `experiments/qlab_docs/HANDOFF.md`.
 - [ ] Kèm manifest (sha256, revision, seed, cách tạo) để tái lập.
 - [ ] Không nén `.gz`: Kaggle tự giải nén làm sai đường dẫn (QL-A24). Định dạng vector `.fbin`, GT `.npy`.
 - [ ] Model có giấy phép hạn chế không đăng public được: dùng kernel tài sản private trên từng tài khoản (QL-A21).

@@ -7,13 +7,11 @@
 
 | Dòng nghiên cứu | Trạng thái | Kết luận chính | Đọc |
 |---|---|---|---|
-| **B — Vector search query-aware** (hướng chính, CPU) | Đang chạy E2 (DBpedia, MSMARCO) | **Dương:** E1 T2I 1M tăng 5–9 điểm recall@10 so với xoay ngẫu nhiên ở 2–4 bit | `handoff/HANDOFF_RESEARCH.md` §2 |
-| **C — Tiered Waterfilling → c_Q** (hướng phụ, CPU) | Đang thu E2, E4 | Giả thuyết gốc **âm**; đã chuyển sang hướng c_Q | `handoff/HANDOFF_RESEARCH.md` §3 |
-| **A — GPTQ = Babai nhiều layer** | Đã dừng | **Âm** về novelty | `handoff/HANDOFF_RESEARCH.md` §4 |
 | **qlab V10–V14 — PTQ LLM phân bổ bit theo tier** (GPU) | Đã chạy xong V14 | Xem findings | `experiments/qlab_docs/HANDOFF.md` |
 | **Lộ trình 12 bước (handoff V9.0)** | Bước 1–5 | Nền tảng khảo sát, ý tưởng, pilot CPU | `integration/INTEGRATED_MASTER_PLAN.md` |
 
-> **Tên hướng A/B/C:** từ 10/12 dùng theo bảng trên (A = GPTQ-Babai, B = vector search, C = Tiered Waterfilling → c_Q). `docs/03_deep_dives/` và `state/STATUS.md` (05/12) dùng tên cũ: A = Tiered Waterfilling, B = Trajectory Anatomy, C = NPU one-step.
+> **Chỉ giữ hướng chạy GPU.** Các hướng chạy hoàn toàn bằng CPU (vector search query-aware, Tiered Waterfilling → c_Q, GPTQ = Babai) đã gỡ khỏi repo này từ 10/12/2026; một khung chat khác xử lý riêng (code còn trong lịch sử git, nhánh `claude/clever-gauss-lbmp49`).
+> Tên hướng A/B/C trong `docs/03_deep_dives/` và `state/STATUS.md`: A = Tiered Waterfilling (= tier, dòng qlab), B = Trajectory Anatomy, C = NPU one-step.
 
 Kết quả rút gọn của mọi dòng nằm ở [`positive_findings/`](positive_findings/README.md) và [`negative_findings/`](negative_findings/README.md).
 
@@ -29,13 +27,9 @@ experience_good/          ← cách làm hay đã chứng minh, cùng các chủ
 positive_findings/        ← kết quả dương, mỗi file một dòng nghiên cứu
 negative_findings/        ← kết quả âm / null, mỗi file một dòng nghiên cứu
 handoff/
-  HANDOFF_WORK.md         ← việc đang chạy, tài khoản, dataset, bước tiếp (hướng B/C)
-  HANDOFF_RESEARCH.md     ← giả thuyết, suy luận, findings hướng B/C/A
   Quantization_AI_Full_Handoff_Phases_1-5_V9.0/   ← handoff V9.0 gốc (nguyên byte, chỉ đọc)
 experiments/              ← code + tài liệu + kết quả (chỉ mục: experiments/README.md)
   qlab/ qlab_docs/ analysis/ results/              ← dòng V10–V14 (GPU)
-  vector_search/                                   ← hướng B
-  direction_c/                                     ← hướng C
 docs/                     ← khảo sát, chọn đề tài, deep dives, protocol, idea bank, kế hoạch NeurIPS, nhập môn
 integration/              ← kế hoạch hợp nhất 12 bước × 3 nguồn, crosswalk ý tưởng, kiểm kê file
 state/, templates/        ← trạng thái sống (STATUS, decision_log, gaps…) và template thẻ giả thuyết/thí nghiệm
@@ -53,7 +47,7 @@ sources/
 | Lỗi này đã từng gặp chưa? | `grep -rni "<từ khoá>" experience_faults/` |
 | Có cách làm sẵn cho việc X không? | `grep -rni "<từ khoá>" experience_good/` |
 | Giả thuyết H đã được kiểm chưa, kết quả ra sao? | `grep -rn "<H-ID>" positive_findings negative_findings` |
-| Đang chạy gì, làm gì tiếp? | `handoff/HANDOFF_WORK.md` §4, §8 |
+| Đang chạy gì, làm gì tiếp? | `experiments/qlab_docs/HANDOFF.md` |
 | Bối cảnh khảo sát, gaps, ý tưởng | `integration/INTEGRATED_MASTER_PLAN.md`, `docs/01_survey.md`, `docs/07_idea_bank.md` |
 
 ## Nguyên tắc nghiên cứu

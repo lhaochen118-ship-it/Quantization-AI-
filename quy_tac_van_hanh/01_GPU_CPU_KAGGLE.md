@@ -2,7 +2,6 @@
 
 > **Bắt buộc.** Cập nhật 10/12/2026 theo yêu cầu của chủ dự án. Thay thế quy tắc cũ "RTX ×3 → L4 ×3 → T4, huỷ sau 10 phút".
 > Bộ điều phối `experiments/qlab/orchestrate.py` đã cài đặt quy tắc này và có test riêng (`experiments/qlab/test_orchestrate_policy.py`).
-> Các bộ đẩy job khác (`experiments/direction_c/launch.py`, `experiments/vector_search/kaggle/`) gán tài khoản bằng tay trong file job, nên người hoặc agent đẩy job phải tự làm đúng quy tắc này.
 > Quy tắc tiết kiệm token và giờ máy nằm ở [`../quy_tac_toi_uu/`](../quy_tac_toi_uu/README.md).
 
 ## 1. Vòng lặp xin GPU (mọi job GPU, trừ job chạy được trên T4 ×2, xem mục 3)
@@ -72,7 +71,7 @@ VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-devel
 
 - Mọi dataset và kết quả có thể tái sử dụng (vector đã encode, GT, token đã tokenize, model offline, wheel, kết quả trung gian) phải lưu thành **Kaggle dataset public trên `nhatlong1103`**. Nếu tài khoản này bận thì lưu sang **`yuan1103`**. Các tài khoản khác chỉ việc gắn dataset vào (`dataset_sources`), không tải hay tính lại.
 - Model có giấy phép hạn chế (Llama, Qwen2.5…) không đăng public được: giữ trong kernel tài sản private của từng tài khoản (QL-A21).
-- Danh sách dataset hiện có: [`../handoff/HANDOFF_WORK.md`](../handoff/HANDOFF_WORK.md) §5.
+- Danh sách dataset hiện có: ghi ở `experiments/qlab_docs/HANDOFF.md`.
 
 ## 7. Các quy tắc cũ vẫn giữ nguyên
 

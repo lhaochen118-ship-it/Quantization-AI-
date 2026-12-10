@@ -34,7 +34,7 @@ Thêm vào cuối nhóm "Dự án Quantization-AI" của file chủ đề, cập
 |---|---|
 | `QL-A*`, `QL-B*`, `QL-C*`, `QL-CHK-*` | `experiments/qlab_docs/LESSONS_LEARNED.md` cũ (A1–A48, B1–B13, bài học khoa học, checklist). Code ghi "LESSONS A44" = `QL-A44` |
 | `HMMREF-*` | `sources/hmm_develop/hmm_ref/docs/` (ENGINEERING_LESSONS R1–R21, quy tắc hạ tầng) |
-| `VQ-*`, `CQ-*` | `handoff/HANDOFF_WORK.md`, `handoff/HANDOFF_RESEARCH.md`, `experiments/direction_c/HANDOFF_C.md` (hướng B/C) |
+| `VQ-*`, `CQ-*` | `handoff/HANDOFF_WORK.md`, `handoff/HANDOFF_RESEARCH.md`, `experiments/direction_c/HANDOFF_C.md` (hướng B/C) | **Các file nguồn này đã gỡ khỏi repo (10/12, hướng chỉ CPU tách sang khung chat khác); xem lịch sử git, nhánh `claude/clever-gauss-lbmp49`.**
 | `HMM-OPS-*`, `HMM-GAP-*`, `HMM-CORE-*` | `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md`, `README.md` (dự án HMM-Develop) |
 | `HMM-M-*`, `HMM-MGAP-*` | `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` |
 | `NEW-<ngày>-<n>` | Mục mới thêm sau 10/12/2026 (vd `NEW-20261211-1`) |
