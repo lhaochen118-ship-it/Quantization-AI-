@@ -13,6 +13,9 @@ V_FE = (["gptq", "tier_row_fisher_234"] + [f"tierF__{f}" for f in FSRC] +
          "tier_refish_234", "tier_refishgm_234"])
 plan = json.load(open(os.path.join(HERE, "plan_v15.json")))
 plan = plan["jobs"] if isinstance(plan, dict) else plan
+for _j in plan:                                 # QL-A53: margin on Qwen3-1.7B (vocab 151k, ctx 2048) OOMs on T4
+    if _j["id"].startswith("v15-mg-q17"):
+        _j.pop("t4_ok", None); _j["no_t4"] = True; _j["rtx_only"] = True
 
 
 def job(id_, cfg, est_h, prio, model, **kw):

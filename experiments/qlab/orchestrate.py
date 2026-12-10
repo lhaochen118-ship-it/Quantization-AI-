@@ -641,7 +641,7 @@ def main():
                 continue
             if j.get("no_t4") and not offline_ok(j):
                 continue                       # offline-only job whose model is not staged yet: wait for assets
-            if (j["kind"] == "gpu" and j.get("t4_ok") and STAGES[j["stage"]][0] != T4 and T4_ONLY
+            if (j["kind"] == "gpu" and j.get("t4_ok") and not j.get("no_t4") and STAGES[j["stage"]][0] != T4 and T4_ONLY
                     and pick_account(accs, {**j, "stage": len(STAGES) - 1}, only=T4_ONLY) is not None):
                 j["stage"] = len(STAGES) - 1; j["stage_try"] = 0       # fits on T4 x2: use the T4-only accounts first
                 ev(f"T4-PREFERRED {j['id']} -> T4-only account")
