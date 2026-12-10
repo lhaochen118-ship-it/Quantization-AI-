@@ -851,7 +851,9 @@ def awq_transform(model, samples, n_bit, group, dev, chunk=8):
             # every consumer moves chunks to `dev`, so the values are unchanged.
             fdev = "cpu" if offloaded else cache[0][0].device
             feat = {k: torch.empty(N * T, lin[k].in_features, dtype=next(layer.parameters()).dtype, device=fdev,
-                                   pin_memory=offloaded and torch.cuda.is_available()) for k in ("q", "o", "gate", "down")}
+                                   pin_memory=False) for k in ("q", "o", "gate", "down")}
+            # V14 (A48): not pinned -- freed pinned blocks stay in the CUDA host cache (shmem) and the 70B AWQ job
+            # was OOM-killed at 180 GB host; plain pages go back to the OS when freed.
             cur = {"i": 0}
             hs_ = [lin[k].register_forward_hook(lambda m, i, o, k=k: (feat[k][cur["i"] * T:(cur["i"] + 1) * T].copy_(i[0].reshape(T, -1)), None)[1])
                    for k in ("q", "o", "gate", "down")]
@@ -922,6 +924,9 @@ def awq_transform(model, samples, n_bit, group, dev, chunk=8):
             if li % 7 == 0 or li == len(layers) - 1:
                 log(f"  awq layer {li} ratios {ratios}")
     del cache
+    gc.collect()
+    if torch.cuda.is_available() and hasattr(torch._C, "_host_emptyCache"):
+        torch._C._host_emptyCache()
     PROV["awq_ratios"] = log_hist
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
