@@ -22,6 +22,7 @@ os.makedirs(os.environ["QLAB_WORK"])
 json.dump({"dataset": "owner/assets", "models": ["m"]}, open(os.path.join(os.environ["QLAB_WORK"], "assets.json"), "w"))
 sys.path.insert(0, HERE)
 O = importlib.import_module("orchestrate")
+O.USE_L4 = True                  # RTX<->L4 cycle tests; the owner default (L4 off) is tested in test_no_l4
 
 
 def job(**kw):
@@ -43,6 +44,17 @@ def test_tier_cycle():
     assert O.TIER_TRIES == 5 and O.QUEUE_TIMEOUT == 900
     assert seen == [rtx] * n + [l4] * n + [rtx] * n + [l4] * n, seen      # never falls to T4
     assert "CODECHECK " in open(O.EV_F).read()
+
+
+def test_no_l4():
+    O.USE_L4 = False
+    try:
+        j = job(rtx_only=True)
+        for _ in range(3 * O.TIER_TRIES):
+            O.advance_stage(j)
+            assert j["stage"] == 0 and j["status"] == "TODO"
+    finally:
+        O.USE_L4 = True
 
 
 def test_pinned_and_t4():

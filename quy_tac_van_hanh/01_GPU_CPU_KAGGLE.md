@@ -1,6 +1,7 @@
 # Quy tắc vận hành Kaggle: GPU, CPU, tài khoản
 
 > **Bắt buộc.** Cập nhật 10/12/2026 (lần 2, 16:35 UTC) theo yêu cầu của chủ dự án: RTX chờ quá **35 phút** thì huỷ, kiểm tra code (có lỗi thì sửa triệt để) rồi mới đẩy lại; 5 lần không được thì fallback L4 ×4. Thay thế quy tắc "15 phút" và quy tắc cũ "RTX ×3 → L4 ×3 → T4, huỷ sau 10 phút".
+> **Cập nhật lần 3 (10/12/2026 16:40 UTC): KHÔNG dùng L4.** Mọi tài khoản (kể cả tài khoản còn ít quota) đều chạy được RTX. Hết 5 lần RTX → kiểm tra code → vòng RTX mới; vòng L4 bên dưới chỉ còn để tham khảo (bật lại bằng `QLAB_USE_L4=1` khi chủ dự án cho phép).
 > Bộ điều phối `experiments/qlab/orchestrate.py` đã cài đặt quy tắc này và có test riêng (`experiments/qlab/test_orchestrate_policy.py`).
 > Quy tắc tiết kiệm token và giờ máy nằm ở [`../quy_tac_toi_uu/`](../quy_tac_toi_uu/README.md).
 

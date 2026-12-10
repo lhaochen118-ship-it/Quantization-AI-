@@ -39,6 +39,7 @@ STATIC_EXCL = {"NvidiaRtxPro6000": set(T4_ONLY), "NvidiaL4": set(_RULES.get("no_
 QUEUE_TIMEOUT = int(os.environ.get("QLAB_QUEUE_TIMEOUT", "900"))
 # owner rule 10/12 (2nd): an RTX PRO attempt still QUEUED after 35 min is cancelled, the code is checked (and fixed if
 # broken) before the re-push; 5 such RTX attempts -> fallback to L4 x4 for every job (rtx_only included).
+USE_L4 = os.environ.get("QLAB_USE_L4", "0") == "1"   # owner 10/12 (3rd): no L4 at all, RTX rounds only (all accounts have RTX)
 QUEUE_TIMEOUT_BY = {"NvidiaRtxPro6000": int(os.environ.get("QLAB_QUEUE_TIMEOUT_RTX", "2100"))}
 MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "2"))
 MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "5"))
@@ -403,6 +404,9 @@ def advance_stage(j):
         return
     j["stage_try"] = 0
     if s == 0 and not code_check(j):
+        return
+    if s == 0 and not USE_L4:                          # owner rule: never L4 -> another RTX round (code checked above)
+        ev(f"RETRY {j['id']} on {STAGES[0][0]} (L4 disabled: new RTX round)")
         return
     if j.get("l4_only"):                               # V13 speed jobs: hardware must not change
         ev(f"RETRY {j['id']} on {STAGES[s][0]} (l4_only: new round)")
