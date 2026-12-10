@@ -49,3 +49,20 @@ Số liệu đầy đủ: `experiments/qlab_docs/RESULTS_V16.md`, `experiments/r
 - Đạt cả 3 tiêu chí headline mà **không dùng thông tin miền eval**. `c4_true_seqnorm` cũng đạt. `wikitext2_seqnorm` tốt nhất (lấp 1,04 khoảng) nhưng dùng dữ liệu cùng miền.
 - **Cơ chế:** Fisher gộp theo token bị vài chuỗi C4 chi phối. Trên Qwen3-4B seed 0, top-1% hàng giữ 70% khối lượng; Qwen2.5 chỉ khoảng 30%. Chuẩn hoá theo chuỗi là ước lượng M bền vững trên đơn vị chuỗi.
 - **Còn chờ:** Llama-3-8B (`v16w3-agg-l8`), Llama-3.2-3B, GSM8K instruct (`v16w3-gsm`).
+
+### V16-P6 — Xác nhận seqnorm (wave 4): zero-shot 3 seed, GSM8K instruct, Llama-3-8B W3
+- **Zero-shot** (Qwen3-4B-Base W3g128, TB 6 tác vụ, seed 0/1/2):
+
+  | Phương pháp | seed 0 | seed 1 | seed 2 | TB |
+  |---|---|---|---|---|
+  | GPTQ | 0,659 | 0,654 | 0,652 | 0,655 |
+  | tier | 0,607 | 0,660 | 0,662 | 0,643 |
+  | **seqnorm** | 0,652 | 0,673 | 0,682 | **0,669** |
+  | MoM | 0,677 | 0,668 | 0,671 | 0,672 |
+
+- **GSM8K** (Qwen3-4B instruct W3g128, calib C4, 3 seed, 1319 câu):
+  - GPTQ 79,3%, tier 65,5%.
+  - **seqnorm 77,0%**, PPL wt2 15,56 so với GPTQ 15,67. Lấy lại khoảng 84% mức mất của tier.
+  - `mixgsm_seqnorm` 77,8% (PPL 16,5).
+- **Llama-3-8B W3 seed 0:** seqnorm 7,754 so với tier 7,801 (tốt hơn), oracle 7,738.
+- **W4 Qwen3-4B-Base:** mọi phương pháp ngang nhau (8,21–8,24), không hại.

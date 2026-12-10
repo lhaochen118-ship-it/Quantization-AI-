@@ -26,3 +26,11 @@
 
 ### V16-N3 — Tập bit rộng hơn và cho tỉa hàng không sửa được seed xấu của Qwen3; SliM thắng tier ở seed đó
 - **Bằng chứng:** Qwen3-4B W3 seed 0: {2,3,4} 11,13; 2345 14,12; 23456 15,35; 2348 16,93; SliM 9,24. Llama: 0234 (tỉa) 9,00 so với 234 là 7,80.
+
+### V16-N4 — seqnorm không phải lúc nào cũng tốt hơn tier ở W2 (2 bit, cực thấp)
+- **Bằng chứng (wave 4, PPL wt2):**
+  - Llama-3-8B W2g64 seed 0: tier 51,9; seqnorm 74,3; MoM 59,0; GPTQ 123,9.
+  - Qwen2.5-3B W2: 37,7 so với 38,1 (≈). Qwen3-1.7B-Base W2: 58,1 so với 57,8 (≈).
+  - Qwen3-4B-Base W2 thì seqnorm thắng rõ (31,6 so với 37,4).
+- **Hàm ý:** ở W2 trên Llama, những chuỗi có năng lượng gradient lớn mang tín hiệu thật. Hướng tiếp: nội suy giữa trung bình gộp và seqnorm (chuẩn hoá một phần, mũ β theo tổng năng lượng chuỗi), chọn β trên C4-val. Cần thêm seed cho Llama W2.
+- **Kết quả GSM khác (D11):** Fisher GSM8K/mixgsm (không seqnorm) cho GSM8K dao động mạnh theo seed (67,6–83,8%) và PPL 18–19,6. `c4_true` dao động 57,9–81,6%. `c4_skip1` 63,4–74,0%, kém hơn GPTQ.
