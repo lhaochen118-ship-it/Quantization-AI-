@@ -678,7 +678,12 @@ Tài liệu trước ghi "E2E chưa đo". Thực ra **đã có số đo trước
 
 ### 15.5 Kiểm tra release lúc bàn giao
 
-_(xem dòng kết quả `test_speed` ngay dưới)_
+Ngày 10/12, `TRITON_INTERPRET=1 python3 experiments/qlab/test_speed.py` (CPU, triton 3.9.0) cho kết quả **SPEED TESTS OK** (11 nhóm kiểm tra):
+- kernel Triton so với tham chiếu fp32: 176 trường hợp (uniform 2/3/4 bit, tier × 4 biến thể, M = 1/3, split-K, unpack 0/1);
+- `job_speed` ở cả backend triton và torch: sai số tương đối tối đa 3,9e-4;
+- block table, đếm byte bằng nhau, `tile_align`.
+
+Vậy code kernel WIP ở HEAD đúng về số học. Các test khác của `release.py` (offload, tier_slim, gate, analyze) đã qua ở lần release gần nhất. Chạy lại `release.py` trước khi dựng kernel mới.
 
 ## 16. Rà soát lần 5: giả thuyết gốc của hướng A, mẫu phân bổ, dữ liệu dry-run 70B
 
