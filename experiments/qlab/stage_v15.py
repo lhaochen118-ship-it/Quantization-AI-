@@ -97,7 +97,10 @@ def main():
         user = next((l.split(":", 1)[1].strip() for l in out.splitlines() if "username:" in l), None)
         if only and user not in only:
             continue
+        only_slugs = set(filter(None, os.environ.get("QLAB_STAGE_ONLY", "").split(",")))
         for slug, code in plan(user, user in l70):
+            if only_slugs and slug not in only_slugs:
+                continue
             if cmd == "push":
                 rc, st = kg(tok, "kernels", "status", f"{user}/{slug}")
                 if any(w in st.lower() for w in ("complete", "running", "queued")):

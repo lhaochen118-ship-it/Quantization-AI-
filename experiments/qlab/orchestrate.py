@@ -145,8 +145,9 @@ def asset_sources(user, model=None, zs=False):
         zk = [f"{user}/{a['zs_kernel']['slug']}"] if zs and a.get("zs_kernel") else []
         mks = (mk.get("slugs") or [mk["slug"]]) if mk else []        # V13: a model may be split over several kernels
         ds = a["dataset"] if isinstance(a["dataset"], list) else [a["dataset"]]   # V15: several shared datasets
-        own = mk.get("public_owner") if mk and mk.get("public_ready") else user   # V15: one PUBLIC copy for all (owner 10/12)
-        return [f"{own}/{s}" for s in mks] + zk, ds
+        if mk and mk.get("public_ready"):             # V15: PUBLIC copies for all accounts (owner 10/12), parts may
+            return list(mk["public_refs"]) + zk, ds     # live on different owners: full "owner/slug" refs
+        return [f"{user}/{s}" for s in mks] + zk, ds
     return [f"{user}/{a['slug']}"], []
 
 
