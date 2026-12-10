@@ -138,3 +138,96 @@ Quota còn lại sau V14 (10/12):
 - Tài khoản dùng cho lần chạy bù: khoảng 2,9 giờ.
 - Hai tài khoản 70B: khoảng 3,8 giờ mỗi tài khoản.
 - Các tài khoản còn lại gần như 0. Quota được làm mới hàng tuần.
+
+---
+
+## 10. Các giả thuyết đã đăng ký, theo phiên bản
+
+| Phiên bản | Giả thuyết (khóa trước khi chạy) | Kết quả |
+|---|---|---|
+| V10 | tier thắng best-GPTQ ở cùng byte trên Qwen3 và SmolLM2 | Có, ở Qwen3 (2–3 bit). Không phổ quát: SmolLM2 thua 2 ô |
+| V11 C1 | Thắng trên từng ô xác nhận (mô hình chưa thấy, ≥ 2 seed) | Phần lớn các ô HOLDS (Qwen2.5-3B, Phi-3.5) |
+| V11 C2 | Trung vị ΔNLL gộp < 0 trên các ô xác nhận | HOLDS (17/18 âm) |
+| V12 H8 | Llama-3-8B: ≥ 3/4 ô thắng | Không đạt (2 thắng; W4 hòa; W2g128 sụp) |
+| V12 HZ | Zero-shot: tier ≥ GPTQ | HOLDS (7/8) |
+| V13 H-ORTH-AWQ / ROT / RTN | tier cộng thêm được trên AWQ / rotation / RTN | AWQ không đạt (1 thua ở W4); ROT và RTN HOLDS |
+| V13 H-SLIM | tier không kém SliM-LLM | Không đạt (thua Qwen2.5-3B W2g64) |
+| V13 H-13B, H-DET | 13B; Fisher tất định | HOLDS |
+| V14 H-70B | Llama-3-70B: ≥ 3 thắng, 0 thua trên 4 cặp | 3/3 cặp đã có đều thắng; cặp thứ 4 xem mục 5 |
+| V14 H-70B-ZS | Zero-shot 70B không kém hơn | HOLDS (+2,7 điểm) |
+| V14 H-2D | tier × SliM thắng SliM (≥ 3/4 ô) | HOLDS (4/4) |
+| V14 H-SEED8B | Lợi thế 8B bền qua 3 seed | HOLDS |
+| V14 H-SPEED | Kernel ≤ 1,05 × uniform ở M = 1 | Lần đăng ký trước trượt ở W2g64; đạt sau khi khóa protocol (N8) |
+| V14 T1 | ΔL ≈ ½ Σ_r f_r E_r (ρ ≥ 0,8; cross-row ≤ 0,2) | ρ đạt (0,90); cross-row trượt (0,32) |
+
+## 11. Suy luận: vì sao phương pháp hoạt động, và vì sao có lúc không
+
+Các ý dưới đây là diễn giải của tôi. Chúng nhất quán với dữ liệu nhưng **chưa được kiểm định riêng**, trừ chỗ có ghi.
+
+1. **Cơ chế cốt lõi: độ nhạy của các hàng rất không đều.**
+   - Khai triển bậc hai quanh trọng số gốc cho ΔL ≈ ½ Σ_r f_r · E_r, với f_r là Fisher của đầu ra hàng r và E_r là sai số lượng tử của đầu ra hàng đó (đo trên dữ liệu calibration).
+   - Khi f_r phân tán mạnh giữa các hàng (đuôi dày), dồn bit cho hàng nhạy và bớt bit ở hàng ít nhạy giảm ΔL nhiều hơn chi phí 20 bit/hàng của sổ byte.
+   - Waterfilling trên đường cong D-R đo thật là lời giải tối ưu của bài toán tách được: min Σ f_r E_r(b_r), ràng buộc Σ b_r ≤ B.
+   - T1 xác nhận xếp hạng (ρ = 0,90). Điều này giải thích vì sao phân bổ đúng thứ tự dù độ lớn chưa chính xác.
+
+2. **Vì sao lợi thế giảm dần khi tăng bit:**
+   - E_r(b) giảm theo hàm mũ khi b tăng (khoảng 4× mỗi bit).
+   - Ở 4 bit, mọi hàng đã có sai số nhỏ, nên chuyển bit giữa các hàng gần như không đổi được tổng ΔL, trong khi vẫn trả chi phí hoán vị và tier id. Đó là N2: hòa hoặc thua nhẹ.
+   - Hệ quả thiết kế: chỉ bật tier khi ngân sách ≤ 3,2 bpw. Hoặc giảm phần phụ phí, ví dụ bỏ hoán vị bằng cách nhóm hàng theo block cố định.
+
+3. **Vì sao Fisher, không phải MSE (N4):**
+   - Theo MSE, mọi hàng có trọng như nhau, nên bit bị dồn vào hàng có trọng số lớn hoặc khó lượng tử. Đó thường không phải hàng quan trọng với đầu ra.
+   - Hàng có MSE thấp nhưng nằm trên đường dẫn quan trọng (q/k của head chú ý mạnh, các kênh outlier) bị bỏ đói bit, nên mô hình sụp.
+   - Fisher đầu ra đo đúng đại lượng cần tối thiểu.
+
+4. **Vì sao trực giao với AWQ và rotation:**
+   - AWQ và rotation thay đổi **phân phối** trọng số trong từng hàng, tức hình dạng của E_r(b). tier thay đổi **số bit** của từng hàng. Hai việc này tác động lên hai trục khác nhau.
+   - Rotation làm phân phối trong hàng gần Gaussian và đồng đều hơn, nhưng không làm f_r đồng đều. Vì vậy lợi thế của tier trên nền rotation còn lớn, ví dụ 70B: 7,25 → 4,62.
+   - GPTQ trên nền rotation ở 70B kém bất thường (7,25 so với 5,28 khi không rotation). Có thể rotation ngẫu nhiên tương tác xấu với act-order và nhóm g128 ở 70B. Cần kiểm tra trước khi đưa vào bài.
+
+5. **Vì sao 2-D (tier × SliM) mạnh ở 2 bit:**
+   - SliM phân bổ theo **nhóm cột**, dựa trên độ nổi bật của kích hoạt đầu vào. tier phân bổ theo **hàng**, dựa trên độ nhạy của đầu ra.
+   - Ở 2 bit, cả hai trục đều có phân tán lớn. Ma trận độ nhạy xấp xỉ hạng 1 (cột × hàng), nên phân bổ 2-D xấp xỉ tốt hơn hẳn phân bổ 1-D.
+   - N5 (tier đơn thua SliM ở Qwen W2g64) cho thấy trục cột quan trọng hơn trục hàng ở mô hình đó. P7 cho thấy kết hợp cả hai vượt từng cái riêng.
+   - **Cảnh báo:** một phần lợi thế ở W2g64 trong H-2D-b có thể đến từ phần byte dư (mục 6.1).
+
+6. **Vì sao SmolLM2 thua (N1):** có hai giả thuyết, chưa kiểm tra.
+   - (a) Fisher theo hàng của SmolLM2 phẳng hơn, nên phụ phí sổ byte nuốt hết lợi ích.
+   - (b) Đường cong D-R đo trên C4 không chuyển được sang WikiText2 với mô hình này.
+   - Phép thử: tính hệ số Gini hoặc tỷ lệ đuôi của f_r cho từng mô hình, rồi xem có tương quan với ΔNLL qua các mô hình không. Nếu có, đó là tiêu chí để biết trước khi nào nên dùng tier.
+
+7. **Vì sao cross-row lớn (N9):**
+   - Sai số của các hàng trong cùng ma trận cộng dồn qua các lớp sau, qua chuẩn hóa và attention softmax. Như vậy số hạng chéo E[δy_r δy_s] khác 0, nhất là giữa các hàng cùng head.
+   - Hệ quả: một bộ phân bổ xét tương quan theo khối (block-diagonal Fisher theo head) có thể tốt hơn. Kết quả CNRG ở V10 (tương tác cặp có hệ thống, hỏng chồng hỏng) cùng chiều với điều này.
+
+8. **Vì sao calibration cùng miền quan trọng hơn cách chọn mẫu (N6, P13):** Fisher và đường cong D-R phụ thuộc phân phối đầu vào. Đổi miền thay đổi f_r nhiều hơn mọi cách chọn mẫu bên trong cùng một miền.
+
+## 12. Hướng phát triển (ưu tiên theo giá trị cho bài và chi phí)
+
+**Ngắn hạn, để hoàn thiện bài:**
+1. **So sánh 2-D ở đúng cùng byte tại W2g64** (mục 6.1). Rẻ: 2 mô hình × 3 seed, có thể tái dùng đường cong D-R đã lưu.
+2. **Làm rõ N13** (Fisher 70B sau AWQ) bằng phân tích trên CPU, từ file `alloc` và Fisher đã lưu nếu có; nếu không thì một phiên 70B ngắn.
+3. **Bench tốc độ đầy đủ với kernel mới:** M = 1/8/32, 8B/13B/70B, E2E tokens/s. Báo cáo thẳng cả hai lần đo trước và sau khi khóa protocol.
+4. **Viết phần lý thuyết:**
+   - Định lý: với ΔL tách được theo hàng và E_r(b) lồi, giảm dần, waterfilling cho lời giải tối ưu. Kèm cận sai số khi có tương quan chéo, đo bằng tỷ lệ cross-row.
+   - T1 đã cho dữ liệu thực nghiệm.
+
+**Trung hạn, để mở rộng:**
+5. **Fisher theo khối (per-head):** phân bổ có xét tương quan trong head, nhắm vào N9.
+6. **Tiêu chí trước khi chạy:** dự đoán lợi ích của tier từ độ phân tán của f_r (giải thích N1); có thể thành một phần bài.
+7. **Giảm phụ phí sổ byte:** gán tier theo block 16–32 hàng liền kề thay vì hoán vị tự do. Mất một ít độ linh hoạt nhưng bỏ được 16 bit/hàng, có thể giúp ở W4 và ở kernel.
+8. **2-D cho 70B và nhiều seed 70B,** khi có quota: 70B chạy ổn với offload engine, khoảng 2–4 giờ mỗi job.
+9. **Kết hợp với lượng tử vector hoặc codebook** (QuIP#, AQLM) ở 2 bit: phân bổ số codebook hoặc độ dài mã theo hàng bằng cùng tiêu chí Fisher.
+
+**Dài hạn, hướng nghiên cứu khác:**
+10. **KV cache:** ngân sách bit cho K tăng theo độ dài ngữ cảnh (P14) kết hợp phân bổ theo head bằng Fisher, cùng khung lý thuyết với tier.
+11. **Phân bổ giữa các lớp có tương tác** (từ CNRG): mô hình cặp cho các block đầu và cuối.
+12. **Chọn tập calibration:** bỏ FORQ (N6); tập trung vào khớp miền giữa dữ liệu calibration và tác vụ.
+
+## 13. Rủi ro cho bài (người review có thể hỏi)
+
+- **H-SPEED sau khi khóa protocol** và baseline được tinh chỉnh lại: phải công khai đầy đủ (N8).
+- **Calibration C4, đánh giá WikiText2:** khác với nhiều bài dùng calibration WikiText2. Số tuyệt đối vì vậy cao hơn bảng công bố, nhưng các so sánh nội bộ cùng điều kiện.
+- **Phụ phí sổ byte:** đã tính đủ, nên đây là điểm mạnh nếu trình bày rõ.
+- **70B chỉ có 1 seed;** H-12 (H8 của V12) không đạt như đã khóa. Phải báo cáo trung thực.
+- **SmolLM2 và Phi-3.5 W3:** các phản ví dụ cần nêu trong phần giới hạn.
