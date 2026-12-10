@@ -595,3 +595,87 @@ Cả ba đều ở chế độ sụp hoặc trên nền AWQ. Mọi claim chính 
   - V-21 transform coding nhân quả cho KV.
   - VI-23 lượng tử hóa công bằng cho tiếng Việt.
 - **Đã bị công bố trước, tránh:** III-11, III-13, IV-15, VI-24.
+
+## 15. Rà soát lần 4: tốc độ E2E, trạng thái code, job phụ
+
+### 15.1 Tốc độ đầu-cuối đã đo (trước khi khóa, Llama-3-8B, tokens/s; `v14-gate-dry70b`, `v14-bench-l4`)
+
+Tài liệu trước ghi "E2E chưa đo". Thực ra **đã có số đo trước khi khóa**, với kernel trước lohi/layer-tune:
+
+| GPU | M | fp16 | W3 uniform | W3 tier | tier/uni | W2 uniform | W2 tier | tier/uni |
+|---|---|---|---|---|---|---|---|---|
+| RTX | 1 | 77 | 126 | 126 | 1,00 | 149 | 131 | 0,88 |
+| RTX | 8 | 568 | 945 | 829 | 0,88 | 1048 | 857 | 0,82 |
+| RTX | 32 | 1824 | 2534 | 2244 | 0,89 | 2819 | 2299 | 0,82 |
+| L4 | 1 | 16 | 38 | 41 | 1,08 | 57 | 46 | 0,81 |
+| L4 | 8 | 118 | 252 | 234 | 0,93 | 306 | 257 | 0,84 |
+| L4 | 32 | 359 | 588 | 551 | 0,94 | 652 | 565 | 0,87 |
+
+- tier nhanh hơn fp16 1,6–2,5 lần ở mọi M.
+- Ở M ≥ 8, tier chậm hơn uniform 6–18%.
+- **Tỷ lệ thời gian lớp tier / best-uniform** (trước khi khóa):
+  - RTX: M8 1,14 / 1,24; M32 1,41 / 1,54.
+  - L4: M8 1,05 / 1,20; M32 1,08 / 1,21.
+- Kernel tier chỉ ngang uniform ở M = 1. Batch lớn hơn cần một kernel GEMM (tensor core) riêng: **hướng phát triển chưa làm**.
+- Các lần đo sau khi khóa (`v14-postlock-speed-*`) **chỉ có M = 1, không có E2E**.
+- Băng thông đạt được ở M = 1 sau tối ưu: RTX chỉ 32–35% đỉnh lý thuyết, L4 54–57%. Còn nhiều chỗ để tối ưu kernel trên RTX, cho cả uniform lẫn tier.
+
+### 15.2 Trạng thái code khi bàn giao
+
+- `speed.py` chứa hai commit WIP của phiên tối ưu kernel (4bfcbec, 239752f, nhãn "release-gated"). Đây là đúng code đã chạy `v14-postlock-speed-rtx/l4`: `_v14_layer_tune`, `SP_V14_LAYER_TOPK = 5`, `SP_V14_UNPACKS = [2, 22, 4, 14, 24]`.
+- **Chưa có commit "hoàn tất" cho kernel.** Trước khi dùng tiếp, chạy `python3 experiments/qlab/release.py` để xác nhận mọi test qua (xem 15.5).
+- **Chi tiết kỹ thuật kernel** (LESSONS A44):
+  - `qgemm_tier_lohi` dùng w − z = (a − z_lo) + 4 (p − z_hi): mặt phẳng 2 bit của mọi hàng được lưu theo thứ tự gốc, xử lý như uniform.
+  - Mặt phẳng cao chỉ cho các hàng 3/4 bit, cộng dồn bằng atomic.
+  - K-chunk cân bằng (+10 × level), item nặng chạy trước.
+  - Đã loại trừ: độ trễ đọc bảng block, vector hóa, gộp hai mặt phẳng trong cùng vòng lặp (`unpack=3`, tốn thanh ghi).
+  - Đếm thanh ghi không cần GPU: `triton.compile(ASTSource, GPUTarget("cuda", 89, 32))` rồi `ptxas -v`.
+  - Bài học: tinh chỉnh từng linear riêng (L2 nguội) không cho tối ưu của cả lớp. Lớp dạng graph chỉ còn 0,83–0,93 tổng thời gian các linear.
+
+### 15.3 Job phụ và thất bại có lưu dữ liệu
+
+- `results/diag-gptq-smol17-w3g128-{fp32,damp10,noact}`: chẩn đoán baseline SmolLM2 (14.1).
+- `results/v13d1-*`: tier ở đúng byte của SliM (V13 deviation 1; §4 N9).
+- `results/_failed_attempts/`:
+  - OOM trên T4 của Qwen3-1.7B/4B (trước khi giảm Fisher ctx xuống 512);
+  - lỗi `cfg` bool khi tắt act-order trong diag-gptq.
+  Giữ lại để truy vết; không dùng trong phân tích.
+- `qlab/probes/sd_probe.py`, `sd_mech.py`, `sd_mech2.py`: các probe cơ chế sigma-delta KV.
+- `kappa.pt` (V10): lưu `dl_pred` (ΔL đo / dự đoán) cho mọi ma trận. Đây là dữ liệu sẵn có để kiểm định proxy theo ma trận mà không cần GPU.
+- `qlab/plan.json` + `make_plan.py`: kế hoạch V10–V13 cho `orchestrate.py`. `plan_v14.json` + `make_plan_v14.py`: V14.
+
+### 15.4 Hạ tầng tài khoản (ẩn danh; quy tắc chung)
+
+- Muốn dùng L4, tài khoản phải **chấp nhận luật cuộc thi `gemma-4-developer-agent` trên web**. Thiếu bước này thì push L4 lỗi, dù quota còn.
+- "Maximum batch CPU session count of 5 reached" nghĩa là tài khoản đang chạy kernel của **project khác**. Không xóa các kernel đó.
+- `work/account_rules.json` (scratch, ngoài repo) ghi từng tài khoản thuộc loại `t4_only` / `no_l4`.
+  - Các ghi chú này từng **sai**; luôn thử lại bằng probe GPU trước khi tin.
+  - Đọc quota (`whoami`) sau mỗi 2–3 lần push.
+- Hết quota trước khi kết thúc V14. Quota làm mới hàng tuần (12/12).
+
+### 15.5a PPL không phản ánh độ chính xác lập luận (V10 FORQ/SEA-lite/X-B, `RESULTS_V10.md` §B)
+
+- Qwen3-1.7B W3g128 trên GSM8K: calibration C4 cho **PPL WikiText2 tốt nhất** (20,9) nhưng **accuracy tệ nhất** (0,265; 54% câu trả lời bị cắt cụt, trung bình 709 token so với 301 ở bf16).
+- Các calibration cùng miền có PPL tệ hơn (24,6–27,1) nhưng accuracy khoảng 0,72.
+- **Lật đáp án so với bf16:** C4 có 746 lần lật hại và 13 lần lật lợi; cùng miền khoảng 190–200 hại và 53–70 lợi.
+- **73–94% điểm rẽ nhánh đầu tiên** rơi vào 20% token có entropy cao nhất.
+  - Bằng chứng ban đầu cho hướng B (giải phẫu quỹ đạo, `docs/03_deep_dives/B_trajectory_anatomy.md`): lỗi lượng tử gây hại ở các điểm "phân vân" của mô hình.
+  - Hàm ý [Giả thuyết]: phân bổ bit, hoặc giữ chính xác cao, theo entropy của token khi sinh (ý tưởng III-12 "nghĩ thấp, trả lời cao").
+- **Hệ quả cho bài tier:** claim chính dựa trên PPL và zero-shot log-likelihood. Chưa có đánh giá sinh dài (GSM8K, code) cho tier. Reviewer có thể hỏi; đây là việc nên thêm.
+
+### 15.6 Vị trí trong khung 12 bước (`integration/INTEGRATED_MASTER_PLAN.md`)
+
+- Lúc hợp nhất (07/12): bước 1–4 CONDITIONAL, bước 5 BLOCKED, 0 GPU-giờ.
+- **Thực tế đến 10/12:**
+  - Bước 5 (pilot V10) đã xong.
+  - Hướng A (tier, tức SA-01 / PGRE) đã đi hết bước 6–10 qua V11–V14 với protocol khóa.
+  - Bước 11 (review nội bộ, `docs/05_paper_and_release.md` §3) và bước 12 (bài, repo) **chưa bắt đầu**.
+- **Các mục chưa làm:**
+  - SA-03 Causal STaMP KV chưa từng chạy.
+  - SEA-PTQ chỉ có bản "lite" trong FORQ V10.
+  - M04-01 CNRG mới chạy trên Qwen3-0.6B với RTN.
+- Nhật ký quyết định D-001..D-003 vẫn ghi "Chờ người dùng". Trên thực tế, người dùng đã chấp thuận hướng tier qua từng vòng V10–V14 (ghi lại để cập nhật `state/`).
+
+### 15.5 Kiểm tra release lúc bàn giao
+
+_(xem dòng kết quả `test_speed` ngay dưới)_
