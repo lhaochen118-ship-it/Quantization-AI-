@@ -1,0 +1,31 @@
+BOOT 2026-12-10T19:30:17Z
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB
+
+offline assets: ['/kaggle/input/datasets/nhatlong1103/qlab-assets', '/kaggle/input/datasets/nhatlong1103/qlab-shared-v14', '/kaggle/input/notebooks/nhannguyen24/qlab-m-llama3-8b']
+pip rc 0  
+[     0.4s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-9c23c957-b46a-f28e-2068-e272824c31c1)\n"}
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   6%|▌         | 18/291 [00:00<00:01, 174.45it/s]Loading weights:  12%|█▏        | 36/291 [00:00<00:05, 45.30it/s] Loading weights:  15%|█▌        | 45/291 [00:01<00:06, 36.98it/s]Loading weights:  18%|█▊        | 52/291 [00:01<00:07, 34.07it/s]Loading weights:  20%|█▉        | 57/291 [00:01<00:10, 22.40it/s]Loading weights:  21%|██        | 61/291 [00:01<00:09, 23.85it/s]Loading weights:  24%|██▎       | 69/291 [00:02<00:07, 31.37it/s]Loading weights:  26%|██▌       | 75/291 [00:02<00:06, 33.85it/s]Loading weights:  28%|██▊       | 81/291 [00:02<00:06, 31.42it/s]Loading weights:  34%|███▍      | 99/291 [00:02<00:03, 56.46it/s]Loading weights:  37%|███▋      | 107/291 [00:02<00:04, 37.57it/s]Loading weights:  40%|███▉      | 115/291 [00:03<00:04, 43.30it/s]Loading weights:  42%|████▏     | 122/291 [00:03<00:04, 41.64it/s]Loading weights:  44%|████▍     | 129/291 [00:03<00:04, 40.39it/s]Loading weights:  47%|████▋     | 136/291 [00:03<00:04, 35.22it/s]Loading weights:  49%|████▉     | 144/291 [00:03<00:03, 41.35it/s]Loading weights:  52%|█████▏    | 150/291 [00:03<00:03, 41.47it/s]Loading weights:  53%|█████▎    | 155/291 [00:04<00:03, 43.06it/s]Loading weights:  55%|█████▍    | 160/291 [00:04<00:03, 35.53it/s]Loading weights:  57%|█████▋    | 165/291 [00:04<00:04, 26.57it/s]Loading weights:  59%|█████▉    | 173/291 [00:04<00:03, 34.63it/s]Loading weights:  63%|██████▎   | 182/291 [00:04<00:02, 38.42it/s]Loading weights:  65%|██████▍   | 189/291 [00:05<00:02, 43.27it/s]Loading weights:  67%|██████▋   | 195/291 [00:05<00:03, 30.87it/s]Loading weights:  69%|██████▊   | 200/291 [00:05<00:03, 30.09it/s]Loading weights:  70%|███████   | 204/291 [00:05<00:02, 30.73it/s]Loading weights:  71%|███████▏  | 208/291 [00:05<00:02, 29.78it/s]Loading weights:  73%|███████▎  | 212/291 [00:05<00:02, 30.06it/s]Loading weights:  76%|███████▌  | 220/291 [00:06<00:01, 39.48it/s]Loading weights:  77%|███████▋  | 225/291 [00:06<00:01, 40.88it/s]Loading weights:  80%|███████▉  | 232/291 [00:06<00:01, 46.76it/s]Loading weights:  81%|████████▏ | 237/291 [00:06<00:01, 42.89it/s]Loading weights:  83%|████████▎ | 242/291 [00:06<00:01, 38.31it/s]Loading weights:  85%|████████▍ | 247/291 [00:06<00:01, 29.16it/s]Loading weights:  88%|████████▊ | 256/291 [00:07<00:00, 37.60it/s]Loading weights:  90%|████████▉ | 261/291 [00:07<00:00, 38.40it/s]Loading weights:  91%|█████████▏| 266/291 [00:07<00:00, 32.74it/s]Loading weights:  94%|█████████▍| 274/291 [00:07<00:00, 33.60it/s]Loading weights:  96%|█████████▌| 278/291 [00:09<00:01,  6.99it/s]Loading weights: 100%|██████████| 291/291 [00:09<00:00, 29.57it/s]
+[   803.7s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128 [maxrss 5.8 GB, cgroup 24.7 GB {'anon': 6.5, 'file': 18.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   807.4s] target W2g64: bpw=2.536959
+[  1264.4s] pass1 done in 457.0s
+[  1265.5s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  1439.8s] fisher done in 175.4s
+[  1446.4s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  1617.0s] fisher[c4_skip1] done in 177.1s
+[  1642.0s]   seq-quant layer 0 done
+[  1748.9s]   seq-quant layer 7 done
+[  1858.6s]   seq-quant layer 14 done
+[  1969.9s]   seq-quant layer 21 done
+[  2081.1s]   seq-quant layer 28 done
+[  2128.8s]   seq-quant layer 31 done
+[  2263.2s] RESULT tier_row_fisher_234_at_w2g64: wt2=15.5651 c4=21.7179 {"method": "tier_row_fisher_234", "bpw": 2.5368793721382437}
+[  2263.2s]   host mem after tier_row_fisher_234_at_w2g64: [maxrss 17.7 GB, cgroup 72.0 GB {'anon': 53.0, 'file': 18.7, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2283.2s]   seq-quant layer 0 done
+[  2391.2s]   seq-quant layer 7 done
+[  2502.8s]   seq-quant layer 14 done
+[  2614.6s]   seq-quant layer 21 done
+[  2726.3s]   seq-quant layer 28 done
+[  2774.2s]   seq-quant layer 31 done
+[  2908.6s] RESULT tierF__c4_skip1_at_w2g64: wt2=16.2798 c4=22.8130 {"method": "tierF__c4_skip1", "bpw": 2.536955666083556}
+[  2908.6s]   host mem after tierF__c4_skip1_at_w2g64: [maxrss 17.7 GB, cgroup 71.9 GB {'anon': 53.0, 'file': 18.7, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2981.1s] DONE

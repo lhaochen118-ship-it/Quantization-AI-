@@ -1,0 +1,126 @@
+{
+ "main": {
+  "top1_mass": 0.306588041961722,
+  "mass_by_type": {
+   "mlp.down_proj": 0.26970582086659,
+   "mlp.gate_proj": 0.07146106624192174,
+   "mlp.up_proj": 0.10288930848883927,
+   "self_attn.k_proj": 0.03669687097888413,
+   "self_attn.o_proj": 0.3056463481087266,
+   "self_attn.q_proj": 0.017190966485055918,
+   "self_attn.v_proj": 0.19640961882998212
+  }
+ },
+ "c4_true": {
+  "spearman_rows": 0.977459647280715,
+  "spearman_gain23": 0.9608814261194171,
+  "median_spearman_within": 0.9699930492365645,
+  "top1_mass": 0.24362675826096977,
+  "mass_by_type": {
+   "mlp.down_proj": 0.27422411322529017,
+   "mlp.gate_proj": 0.08834390170589546,
+   "mlp.up_proj": 0.1286141238991703,
+   "self_attn.k_proj": 0.03598264466898864,
+   "self_attn.o_proj": 0.30261757416585344,
+   "self_attn.q_proj": 0.018377959391630894,
+   "self_attn.v_proj": 0.1518396829431711
+  },
+  "total_ratio": 0.5987137331698094
+ },
+ "c4_skip1": {
+  "spearman_rows": 0.999478052106075,
+  "spearman_gain23": 0.9992937002459158,
+  "median_spearman_within": 0.9999703790456216,
+  "top1_mass": 0.24547408048013242,
+  "mass_by_type": {
+   "mlp.down_proj": 0.3151040670790804,
+   "mlp.gate_proj": 0.0835109670532501,
+   "mlp.up_proj": 0.12000996623519196,
+   "self_attn.k_proj": 0.028982138680147217,
+   "self_attn.o_proj": 0.35692151377750453,
+   "self_attn.q_proj": 0.020117974958608186,
+   "self_attn.v_proj": 0.07535337221621773
+  },
+  "total_ratio": 0.8549254459253394
+ },
+ "c4_skip4": {
+  "spearman_rows": 0.9992901978130797,
+  "spearman_gain23": 0.9988433716905021,
+  "median_spearman_within": 0.9995361169865687,
+  "top1_mass": 0.2428057211828731,
+  "mass_by_type": {
+   "mlp.down_proj": 0.31528673625934156,
+   "mlp.gate_proj": 0.08409474731718067,
+   "mlp.up_proj": 0.12087021377044516,
+   "self_attn.k_proj": 0.028914370384155813,
+   "self_attn.o_proj": 0.3566623158879155,
+   "self_attn.q_proj": 0.020269540011208943,
+   "self_attn.v_proj": 0.07390207636975218
+  },
+  "total_ratio": 0.8458422743771772
+ },
+ "wikitext2": {
+  "spearman_rows": 0.9167241922247441,
+  "spearman_gain23": 0.8652743195583543,
+  "median_spearman_within": 0.8006173826317998,
+  "top1_mass": 0.30713617332841003,
+  "mass_by_type": {
+   "mlp.down_proj": 0.27210655166977765,
+   "mlp.gate_proj": 0.07221740761896248,
+   "mlp.up_proj": 0.09674192613598685,
+   "self_attn.k_proj": 0.033058986584580445,
+   "self_attn.o_proj": 0.3102744340199463,
+   "self_attn.q_proj": 0.015924593536917032,
+   "self_attn.v_proj": 0.19967610043382947
+  },
+  "total_ratio": 1.7982124897075338
+ },
+ "mixwt": {
+  "spearman_rows": 0.9607440494147796,
+  "spearman_gain23": 0.935720492837924,
+  "median_spearman_within": 0.8991468418051939,
+  "top1_mass": 0.3106898759472935,
+  "mass_by_type": {
+   "mlp.down_proj": 0.2719597892242984,
+   "mlp.gate_proj": 0.07020161658722078,
+   "mlp.up_proj": 0.0972476632669956,
+   "self_attn.k_proj": 0.033849799874741314,
+   "self_attn.o_proj": 0.31142883209176175,
+   "self_attn.q_proj": 0.016115812115383252,
+   "self_attn.v_proj": 0.19919648683959887
+  },
+  "total_ratio": 1.4103500907795925
+ },
+ "c4_n512": {
+  "spearman_rows": 0.9904366425627454,
+  "spearman_gain23": 0.9822476596591767,
+  "median_spearman_within": 0.976060581405244,
+  "top1_mass": 0.3037532618231753,
+  "mass_by_type": {
+   "mlp.down_proj": 0.2679122084094448,
+   "mlp.gate_proj": 0.07317821841392946,
+   "mlp.up_proj": 0.10445708561666545,
+   "self_attn.k_proj": 0.03576621133249391,
+   "self_attn.o_proj": 0.30285052880674207,
+   "self_attn.q_proj": 0.016838674443066717,
+   "self_attn.v_proj": 0.1989970729776577
+  },
+  "total_ratio": 0.9917666450941488
+ },
+ "oracle": {
+  "spearman_rows": 0.914983157354554,
+  "spearman_gain23": 0.8627561980625285,
+  "median_spearman_within": 0.800437233883254,
+  "top1_mass": 0.3036138644885843,
+  "mass_by_type": {
+   "mlp.down_proj": 0.2744790496067501,
+   "mlp.gate_proj": 0.07176853806657743,
+   "mlp.up_proj": 0.097643612344174,
+   "self_attn.k_proj": 0.03386719976483796,
+   "self_attn.o_proj": 0.31130952003325807,
+   "self_attn.q_proj": 0.01624928689174264,
+   "self_attn.v_proj": 0.19468279329265986
+  },
+  "total_ratio": 1.6735665670133386
+ }
+}
