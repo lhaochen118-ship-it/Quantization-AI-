@@ -77,3 +77,5 @@
 ## 9. Deviation
 
 (trống khi khoá)
+
+- **D1 — 2026-12-10 16:35 UTC, E07 chạy sớm (lát cắt đầu).** Theo §VI.5, E07 thuộc tầng 2, sau cổng K1–K7. Nó được đẩy sớm vì các slot RTX đang trống. Lát cắt này: Qwen3-4B (non-thinking), W3g128, GPTQ và tier_row_fisher_234, calibration C4 hoặc GSM8K-train × seed 0–2 (Fisher dùng cùng calibration), GSM8K test 1319 câu, greedy, `max_new` 2048, prompt `GSM_SUFFIX`. Điểm bf16 chỉ tính một lần, ở job c4-s0. Giả thuyết H-RS và tiêu chí kill giữ nguyên. Kết luận H-RS chỉ được đưa ra khi có thêm MATH-500, Qwen3-8B, R1-Distill-7B, AWQ và trace tự sinh. Lát cắt này chỉ là bằng chứng sơ bộ và không được dùng để chọn siêu tham số cho phần còn lại.

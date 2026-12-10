@@ -189,3 +189,18 @@
 - **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L32; ISSUES A70, A90; `research/sched/orchestrate.py` `KaggleBackend._gate`; PDF2 §6.7
 - **Chuyện gì xảy ra:** 7 agent gọi API song song, polling trễ ~30 phút. qlab B10: ~110 lời gọi/phút từng gây khoá.
 - **Quy tắc:** Mọi lời gọi cách ≥ 1.5 s (≤ 40/phút), gặp rate-limit mọi tiến trình nghỉ 90 s, ≤ ~4 orchestrator, chỉ poll phiên đang chạy. qlab: GAP — bọc `kg()` bằng gate `fcntl` trên `WORK/.kaggle_gate` (`MIN_GAP=1.5`, "429" → `cooldown=90`), đếm lời gọi/phút vào `events.log` mỗi 10 phút.
+
+### QL-A49 — Đợt gọi API dồn dập sau khi khởi động lại → 429, 19/23 tài khoản đọc quota = 0, slot bỏ trống 15 phút
+- **Nguồn:** V15, 2026-12-10 16:27 UTC; `/tmp/qlab_work/events.log` (`QUOTA` chỉ còn 4 tài khoản), `results/v15-wq-l8-w3g128-s1/kaggle_log.txt` ("429 Too Many Requests").
+- **Chuyện gì xảy ra:** Đẩy staging 70B + probe + orchestrator khởi động lại (status 26 job song song, quota 23 tài khoản) cùng lúc. Kaggle trả 429. `refresh_quota` để `gpu_h = 0` cho tài khoản không đọc được → `pick_account` loại chúng đến lần làm mới sau (900 s). Tải output cũng 429 → job bị coi là INFRA.
+- **Quy tắc:** `kg()` có cổng chung: mỗi lời gọi cách nhau ≥ `QLAB_API_GAP` = 1.5 s. Gặp 429 thì mọi luồng nghỉ 90 s rồi thử lại, tối đa 3 lần, và job không bị đánh lỗi. Quota tốt gần nhất lưu ở `WORK/quota_cache.json`: khởi động lại hay 429 không bao giờ đưa quota về 0. Tài khoản đọc quota hỏng được đọc lại sau 2 phút, không phải 15. Không chạy script staging/probe song song với lúc orchestrator vừa khởi động. Bổ sung cho HMM-OPS-32 (gate mới ở mức tiến trình; gate `fcntl` liên tiến trình vẫn là GAP).
+
+### QL-A50 — Bỏ token một tài khoản đang có kernel chạy → orchestrator crash (`StopIteration` trong `token_of`)
+- **Nguồn:** V15, 2026-12-10 16:24 UTC; `orch.out` traceback `token_of` → `next(...)`.
+- **Chuyện gì xảy ra:** Chủ dự án thay một tài khoản T4 bằng tài khoản mới. Token cũ bị bỏ khỏi `QLAB_ACC_ENV`, trong khi 2 job còn đang `PUSHED` trên tài khoản cũ. Vòng `check()` không tìm được token nên cả tiến trình chết.
+- **Quy tắc:** Không gỡ token khi tài khoản còn kernel. Đưa tài khoản vào `account_rules.json` `"retired"`: vẫn được poll đến khi kernel xong, nhưng không bao giờ nhận job mới. Chỉ bỏ token khi state không còn job `PUSHED/RUNNING` của nó.
+
+### QL-A51 — Một tài khoản xin RTX luôn nhận máy không GPU, nhưng job cứ bị đẩy lại vào chính tài khoản đó
+- **Nguồn:** V15, 2026-12-10 16:21–16:32 UTC; `nhatnammai/v15-wq-l8-w3g128-s1-2` log: `no nvidia-smi` → `QLAB_NO_GPU` sau 1,3 s. Tài khoản có thi đấu `generalist-gaming-agent` và còn 30h quota.
+- **Chuyện gì xảy ra:** Các tài khoản RTX khác vẫn xếp hàng (QUEUED), riêng tài khoản này nhận máy CPU 4 lần liên tiếp. Quy tắc lấp đầy chọn tài khoản theo thứ tự nên job quay lại đúng tài khoản hỏng, mất khoảng 4 phút mỗi vòng.
+- **Quy tắc:** NO_GPU trên RTX/L4 là lỗi của cặp (tài khoản, loại máy), không chỉ của lần thử. Gặp 2 lần thì `TIER-COOL`: tài khoản đó tạm không nhận loại máy này trong 2 giờ (`QLAB_TIER_COOL_S`), job được chuyển sang tài khoản khác; tài khoản vẫn nhận T4 và CPU bình thường. Quy tắc chung: mọi lỗi lặp lại trên cùng một tài khoản phải làm thay đổi lựa chọn tài khoản, không chỉ đếm lần thử.

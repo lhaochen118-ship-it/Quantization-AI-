@@ -41,8 +41,8 @@ for m in (Q25, Q4B):
         plan[-1]["cfg"]["model"] = m             # asset routing reads cfg.model
 # E03: W4g128 with shifted bit sets (curves at 5 and 6 bit)
 for s in (0, 1, 2):
-    job(f"v15-w4-l8-s{s}", wq(L8, (4, 128), s, V_W4, extra_tiers=[5, 6]), 3.5, 2, rtx_only=True, no_t4=True, model=L8)
-job("v15-w4-q4b", multi({f"s{s}": wq(Q4B, (4, 128), s, V_W4, extra_tiers=[5, 6]) for s in (0, 1, 2)}), 4.0, 2,
+    job(f"v15-w4-l8-s{s}", wq(L8, (4, 128), s, V_W4, extra_tiers=[5, 6]), 3.5, 1, rtx_only=True, no_t4=True, model=L8)
+job("v15-w4-q4b", multi({f"s{s}": wq(Q4B, (4, 128), s, V_W4, extra_tiers=[5, 6]) for s in (0, 1, 2)}), 4.0, 1,
     rtx_only=True, no_t4=True)
 plan[-1]["cfg"]["model"] = Q4B
 # E04: Kronecker / sink structure (seq 512 and 2048, two seeds), one session per model, runs sequential in one load
@@ -63,7 +63,7 @@ for base, seeds in (("rot", (0, 1)), ("awq", (0,))):
             if lay:
                 extra.update(layered=True, reserve_gb=30.0, threads=16)
             job(f"v15-aw-l8-{base}-s{s}-{'off' if lay else 'res'}",
-                wq(L8, (3, 128), s, ["gptq", "tier_row_fisher_234"], **extra), 3.0, 2, rtx_only=True, no_t4=True,
+                wq(L8, (3, 128), s, ["gptq", "tier_row_fisher_234"], **extra), 3.0, 1, rtx_only=True, no_t4=True,
                 model=L8)
 # E02: Llama-3-70B W3g128 seeds 1, 2 (V14 configuration; zero-shot as in H-70B-ZS)
 for s in (1, 2):
@@ -97,6 +97,13 @@ for m, kw in ((L8, {"rtx_only": True, "no_t4": True}), ("Qwen/Qwen3-4B", {"rtx_o
                                                   "nsamples": 128, "configs": MG,
                                                   **({"dtype": "fp16"} if m == "Qwen/Qwen3-1.7B" else {})},
             3.0 if m == L8 else 2.0, 2, **kw)
+# E07 (early slice, PROTOCOL_V15 sec. 9 D1): Qwen3-4B non-thinking, W3g128, GSM8K test 1319 greedy CoT;
+# calibration C4 vs in-domain GSM8K train x seeds 0-2; the bf16 GSM8K score is computed once (calib c4 seed 0).
+for cal in ("c4", "gsm8k"):
+    for s in (0, 1, 2):
+        job(f"v15-rs-q4-{cal}-s{s}", wq("Qwen/Qwen3-4B", (3, 128), s, ["gptq", "tier_row_fisher_234"], calib=cal,
+                                        gsm_eval=1319, gsm_max_new=2048,
+                                        gsm_skip_bf16=not (cal == "c4" and s == 0)), 2.5, 1, rtx_only=True)
 for p in plan:
     p.pop("model", None)
 json.dump(plan, open(os.path.join(HERE, "plan_v15.json"), "w"), indent=1)

@@ -247,7 +247,7 @@ def job_wq(cfg):
     seqlen, nsamp = cfg.get("seqlen", 2048), cfg.get("nsamples", 128)
     wt = eval_windows_wikitext(tok, seqlen)[: cfg.get("max_eval_windows")]
     c4 = eval_windows_c4(tok, seqlen)[: cfg.get("max_eval_windows")]
-    calib = (calib_wikitext2 if cfg.get("calib") == "wikitext2" else calib_c4)(tok, nsamp, seqlen, seed=seed)
+    calib = {"wikitext2": calib_wikitext2, "gsm8k": calib_gsm8k}.get(cfg.get("calib"), calib_c4)(tok, nsamp, seqlen, seed=seed)
     PROV["calib_source"] = cfg.get("calib", "c4")
     FISHER_DET["on"] = bool(cfg.get("fisher_det", False)); PROV["fisher_det"] = FISHER_DET["on"]
     SFX = cfg.get("tag_suffix", "")
@@ -278,6 +278,13 @@ def job_wq(cfg):
             row["zeroshot_s"] = time.time() - t
             torch.save({k: {m: v[m] for m in ("correct", "correct_norm") if m in v} for k, v in zs.items()},
                        os.path.join(OUT, f"zs_{tag}.pt"))
+        if cfg.get("gsm_eval") and not tag.startswith("rtn") and not (tag == "bf16" and cfg.get("gsm_skip_bf16")):   # V15 E07: GSM8K CoT accuracy (greedy, non-thinking)
+            t = time.time()
+            acc, corr, ntok = gsm_eval(model, tok, dev, int(cfg["gsm_eval"]), int(cfg.get("gsm_max_new", 1024)))
+            row["gsm8k"] = {"acc": acc, "n": len(corr), "mean_new_tokens": ntok}
+            row["gsm_s"] = time.time() - t
+            torch.save(torch.tensor(corr, dtype=torch.bool), os.path.join(OUT, f"gsm_{tag}.pt"))
+            log(f"GSM8K {tag}: acc={acc:.4f} n={len(corr)} ({row['gsm_s']:.0f}s)")
         if torch.cuda.is_available():
             row["peak_mem_gb"] = torch.cuda.max_memory_allocated() / 2**30   # since the last reset (quantization)
             torch.cuda.reset_peak_memory_stats()
@@ -851,6 +858,42 @@ def run_tier_slim(cfg, want, model, calib, dev, snap, shapes, total_w, b0, g0, S
 # JOB forq — calibration objective for reasoning (SEA-lite flip audit, X-FORQ, X-B divergence)
 # ==============================================================================================
 GSM_SUFFIX = "\nPlease reason step by step, and put your final answer within \\boxed{}."
+
+
+def calib_gsm8k(tok, nsamples, seqlen, seed=0):
+    """V15 E07 in-domain calibration: chat-formatted GSM8K TRAIN question + reference solution, concatenated and cut
+    into nsamples windows of seqlen tokens (test questions are never used)."""
+    tr = load_gsm8k("train")
+    rng = random.Random(seed)
+    idx = list(range(len(tr))); rng.shuffle(idx)
+    ids, out = [], []
+    for i in idx:
+        q, a = tr[i]["question"], tr[i]["answer"]
+        msgs = [{"role": "user", "content": q + GSM_SUFFIX}, {"role": "assistant", "content": a.replace("####", "The answer is")}]
+        try:
+            txt = tok.apply_chat_template(msgs, tokenize=False, enable_thinking=False)
+        except Exception:
+            txt = q + "\n" + a
+        ids.extend(tok(txt, add_special_tokens=False).input_ids)
+        while len(ids) >= seqlen and len(out) < nsamples:
+            out.append(torch.tensor(ids[:seqlen])); ids = ids[seqlen:]
+        if len(out) >= nsamples:
+            break
+    assert len(out) == nsamples, (len(out), nsamples)
+    return out
+
+
+def gsm_eval(model, tok, dev, n, max_new):
+    te = load_gsm8k("test")[:n]
+    prompts = [gsm_prompt(tok, r["question"]) for r in te]
+    if tok.pad_token_id is None:
+        tok.pad_token_id = tok.eos_token_id
+    _, outs = generate_batched(model, tok, prompts, dev, max_new)
+    corr = []
+    for r, o in zip(te, outs):
+        a, g = extract_answer(tok.decode(o, skip_special_tokens=True)), gold_answer(r["answer"])
+        corr.append(a is not None and g is not None and abs(a - g) < 1e-4)
+    return float(np.mean(corr)), corr, float(np.mean([len(o) for o in outs]))
 
 
 def gsm_prompt(tok, q):

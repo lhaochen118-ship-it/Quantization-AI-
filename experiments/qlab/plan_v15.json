@@ -593,7 +593,7 @@
   "id": "v15-w4-l8-s0",
   "kind": "gpu",
   "est_h": 3.5,
-  "prio": 2,
+  "prio": 1,
   "cfg": {
    "job": "wq",
    "seqlen": 2048,
@@ -626,7 +626,7 @@
   "id": "v15-w4-l8-s1",
   "kind": "gpu",
   "est_h": 3.5,
-  "prio": 2,
+  "prio": 1,
   "cfg": {
    "job": "wq",
    "seqlen": 2048,
@@ -659,7 +659,7 @@
   "id": "v15-w4-l8-s2",
   "kind": "gpu",
   "est_h": 3.5,
-  "prio": 2,
+  "prio": 1,
   "cfg": {
    "job": "wq",
    "seqlen": 2048,
@@ -692,7 +692,7 @@
   "id": "v15-w4-q4b",
   "kind": "gpu",
   "est_h": 4.0,
-  "prio": 2,
+  "prio": 1,
   "cfg": {
    "job": "multi",
    "jobs": {
@@ -952,7 +952,7 @@
   "id": "v15-aw-l8-rot-s0-res",
   "kind": "gpu",
   "est_h": 3.0,
-  "prio": 2,
+  "prio": 1,
   "cfg": {
    "job": "wq",
    "seqlen": 2048,
@@ -980,7 +980,7 @@
   "id": "v15-aw-l8-rot-s0-off",
   "kind": "gpu",
   "est_h": 3.0,
-  "prio": 2,
+  "prio": 1,
   "cfg": {
    "job": "wq",
    "seqlen": 2048,
@@ -1011,7 +1011,7 @@
   "id": "v15-aw-l8-rot-s1-res",
   "kind": "gpu",
   "est_h": 3.0,
-  "prio": 2,
+  "prio": 1,
   "cfg": {
    "job": "wq",
    "seqlen": 2048,
@@ -1039,7 +1039,7 @@
   "id": "v15-aw-l8-rot-s1-off",
   "kind": "gpu",
   "est_h": 3.0,
-  "prio": 2,
+  "prio": 1,
   "cfg": {
    "job": "wq",
    "seqlen": 2048,
@@ -1070,7 +1070,7 @@
   "id": "v15-aw-l8-awq-s0-res",
   "kind": "gpu",
   "est_h": 3.0,
-  "prio": 2,
+  "prio": 1,
   "cfg": {
    "job": "wq",
    "seqlen": 2048,
@@ -1098,7 +1098,7 @@
   "id": "v15-aw-l8-awq-s0-off",
   "kind": "gpu",
   "est_h": 3.0,
-  "prio": 2,
+  "prio": 1,
   "cfg": {
    "job": "wq",
    "seqlen": 2048,
@@ -2838,5 +2838,173 @@
    "dtype": "fp16"
   },
   "t4_ok": true
+ },
+ {
+  "id": "v15-rs-q4-c4-s0",
+  "kind": "gpu",
+  "est_h": 2.5,
+  "prio": 1,
+  "cfg": {
+   "job": "wq",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_samples": 128,
+   "fisher_det": true,
+   "model": "Qwen/Qwen3-4B",
+   "target": [
+    3,
+    128
+   ],
+   "seed": 0,
+   "variants": [
+    "gptq",
+    "tier_row_fisher_234"
+   ],
+   "calib": "c4",
+   "gsm_eval": 1319,
+   "gsm_max_new": 2048,
+   "gsm_skip_bf16": false
+  },
+  "rtx_only": true
+ },
+ {
+  "id": "v15-rs-q4-c4-s1",
+  "kind": "gpu",
+  "est_h": 2.5,
+  "prio": 1,
+  "cfg": {
+   "job": "wq",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_samples": 128,
+   "fisher_det": true,
+   "model": "Qwen/Qwen3-4B",
+   "target": [
+    3,
+    128
+   ],
+   "seed": 1,
+   "variants": [
+    "gptq",
+    "tier_row_fisher_234"
+   ],
+   "calib": "c4",
+   "gsm_eval": 1319,
+   "gsm_max_new": 2048,
+   "gsm_skip_bf16": true
+  },
+  "rtx_only": true
+ },
+ {
+  "id": "v15-rs-q4-c4-s2",
+  "kind": "gpu",
+  "est_h": 2.5,
+  "prio": 1,
+  "cfg": {
+   "job": "wq",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_samples": 128,
+   "fisher_det": true,
+   "model": "Qwen/Qwen3-4B",
+   "target": [
+    3,
+    128
+   ],
+   "seed": 2,
+   "variants": [
+    "gptq",
+    "tier_row_fisher_234"
+   ],
+   "calib": "c4",
+   "gsm_eval": 1319,
+   "gsm_max_new": 2048,
+   "gsm_skip_bf16": true
+  },
+  "rtx_only": true
+ },
+ {
+  "id": "v15-rs-q4-gsm8k-s0",
+  "kind": "gpu",
+  "est_h": 2.5,
+  "prio": 1,
+  "cfg": {
+   "job": "wq",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_samples": 128,
+   "fisher_det": true,
+   "model": "Qwen/Qwen3-4B",
+   "target": [
+    3,
+    128
+   ],
+   "seed": 0,
+   "variants": [
+    "gptq",
+    "tier_row_fisher_234"
+   ],
+   "calib": "gsm8k",
+   "gsm_eval": 1319,
+   "gsm_max_new": 2048,
+   "gsm_skip_bf16": true
+  },
+  "rtx_only": true
+ },
+ {
+  "id": "v15-rs-q4-gsm8k-s1",
+  "kind": "gpu",
+  "est_h": 2.5,
+  "prio": 1,
+  "cfg": {
+   "job": "wq",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_samples": 128,
+   "fisher_det": true,
+   "model": "Qwen/Qwen3-4B",
+   "target": [
+    3,
+    128
+   ],
+   "seed": 1,
+   "variants": [
+    "gptq",
+    "tier_row_fisher_234"
+   ],
+   "calib": "gsm8k",
+   "gsm_eval": 1319,
+   "gsm_max_new": 2048,
+   "gsm_skip_bf16": true
+  },
+  "rtx_only": true
+ },
+ {
+  "id": "v15-rs-q4-gsm8k-s2",
+  "kind": "gpu",
+  "est_h": 2.5,
+  "prio": 1,
+  "cfg": {
+   "job": "wq",
+   "seqlen": 2048,
+   "nsamples": 128,
+   "fisher_samples": 128,
+   "fisher_det": true,
+   "model": "Qwen/Qwen3-4B",
+   "target": [
+    3,
+    128
+   ],
+   "seed": 2,
+   "variants": [
+    "gptq",
+    "tier_row_fisher_234"
+   ],
+   "calib": "gsm8k",
+   "gsm_eval": 1319,
+   "gsm_max_new": 2048,
+   "gsm_skip_bf16": true
+  },
+  "rtx_only": true
  }
 ]

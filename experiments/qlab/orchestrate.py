@@ -24,25 +24,27 @@ TIER_TRIES = int(os.environ.get("QLAB_TIER_TRIES", "5"))
 STAGES = [("NvidiaRtxPro6000", TIER_TRIES, "generalist-gaming-agent"), ("NvidiaL4", TIER_TRIES, "gemma-4-developer-agent"),
           ("NvidiaTeslaT4", 10**9, None)]
 # Per-account hardware rules live OUTSIDE the (public) repo, next to the account tokens (A31):
-#   {"t4_only": [users whose RTX/L4 requests run on a CPU machine], "no_l4": [users without the L4 competition rules]}
+#   {"t4_only": [users whose RTX/L4 requests run on a CPU machine], "no_l4": [users without the L4 competition rules],
+#    "retired": [users replaced by the owner: keep their token in QLAB_ACC_ENV until their kernels finish, never push]}
 # A missing file is fatal: an empty rule set would silently send RTX/L4 jobs to accounts that cannot run them.
 RULES_F = os.environ.get("QLAB_ACCOUNT_RULES", os.path.join(WORK, "account_rules.json"))
 if not os.path.exists(RULES_F):
     sys.exit(f"missing account rules file {RULES_F} (set QLAB_ACCOUNT_RULES)")
 _RULES = json.load(open(RULES_F))
 T4_ONLY = set(_RULES.get("t4_only", []))
+RETIRED = set(_RULES.get("retired", []))   # still polled (their RUNNING kernels are never abandoned), never pushed to
 STATIC_EXCL = {"NvidiaRtxPro6000": set(T4_ONLY), "NvidiaL4": set(_RULES.get("no_l4", [])) | T4_ONLY}   # HMM NO_RULES
 # A30 measured 610-1940 s to first output on a congested RTX queue; the owner's rule (10/12) is nonetheless to cancel an
 # attempt that is still QUEUED after 15 min and re-push. Only a confirmed QUEUED status triggers it (never RUNNING).
 QUEUE_TIMEOUT = int(os.environ.get("QLAB_QUEUE_TIMEOUT", "900"))
 MAX_GPU_PER_ACC = int(os.environ.get("QLAB_MAX_GPU_PER_ACC", "2"))
 MAX_CPU_PER_ACC = int(os.environ.get("QLAB_MAX_CPU_PER_ACC", "5"))
-POLL = 60
+POLL = int(os.environ.get("QLAB_POLL", "30"))          # V15: a freed slot is refilled within ~POLL s
 # Kaggle rate-limits GetKernelSessionStatus per client IP (B10 in LESSONS_LEARNED): ~110 calls/min got us blocked
 # for hours and every "unknown" status was then mistaken for "no output" -> healthy kernels deleted.
 # Now: completion is read from the (not rate-limited) logs endpoint, status is polled sparsely, a rate-limit
 # answer blocks all status calls for STATUS_BACKOFF s, and an unknown status never triggers a deletion.
-LOG_EVERY = 180
+LOG_EVERY = int(os.environ.get("QLAB_LOG_EVERY", "90"))   # logs endpoint is not rate-limited (B10)
 STATUS_EVERY = 600
 STATUS_EVERY_QUEUED = 300   # GPU attempts not yet started: frequent enough for the 15-min queue rule
 STATUS_BACKOFF = 900
@@ -82,17 +84,35 @@ def load_accounts():
     return acc
 
 
+API_GAP = float(os.environ.get("QLAB_API_GAP", "1.5"))
+_api_lock = threading.Lock()
+_API_T = [0.0]
+QUOTA_F = os.path.join(WORK, "quota_cache.json")   # last good quota per user: a restart or a 429 never zeroes it
+
+
 def kg(token, *args, timeout=180):
     env = {k: v for k, v in os.environ.items() if k not in ("QLAB_ACC_ENV", "KAGGLE_API_TOKEN", "KAGGLE_USERNAME", "KAGGLE_KEY")}
     if token.startswith("KGAT_"):
         env["KAGGLE_API_TOKEN"] = token
     else:                                        # legacy username:key
         env["KAGGLE_USERNAME"], env["KAGGLE_KEY"] = token.split(":", 1)
-    try:
-        r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout, env=env)
-        return r.returncode, (r.stdout or "") + (r.stderr or "")
-    except subprocess.TimeoutExpired:
-        return 124, "timeout"
+    for att in range(4):
+        with _api_lock:                          # V15: one Kaggle call per API_GAP s across all threads (ops rule)
+            w = _API_T[0] + API_GAP - time.time()
+            if w > 0:
+                time.sleep(w)
+            _API_T[0] = time.time()
+        try:
+            r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout, env=env)
+        except subprocess.TimeoutExpired:
+            return 124, "timeout"
+        out = (r.stdout or "") + (r.stderr or "")
+        if "429" in out and "Too Many Requests" in out and att < 3:   # rate limited: every thread pauses 90 s
+            with _api_lock:                                              # (HMM-OPS-32), the job is never failed
+                _API_T[0] = max(_API_T[0], time.time() + 90)
+            ev(f"RATE-LIMIT 429 on '{args[0]} {args[1] if len(args) > 1 else ''}' -> all API calls pause 90 s")
+            continue
+        return r.returncode, out
 
 
 def save_state(jobs):
@@ -178,6 +198,21 @@ def strike_t4(user, why):
         ev(f"NOGPU-STRIKE {user}: {why} (strike {k[user]}/2)")
 
 
+TIER_COOL_S = int(os.environ.get("QLAB_TIER_COOL_S", "7200"))
+TIER_STRIKES = {}      # (user, accel) -> consecutive NO_GPU count; TIER_COOL[(user, accel)] = until (in memory)
+TIER_COOL = {}
+
+
+def strike_tier(user, accel, why):
+    """V15 (QL-A51): an account whose RTX/L4 request comes up without a GPU twice in a row stops receiving that
+    accelerator for TIER_COOL_S, so the job goes to another account instead of cycling on the broken one."""
+    k = (user, accel)
+    TIER_STRIKES[k] = TIER_STRIKES.get(k, 0) + 1
+    if TIER_STRIKES[k] >= 2:
+        TIER_COOL[k] = time.time() + TIER_COOL_S; TIER_STRIKES[k] = 0
+        ev(f"TIER-COOL {user} off {accel} for {TIER_COOL_S // 60} min: {why}")
+
+
 def pick_account(accs, job, only=None):
     """Fill-first (user rule): the first account, in accounts-file order, that still has a free slot of the right kind.
     T4 jobs go to the T4-only accounts first. `only`: restrict to these users."""
@@ -191,7 +226,9 @@ def pick_account(accs, job, only=None):
         nogpu = set()
     on_t4 = job["kind"] == "gpu" and STAGES[job["stage"]][0] == T4
     for i, a in enumerate(accs):
-        if a["cooldown"] > time.time() or a["user"] in nogpu or (only is not None and a["user"] not in only):
+        if job["kind"] == "gpu" and TIER_COOL.get((a["user"], STAGES[job["stage"]][0]), 0) > time.time():
+            continue
+        if a["cooldown"] > time.time() or a["user"] in nogpu or a["user"] in RETIRED or (only is not None and a["user"] not in only):
             continue
         if job["kind"] == "gpu":
             if a["gpu_active"] < MAX_GPU_PER_ACC and a["gpu_h"] >= job["est_h"] * 1.3 + 0.3:
@@ -383,6 +420,7 @@ def requeue_nogpu(job, accs, why, delete):
         strike_t4(job["owner"], why)
     else:
         advance_stage(job)
+        strike_tier(job["owner"], job.get("accel"), why)
     ev(f"REQUEUE {job['id']} after NO_GPU on {job['owner']} accel={job.get('accel')}: {why}")
 
 
@@ -463,16 +501,28 @@ def download(job, accs, final_status):
 
 
 def refresh_quota(accs):
+    """returns the number of accounts whose quota could not be read (they keep their last good value)"""
+    cache = json.load(open(QUOTA_F)) if os.path.exists(QUOTA_F) else {}
+    for a in accs:
+        if not a.get("quota_ok_at") and a["user"] in cache and a["gpu_h"] <= 0:
+            a["gpu_h"] = cache[a["user"]]          # pessimistic only through the 1.3x margin of pick_account
+    fails = 0
     for a in accs:
         rc, out = kg(a["token"], "quota", "--csv")
+        if not any(l.startswith("GPU,") for l in out.splitlines()):
+            fails += 1
         for line in out.splitlines():
             if line.startswith("GPU,"):
                 try:
                     a["gpu_h"] = float(line.split(",")[2].rstrip("h"))
                     a["quota_period"] = line.split(",")[4].strip()   # refreshAt: changes at the weekly reset
                     a["quota_ok_at"] = time.time()   # stale values must never feed the quota-stall test
+                    cache[a["user"]] = a["gpu_h"]
                 except Exception:
                     pass
+    with lock:
+        json.dump(cache, open(QUOTA_F, "w"))
+    return fails
 
 
 def quota_stall_check(jobs, accs):
@@ -498,6 +548,14 @@ def main():
     plan = json.load(open(PLAN))
     jobs = json.load(open(STATE_F)) if os.path.exists(STATE_F) else []
     known = {j["id"] for j in jobs}
+    # V15 live re-planning: a job not yet pushed takes the plan's current definition; one dropped from the plan is DROPPED
+    pid = {p["id"]: p for p in plan}
+    for j in jobs:
+        if j["status"] == "TODO" and j["id"] in pid:
+            for k, v in pid[j["id"]].items():
+                j[k] = v
+        elif j["status"] == "TODO" and j["id"] not in pid:
+            j["status"] = "DROPPED"; ev(f"DROPPED {j['id']} (no longer in plan)")
     for p in plan:
         if p["id"] not in known:
             jobs.append({**p, "status": "TODO", "stage": len(STAGES) - 1 if p.get("t4_only") else (1 if p.get("l4_only") else 0), "stage_try": 0,
@@ -512,16 +570,20 @@ def main():
     ev(f"START orchestrator: {len(jobs)} jobs, {len(accs)} accounts")
     last_quota = 0
     pool = ThreadPoolExecutor(12)
+    dlpool = ThreadPoolExecutor(4)          # V15: outputs download in the background; the freed slot is refilled at once
     while True:
         if time.time() - last_quota > 900:
-            refresh_quota(accs); last_quota = time.time()
+            nf = refresh_quota(accs)
+            last_quota = time.time() - (780 if nf else 0)   # unread accounts: retry in ~2 min, not 15
+            if nf:
+                ev(f"QUOTA-READ-FAIL {nf} accounts (kept last good value, retry in 2 min)")
             ev("QUOTA " + " ".join(f"{a['user']}={a['gpu_h']:.1f}" for a in accs if a["gpu_h"] > 0))
             quota_stall_check(jobs, accs)
         active = [j for j in jobs if j["status"] in ("PUSHED", "RUNNING")]
         sts = list(pool.map(lambda j: (j, check(j, accs)), active))
         for j, st in sts:
             if st == "COMPLETE":
-                j["status"] = "DONE"; release(j, accs); download(j, accs, "COMPLETE")
+                j["status"] = "DONE"; release(j, accs); dlpool.submit(download, j, accs, "COMPLETE")
                 ev(f"COMPLETE {j['id']} ({(time.time() - j['pushed_at']) / 3600:.2f}h since push)")
             elif st == "ERROR" and j.get("nogpu"):
                 requeue_nogpu(j, accs, "kernel reported QLAB_NO_GPU", delete=False)
