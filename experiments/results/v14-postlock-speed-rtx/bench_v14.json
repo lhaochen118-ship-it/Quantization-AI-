@@ -1,0 +1,2724 @@
+{
+ "bench": "v14",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "sms": 188,
+ "peak_gbps_spec": 1792,
+ "torch": "2.11.0+cu130",
+ "cfg": {
+  "job": "speed_v14",
+  "Ms": [
+   1
+  ],
+  "iters": 300,
+  "budget_s": 1300,
+  "task_list": [
+   [
+    "core_8b",
+    "llama3_8b",
+    [
+     "uniform",
+     "uniform_dispatch",
+     "tier_dispatch"
+    ]
+   ]
+  ]
+ },
+ "Ms": [
+  1
+ ],
+ "iters": 300,
+ "cells": {
+  "w3g128": [
+   3,
+   128
+  ],
+  "w2g64": [
+   2,
+   64
+  ]
+ },
+ "tier_group": 128,
+ "align": 128,
+ "configs": [
+  [
+   32,
+   128
+  ],
+  [
+   64,
+   128
+  ],
+  [
+   128,
+   128
+  ],
+  [
+   32,
+   64
+  ],
+  [
+   64,
+   64
+  ],
+  [
+   128,
+   64
+  ],
+  [
+   256,
+   64
+  ]
+ ],
+ "linear": [
+  {
+   "model": "llama3_8b",
+   "module": "q",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform",
+   "ms": 0.020479999482631683,
+   "bytes": 6602752,
+   "gbps": 322.40000814450923,
+   "frac_peak": 0.1799107188306413,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    4096,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00042636453872546554,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 47,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "q",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform_dispatch",
+   "ms": 0.020479999482631683,
+   "bytes": 6602752,
+   "gbps": 322.40000814450923,
+   "frac_peak": 0.1799107188306413,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    4096,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00042636453872546554,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 1,
+    "items": 864,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "q",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "tier_dispatch",
+   "ms": 0.020400000736117363,
+   "bytes": 5342680,
+   "gbps": 261.8960689810665,
+   "frac_peak": 0.14614735992247013,
+   "bpw": 2.547588348388672,
+   "rows_234": [
+    2643,
+    1252,
+    201
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00035499208024702966,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 0,
+    "items": 484,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "q",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform",
+   "ms": 0.018432000651955605,
+   "bytes": 4784128,
+   "gbps": 259.55554637485386,
+   "frac_peak": 0.1448412647181104,
+   "bpw": 2.28125,
+   "rows_234": [
+    4096,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00039783655665814877,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 40,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "q",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform_dispatch",
+   "ms": 0.018464000895619392,
+   "bytes": 4784128,
+   "gbps": 259.1057066691889,
+   "frac_peak": 0.1445902380966456,
+   "bpw": 2.28125,
+   "rows_234": [
+    4096,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00039783655665814877,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 2,
+    "balance": 0,
+    "items": 352,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "q",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "tier_dispatch",
+   "ms": 0.020447999238967896,
+   "bytes": 4617700,
+   "gbps": 225.82649510275886,
+   "frac_peak": 0.1260192494993074,
+   "bpw": 2.2018909454345703,
+   "rows_234": [
+    3863,
+    217,
+    16
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00040449108928442,
+   "config": {
+    "BN": 128,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     11
+    ],
+    "warps": 4,
+    "unpack": 4,
+    "balance": 2,
+    "items": 448,
+    "tiles": 32,
+    "partial_tiles": 0,
+    "uniform_tiles": 32,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "k",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform",
+   "ms": 0.01244799979031086,
+   "bytes": 1650688,
+   "gbps": 132.60668603841435,
+   "frac_peak": 0.07399926676250801,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    1024,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00033697063918225467,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     64
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "k",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform_dispatch",
+   "ms": 0.013728000223636627,
+   "bytes": 1650688,
+   "gbps": 120.24242228360943,
+   "frac_peak": 0.06709956600647847,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    1024,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00033697063918225467,
+   "config": {
+    "BN": 64,
+    "BK": 128,
+    "BM": 1,
+    "split": [
+     16
+    ],
+    "warps": 4,
+    "unpack": 2,
+    "balance": 2,
+    "items": 512,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 72,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "k",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "tier_dispatch",
+   "ms": 0.014208000153303146,
+   "bytes": 1770400,
+   "gbps": 124.60585451136897,
+   "frac_peak": 0.06953451702643358,
+   "bpw": 3.37677001953125,
+   "rows_234": [
+    109,
+    574,
+    341
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00023124253493733704,
+   "config": {
+    "BN": 64,
+    "BK": 128,
+    "BM": 1,
+    "split": [
+     16
+    ],
+    "warps": 4,
+    "unpack": 2,
+    "balance": 2,
+    "items": 512,
+    "tiles": 17,
+    "partial_tiles": 3,
+    "uniform_tiles": 16,
+    "regs": 72,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "k",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform",
+   "ms": 0.013520000036805868,
+   "bytes": 1196032,
+   "gbps": 88.46390508461606,
+   "frac_peak": 0.049366018462397354,
+   "bpw": 2.28125,
+   "rows_234": [
+    1024,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00038311336538754404,
+   "config": {
+    "BN": 128,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     32
+    ],
+    "warps": 4,
+    "unpack": 1,
+    "regs": 40,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "k",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform_dispatch",
+   "ms": 0.01228800043463707,
+   "bytes": 1196032,
+   "gbps": 97.33332989057021,
+   "frac_peak": 0.05431547426929141,
+   "bpw": 2.28125,
+   "rows_234": [
+    1024,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00038311336538754404,
+   "config": {
+    "BN": 128,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     32
+    ],
+    "warps": 4,
+    "unpack": 4,
+    "balance": 0,
+    "items": 256,
+    "tiles": 8,
+    "partial_tiles": 0,
+    "uniform_tiles": 8,
+    "regs": 47,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "k",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "tier_dispatch",
+   "ms": 0.012384000234305859,
+   "bytes": 1344700,
+   "gbps": 108.58365427634155,
+   "frac_peak": 0.06059355707385131,
+   "bpw": 2.5648117065429688,
+   "rows_234": [
+    646,
+    325,
+    53
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0003907097561750561,
+   "config": {
+    "BN": 64,
+    "BK": 128,
+    "BM": 1,
+    "split": [
+     16
+    ],
+    "warps": 4,
+    "unpack": 4,
+    "balance": 2,
+    "items": 480,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 64,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "v",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform",
+   "ms": 0.014336000196635723,
+   "bytes": 1650688,
+   "gbps": 115.14285556353245,
+   "frac_peak": 0.06425382564929266,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    1024,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00022479692415799946,
+   "config": {
+    "BN": 64,
+    "BK": 128,
+    "BM": 1,
+    "split": [
+     16
+    ],
+    "warps": 4,
+    "unpack": 1,
+    "regs": 254,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "v",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform_dispatch",
+   "ms": 0.013728000223636627,
+   "bytes": 1650688,
+   "gbps": 120.24242228360943,
+   "frac_peak": 0.06709956600647847,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    1024,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00022479692415799946,
+   "config": {
+    "BN": 64,
+    "BK": 128,
+    "BM": 1,
+    "split": [
+     16
+    ],
+    "warps": 4,
+    "unpack": 2,
+    "balance": 2,
+    "items": 512,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 72,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "v",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "tier_dispatch",
+   "ms": 0.0144640002399683,
+   "bytes": 2177524,
+   "gbps": 150.5478404226556,
+   "frac_peak": 0.08401107166442835,
+   "bpw": 4.153297424316406,
+   "rows_234": [
+    0,
+    3,
+    1021
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0003791290509980172,
+   "config": {
+    "BN": 32,
+    "BK": 128,
+    "BM": 1,
+    "split": [
+     11
+    ],
+    "warps": 4,
+    "unpack": 2,
+    "balance": 2,
+    "items": 1040,
+    "tiles": 33,
+    "partial_tiles": 2,
+    "uniform_tiles": 32,
+    "regs": 64,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "v",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform",
+   "ms": 0.01228800043463707,
+   "bytes": 1196032,
+   "gbps": 97.33332989057021,
+   "frac_peak": 0.05431547426929141,
+   "bpw": 2.28125,
+   "rows_234": [
+    1024,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0003283082915004343,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     64
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 40,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "v",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform_dispatch",
+   "ms": 0.012415999546647072,
+   "bytes": 1196032,
+   "gbps": 96.32990042456849,
+   "frac_peak": 0.053755524790495814,
+   "bpw": 2.28125,
+   "rows_234": [
+    1024,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0003283082915004343,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     64
+    ],
+    "warps": 8,
+    "unpack": 2,
+    "balance": 0,
+    "items": 256,
+    "tiles": 4,
+    "partial_tiles": 0,
+    "uniform_tiles": 4,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "v",
+   "shape": [
+    1024,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "tier_dispatch",
+   "ms": 0.014431999996304512,
+   "bytes": 2130568,
+   "gbps": 147.62804881828976,
+   "frac_peak": 0.08238172367092063,
+   "bpw": 4.0637359619140625,
+   "rows_234": [
+    3,
+    88,
+    933
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0003791290509980172,
+   "config": {
+    "BN": 128,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     32
+    ],
+    "warps": 4,
+    "unpack": 2,
+    "balance": 2,
+    "items": 608,
+    "tiles": 10,
+    "partial_tiles": 3,
+    "uniform_tiles": 8,
+    "regs": 56,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "o",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform",
+   "ms": 0.02252800017595291,
+   "bytes": 6602752,
+   "gbps": 293.090906801749,
+   "frac_peak": 0.1635551935277617,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    4096,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.000326551147736609,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 47,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "o",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform_dispatch",
+   "ms": 0.020479999482631683,
+   "bytes": 6602752,
+   "gbps": 322.40000814450923,
+   "frac_peak": 0.1799107188306413,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    4096,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.000326551147736609,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 1,
+    "items": 864,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "o",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "tier_dispatch",
+   "ms": 0.020479999482631683,
+   "bytes": 6898936,
+   "gbps": 336.86211788485286,
+   "frac_peak": 0.18798109256967235,
+   "bpw": 3.2896690368652344,
+   "rows_234": [
+    4,
+    3514,
+    578
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.000326551147736609,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 1,
+    "items": 896,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "o",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform",
+   "ms": 0.018464000895619392,
+   "bytes": 4784128,
+   "gbps": 259.1057066691889,
+   "frac_peak": 0.1445902380966456,
+   "bpw": 2.28125,
+   "rows_234": [
+    4096,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0003250005829613656,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 40,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "o",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform_dispatch",
+   "ms": 0.018432000651955605,
+   "bytes": 4784128,
+   "gbps": 259.55554637485386,
+   "frac_peak": 0.1448412647181104,
+   "bpw": 2.28125,
+   "rows_234": [
+    4096,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0003250005829613656,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 2,
+    "balance": 0,
+    "items": 352,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "o",
+   "shape": [
+    4096,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "tier_dispatch",
+   "ms": 0.018432000651955605,
+   "bytes": 4924204,
+   "gbps": 267.15515548104923,
+   "frac_peak": 0.14908211801397836,
+   "bpw": 2.348043441772461,
+   "rows_234": [
+    3261,
+    827,
+    8
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0002982902224175632,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     22
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 0,
+    "items": 462,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "gate",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform",
+   "ms": 0.04915200173854828,
+   "bytes": 23109632,
+   "gbps": 470.1666500364701,
+   "frac_peak": 0.26236978238642306,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    14336,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00037265161518007517,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 47,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "gate",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform_dispatch",
+   "ms": 0.04198399931192398,
+   "bytes": 23109632,
+   "gbps": 550.4390334113924,
+   "frac_peak": 0.3071646391804645,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    14336,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00037265161518007517,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 2,
+    "items": 1288,
+    "tiles": 56,
+    "partial_tiles": 0,
+    "uniform_tiles": 56,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "gate",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "tier_dispatch",
+   "ms": 0.040991999208927155,
+   "bytes": 22384136,
+   "gbps": 546.0610956277835,
+   "frac_peak": 0.3047215935422899,
+   "bpw": 3.049596514020647,
+   "rows_234": [
+    1779,
+    12184,
+    373
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00037074220017530024,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 2,
+    "items": 1192,
+    "tiles": 56,
+    "partial_tiles": 0,
+    "uniform_tiles": 56,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "gate",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform",
+   "ms": 0.03686400130391121,
+   "bytes": 16744448,
+   "gbps": 454.2222061559943,
+   "frac_peak": 0.2534722132566932,
+   "bpw": 2.28125,
+   "rows_234": [
+    14336,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00034644847619347274,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 40,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "gate",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform_dispatch",
+   "ms": 0.03686400130391121,
+   "bytes": 16744448,
+   "gbps": 454.2222061559943,
+   "frac_peak": 0.2534722132566932,
+   "bpw": 2.28125,
+   "rows_234": [
+    14336,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00034644847619347274,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 1,
+    "items": 392,
+    "tiles": 56,
+    "partial_tiles": 0,
+    "uniform_tiles": 56,
+    "regs": 47,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "gate",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "tier_dispatch",
+   "ms": 0.03747199848294258,
+   "bytes": 16042496,
+   "gbps": 428.11957326755913,
+   "frac_peak": 0.23890601186805754,
+   "bpw": 2.1856166294642856,
+   "rows_234": [
+    13710,
+    612,
+    14
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0003386750759091228,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 2,
+    "balance": 2,
+    "items": 433,
+    "tiles": 58,
+    "partial_tiles": 3,
+    "uniform_tiles": 56,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "up",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform",
+   "ms": 0.04915200173854828,
+   "bytes": 23109632,
+   "gbps": 470.1666500364701,
+   "frac_peak": 0.26236978238642306,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    14336,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00035401462810114026,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 47,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "up",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform_dispatch",
+   "ms": 0.04225600138306618,
+   "bytes": 23109632,
+   "gbps": 546.8958548752092,
+   "frac_peak": 0.3051874190151837,
+   "bpw": 3.1484375,
+   "rows_234": [
+    0,
+    14336,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00035401462810114026,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 2,
+    "items": 1288,
+    "tiles": 56,
+    "partial_tiles": 0,
+    "uniform_tiles": 56,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "up",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "tier_dispatch",
+   "ms": 0.043007999658584595,
+   "bytes": 23332028,
+   "gbps": 542.5043755863874,
+   "frac_peak": 0.3027368167334751,
+   "bpw": 3.178736550467355,
+   "rows_234": [
+    315,
+    13275,
+    746
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00035401462810114026,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 2,
+    "items": 1272,
+    "tiles": 56,
+    "partial_tiles": 0,
+    "uniform_tiles": 56,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "up",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform",
+   "ms": 0.03686400130391121,
+   "bytes": 16744448,
+   "gbps": 454.2222061559943,
+   "frac_peak": 0.2534722132566932,
+   "bpw": 2.28125,
+   "rows_234": [
+    14336,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00034246768336743116,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 40,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "up",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform_dispatch",
+   "ms": 0.036896001547575,
+   "bytes": 16744448,
+   "gbps": 453.82825503216446,
+   "frac_peak": 0.2532523744599132,
+   "bpw": 2.28125,
+   "rows_234": [
+    14336,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00034246768336743116,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 0,
+    "items": 392,
+    "tiles": 56,
+    "partial_tiles": 0,
+    "uniform_tiles": 56,
+    "regs": 47,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "up",
+   "shape": [
+    14336,
+    4096
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "tier_dispatch",
+   "ms": 0.03686400130391121,
+   "bytes": 16192652,
+   "gbps": 439.2537822062736,
+   "frac_peak": 0.24511929810617947,
+   "bpw": 2.206073760986328,
+   "rows_234": [
+    13448,
+    845,
+    43
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0003332275082357228,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     7
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 2,
+    "items": 472,
+    "tiles": 56,
+    "partial_tiles": 0,
+    "uniform_tiles": 56,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "down",
+   "shape": [
+    4096,
+    14336
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform",
+   "ms": 0.04918399825692177,
+   "bytes": 23117824,
+   "gbps": 470.02734261740466,
+   "frac_peak": 0.26229204387131955,
+   "bpw": 3.1495535714285716,
+   "rows_234": [
+    0,
+    4096,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00041128986049443483,
+   "config": {
+    "BN": 128,
+    "BK": 128,
+    "BM": 1,
+    "split": [
+     12
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 128,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "down",
+   "shape": [
+    4096,
+    14336
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform_dispatch",
+   "ms": 0.04297599941492081,
+   "bytes": 23117824,
+   "gbps": 537.9240579562587,
+   "frac_peak": 0.3001808359130908,
+   "bpw": 3.1495535714285716,
+   "rows_234": [
+    0,
+    4096,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00041128986049443483,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     23
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 2,
+    "items": 1264,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "down",
+   "shape": [
+    4096,
+    14336
+   ],
+   "M": 1,
+   "cell": "w3g128",
+   "method": "tier_dispatch",
+   "ms": 0.04505600035190582,
+   "bytes": 23938628,
+   "gbps": 531.308323265037,
+   "frac_peak": 0.2964890196791501,
+   "bpw": 3.2613792419433594,
+   "rows_234": [
+    4,
+    3633,
+    459
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00041128986049443483,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     23
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 0,
+    "items": 759,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "down",
+   "shape": [
+    4096,
+    14336
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform",
+   "ms": 0.03888000175356865,
+   "bytes": 16744448,
+   "gbps": 430.669939423629,
+   "frac_peak": 0.2403292072676501,
+   "bpw": 2.28125,
+   "rows_234": [
+    4096,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00030236440943554044,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     23
+    ],
+    "warps": 8,
+    "unpack": 1,
+    "regs": 40,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "down",
+   "shape": [
+    4096,
+    14336
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform_dispatch",
+   "ms": 0.03815999999642372,
+   "bytes": 16744448,
+   "gbps": 438.7958071690057,
+   "frac_peak": 0.24486373167913264,
+   "bpw": 2.28125,
+   "rows_234": [
+    4096,
+    0,
+    0
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.00030236440943554044,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     23
+    ],
+    "warps": 8,
+    "unpack": 2,
+    "balance": 0,
+    "items": 368,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "module": "down",
+   "shape": [
+    4096,
+    14336
+   ],
+   "M": 1,
+   "cell": "w2g64",
+   "method": "tier_dispatch",
+   "ms": 0.03686400130391121,
+   "bytes": 16941680,
+   "gbps": 459.5724663834177,
+   "frac_peak": 0.2564578495443179,
+   "bpw": 2.3081207275390625,
+   "rows_234": [
+    3420,
+    672,
+    4
+   ],
+   "out_order": "orig",
+   "launches": 2,
+   "rel_err": 0.0002143491874448955,
+   "config": {
+    "BN": 256,
+    "BK": 64,
+    "BM": 1,
+    "split": [
+     23
+    ],
+    "warps": 8,
+    "unpack": 4,
+    "balance": 1,
+    "items": 548,
+    "tiles": 16,
+    "partial_tiles": 0,
+    "uniform_tiles": 16,
+    "regs": 48,
+    "spills": 0
+   }
+  }
+ ],
+ "layer": [
+  {
+   "model": "llama3_8b",
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform",
+   "ms": 0.15084800124168396,
+   "timing": "graph",
+   "ms_sum_linear": 0.2172800013795495,
+   "bytes": 85843968,
+   "gbps": 569.0759393123377,
+   "frac_peak": 0.31756469827697414,
+   "layer_tune": {
+    "configs": [
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ]
+    ],
+    "per_linear_configs": [
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      64,
+      128,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      128,
+      128,
+      1
+     ]
+    ],
+    "t_start": 0.15360000729560852,
+    "t_best": 0.1515520066022873,
+    "tried": 28,
+    "topk": 5,
+    "iters": 30
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "M": 1,
+   "cell": "w3g128",
+   "method": "uniform_dispatch",
+   "ms": 0.13516800105571747,
+   "timing": "graph",
+   "ms_sum_linear": 0.19563199952244759,
+   "bytes": 85843968,
+   "gbps": 635.0909041305889,
+   "frac_peak": 0.35440340632287326,
+   "layer_tune": {
+    "configs": [
+     [
+      256,
+      64,
+      14
+     ],
+     [
+      128,
+      64,
+      22
+     ],
+     [
+      64,
+      128,
+      22
+     ],
+     [
+      256,
+      64,
+      14
+     ],
+     [
+      256,
+      64,
+      24
+     ],
+     [
+      128,
+      64,
+      22
+     ],
+     [
+      256,
+      64,
+      22
+     ]
+    ],
+    "per_linear_configs": [
+     [
+      256,
+      64,
+      14
+     ],
+     [
+      64,
+      128,
+      22
+     ],
+     [
+      64,
+      128,
+      22
+     ],
+     [
+      256,
+      64,
+      14
+     ],
+     [
+      256,
+      64,
+      24
+     ],
+     [
+      256,
+      64,
+      24
+     ],
+     [
+      256,
+      64,
+      24
+     ]
+    ],
+    "t_start": 0.14131200313568115,
+    "t_best": 0.13305599987506866,
+    "tried": 28,
+    "topk": 5,
+    "iters": 30
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "M": 1,
+   "cell": "w3g128",
+   "method": "tier_dispatch",
+   "ms": 0.13689599931240082,
+   "timing": "graph",
+   "ms_sum_linear": 0.19860799983143806,
+   "bytes": 85844332,
+   "gbps": 627.0769959032962,
+   "frac_peak": 0.3499313593210358,
+   "layer_tune": {
+    "configs": [
+     [
+      256,
+      64,
+      14
+     ],
+     [
+      32,
+      128,
+      24
+     ],
+     [
+      64,
+      128,
+      4
+     ],
+     [
+      256,
+      64,
+      14
+     ],
+     [
+      256,
+      64,
+      24
+     ],
+     [
+      256,
+      64,
+      24
+     ],
+     [
+      256,
+      64,
+      24
+     ]
+    ],
+    "per_linear_configs": [
+     [
+      256,
+      64,
+      4
+     ],
+     [
+      64,
+      128,
+      22
+     ],
+     [
+      32,
+      128,
+      22
+     ],
+     [
+      256,
+      64,
+      14
+     ],
+     [
+      256,
+      64,
+      24
+     ],
+     [
+      256,
+      64,
+      24
+     ],
+     [
+      256,
+      64,
+      4
+     ]
+    ],
+    "t_start": 0.14271999895572662,
+    "t_best": 0.1372160017490387,
+    "tried": 28,
+    "topk": 5,
+    "iters": 30
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform",
+   "ms": 0.11948800086975098,
+   "timing": "graph",
+   "ms_sum_linear": 0.175312006380409,
+   "bytes": 62193664,
+   "gbps": 520.5013352578791,
+   "frac_peak": 0.29045833440729857,
+   "layer_tune": {
+    "configs": [
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      128,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ]
+    ],
+    "per_linear_configs": [
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      128,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ],
+     [
+      256,
+      64,
+      1
+     ]
+    ],
+    "t_start": 0.11878400295972824,
+    "t_best": 0.11878400295972824,
+    "tried": 21,
+    "topk": 5,
+    "iters": 30
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "M": 1,
+   "cell": "w2g64",
+   "method": "uniform_dispatch",
+   "ms": 0.12083200365304947,
+   "timing": "graph",
+   "ms_sum_linear": 0.17352000437676907,
+   "bytes": 62193664,
+   "gbps": 514.7118488457706,
+   "frac_peak": 0.28722759422197025,
+   "layer_tune": {
+    "configs": [
+     [
+      256,
+      64,
+      14
+     ],
+     [
+      256,
+      64,
+      4
+     ],
+     [
+      256,
+      64,
+      2
+     ],
+     [
+      256,
+      64,
+      2
+     ],
+     [
+      256,
+      64,
+      14
+     ],
+     [
+      256,
+      64,
+      4
+     ],
+     [
+      256,
+      64,
+      2
+     ]
+    ],
+    "per_linear_configs": [
+     [
+      256,
+      64,
+      2
+     ],
+     [
+      128,
+      64,
+      4
+     ],
+     [
+      256,
+      64,
+      2
+     ],
+     [
+      256,
+      64,
+      2
+     ],
+     [
+      256,
+      64,
+      14
+     ],
+     [
+      256,
+      64,
+      4
+     ],
+     [
+      256,
+      64,
+      2
+     ]
+    ],
+    "t_start": 0.12088000029325485,
+    "t_best": 0.12081600353121758,
+    "tried": 28,
+    "topk": 5,
+    "iters": 30
+   }
+  },
+  {
+   "model": "llama3_8b",
+   "M": 1,
+   "cell": "w2g64",
+   "method": "tier_dispatch",
+   "ms": 0.12012799829244614,
+   "timing": "graph",
+   "ms_sum_linear": 0.17689600121229887,
+   "bytes": 62194000,
+   "gbps": 517.7310941999679,
+   "frac_peak": 0.2889124409598035,
+   "layer_tune": {
+    "configs": [
+     [
+      256,
+      64,
+      4
+     ],
+     [
+      64,
+      128,
+      24
+     ],
+     [
+      128,
+      64,
+      22
+     ],
+     [
+      256,
+      64,
+      4
+     ],
+     [
+      256,
+      64,
+      22
+     ],
+     [
+      256,
+      64,
+      24
+     ],
+     [
+      256,
+      64,
+      14
+     ]
+    ],
+    "per_linear_configs": [
+     [
+      128,
+      64,
+      24
+     ],
+     [
+      64,
+      128,
+      24
+     ],
+     [
+      128,
+      64,
+      22
+     ],
+     [
+      256,
+      64,
+      4
+     ],
+     [
+      256,
+      64,
+      22
+     ],
+     [
+      256,
+      64,
+      24
+     ],
+     [
+      256,
+      64,
+      14
+     ]
+    ],
+    "t_start": 0.12358400225639343,
+    "t_best": 0.12083200365304947,
+    "tried": 28,
+    "topk": 5,
+    "iters": 30
+   }
+  }
+ ],
+ "e2e": [],
+ "skipped": [],
+ "errors": [],
+ "equal_bytes": {
+  "llama3_8b|w3g128|t": {
+   "tier_bytes": 85844332,
+   "uniform_bytes": 85843968,
+   "ratio": 1.000004240251336,
+   "counts": {
+    "q": [
+     2643,
+     1252,
+     201
+    ],
+    "k": [
+     109,
+     574,
+     341
+    ],
+    "v": [
+     0,
+     3,
+     1021
+    ],
+    "o": [
+     4,
+     3514,
+     578
+    ],
+    "gate": [
+     1779,
+     12184,
+     373
+    ],
+    "up": [
+     315,
+     13275,
+     746
+    ],
+    "down": [
+     4,
+     3633,
+     459
+    ]
+   }
+  },
+  "llama3_8b|w3g128|ta": {
+   "tier_bytes": 85908992,
+   "uniform_bytes": 85843968,
+   "ratio": 1.0007574673155835,
+   "counts": {
+    "q": [
+     2688,
+     1152,
+     256
+    ],
+    "k": [
+     128,
+     512,
+     384
+    ],
+    "v": [
+     0,
+     0,
+     1024
+    ],
+    "o": [
+     0,
+     3456,
+     640
+    ],
+    "gate": [
+     2048,
+     11904,
+     384
+    ],
+    "up": [
+     256,
+     13312,
+     768
+    ],
+    "down": [
+     0,
+     3584,
+     512
+    ]
+   }
+  },
+  "llama3_8b|w2g64|t": {
+   "tier_bytes": 62194000,
+   "uniform_bytes": 62193664,
+   "ratio": 1.0000054024795837,
+   "counts": {
+    "q": [
+     3863,
+     217,
+     16
+    ],
+    "k": [
+     646,
+     325,
+     53
+    ],
+    "v": [
+     3,
+     88,
+     933
+    ],
+    "o": [
+     3261,
+     827,
+     8
+    ],
+    "gate": [
+     13710,
+     612,
+     14
+    ],
+    "up": [
+     13448,
+     845,
+     43
+    ],
+    "down": [
+     3420,
+     672,
+     4
+    ]
+   }
+  },
+  "llama3_8b|w2g64|ta": {
+   "tier_bytes": 62224896,
+   "uniform_bytes": 62193664,
+   "ratio": 1.0005021733403583,
+   "counts": {
+    "q": [
+     3840,
+     256,
+     0
+    ],
+    "k": [
+     640,
+     384,
+     0
+    ],
+    "v": [
+     0,
+     128,
+     896
+    ],
+    "o": [
+     3200,
+     896,
+     0
+    ],
+    "gate": [
+     13440,
+     896,
+     0
+    ],
+    "up": [
+     13440,
+     896,
+     0
+    ],
+    "down": [
+     3456,
+     640,
+     0
+    ]
+   }
+  }
+ },
+ "phases": {
+  "core_8b": {
+   "status": "done",
+   "seconds": 24.90264368057251
+  }
+ },
+ "primary_model": "llama3_8b",
+ "triton": "3.6.0",
+ "triton_interpret": null,
+ "l2_bytes": 134217728,
+ "flush_bytes": 402653184,
+ "unpack_probe_ms": {
+  "1": 0.06963200122117996,
+  "0": 0.0798719972372055
+ },
+ "unpack": 1,
+ "v2_unpacks": [
+  2,
+  22,
+  4,
+  14,
+  24
+ ],
+ "copy_gbps": 1466.2835109250914,
+ "seconds": 36.628414154052734,
+ "hspeed": {
+  "criterion": "layer_ms(tier_dispatch)/layer_ms(uniform) <= 1.05 at M=1, Llama-3-8B layer, per cell",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "primary": {
+   "w3g128": {
+    "tier_ms": 0.13689599931240082,
+    "uniform_ms": 0.15084800124168396,
+    "uniform_dispatch_ms": 0.13516800105571747,
+    "uniform_best_ms": 0.13516800105571747,
+    "ratio": 1.0127840779118356,
+    "ratio_vs_uniform_v13": 0.9075095340048313,
+    "pass": true
+   },
+   "w2g64": {
+    "tier_ms": 0.12012799829244614,
+    "uniform_ms": 0.11948800086975098,
+    "uniform_dispatch_ms": 0.12083200365304947,
+    "uniform_best_ms": 0.11948800086975098,
+    "ratio": 1.0053561647867286,
+    "ratio_vs_uniform_v13": 1.0053561647867286,
+    "pass": true
+   }
+  },
+  "secondary": {},
+  "e2e": {},
+  "diagnostics": {},
+  "primary_pass": true
+ },
+ "configs_chosen": {
+  "llama3_8b|q|1|w3g128|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|q|1|w3g128|uniform_dispatch": [
+   256,
+   64,
+   14
+  ],
+  "llama3_8b|q|1|w3g128|tier_dispatch": [
+   256,
+   64,
+   14
+  ],
+  "llama3_8b|q|1|w2g64|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|q|1|w2g64|uniform_dispatch": [
+   256,
+   64,
+   14
+  ],
+  "llama3_8b|q|1|w2g64|tier_dispatch": [
+   256,
+   64,
+   4
+  ],
+  "llama3_8b|k|1|w3g128|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|k|1|w3g128|uniform_dispatch": [
+   128,
+   64,
+   22
+  ],
+  "llama3_8b|k|1|w3g128|tier_dispatch": [
+   32,
+   128,
+   24
+  ],
+  "llama3_8b|k|1|w2g64|uniform": [
+   128,
+   64,
+   1
+  ],
+  "llama3_8b|k|1|w2g64|uniform_dispatch": [
+   256,
+   64,
+   4
+  ],
+  "llama3_8b|k|1|w2g64|tier_dispatch": [
+   64,
+   128,
+   24
+  ],
+  "llama3_8b|v|1|w3g128|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|v|1|w3g128|uniform_dispatch": [
+   64,
+   128,
+   22
+  ],
+  "llama3_8b|v|1|w3g128|tier_dispatch": [
+   64,
+   128,
+   4
+  ],
+  "llama3_8b|v|1|w2g64|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|v|1|w2g64|uniform_dispatch": [
+   256,
+   64,
+   2
+  ],
+  "llama3_8b|v|1|w2g64|tier_dispatch": [
+   128,
+   64,
+   22
+  ],
+  "llama3_8b|o|1|w3g128|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|o|1|w3g128|uniform_dispatch": [
+   256,
+   64,
+   14
+  ],
+  "llama3_8b|o|1|w3g128|tier_dispatch": [
+   256,
+   64,
+   14
+  ],
+  "llama3_8b|o|1|w2g64|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|o|1|w2g64|uniform_dispatch": [
+   256,
+   64,
+   2
+  ],
+  "llama3_8b|o|1|w2g64|tier_dispatch": [
+   256,
+   64,
+   4
+  ],
+  "llama3_8b|gate|1|w3g128|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|gate|1|w3g128|uniform_dispatch": [
+   256,
+   64,
+   24
+  ],
+  "llama3_8b|gate|1|w3g128|tier_dispatch": [
+   256,
+   64,
+   24
+  ],
+  "llama3_8b|gate|1|w2g64|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|gate|1|w2g64|uniform_dispatch": [
+   256,
+   64,
+   14
+  ],
+  "llama3_8b|gate|1|w2g64|tier_dispatch": [
+   256,
+   64,
+   22
+  ],
+  "llama3_8b|up|1|w3g128|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|up|1|w3g128|uniform_dispatch": [
+   128,
+   64,
+   22
+  ],
+  "llama3_8b|up|1|w3g128|tier_dispatch": [
+   256,
+   64,
+   24
+  ],
+  "llama3_8b|up|1|w2g64|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|up|1|w2g64|uniform_dispatch": [
+   256,
+   64,
+   4
+  ],
+  "llama3_8b|up|1|w2g64|tier_dispatch": [
+   256,
+   64,
+   24
+  ],
+  "llama3_8b|down|1|w3g128|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|down|1|w3g128|uniform_dispatch": [
+   256,
+   64,
+   22
+  ],
+  "llama3_8b|down|1|w3g128|tier_dispatch": [
+   256,
+   64,
+   24
+  ],
+  "llama3_8b|down|1|w2g64|uniform": [
+   256,
+   64,
+   1
+  ],
+  "llama3_8b|down|1|w2g64|uniform_dispatch": [
+   256,
+   64,
+   2
+  ],
+  "llama3_8b|down|1|w2g64|tier_dispatch": [
+   256,
+   64,
+   14
+  ]
+ }
+}

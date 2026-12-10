@@ -1,0 +1,11 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-3f580a5c-2c1c-a864-2737-0b1b6edad0a3)\n"}
+[     1.3s] bench_v14: gpu=NVIDIA RTX PRO 6000 Blackwell Server Edition sms=188 peak=1792 GB/s triton=3.6.0 Ms=[1] iters=300 budget=1300s tasks=['core_8b']
+[    12.5s] bench_v14: probes ok, unpack=1 (12s)
+[    12.5s] bench_v14: === core_8b (llama3_8b) start at 12s
+[    13.4s] bench_v14: core_8b: built 7 modules x 4 versions in 0.9s
+[    34.5s] bench_v14: core_8b M=1 linears done (34s)
+[    37.4s] bench_v14: core_8b M=1 layer ratios vs uniform: uniform_dispatch/w3g128=0.896, tier_dispatch/w3g128=0.908, uniform_dispatch/w2g64=1.011, tier_dispatch/w2g64=1.005
+[    37.4s] bench_v14: === core_8b done in 25s (total 37s)
+[    37.4s] bench_v14: H-SPEED {"w3g128": {"tier_ms": 0.13689599931240082, "uniform_ms": 0.15084800124168396, "uniform_dispatch_ms": 0.13516800105571747, "uniform_best_ms": 0.13516800105571747, "ratio": 1.0127840779118356, "ratio_vs_uniform_v13": 0.9075095340048313, "pass": true}, "w2g64": {"tier_ms": 0.12012799829244614, "uniform_ms": 0.11948800086975098, "uniform_dispatch_ms": 0.12083200365304947, "uniform_best_ms": 0.11948800086975098, "ratio": 1.0053561647867286, "ratio_vs_uniform_v13": 1.0053561647867286, "pass": true}}
+[    37.4s] bench_v14: done in 37s -> /kaggle/working/bench_v14.json
+[    37.4s] DONE

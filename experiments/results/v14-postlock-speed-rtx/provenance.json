@@ -1,0 +1,51 @@
+{
+ "start_utc": "2026-12-09T17:38:15Z",
+ "job": "speed_v14",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "sms": 188,
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 48,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  ],
+  "gpu_mem_gb": [
+   95.0
+  ],
+  "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-3f580a5c-2c1c-a864-2737-0b1b6edad0a3)\n"
+ },
+ "wall_seconds": 37.39854311943054,
+ "bench_seconds": 36.628414154052734,
+ "hspeed": {
+  "criterion": "layer_ms(tier_dispatch)/layer_ms(uniform) <= 1.05 at M=1, Llama-3-8B layer, per cell",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "primary": {
+   "w3g128": {
+    "tier_ms": 0.13689599931240082,
+    "uniform_ms": 0.15084800124168396,
+    "uniform_dispatch_ms": 0.13516800105571747,
+    "uniform_best_ms": 0.13516800105571747,
+    "ratio": 1.0127840779118356,
+    "ratio_vs_uniform_v13": 0.9075095340048313,
+    "pass": true
+   },
+   "w2g64": {
+    "tier_ms": 0.12012799829244614,
+    "uniform_ms": 0.11948800086975098,
+    "uniform_dispatch_ms": 0.12083200365304947,
+    "uniform_best_ms": 0.11948800086975098,
+    "ratio": 1.0053561647867286,
+    "ratio_vs_uniform_v13": 1.0053561647867286,
+    "pass": true
+   }
+  },
+  "secondary": {},
+  "e2e": {},
+  "diagnostics": {},
+  "primary_pass": true
+ }
+}

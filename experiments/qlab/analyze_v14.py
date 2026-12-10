@@ -94,7 +94,13 @@ def h2d(res, md):
         rows, an = seed_rows_2d(short, cell)
         anchors += an
         tags = [f"tier_slim_tg{tg}_at_{cell}" for tg in TGS]
-        if rows is None or not all(all(t in r for t in tags + [f"slim_{cell}", f"gptq_{cell}", f"{T}_at_{cell}"]) for r in rows):
+        if rows is not None:     # a tier group size whose fixed cost exceeds the budget is skipped in-job ("infeasible
+            ok_t = [t for t in tags if all(t in r for r in rows)]       # budget"); the cell is decided by the others
+            dropped = [t for t in tags if t not in ok_t]
+            if dropped:
+                res.setdefault("tg_infeasible", []).append({"model": short, "cell": cell, "dropped": dropped})
+            tags = ok_t
+        if rows is None or not tags or not all(all(t in r for t in tags + [f"slim_{cell}", f"gptq_{cell}", f"{T}_at_{cell}"]) for r in rows):
             missing.append(f"{short}-{cell}"); continue
         for t in tags:
             c = cmp(rows, f"slim_{cell}", t); c.update(model=short, cell=cell); cells.append(c)
@@ -123,6 +129,9 @@ def h2d(res, md):
     md.append(f"\n## H-2D — tier_slim vs SliM-LLM (Holm over {len(cells)})\n")
     md.append(table(cells) if cells else "_pending_")
     md.append(f"\n**H-2D: {wins}/4 cells won, {losses} lost → {verdict(res['H-2D']['holds'], complete)}**\n")
+    if res.get("tg_infeasible"):
+        md.append(f"\n_Tier group sizes skipped in-job as infeasible at the byte budget (cell decided by the rest): "
+                  f"{res['tg_infeasible']}_\n")
     md.append("\n## H-2D-b — tier_slim (better tg) vs tier (GPTQ)\n")
     md.append(table(cells_b) if cells_b else "_pending_")
     md.append("\n## H-SEED8B — Llama-3-8B tier vs GPTQ, seeds 0–2 pooled\n")
@@ -209,13 +218,26 @@ def h70(res, md):
 
 def speed_t1(res, md):
     sp = {}
-    for j, f in (("v14-bench-l4", "bench_v14.json"), ("v14-gate-dry70b", "bench_v14.json"), ("v14-bench-rtx", "bench_v14.json")):
-        fs = job_files(j, f)
-        if fs:
-            sp[j] = json.load(open(fs[0])).get("hspeed")
+    rows = []
+    for j, when in (("v14-gate-dry70b", "pre-registered (gate, before lock)"), ("v14-bench-rtx", "pre-registered (gate, before lock)"),
+                    ("v14-bench-l4", "pre-registered (gate, before lock)"),
+                    ("v14-postlock-speed-rtx", "post-lock kernel iteration (deviation)"),
+                    ("v14-postlock-speed-l4", "post-lock kernel iteration (deviation)")):
+        fs = job_files(j, "bench_v14.json")
+        if not fs:
+            continue
+        h = json.load(open(fs[0])).get("hspeed") or {}
+        sp[j] = h
+        for cell, v in (h.get("primary") or {}).items():
+            rows.append([when, h.get("gpu", "?"), cell, f"{v['tier_ms']:.4f}", f"{v['uniform_best_ms']:.4f}",
+                         f"{v['ratio']:.3f}", "pass" if v["pass"] else "FAIL"])
     res["H-SPEED"] = sp
-    md.append("\n## H-SPEED — tier_dispatch / best uniform (layer time) at M = 1\n")
-    md.append(f"```\n{json.dumps(sp, indent=1)[:6000]}\n```\n" if sp else "_pending_\n")
+    md.append("\n## H-SPEED — tier_dispatch / best uniform (layer time) at M = 1, criterion ratio ≤ 1.05\n")
+    md.append(md_table(["run", "GPU", "cell", "tier ms", "best uniform ms", "ratio", ""], rows) if rows else "_pending_\n")
+    if rows:
+        md.append("\n_Post-lock runs: wider autotune space + layer-level config choice applied equally to uniform and tier "
+                  "(uniform became ~20 % faster); low-plane-in-row-order kernel. Report both; the pre-registered test is "
+                  "the gate run._\n")
     t1 = job_files("v14-l3b8-2d-w3g128-s1", "t1_check.json")
     if t1:
         d = json.load(open(t1[0]))

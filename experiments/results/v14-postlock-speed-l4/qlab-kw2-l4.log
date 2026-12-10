@@ -1,0 +1,30 @@
+[{"stream_name":"stdout","time":1.42100835,"data":"BOOT 2026-12-09T17:20:15Z\n"}
+,{"stream_name":"stdout","time":1.471867433,"data":"NVIDIA L4, 23034 MiB\n"}
+,{"stream_name":"stdout","time":1.471890787,"data":"NVIDIA L4, 23034 MiB\n"}
+,{"stream_name":"stdout","time":1.471893403,"data":"NVIDIA L4, 23034 MiB\n"}
+,{"stream_name":"stdout","time":1.471895456,"data":"NVIDIA L4, 23034 MiB\n"}
+,{"stream_name":"stdout","time":1.471897419,"data":"\n"}
+,{"stream_name":"stdout","time":14.094037681,"data":"offline assets: ['/kaggle/input/datasets/acc21/qlab-assets', '/kaggle/input/datasets/acc21/qlab-shared-v14']\n"}
+,{"stream_name":"stdout","time":34.862245677,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":34.862275574,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":34.862279627,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":34.862282587,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":34.862285518,"data":"\n"}
+,{"stream_name":"stdout","time":44.061802901,"data":"[     1.8s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 48, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"NVIDIA L4\", \"NVIDIA L4\", \"NVIDIA L4\", \"NVIDIA L4\"], \"gpu_mem_gb\": [22.0, 22.0, 22.0, 22.0], \"nvidia_smi\": \"GPU 0: NVIDIA L4 (UUID: GPU-04d99fd9-1ad3-46b4-c67d-a415519dfbb5)\\nGPU 1: NVIDIA L4 (UUID: GPU-3193ccc5-da5a-60db-2167-93b567791f8c)\\nGPU 2: NVIDIA L4 (UUID: GPU-c5b56e20-4fb0-408f-2097-927b1298e6e8)\\nGPU 3: NVIDIA L4 (UUID: GPU-2c358810-6f23-01f8-35c1-2189e27d88d0)\\n\"}\n"}
+,{"stream_name":"stdout","time":45.076194136,"data":"[     2.8s] bench_v14: gpu=NVIDIA L4 sms=58 peak=300 GB/s triton=3.6.0 Ms=[1] iters=300 budget=1300s tasks=['core_8b']\n"}
+,{"stream_name":"stdout","time":69.474535581,"data":"[    27.2s] bench_v14: probes ok, unpack=1 (25s)\n"}
+,{"stream_name":"stdout","time":69.605350091,"data":"[    27.3s] bench_v14: === core_8b (llama3_8b) start at 26s\n"}
+,{"stream_name":"stdout","time":72.335101482,"data":"[    30.1s] bench_v14: core_8b: built 7 modules x 4 versions in 2.7s\n"}
+,{"stream_name":"stdout","time":135.778879843,"data":"[    93.5s] bench_v14: core_8b M=1 linears done (92s)\n"}
+,{"stream_name":"stdout","time":146.202640132,"data":"[   103.9s] bench_v14: core_8b M=1 layer ratios vs uniform: uniform_dispatch/w3g128=1.016, tier_dispatch/w3g128=1.043, uniform_dispatch/w2g64=1.003, tier_dispatch/w2g64=1.000\n"}
+,{"stream_name":"stdout","time":146.222923107,"data":"[   103.9s] bench_v14: === core_8b done in 77s (total 102s)\n"}
+,{"stream_name":"stdout","time":146.230345297,"data":"[   103.9s] bench_v14: H-SPEED {\"w3g128\": {\"tier_ms\": 0.5263360142707825, \"uniform_ms\": 0.5048320293426514, \"uniform_dispatch_ms\": 0.5130239725112915, \"uniform_best_ms\": 0.5048320293426514, \"ratio\": 1.0425963165533132, \"ratio_vs_uniform_v13\": 1.0425963165533132, \"pass\": true}, \"w2g64\": {\"tier_ms\": 0.3840000033378601, \"uniform_ms\": 0.3840000033378601, \"uniform_dispatch_ms\": 0.3850240111351013, \"uniform_best_ms\": 0.3840000033378601, \"ratio\": 1.0, \"ratio_vs_uniform_v13\": 1.0, \"pass\": true}}\n"}
+,{"stream_name":"stdout","time":146.230362396,"data":"[   103.9s] bench_v14: done in 102s -\u003e /kaggle/working/bench_v14.json\n"}
+,{"stream_name":"stdout","time":146.284507973,"data":"[   104.0s] DONE\n"}
+,{"stream_name":"stderr","time":151.832307998,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":151.832334519,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":152.084359107,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":152.084382416,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":152.919321859,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":155.608097212,"data":"[NbConvertApp] Writing 2524230 bytes to __results__.html\n"}
+]

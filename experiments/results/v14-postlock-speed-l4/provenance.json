@@ -1,0 +1,57 @@
+{
+ "start_utc": "2026-12-09T17:20:56Z",
+ "job": "speed_v14",
+ "gpu": "NVIDIA L4",
+ "sms": 58,
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 48,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "NVIDIA L4",
+   "NVIDIA L4",
+   "NVIDIA L4",
+   "NVIDIA L4"
+  ],
+  "gpu_mem_gb": [
+   22.0,
+   22.0,
+   22.0,
+   22.0
+  ],
+  "nvidia_smi": "GPU 0: NVIDIA L4 (UUID: GPU-04d99fd9-1ad3-46b4-c67d-a415519dfbb5)\nGPU 1: NVIDIA L4 (UUID: GPU-3193ccc5-da5a-60db-2167-93b567791f8c)\nGPU 2: NVIDIA L4 (UUID: GPU-c5b56e20-4fb0-408f-2097-927b1298e6e8)\nGPU 3: NVIDIA L4 (UUID: GPU-2c358810-6f23-01f8-35c1-2189e27d88d0)\n"
+ },
+ "wall_seconds": 104.00331497192383,
+ "bench_seconds": 102.16501307487488,
+ "hspeed": {
+  "criterion": "layer_ms(tier_dispatch)/layer_ms(uniform) <= 1.05 at M=1, Llama-3-8B layer, per cell",
+  "gpu": "NVIDIA L4",
+  "primary": {
+   "w3g128": {
+    "tier_ms": 0.5263360142707825,
+    "uniform_ms": 0.5048320293426514,
+    "uniform_dispatch_ms": 0.5130239725112915,
+    "uniform_best_ms": 0.5048320293426514,
+    "ratio": 1.0425963165533132,
+    "ratio_vs_uniform_v13": 1.0425963165533132,
+    "pass": true
+   },
+   "w2g64": {
+    "tier_ms": 0.3840000033378601,
+    "uniform_ms": 0.3840000033378601,
+    "uniform_dispatch_ms": 0.3850240111351013,
+    "uniform_best_ms": 0.3840000033378601,
+    "ratio": 1.0,
+    "ratio_vs_uniform_v13": 1.0,
+    "pass": true
+   }
+  },
+  "secondary": {},
+  "e2e": {},
+  "diagnostics": {},
+  "primary_pass": true
+ }
+}
