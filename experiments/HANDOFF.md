@@ -150,6 +150,10 @@ Tài liệu chuyển giao đầy đủ cho người, hoặc phiên, làm tiếp.
 7. **Phi-3.5 W3g128 zero-shot** không cải thiện (−0,1 điểm, n.s.) dù PPL thắng.
 8. **FORQ null.** Lợi ích đến từ miền dữ liệu, không từ cách chọn mẫu. Không claim FORQ.
 9. **H-2D-b ở W2g64 chưa cùng byte.** tier_slim dùng 2,32–2,34 bpw, tier đơn 2,29. Phần thắng (−0,73 / −1,27) một phần có thể do byte dư.
+   - Dữ liệu liên quan có sẵn từ V13 deviation 1: **tier đơn chạy ở đúng số byte của SliM** (2,321 bpw).
+     - Qwen2.5-3B W2g64: vẫn **thua SliM** (+0,16 với tg64, +0,25 với tg128; 3 seed, có ý nghĩa).
+     - Llama-3-8B: thắng nhưng không có ý nghĩa (−0,08 và −0,12; p = 0,15).
+   - Suy ra [Suy]: lượng byte dư khoảng 0,03 bpw **không đủ** để giải thích vì sao 2-D vượt SliM (Qwen 27,4 → 18,2). Trục cột là thành phần thực sự.
 10. **H-SPEED đăng ký trước: trượt ở W2g64** (RTX 1,216; L4 1,241).
     - Chỉ đạt sau 2 vòng tối ưu sau khi khóa protocol:
       - không gian autotune mở rộng với BLOCK_K = 64, nhờ đó uniform cũng nhanh hơn khoảng 20%;
@@ -190,7 +194,8 @@ Mức độ chắc chắn ghi trong ngoặc. [Đo] = có số liệu trực ti�
    - Ma trận độ nhạy theo phần tử xấp xỉ tích ngoài: độ nhạy đầu ra theo hàng × độ nổi bật đầu vào theo cột. 1-D chỉ khai thác một trục.
    - Ở 2 bit cả hai trục đều phân tán mạnh. Qwen W2g64 cho thấy trục cột có thể còn quan trọng hơn trục hàng (N6).
 6. **SmolLM2:** thất bại là do chọn baseline (best-of-2 act/no-act), không phải do phương pháp [Đo, SMOL_DIAGNOSIS].
-   - Sửa đơn giản [Giả thuyết]: cho pipeline tier chọn act/no-act theo C4, như baseline.
+   - **Đã có bằng chứng thăm dò** (V11 deviation 1, seed 0): `tier_noact` thắng best-GPTQ ở 6/6 ô SmolLM2 (W2g64 −0,43; W3g128 −0,09). Nhưng ở Llama-3.2-3B, no-act làm hỏng tier (+1,35 đến +2,38).
+   - Vì vậy act/no-act phải được **chọn theo từng mô hình** (theo C4, như baseline), không được cố định [Đo].
 7. **Biên độ lợi thế tăng theo kích thước mô hình ở W3** (−0,02 ở 13B, −0,136 ở 8B, −0,146 ở 70B; không đơn điệu theo kích thước, phụ thuộc họ mô hình) [Đo].
    - Llama-3 lượng tử khó hơn Llama-2, nên còn nhiều chỗ để cải thiện hơn. Tôi không claim có quy luật theo kích thước.
 8. **Không tất định của Fisher là nguồn phương sai chính của tier ở Llama** [Đo, A35]. Llama rất nhạy với việc vài hàng đổi số bit.
@@ -207,7 +212,12 @@ Mức độ chắc chắn ghi trong ngoặc. [Đo] = có số liệu trực ti�
 2. **Làm rõ N15** (Fisher 70B sau AWQ): so f trên các hàng q/k/gate giữa L70-A và L70-G. Nếu do clipping thì chấp nhận; nếu là lỗi thì sửa và chạy lại L70-A.
 3. **Bench tốc độ đầy đủ với kernel mới:** M ∈ {1, 8, 32}; 8B/13B/70B; tokens/s E2E. Báo cáo cả hai lần đo trước và sau khi khóa protocol.
 4. **T3/T4 ngoài mẫu** trên các job V14 (`theory_v14.py`). Đã đăng ký trước.
-5. **Biến thể tier chọn act/no-act** để sửa SmolLM2, kèm chạy lại một ô SmolLM2.
+5. **Biến thể tier chọn act/no-act theo C4** (tương tự best-of-2 của baseline).
+   - Bằng chứng thăm dò đã có ở §12.1. Cần đăng ký trước rồi xác nhận với 3 seed trên SmolLM2 và Llama-3.2-3B.
+5b. **`tier_group = g`** (nhóm tier bằng nhóm lượng tử) cho lợi lớn ở W2 với Llama và Qwen, nhưng làm Phi-3.5 W2 sụp (§12.2).
+   - Cần tìm hiểu vì sao trước khi dùng làm mặc định.
+5c. **Các control mà V10 đã đề xuất nhưng chưa từng chạy:** random-tier, shuffled-Fisher, oracle allocation.
+   - Đây là bằng chứng rẻ nhất cho câu "lợi ích đến từ Fisher, không từ việc có nhiều tier". Reviewer gần như chắc chắn sẽ hỏi.
 
 **B. Mở rộng phương pháp (trung hạn):**
 6. **Fisher theo khối (per-head):** đưa tương quan giữa các hàng vào bộ phân bổ (giảm cross-row).
@@ -236,6 +246,14 @@ Mức độ chắc chắn ghi trong ngoặc. [Đo] = có số liệu trực ti�
 5. **70B chỉ có 1 seed.**
 6. **Phản ví dụ:** SmolLM2 (đã có chẩn đoán), Phi-3.5 W3 zero-shot.
 7. **Pooling nhiều seed:** V11 dùng DerSimonian–Laird, giả định các seed độc lập dù dùng chung cửa sổ đánh giá. Phân tích lại có tính tương quan vẫn giữ nguyên các kết luận (V11_AUDIT). V14 dùng bootstrap chung giữa các seed.
+8a. **Thiếu control:** random-tier, shuffled-Fisher, oracle (xem 5c ở §7).
+8b. **Deviation đã biết của V14** (ghi trong PROTOCOL_V14; phải nêu trong bài):
+   - Zero-shot 70B dùng bộ chấm per-choice của V12.
+   - 70B không import Fisher từ S12: mỗi job tự tính Fisher.
+   - Batch của 70B khác mô hình nhỏ, nên chỉ so sánh trong nội bộ 70B.
+   - Ngân sách token zero-shot sửa từ 262 144 xuống 65 536 trước khi có kết quả (A47).
+   - Để trống 50 GB GPU.
+   - H-SPEED tối ưu sau khi khóa.
 8. **Tính mới:** WaterSIC (entropy-coded), SliM-LLM, các phân bổ hỗn hợp độ chính xác (HAWQ…). Điểm khác cần nhấn: Fisher **đầu ra** theo **hàng** + D-R đo thật + sổ byte đủ, cùng phân bổ 2-D.
 
 ---
@@ -335,3 +353,84 @@ Mức độ chắc chắn ghi trong ngoặc. [Đo] = có số liệu trực ti�
   - Tài khoản dùng chạy bù: khoảng 2,9 giờ sau khi chạy bù.
   - Hai tài khoản 70B: khoảng 3,8 giờ mỗi tài khoản.
   - Năm tài khoản 0,25–0,9 giờ; còn lại 0. Quota được làm mới hàng tuần.
+
+## 12. Kết quả thăm dò ngoài các giả thuyết đã khóa (dễ bị bỏ sót)
+
+Tất cả là deviation hoặc thăm dò; không dùng làm claim chính nếu chưa xác nhận lại.
+
+### 12.1 tier với act-order tắt (V11 deviation 1, seed 0; `RESULTS_V11.md`)
+
+| Mô hình | tier_noact − best GPTQ | tier_act − GPTQ_act | Best GPTQ |
+|---|---|---|---|
+| SmolLM2 W2g32 / W2g64 / W3g128 | −0,68 / −0,43 / −0,09 | −2,68 / −1,32 / −0,67 | noact |
+| Llama-3.2-3B W2g64 / W3g128 / W4g128 | −0,43 / **+1,35** / **+2,38** | −1,06 / −0,48 / −0,01 | act |
+| Qwen2.5-3B W2g64 / W3g128 | −0,30 / −0,06 | −0,36 / −0,08 | act (W2g32: noact) |
+
+**Kết luận:**
+- Trong cùng một chế độ act-order, tier thắng gần như mọi ô.
+- Chọn sai chế độ act-order (Llama + noact) gây hỏng nặng hơn mọi lợi ích tier mang lại.
+
+### 12.2 Nhóm tier = nhóm lượng tử (`tier_group = g`, V11, seed 0)
+
+| Mô hình | Ô | ΔNLL (tg128 → tg = g) |
+|---|---|---|
+| Llama-3.2-3B | W2g64 | −1,06 → **−2,83** |
+| Llama-3.2-3B | W2g32 | −0,93 → −1,18 |
+| Qwen2.5-3B | W2g64 | −0,36 → **−0,93** |
+| Phi-3.5 | W2g32 | −1,19 → **+1,51** (sụp) |
+| Phi-3.5 | W2g64 | −1,66 → **+1,21** (sụp) |
+
+- Ở W3 thay đổi nhỏ (±0,02 đến 0,16).
+- Giả thuyết [Giả thuyết]: Phi-3.5 dùng qkv/gate_up gộp (A29). Nhóm tier nhỏ có thể cắt ngang ranh giới q/k/v. Cần kiểm tra.
+
+### 12.3 tier đơn ở byte của SliM (V13 deviation 1): xem N9 ở §4
+
+### 12.4 Phương án dự phòng W2g128 (V12 deviation 1)
+
+- Tập tier {0, 2, 3, 4, 8, 16}; Llama-3-8B: −0,13, không có ý nghĩa.
+
+### 12.5 Các số phụ đáng giữ
+
+- **Llama-2-13B (V13):**
+  - W2g64: 11,30 → 9,54 (−0,169).
+  - W3g128: 5,43 → 5,32 (−0,020).
+- **VAL V13, Llama-3-8B, calibration WikiText2, g128 (công bố → của mình):**
+  - SliM W3: 7,70 → 7,52.
+  - SliM W2: 39,7 → 29,4.
+  - GPTQ W3: 8,20 → 7,88.
+  - AWQ-RTN W3: 8,20 → 8,20.
+- **Phụ phí tier (pass D-R + Fisher, trung vị):**
+  - Llama-3.2-3B 93 s; Qwen2.5-3B 122 s; Phi-3.5 109 s; Llama-3-8B 204 s.
+  - Thời gian GPTQ của tier bằng GPTQ.
+  - Sai lệch bpw − ngân sách tối đa: −0,00008.
+
+## 13. Bối cảnh dự án và các hướng chưa làm
+
+**Lịch sử quyết định** (`state/decision_log.md`):
+- D-001: chọn A, Tiered Waterfilling (chính là tier), làm hướng chính. B (Trajectory anatomy) chạy song song; C để dự phòng.
+- D-002: thêm 24 ý tưởng vào `docs/07_idea_bank.md`, trong đó I-4 sigma-delta KV (đã thử ở V10, âm) và I-2 định luật precision theo độ dài.
+- D-003: ghép handoff V9.0, FORQ và SEA-PTQ vào `main`.
+
+**Chưa làm:**
+- **Đề tài T2–T10** trong `docs/02_topic_selection.md`:
+  - giải phẫu quỹ đạo của mô hình reasoning sau lượng tử (GAP-02/03);
+  - benchmark agent nhiều lượt (GAP-04);
+  - chuyển đổi định dạng checkpoint (GAP-05);
+  - NPU tĩnh (GAP-06);
+  - so sánh các mục tiêu xuyên lớp (GAP-07);
+  - MoE 2–3 bit (GAP-09);
+  - giao thức chuẩn W4A4 (GAP-10);
+  - quantizer chệch/không chệch dưới softmax cho KV (T10).
+- **Lý thuyết "chuyển pha ở rate thấp"** (phần lý thuyết của T1 trong `02_topic_selection.md`) chưa được kiểm tra trực tiếp. Mới chỉ có T1–T4 của V14.
+- **Kế hoạch bài và repo:** `docs/05_paper_and_release.md` (khung bài, lịch viết, quy trình reviewer giả lập, rebuttal).
+
+**Lưu ý:**
+- `state/STATUS.md` và `state/budget.md` **đã cũ** (cập nhật lần cuối 05/12; ghi 0 GPU-giờ). Số liệu thật nằm trong tài liệu này và các file RESULTS.
+- **Kinh nghiệm điều phối Kaggle** (từ dự án HMM): `experiments/hmm_ref/` là bản chỉ đọc, gồm:
+  - R1–R21;
+  - `gpu_dispatch.py` (RTX → L4 → T4);
+  - `gpu_guard.py`;
+  - ledger 156 lần chạy.
+  `qlab/orchestrate.py` đã áp dụng các kinh nghiệm này (A18).
+- **Script chẩn đoán SmolLM2:** `analysis/smol_diag_*.py` (kèm json kết quả). **Script lý thuyết:** `analysis/theory_v14.py` (`theory_v14_out.json`).
+- **Bảng tổng hợp V10:** `experiments/results_tables.json`.
