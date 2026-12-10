@@ -123,3 +123,7 @@
 - **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L58; ISSUES A61a; PDF2 §6.6
 - **Chuyện gì xảy ra:** Oxford đầy VRAM sau 19 phút vì giới hạn bộ nhớ đo trên trường hợp nhỏ.
 - **Quy tắc:** Đo trên dataset/model lớn nhất. qlab: ĐÃ CÓ (checklist T4 16 GB; A2/A10/A11); thêm smoke cuối với model lớn nhất của đợt ở ctx đầy đủ, 1 batch.
+
+### QL-A53 — Job margin (E09) Qwen3-1.7B ở seqlen 2048 OOM trên T4 16 GB
+- **Nguồn:** V15, 2026-12-10 19:19 UTC, `v15-mg-q17-s0` trên tài khoản chỉ có T4: `OOM_SUSPECT`, lỗi CUDA OOM (gợi ý expandable_segments).
+- **Quy tắc:** job margin/flip tính logits đầy đủ (vocab 151k × 2048 vị trí) cho nhiều cấu hình. Với vocab 150k trở lên ở ctx 2048, đặt `no_t4` (RTX) ngay trong plan; chỉ cho phép T4 khi đã chia logits theo khối. Mọi job sinh logits toàn chuỗi phải được ước lượng bộ nhớ (vocab × ctx × 4 byte × số bản sao) trước khi gắn `t4_ok`.
