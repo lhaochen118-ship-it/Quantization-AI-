@@ -1,0 +1,5 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-5c563220-ef77-0bef-0d8b-7eeb97471931)\nGPU 1: Tesla T4 (UUID: GPU-a9dfe422-87d5-21c8-38e2-883c0a8fdd88)\n"}
+[   106.3s] model=Qwen/Qwen3-4B-Base wt=146 c4=256 calib=128
+[  1183.1s] RESULT bf16: wt2=7.8953 c4=13.3025 {"method": "bf16", "bpw": 16.0}
+[  1183.5s] target W3g64: bpw=3.305317
+[  2308.1s] RESULT rtn_w3g64: wt2=12.0695 c4=18.4690 {"method": "rtn", "bpw": 3.3053165584415583}

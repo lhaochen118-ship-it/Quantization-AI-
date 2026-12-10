@@ -1,0 +1,12 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-b513ee24-1672-d358-7d15-59b522020381)\nGPU 1: Tesla T4 (UUID: GPU-485ebcbc-e7db-6712-465c-e1a4a5122b7c)\n"}
+[    43.5s] kv job: 148 windows x 2048, bs=2, head_dim=64
+[   341.9s] RESULT Kfp_Vfp_b16: ppl=8.1114 (298s)
+[   645.8s] RESULT Ktok_Vfp_b3: ppl=8.5616 (304s)
+[  1418.9s] RESULT Ksd_Vfp_b3: ppl=11.3593 (773s)
+[  1715.8s] RESULT Ktopk_Vfp_b3: ppl=8.5225 (297s)
+[  2528.4s] RESULT Kfp_Vsd_b3: ppl=8.4844 (813s)
+[  2836.8s] RESULT Kfp_Vtopk_b3: ppl=8.1526 (308s)
+[  3149.7s] RESULT Kchan_Vtok_b3: ppl=8.4424 (313s)
+[  3467.7s] RESULT Kchan_Vdct_b3: ppl=9.3666 (318s)
+[  4738.1s] RESULT Ksd_Vsd_b3: ppl=14.7064 (1270s)
+[  4761.2s] DONE

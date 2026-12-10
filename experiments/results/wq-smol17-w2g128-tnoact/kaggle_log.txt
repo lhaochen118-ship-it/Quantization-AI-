@@ -1,0 +1,40 @@
+[{"stream_name":"stdout","time":0.791099822,"data":"BOOT 2026-12-08T10:46:04Z\n"}
+,{"stream_name":"stdout","time":0.832846432,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":0.832890128,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":0.832895374,"data":"\n"}
+,{"stream_name":"stdout","time":18.121925193,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":18.121968112,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.121974676,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.121979519,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.121985603,"data":"\n"}
+,{"stream_name":"stdout","time":24.186862044,"data":"[     1.3s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\", \"Tesla T4\"], \"gpu_mem_gb\": [14.6, 14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-a213157f-36d8-5f69-ef1b-f2171cbb60ec)\\nGPU 1: Tesla T4 (UUID: GPU-48a14206-3959-e86d-3e45-d6ec1a49cc66)\\n\"}\n"}
+,{"stream_name":"stderr","time":31.945829443,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":60.953097224,"data":"\rLoading weights:   0%|          | 0/218 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/218 [00:00\u003c01:02,  3.50it/s]\rLoading weights:  22%|██▏       | 48/218 [00:00\u003c00:01, 134.35it/s]\rLoading weights:  30%|███       | 66/218 [00:00\u003c00:01, 140.21it/s]\rLoading weights:  39%|███▊      | 84/218 [00:00\u003c00:00, 144.61it/s]\rLoading weights:  47%|████▋     | 102/218 [00:00\u003c00:00, 149.78it/s]\rLoading weights:  55%|█████▌    | 120/218 [00:00\u003c00:00, 142.67it/s]\rLoading weights:  63%|██████▎   | 138/218 [00:01\u003c00:00, 151.35it/s]\rLoading weights:  72%|███████▏  | 156/218 [00:01\u003c00:00, 148.73it/s]\rLoading weights:  80%|███████▉  | 174/218 [00:01\u003c00:00, 149.30it/s]\rLoading weights:  88%|████████▊ | 192/218 [00:01\u003c00:00, 144.58it/s]\rLoading weights:  96%|█████████▋| 210/218 [00:01\u003c00:00, 148.63it/s]\rLoading weights: 100%|██████████| 218/218 [00:01\u003c00:00, 141.03it/s]\n"}
+,{"stream_name":"stderr","time":67.787763894,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (304986 \u003e 8192). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":100.078838415,"data":"[    77.2s] model=HuggingFaceTB/SmolLM2-1.7B wt=148 c4=256 calib=128\n"}
+,{"stream_name":"stdout","time":302.733017004,"data":"[   279.9s] RESULT bf16: wt2=8.1113 c4=12.3484 {\"method\": \"bf16\", \"bpw\": 16.0}\n"}
+,{"stream_name":"stdout","time":302.936794914,"data":"[   280.1s] target W2g128: bpw=2.150391\n"}
+,{"stream_name":"stdout","time":749.890496143,"data":"[   727.1s] pass1 done in 447.0s\n"}
+,{"stream_name":"stdout","time":923.415450418,"data":"[   900.6s] fisher done in 173.5s\n"}
+,{"stream_name":"stdout","time":923.566460934,"data":"[   900.7s] skip tier_row_fisher_234: ValueError('infeasible budget 3434938368.0 \u003c min cost 3447717888.0')\n"}
+,{"stream_name":"stdout","time":923.566809839,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":923.56683606,"data":"  File \"/kaggle/src/script.py\", line 1091, in job_wq\n"}
+,{"stream_name":"stdout","time":923.566841836,"data":"    bits, pred = fn()\n"}
+,{"stream_name":"stdout","time":923.5668466,"data":"                 ~~^^\n"}
+,{"stream_name":"stdout","time":923.566851569,"data":"  File \"/kaggle/src/script.py\", line 1081, in \u003clambda\u003e\n"}
+,{"stream_name":"stdout","time":923.566857491,"data":"    (\"tier_row_fisher_234\", lambda: alloc_rows(True, [2, 3, 4])),\n"}
+,{"stream_name":"stdout","time":923.566863186,"data":"                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":923.566868367,"data":"  File \"/kaggle/src/script.py\", line 1039, in alloc_rows\n"}
+,{"stream_name":"stdout","time":923.566873662,"data":"    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)\n"}
+,{"stream_name":"stdout","time":923.566878843,"data":"  File \"/kaggle/src/script.py\", line 798, in lagrangian_alloc\n"}
+,{"stream_name":"stdout","time":923.56688384,"data":"    raise ValueError(f\"infeasible budget {budget} \u003c min cost {cmin}\")\n"}
+,{"stream_name":"stdout","time":923.566889303,"data":"ValueError: infeasible budget 3434938368.0 \u003c min cost 3447717888.0\n"}
+,{"stream_name":"stdout","time":923.566894286,"data":"\n"}
+,{"stream_name":"stdout","time":989.263465067,"data":"[   966.4s] DONE\n"}
+,{"stream_name":"stderr","time":994.433298966,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":994.433327327,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":994.634151273,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":994.634176771,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":995.385365953,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":996.606066976,"data":"[NbConvertApp] Writing 881404 bytes to __results__.html\n"}
+]

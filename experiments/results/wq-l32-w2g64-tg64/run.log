@@ -1,0 +1,27 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-0613fae9-4bee-a30d-c193-0ff99f87af1e)\n"}
+[    76.4s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128
+[   100.2s] RESULT bf16: wt2=7.8171 c4=11.3381 {"method": "bf16", "bpw": 16.0}
+[   100.3s] target W2g64: bpw=2.289714
+[   174.0s] pass1 done in 73.7s
+[   195.5s] fisher done in 21.5s
+[   200.4s]   seq-quant layer 0 done
+[   223.2s]   seq-quant layer 7 done
+[   245.9s]   seq-quant layer 14 done
+[   268.6s]   seq-quant layer 21 done
+[   288.1s]   seq-quant layer 27 done
+[   309.5s] RESULT tier_row_fisher_at_w2g64_tg64: wt2=45.7740 c4=55.5742 {"method": "tier_row_fisher", "bpw": 2.289712832087562}
+[   309.7s] skip tier_row_fisher_234: ValueError('infeasible budget 6414385152.0 < min cost 6429868032.0')
+Traceback (most recent call last):
+  File "/kaggle/src/script.py", line 1091, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/kaggle/src/script.py", line 1081, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/kaggle/src/script.py", line 1039, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/kaggle/src/script.py", line 798, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 6414385152.0 < min cost 6429868032.0
+
+[   345.6s] DONE

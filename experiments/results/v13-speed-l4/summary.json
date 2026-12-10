@@ -1,0 +1,132 @@
+{
+ "gpu": "NVIDIA L4",
+ "backend": "triton",
+ "unpack_mode": 1,
+ "per_M": {
+  "1": {
+   "layer_ms": {
+    "fp16": 1.7551360130310059,
+    "uniform_w2g64": 0.4188160002231598,
+    "uniform_w3g128": 0.6272000074386597,
+    "uniform_w4g128": 0.638975977897644,
+    "tier_w3g128_fused": 0.7449600100517273,
+    "tier_w3g128_fused_perm": 0.7444480061531067,
+    "tier_w3g128_seg": 0.6625279784202576,
+    "tier_w3g128_seg_scatter": 0.6809599995613098,
+    "tier_w2g64_fused": 0.6696959733963013,
+    "tier_w2g64_fused_perm": 0.6727679967880249,
+    "tier_w2g64_seg": 0.4638719856739044,
+    "tier_w2g64_seg_scatter": 0.48025599122047424
+   },
+   "ratios": {
+    "fp16/uniform_w2g64": 4.190709075335728,
+    "fp16/uniform_w3g128": 2.798367334526313,
+    "fp16/uniform_w4g128": 2.7467949872008437,
+    "tier_w3g128_fused/uniform_w3g128": 1.1877551039802636,
+    "fp16/tier_w3g128_fused": 2.356013731407053,
+    "tier_w3g128_fused_perm/uniform_w3g128": 1.18693877124342,
+    "fp16/tier_w3g128_fused_perm": 2.357634110809931,
+    "tier_w3g128_seg/uniform_w3g128": 1.0563264836776218,
+    "fp16/tier_w3g128_seg": 2.6491500286764955,
+    "tier_w3g128_seg_scatter/uniform_w3g128": 1.085714272138155,
+    "fp16/tier_w3g128_seg_scatter": 2.5774436298192334,
+    "tier_w2g64_fused/uniform_w2g64": 1.5990219405167516,
+    "fp16/tier_w2g64_fused": 2.620795230602919,
+    "tier_w2g64_fused_perm/uniform_w2g64": 1.6063569596900562,
+    "fp16/tier_w2g64_fused_perm": 2.608828037912767,
+    "tier_w2g64_seg/uniform_w2g64": 1.1075794273063522,
+    "fp16/tier_w2g64_seg": 3.783664604106621,
+    "tier_w2g64_seg_scatter/uniform_w2g64": 1.1466992449299385,
+    "fp16/tier_w2g64_seg_scatter": 3.6545843156910545
+   }
+  },
+  "8": {
+   "layer_ms": {
+    "fp16": 1.903615951538086,
+    "uniform_w2g64": 0.4485119879245758,
+    "uniform_w3g128": 0.5744640231132507,
+    "uniform_w4g128": 0.6430720090866089,
+    "tier_w3g128_fused": 0.6988799870014191,
+    "tier_w3g128_fused_perm": 0.711679995059967,
+    "tier_w3g128_seg": 0.6799359917640686,
+    "tier_w3g128_seg_scatter": 0.6993920207023621,
+    "tier_w2g64_fused": 0.6481919884681702,
+    "tier_w2g64_fused_perm": 0.6763520240783691,
+    "tier_w2g64_seg": 0.506879985332489,
+    "tier_w2g64_seg_scatter": 0.5335040092468262
+   },
+   "ratios": {
+    "fp16/uniform_w2g64": 4.244292243662857,
+    "fp16/uniform_w3g128": 3.3137252725098922,
+    "fp16/uniform_w4g128": 2.9601909656150296,
+    "tier_w3g128_fused/uniform_w3g128": 1.21657746853129,
+    "fp16/tier_w3g128_fused": 2.7238095051278393,
+    "tier_w3g128_fused_perm/uniform_w3g128": 1.238859121591441,
+    "fp16/tier_w3g128_fused_perm": 2.6748200943567126,
+    "tier_w3g128_seg/uniform_w3g128": 1.1836006510542174,
+    "fp16/tier_w3g128_seg": 2.799698757818696,
+    "tier_w3g128_seg_scatter/uniform_w3g128": 1.2174687927575978,
+    "fp16/tier_w3g128_seg_scatter": 2.7218153699071173,
+    "tier_w2g64_fused/uniform_w2g64": 1.445205492650452,
+    "fp16/tier_w2g64_fused": 2.9368088242447694,
+    "tier_w2g64_fused_perm/uniform_w2g64": 1.5079909618650107,
+    "fp16/tier_w2g64_fused_perm": 2.8145342717530086,
+    "tier_w2g64_seg/uniform_w2g64": 1.1301369840257842,
+    "fp16/tier_w2g64_seg": 3.7555555686212485,
+    "tier_w2g64_seg_scatter/uniform_w2g64": 1.1894977695368603,
+    "fp16/tier_w2g64_seg_scatter": 3.56813804309646
+   }
+  },
+  "32": {
+   "layer_ms": {
+    "fp16": 2.076672077178955,
+    "uniform_w2g64": 0.5744640231132507,
+    "uniform_w3g128": 0.7551999986171722,
+    "uniform_w4g128": 0.7505919933319092,
+    "tier_w3g128_fused": 0.9067519903182983,
+    "tier_w3g128_fused_perm": 0.9308159947395325,
+    "tier_w3g128_seg": 0.9497600197792053,
+    "tier_w3g128_seg_scatter": 0.9912319779396057,
+    "tier_w2g64_fused": 0.8755199909210205,
+    "tier_w2g64_fused_perm": 0.8980479836463928,
+    "tier_w2g64_seg": 0.7813119888305664,
+    "tier_w2g64_seg_scatter": 0.8120319843292236
+   },
+   "ratios": {
+    "fp16/uniform_w2g64": 3.614973250935084,
+    "fp16/uniform_w3g128": 2.749830615706432,
+    "fp16/uniform_w4g128": 2.7667122692856356,
+    "tier_w3g128_fused/uniform_w3g128": 1.2006779554801763,
+    "fp16/tier_w3g128_fused": 2.290231617192236,
+    "tier_w3g128_fused_perm/uniform_w3g128": 1.2325423681725718,
+    "fp16/tier_w3g128_fused_perm": 2.231023197834137,
+    "tier_w3g128_seg/uniform_w3g128": 1.2576271471375624,
+    "fp16/tier_w3g128_seg": 2.1865229467773637,
+    "tier_w3g128_seg_scatter/uniform_w3g128": 1.312542346073392,
+    "fp16/tier_w3g128_seg_scatter": 2.095041446801955,
+    "tier_w2g64_fused/uniform_w2g64": 1.524064093998832,
+    "fp16/tier_w2g64_fused": 2.371929937310008,
+    "tier_w2g64_fused_perm/uniform_w2g64": 1.5632797660321893,
+    "fp16/tier_w2g64_fused_perm": 2.312428862372065,
+    "tier_w2g64_seg/uniform_w2g64": 1.3600712270828095,
+    "fp16/tier_w2g64_seg": 2.657929363514858,
+    "tier_w2g64_seg_scatter/uniform_w2g64": 1.413547152924385,
+    "fp16/tier_w2g64_seg_scatter": 2.5573771935773975
+   }
+  }
+ },
+ "max_rel_err": {
+  "uniform_w2g64": 0.00038699430297128856,
+  "uniform_w3g128": 0.0004724761238321662,
+  "uniform_w4g128": 0.00040709759923629463,
+  "tier_w3g128_fused": 0.00036830591852776706,
+  "tier_w3g128_fused_perm": 0.00036830591852776706,
+  "tier_w3g128_seg": 0.00036830591852776706,
+  "tier_w3g128_seg_scatter": 0.00036830591852776706,
+  "tier_w2g64_fused": 0.00036830591852776706,
+  "tier_w2g64_fused_perm": 0.00036830591852776706,
+  "tier_w2g64_seg": 0.00036830591852776706,
+  "tier_w2g64_seg_scatter": 0.00036830591852776706
+ },
+ "seconds": 311.8806712627411
+}

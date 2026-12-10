@@ -1,0 +1,61 @@
+{
+ "start_utc": "2026-12-07T21:27:54Z",
+ "worker": [
+  1,
+  2
+ ],
+ "model": {
+  "name": "HuggingFaceTB/SmolLM2-1.7B",
+  "revision": "effd688a12921b4cc83e3312b6feb579f70f9c71",
+  "dtype": "torch.float16"
+ },
+ "data_files": [
+  {
+   "repo": "Salesforce/wikitext",
+   "file": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+   "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+   "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+  }
+ ],
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 4,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "Tesla T4"
+  ],
+  "gpu_mem_gb": [
+   14.6
+  ],
+  "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-7829ca34-6b66-28b4-cc35-1e977e96924a)\nGPU 1: Tesla T4 (UUID: GPU-c15d84f1-cb8e-b1a6-0aa4-38180ec50b87)\n"
+ },
+ "wall_seconds": 3357.5030760765076,
+ "job": "kv",
+ "cfg": {
+  "job": "kv",
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "configs": [
+   [
+    "fp",
+    "sdc",
+    2
+   ],
+   [
+    "sdc",
+    "fp",
+    3
+   ],
+   [
+    "chan",
+    "sdc",
+    3
+   ]
+  ],
+  "seqlen": 2048,
+  "B": 128,
+  "k_hi": 8
+ }
+}

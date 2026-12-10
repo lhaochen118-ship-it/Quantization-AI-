@@ -1,0 +1,52 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-a7ba5cd7-098e-5e71-319e-ae630cdd7554)\n"}
+[   129.1s] layered load NousResearch/Meta-Llama-3-70B: 141.1 GB in 123s (1.151 GB/s), 25/80 layers on cuda [maxrss 106.2 GB, cgroup 108.0 GB {'anon': 1.4, 'file': 106.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   139.3s] model=NousResearch/Meta-Llama-3-70B wt=141 c4=252 calib=128 [maxrss 106.2 GB, cgroup 110.5 GB {'anon': 2.8, 'file': 107.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   139.3s] snapshot: source files (no disk copy)
+[   140.0s] target W3g128: bpw=3.151348
+[   168.2s]   seq-quant layer 0 done
+[   348.2s]   seq-quant layer 7 done
+[   527.9s]   seq-quant layer 14 done
+[   707.7s]   seq-quant layer 21 done
+[   887.8s]   seq-quant layer 28 done
+[  1068.0s]   seq-quant layer 35 done
+[  1248.1s]   seq-quant layer 42 done
+[  1428.3s]   seq-quant layer 49 done
+[  1608.3s]   seq-quant layer 56 done
+[  1788.4s]   seq-quant layer 63 done
+[  1968.7s]   seq-quant layer 70 done
+[  2149.0s]   seq-quant layer 77 done
+[  2200.5s]   seq-quant layer 79 done
+[  2710.4s]   zeroshot arc_easy: acc=0.8224 acc_norm=0.7963 n=2376 (166s)
+[  2816.1s]   zeroshot arc_challenge: acc=0.5401 acc_norm=0.5538 n=1172 (106s)
+[  4191.2s]   zeroshot hellaswag: acc=0.6314 acc_norm=0.8188 n=10042 (1375s)
+[  4283.0s]   zeroshot piqa: acc=0.8052 acc_norm=0.8161 n=1838 (92s)
+[  4319.7s]   zeroshot winogrande: acc=0.7758 n=1267 (37s)
+[  4508.2s]   zeroshot lambada_openai: acc=0.7662 ppl=2.987 n=5153 (189s)
+[  4508.3s] RESULT gptq_w3g128: wt2=5.2756 c4=9.2019 {"method": "gptq", "bpw": 3.1513480392156863}
+[  4508.3s]   host mem after gptq_w3g128: [maxrss 110.8 GB, cgroup 111.5 GB {'anon': 3.6, 'file': 107.3, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  4616.3s] restore from source files: 108s [maxrss 145.3 GB, cgroup 112.3 GB {'anon': 4.4, 'file': 107.3, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  6316.3s] pass1 done in 1700.0s
+[  7087.6s] fisher done in 771.3s
+[  7126.2s]   seq-quant layer 0 done
+[  7306.4s]   seq-quant layer 7 done
+[  7486.6s]   seq-quant layer 14 done
+[  7666.8s]   seq-quant layer 21 done
+[  7847.3s]   seq-quant layer 28 done
+[  8027.9s]   seq-quant layer 35 done
+[  8208.5s]   seq-quant layer 42 done
+[  8389.2s]   seq-quant layer 49 done
+[  8569.7s]   seq-quant layer 56 done
+[  8750.2s]   seq-quant layer 63 done
+[  8930.9s]   seq-quant layer 70 done
+[  9111.5s]   seq-quant layer 77 done
+[  9163.2s]   seq-quant layer 79 done
+[  9672.2s]   zeroshot arc_easy: acc=0.8409 acc_norm=0.8434 n=2376 (166s)
+[  9777.6s]   zeroshot arc_challenge: acc=0.5648 acc_norm=0.6007 n=1172 (105s)
+[ 11152.0s]   zeroshot hellaswag: acc=0.6442 acc_norm=0.8332 n=10042 (1374s)
+[ 11243.8s]   zeroshot piqa: acc=0.8199 acc_norm=0.8362 n=1838 (92s)
+[ 11280.3s]   zeroshot winogrande: acc=0.7964 n=1267 (37s)
+[ 11468.8s]   zeroshot lambada_openai: acc=0.7790 ppl=2.775 n=5153 (188s)
+[ 11468.8s] RESULT tier_row_fisher_234_at_w3g128: wt2=4.5599 c4=8.2685 {"method": "tier_row_fisher_234", "bpw": 3.1513028453378116}
+[ 11468.8s]   host mem after tier_row_fisher_234_at_w3g128: [maxrss 145.3 GB, cgroup 113.1 GB {'anon': 4.5, 'file': 108.0, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[ 11581.5s] restore from source files: 113s [maxrss 147.4 GB, cgroup 113.3 GB {'anon': 4.7, 'file': 108.0, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[ 11896.7s] DONE

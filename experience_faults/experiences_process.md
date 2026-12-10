@@ -1,0 +1,90 @@
+# Lỗi đã mắc — Quy trình: bàn giao, tài liệu, giao tiếp, git, vận hành phiên Claude
+
+> Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
+> Tổng: 15 mục.
+
+## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (4 mục)
+
+### QL-B9 — Tiện ích `sleep` dài bị harness chặn
+- **Nguồn:** `experiments/qlab_docs/LESSONS_LEARNED.md` B9 · 07/12/2026
+- **Chuyện gì xảy ra:** Lệnh `sleep` dài trong phiên Claude bị harness chặn.
+- **Quy tắc:** Chờ bằng until-loop chạy nền hoặc Monitor.
+- Xem thêm: VQ-3
+
+### QL-B13 — Container phiên Claude khởi động lại: bộ điều phối và watcher chết theo
+- **Nguồn:** `experiments/qlab_docs/LESSONS_LEARNED.md` B13 · 08/12/2026 01:07–01:10 UTC
+- **Chuyện gì xảy ra:** ~4 phút không theo dõi. Không mất job: kernel Kaggle chạy độc lập, `state.json` được ghi mỗi vòng lặp (ghi atomic qua `os.replace`).
+- **Quy tắc:** Sau mọi thông báo restart container: `pgrep -f orchestrate.py`, kiểm `state.json` + dòng cuối `events.log`, restart bộ điều phối (lệnh chuẩn có `QLAB_SRC_DIR=…/release`) rồi restart watcher. Trạng thái và token phải nằm ở nơi sống sót qua restart.
+- Xem thêm: HMMREF-R4
+
+### VQ-3 — Vòng lặp nền trong cloud container chết khi turn kết thúc
+- **Nguồn:** `handoff/HANDOFF_WORK.md` §4.3 "Lưu ý vận hành" · 10/12/2026
+- **Chuyện gì xảy ra:** Vòng lặp nền (đẩy job hàng đợi, pull kết quả) trong cloud container chết khi turn của Claude kết thúc.
+- **Quy tắc:** Dùng lịch đánh thức (send_later) để đẩy job hàng đợi và pull kết quả; không dùng sleep/poll trong turn.
+- Xem thêm: QL-B9
+
+### VQ-7 — Đường dẫn cứng trỏ vào container cũ trong script
+- **Nguồn:** `handoff/HANDOFF_WORK.md` §4.3, §6 · 10/12/2026
+- **Chuyện gì xảy ra:** `kaggle/build.py`, `collect_msm.py` dùng đường dẫn của cloud container cũ (`/home/user/qvs`, `/home/user/kk/msm_out`, `/home/user/kup/msm`), phải sửa (`src`/`dst`, `experiments/vector_search/qvs/...`) khi chạy lại ở khung chat mới.
+- **Nguyên nhân:** Đường dẫn tuyệt đối gắn với một container tạm.
+- **Quy tắc:** Dùng đường dẫn tương đối theo repo hoặc tham số/biến môi trường; handoff phải liệt kê mọi đường dẫn cần sửa.
+
+### NEW-20261210-6 — Cùng nhãn "hướng A/B/C" nhưng hai nghĩa khác nhau giữa các đợt
+- **Nguồn:** rà soát repo 10/12/2026 (`state/STATUS.md`, `docs/03_deep_dives/` so với `handoff/HANDOFF_RESEARCH.md`)
+- **Chuyện gì xảy ra:** Ngày 05/12, A = Tiered Waterfilling. Từ 10/12, A = GPTQ-Babai và C = Tiered Waterfilling. `state/STATUS.md` cũ vẫn ghi "A chính 60%", nên agent đọc lẫn sẽ hiểu sai hướng chính.
+- **Nguyên nhân:** mỗi khung chat đặt nhãn lại từ đầu, không tra nhãn đã dùng; file trạng thái cũ không được đánh dấu là đã cũ.
+- **Quy tắc:** Đặt tên hướng bằng tên mô tả (vd "vector-search-qaware"), không chỉ dùng chữ cái. File trạng thái bị thay thế phải có dòng "Đã cũ" ở đầu, trỏ tới file mới.
+
+## Kế thừa từ HMM-Develop — vận hành (7 mục)
+
+### HMM-OPS-27 — (HMM) Container điều phối 4 vCPU / ~16 GB, restart bất cứ lúc nào, repo clone nông
+- **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L27; ISSUES A30, A40, A47; PDF2 §1
+- **Chuyện gì xảy ra:** Truy vết lịch sử sai/thiếu vì repo clone nông; container restart và thiếu thư viện.
+- **Quy tắc:** Chạy `git fetch --unshallow` trước mọi truy vết và `pip install -r requirements.txt`. qlab: MỘT PHẦN (B13 restart) — thêm vào checklist và `release.py`: nếu `git rev-parse --is-shallow-repository` = true thì cảnh báo.
+
+### HMM-OPS-40 — (HMM) Giới hạn sử dụng 5 h dừng cả 7 agent, 2–4 h không dispatch
+- **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L40; ISSUES A79; PDF2 §4 bước 5; `ke_hoach/VONG_TU_DONG_01_12.md`
+- **Chuyện gì xảy ra:** Giới hạn 5 h dừng cả 7 agent; 2–4 h không dispatch.
+- **Quy tắc:** Chờ bằng watcher timeout dài; trước khi dừng phiên hẹn check-in bằng `send_later` hoặc tác vụ lịch sau thời điểm reset; lệnh resume chuẩn ghi trong README. qlab: MỘT PHẦN (B9, B11).
+
+### HMM-OPS-81 — (HMM) `git add -A` khi agent khác đang sửa
+- **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L81; ISSUES A77
+- **Chuyện gì xảy ra:** Stage nhầm file của agent khác (A77).
+- **Quy tắc:** Stage file theo đường dẫn tường minh. qlab: GAP (quy trình) — thêm vào checklist.
+
+### HMM-OPS-91 — (HMM) Dữ liệu chỉ có trong scratchpad mất khi đổi container
+- **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L91; ISSUES A67, A93, A94b; `kaggle/v9_sota/v9s_recover.py`; HANDOFF_V9 §0.3.5
+- **Chuyện gì xảy ra:** Input/state trong scratchpad bị mất; phải dựng lại byte-identical từ output Kaggle.
+- **Quy tắc:** State để ở chỗ bền và có công cụ khôi phục. qlab: GAP — `QLAB_WORK` mặc định `/tmp/qlab_work` (`state.json`, `events.log`, `nogpu.json`, `excluded.json`): đổi sang `experiments/qlab/work/` (gitignored) hoặc sao lưu `state.json` + ledger sau mỗi DONE; commit `results/` sớm.
+
+### HMM-OPS-92 — (HMM) Chạy đè báo cáo đã commit khi thiếu dữ liệu nguồn
+- **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L92; HANDOFF_V9 §0.3.10
+- **Chuyện gì xảy ra:** Báo cáo đã commit bị ghi đè bằng bản sinh từ dữ liệu thiếu.
+- **Quy tắc:** qlab: GAP (quy trình) — `analyze.py` không ghi đè báo cáo nếu số dòng đầu vào ít hơn lần trước (so với số dòng cũ lưu trong header báo cáo).
+
+### HMM-OPS-93 — (HMM) Container restart giết mọi tiến trình cục bộ
+- **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L93; ISSUES A79, A86, A93
+- **Chuyện gì xảy ra:** Restart giết mọi tiến trình; scratchpad và secret có thể còn hoặc mất.
+- **Quy tắc:** Luôn có một lệnh resume duy nhất. qlab: ĐÃ CÓ (B13); bổ sung HMM-OPS-91.
+
+### HMM-OPS-105 — (HMM) Build từ code chung khi agent khác đang sửa
+- **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L105; ISSUES A77
+- **Chuyện gì xảy ra:** Thay đổi chưa rà của agent khác lọt vào build/commit (A77).
+- **Quy tắc:** Stage tường minh và chỉ build từ commit đã rà diff. qlab: GAP — `release.py` từ chối (tối thiểu cảnh báo) khi `git status --porcelain experiments/qlab` có file chưa commit của người khác. Xem thêm: HMM-OPS-81.
+
+## Kế thừa từ HMM-Develop — phương pháp (3 mục)
+
+### HMM-M-1H-12 — `git add -A` đưa file không mong muốn vào commit (HMM)
+- **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §1.H L61 (A77)
+- **Chuyện gì xảy ra:** HMM ghi sự cố A77 do staging không rõ ràng. Quant: cần kiểm lại.
+- **Quy tắc:** Stage file theo danh sách, không `git add -A`; kết quả lớn (`nll_*.pt`) không vào git.
+
+### HMM-MGAP-7 — Hồ sơ sống của Quant trống hoặc cũ (HMM)
+- **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §4 gap 7 — mức *Vừa* (nhưng rẻ)
+- **Chuyện gì xảy ra:** `state/hypotheses/`, `state/experiments/` rỗng; `state/negative_results.md`, `state/claim_sheet.md` chưa có; STATUS/budget cũ.
+- **Quy tắc:** Điền các file này trước wave tiếp theo. Xem thêm: HMM-M-1C-5, HMM-M-1H-1, HMM-M-1H-4, HMM-M-1H-5, HMM-M-1I-1.
+
+### HMM-MGAP-13 — Thiếu kỷ luật quy trình quanh wave (HMM)
+- **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §4 gap 13 — mức *Nhẹ*
+- **Chuyện gì xảy ra:** Chưa có quy tắc không đọc kết quả từng phần, review code độc lập trước wave lớn, canary mỗi wave, handoff hợp nhất.
+- **Quy tắc:** Áp dụng cả bốn quy tắc. Xem thêm: HMM-M-1B-2, HMM-M-1G-9, HMM-M-1H-6, HMM-M-1H-9.

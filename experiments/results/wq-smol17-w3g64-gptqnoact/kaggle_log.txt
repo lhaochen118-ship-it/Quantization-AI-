@@ -1,0 +1,30 @@
+[{"stream_name":"stdout","time":0.88605917,"data":"BOOT 2026-12-07T22:29:03Z\n"}
+,{"stream_name":"stdout","time":0.97766844,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":0.977688375,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":0.977694286,"data":"\n"}
+,{"stream_name":"stdout","time":18.703832665,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":18.703881506,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.703888407,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.703893138,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.703897651,"data":"\n"}
+,{"stream_name":"stdout","time":24.986906057,"data":"[     1.4s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\", \"Tesla T4\"], \"gpu_mem_gb\": [14.6, 14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-de4f7581-5c18-3e36-b417-3b22343f4878)\\nGPU 1: Tesla T4 (UUID: GPU-a9f13624-7937-531a-691d-9c7db306c511)\\n\"}\n"}
+,{"stream_name":"stderr","time":25.661125955,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":56.586317483,"data":"\rLoading weights:   0%|          | 0/218 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/218 [00:00\u003c01:03,  3.39it/s]\rLoading weights:  18%|█▊        | 39/218 [00:00\u003c00:01, 122.22it/s]\rLoading weights:  28%|██▊       | 60/218 [00:00\u003c00:01, 133.82it/s]\rLoading weights:  36%|███▌      | 79/218 [00:00\u003c00:00, 140.96it/s]\rLoading weights:  44%|████▍     | 97/218 [00:00\u003c00:00, 139.79it/s]\rLoading weights:  52%|█████▏    | 113/218 [00:00\u003c00:00, 135.84it/s]\rLoading weights:  59%|█████▉    | 129/218 [00:01\u003c00:00, 135.75it/s]\rLoading weights:  67%|██████▋   | 147/218 [00:01\u003c00:00, 141.66it/s]\rLoading weights:  76%|███████▌  | 165/218 [00:01\u003c00:00, 142.50it/s]\rLoading weights:  84%|████████▍ | 183/218 [00:01\u003c00:00, 139.60it/s]\rLoading weights:  92%|█████████▏| 201/218 [00:01\u003c00:00, 141.89it/s]\rLoading weights: 100%|██████████| 218/218 [00:01\u003c00:00, 136.02it/s]\n"}
+,{"stream_name":"stderr","time":61.719091872,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (304986 \u003e 8192). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":90.379908125,"data":"[    66.8s] model=HuggingFaceTB/SmolLM2-1.7B wt=148 c4=256 calib=128\n"}
+,{"stream_name":"stdout","time":270.516123248,"data":"[   246.9s] RESULT bf16: wt2=8.1113 c4=12.3484 {\"method\": \"bf16\", \"bpw\": 16.0}\n"}
+,{"stream_name":"stdout","time":270.688188977,"data":"[   247.1s] target W3g64: bpw=3.306641\n"}
+,{"stream_name":"stdout","time":295.104879276,"data":"[   271.5s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":466.067725342,"data":"[   442.5s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":637.516675263,"data":"[   613.9s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":809.46928444,"data":"[   785.9s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":858.629041657,"data":"[   835.0s]   seq-quant layer 23 done\n"}
+,{"stream_name":"stdout","time":1037.614706184,"data":"[  1014.0s] RESULT gptq_w3g64_noact: wt2=10.7596 c4=15.1122 {\"method\": \"gptq\", \"bpw\": 3.306640625}\n"}
+,{"stream_name":"stdout","time":1038.381386237,"data":"[  1014.8s] DONE\n"}
+,{"stream_name":"stderr","time":1043.497309193,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1043.497338979,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1043.720548013,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1043.720574485,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1044.506029341,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1045.841512193,"data":"[NbConvertApp] Writing 822875 bytes to __results__.html\n"}
+]

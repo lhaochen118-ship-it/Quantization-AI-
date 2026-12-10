@@ -1,0 +1,20 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-32b3949c-934e-f76a-b383-7c33ca3721ee)\n"}
+[   194.2s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128
+[   238.9s] RESULT bf16: wt2=6.1383 c4=9.4473 {"method": "bf16", "bpw": 16.0}
+[   258.7s] fisher probe: {'n': 16, 'max_rel_diff': 0.0, 'identical': True}
+[   258.8s] target W2g128: bpw=2.146334
+[   294.3s]   slim layer 0 done
+[   531.3s]   slim layer 7 done
+[   769.5s]   slim layer 14 done
+[  1006.1s]   slim layer 21 done
+[  1243.4s]   slim layer 28 done
+[  1349.0s]   slim layer 31 done
+[  1389.9s] RESULT slim_w2g128_wt2: wt2=29.3538 c4=182.7906 {"method": "slim", "bpw": 2.183433092557467}
+[  1397.0s]   seq-quant layer 0 done
+[  1442.9s]   seq-quant layer 7 done
+[  1488.8s]   seq-quant layer 14 done
+[  1534.6s]   seq-quant layer 21 done
+[  1580.5s]   seq-quant layer 28 done
+[  1600.1s]   seq-quant layer 31 done
+[  1640.8s] RESULT gptq_w2g128_wt2: wt2=259.2350 c4=14228.0552 {"method": "gptq", "bpw": 2.1463341346153846}
+[  1641.3s] DONE

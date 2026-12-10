@@ -1,0 +1,46 @@
+{
+ "mode": "dry70b",
+ "load": {
+  "n_layers": 80,
+  "n_resident": 29,
+  "read_gb": 141.11,
+  "read_s": 124.5,
+  "read_gbps": 1.134,
+  "host_gb": 87.28,
+  "threads": 16,
+  "truncated": null,
+  "s": 130.44929480552673
+ },
+ "mem_after_load": {
+  "cuda_alloc_gb": 53.830665216,
+  "rss_gb": 102.2677
+ },
+ "time": {
+  "eval_per_window": 1.3336861729621887,
+  "fisher_per_sample": 6.02471399307251,
+  "zs_hellaswag_s_per_doc": 0.16271835803985596,
+  "snapshot_2l": 1.2968652248382568,
+  "pass1_dr_per_layer": 36.268404960632324,
+  "gptq_seq_per_layer": 22.75858998298645,
+  "restore_2l": 0.8499999046325684,
+  "awq_per_layer": 77.30501055717468,
+  "rot_gptq_seq_per_layer": 25.494142055511475
+ },
+ "nll_bf16": [
+  0.8557322049799608,
+  0.3521245132177448,
+  0.37508312435829294,
+  1.0621278896089055
+ ],
+ "fisher_peak_gb": 63.11301376,
+ "fisher_finite": true,
+ "zs_chars": 155946,
+ "offload_stats_full": {
+  "fetch": 357,
+  "prefetch_hit": 347,
+  "bytes": 610937241600
+ },
+ "perlayer_peak_gb": 95.744933376,
+ "rss_max_gb": 138.491828,
+ "DRY70B_PASS": true
+}

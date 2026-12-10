@@ -1,0 +1,33 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-2af20a34-d651-8c7d-ef2a-2e3729bf6845)\nGPU 1: Tesla T4 (UUID: GPU-a7a480a4-94c3-2701-48a0-165aa737daa5)\n"}
+[    75.2s] model=Qwen/Qwen3-1.7B-Base wt=146 c4=256 calib=128
+[   473.8s] RESULT bf16: wt2=9.3879 c4=15.4081 {"method": "bf16", "bpw": 16.0}
+[   474.0s] target W3g128: bpw=3.160156
+[   505.4s]   seq-quant layer 0 done
+[   724.3s]   seq-quant layer 7 done
+[   944.4s]   seq-quant layer 14 done
+[  1164.3s]   seq-quant layer 21 done
+[  1352.9s]   seq-quant layer 27 done
+[  1764.0s] RESULT gptq_w3g128: wt2=12.8058 c4=19.5472 {"method": "gptq", "bpw": 3.16015625}
+[  2198.7s] pass1 done in 434.0s
+[  2199.8s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  2409.7s] fisher done in 211.1s
+[  7233.5s] kappa calibration done in 4823.7s (196 matrices x 3 tiers)
+[  7265.5s]   seq-quant layer 0 done
+[  7478.3s]   seq-quant layer 7 done
+[  7693.8s]   seq-quant layer 14 done
+[  7909.0s]   seq-quant layer 21 done
+[  8093.4s]   seq-quant layer 27 done
+[  8490.4s] RESULT tier_row_mse_at_w3g128: wt2=198937.6285 c4=167991.5445 {"method": "tier_row_mse", "bpw": 3.1600105308351063}
+[  8524.1s]   seq-quant layer 0 done
+[  8742.6s]   seq-quant layer 7 done
+[  8961.9s]   seq-quant layer 14 done
+[  9181.2s]   seq-quant layer 21 done
+[  9369.5s]   seq-quant layer 27 done
+[  9780.5s] RESULT tier_row_fisher_234_at_w3g128: wt2=11.8059 c4=18.2306 {"method": "tier_row_fisher_234", "bpw": 3.1598795368557884}
+[  9814.0s]   seq-quant layer 0 done
+[ 10033.2s]   seq-quant layer 7 done
+[ 10251.8s]   seq-quant layer 14 done
+[ 10470.7s]   seq-quant layer 21 done
+[ 10659.4s]   seq-quant layer 27 done
+[ 11069.9s] RESULT tier_layer_kcal_at_w3g128: wt2=12.6440 c4=19.3822 {"method": "tier_layer_kcal", "bpw": 3.16015625}
+[ 11131.7s] DONE

@@ -1,0 +1,6 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-b9f2b9d6-413a-fb02-6048-dcae6875718d)\nGPU 1: Tesla T4 (UUID: GPU-9196ea15-cbe0-68e5-8505-4166754bb4a7)\n"}
+[    82.5s] model=HuggingFaceTB/SmolLM2-1.7B wt=148 c4=256 calib=128
+[   280.1s] RESULT bf16: wt2=8.1113 c4=12.3484 {"method": "bf16", "bpw": 16.0}
+[   280.3s] target W3g128: bpw=3.158203
+[   482.4s] RESULT rtn_w3g128: wt2=18.6679 c4=26.0197 {"method": "rtn", "bpw": 3.158203125}
+[   483.2s] DONE

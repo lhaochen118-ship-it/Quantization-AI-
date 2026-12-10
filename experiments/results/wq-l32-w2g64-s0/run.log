@@ -1,0 +1,32 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-13980976-e992-9b99-9c6c-0ed74a8b4709)\n"}
+[   100.3s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128
+[   124.0s] RESULT bf16: wt2=7.8171 c4=11.3381 {"method": "bf16", "bpw": 16.0}
+[   124.1s] target W2g64: bpw=2.289714
+[   147.3s] RESULT rtn_w2g64: wt2=27358.8984 c4=21720.0777 {"method": "rtn", "bpw": 2.2897135416666665}
+[   151.0s]   seq-quant layer 0 done
+[   173.6s]   seq-quant layer 7 done
+[   196.2s]   seq-quant layer 14 done
+[   218.9s]   seq-quant layer 21 done
+[   238.3s]   seq-quant layer 27 done
+[   259.6s] RESULT gptq_w2g64: wt2=778.8979 c4=121.4617 {"method": "gptq", "bpw": 2.2897135416666665}
+[   263.0s]   seq-quant layer 0 done
+[   285.7s]   seq-quant layer 7 done
+[   308.3s]   seq-quant layer 14 done
+[   330.9s]   seq-quant layer 21 done
+[   350.3s]   seq-quant layer 27 done
+[   371.7s] RESULT gptq_w2g64_noact: wt2=2680.9748 c4=324.9662 {"method": "gptq", "bpw": 2.2897135416666665}
+[   442.8s] pass1 done in 70.9s
+[   464.4s] fisher done in 21.6s
+[   469.3s]   seq-quant layer 0 done
+[   491.8s]   seq-quant layer 7 done
+[   514.3s]   seq-quant layer 14 done
+[   536.9s]   seq-quant layer 21 done
+[   556.1s]   seq-quant layer 27 done
+[   577.5s] RESULT tier_row_fisher_at_w2g64: wt2=339.3398 c4=65.6040 {"method": "tier_row_fisher", "bpw": 2.289712965488434}
+[   582.1s]   seq-quant layer 0 done
+[   604.6s]   seq-quant layer 7 done
+[   627.0s]   seq-quant layer 14 done
+[   649.5s]   seq-quant layer 21 done
+[   668.7s]   seq-quant layer 27 done
+[   690.1s] RESULT tier_row_fisher_234_at_w2g64: wt2=270.8880 c4=69.2756 {"method": "tier_row_fisher_234", "bpw": 2.2895534492674328}
+[   725.7s] DONE

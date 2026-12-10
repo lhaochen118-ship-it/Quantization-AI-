@@ -1,0 +1,86 @@
+{
+ "start_utc": "2026-12-07T20:08:12Z",
+ "worker": [
+  1,
+  2
+ ],
+ "model": {
+  "name": "Qwen/Qwen3-1.7B-Base",
+  "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+  "dtype": "torch.float16"
+ },
+ "data_files": [
+  {
+   "repo": "Salesforce/wikitext",
+   "file": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+   "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+   "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+  }
+ ],
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 4,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "Tesla T4"
+  ],
+  "gpu_mem_gb": [
+   14.6
+  ],
+  "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-7dd3848e-92d2-e644-5521-6d54cbc01c06)\nGPU 1: Tesla T4 (UUID: GPU-c0cbb438-8584-3908-003a-216ddd890f84)\n"
+ },
+ "wall_seconds": 3008.853171110153,
+ "job": "kv",
+ "cfg": {
+  "job": "kv",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "configs": [
+   [
+    "chan",
+    "fp",
+    4
+   ],
+   [
+    "dct",
+    "fp",
+    4
+   ],
+   [
+    "fp",
+    "tok",
+    4
+   ],
+   [
+    "fp",
+    "dct",
+    4
+   ],
+   [
+    "tok",
+    "tok",
+    4
+   ],
+   [
+    "chan",
+    "sd",
+    4
+   ],
+   [
+    "chan",
+    "topk",
+    4
+   ],
+   [
+    "dct",
+    "dct",
+    4
+   ]
+  ],
+  "seqlen": 2048,
+  "B": 128,
+  "k_hi": 8
+ }
+}

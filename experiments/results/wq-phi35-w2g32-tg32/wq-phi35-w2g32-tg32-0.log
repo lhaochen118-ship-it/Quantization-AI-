@@ -1,0 +1,47 @@
+[{"stream_name":"stdout","time":0.598740292,"data":"BOOT 2026-12-08T13:03:25Z\n"}
+,{"stream_name":"stdout","time":0.61620462,"data":"NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB\n"}
+,{"stream_name":"stdout","time":0.61621998,"data":"\n"}
+,{"stream_name":"stdout","time":2.001412053,"data":"offline assets: ['/kaggle/input/datasets/acc21/qlab-assets', '/kaggle/input/notebooks/acc28/qlab-m-phi35-mini']\n"}
+,{"stream_name":"stdout","time":10.836023503,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":10.836052773,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":10.836055343,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":10.836056942999999,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":10.836058183,"data":"\n"}
+,{"stream_name":"stdout","time":15.8061319,"data":"[     0.7s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 48, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"NVIDIA RTX PRO 6000 Blackwell Server Edition\"], \"gpu_mem_gb\": [95.0], \"nvidia_smi\": \"GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-c4ca2594-1811-6b3a-36c4-b922c41dc55b)\\n\"}\n"}
+,{"stream_name":"stderr","time":16.186920147,"data":"[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.\n"}
+,{"stream_name":"stderr","time":27.965762683,"data":"\rLoading weights:   0%|          | 0/195 [00:00\u003c?, ?it/s]\rLoading weights:   2%|▏         | 4/195 [00:00\u003c00:07, 26.27it/s]\rLoading weights:   7%|▋         | 13/195 [00:00\u003c00:04, 42.52it/s]\rLoading weights:  12%|█▏        | 23/195 [00:00\u003c00:02, 58.21it/s]\rLoading weights:  15%|█▌        | 30/195 [00:00\u003c00:03, 42.67it/s]\rLoading weights:  18%|█▊        | 35/195 [00:00\u003c00:04, 33.92it/s]\rLoading weights:  20%|██        | 39/195 [00:01\u003c00:05, 29.59it/s]\rLoading weights:  24%|██▍       | 47/195 [00:01\u003c00:04, 36.16it/s]\rLoading weights:  26%|██▌       | 51/195 [00:01\u003c00:05, 28.43it/s]\rLoading weights:  30%|██▉       | 58/195 [00:01\u003c00:04, 30.52it/s]\rLoading weights:  32%|███▏      | 62/195 [00:01\u003c00:04, 31.24it/s]\rLoading weights:  34%|███▍      | 66/195 [00:01\u003c00:04, 29.18it/s]\rLoading weights:  37%|███▋      | 72/195 [00:02\u003c00:04, 25.63it/s]\rLoading weights:  42%|████▏     | 81/195 [00:02\u003c00:03, 35.14it/s]\rLoading weights:  44%|████▍     | 86/195 [00:02\u003c00:03, 31.36it/s]\rLoading weights:  46%|████▌     | 90/195 [00:02\u003c00:03, 30.86it/s]\rLoading weights:  49%|████▉     | 96/195 [00:02\u003c00:03, 30.14it/s]\rLoading weights:  54%|█████▍    | 106/195 [00:03\u003c00:02, 35.06it/s]\rLoading weights:  56%|█████▋    | 110/195 [00:03\u003c00:02, 35.82it/s]\rLoading weights:  59%|█████▉    | 115/195 [00:03\u003c00:02, 32.69it/s]\rLoading weights:  62%|██████▏   | 121/195 [00:03\u003c00:02, 35.48it/s]\rLoading weights:  64%|██████▍   | 125/195 [00:04\u003c00:03, 17.82it/s]\rLoading weights:  68%|██████▊   | 132/195 [00:04\u003c00:02, 22.92it/s]\rLoading weights:  70%|██████▉   | 136/195 [00:04\u003c00:03, 17.99it/s]\rLoading weights:  74%|███████▍  | 145/195 [00:04\u003c00:01, 25.94it/s]\rLoading weights:  76%|███████▋  | 149/195 [00:05\u003c00:01, 24.00it/s]\rLoading weights:  78%|███████▊  | 153/195 [00:05\u003c00:01, 25.46it/s]\rLoading weights:  85%|████████▍ | 165/195 [00:05\u003c00:00, 34.04it/s]\rLoading weights:  89%|████████▊ | 173/195 [00:05\u003c00:00, 29.19it/s]\rLoading weights:  91%|█████████ | 177/195 [00:05\u003c00:00, 29.75it/s]\rLoading weights:  96%|█████████▋| 188/195 [00:06\u003c00:00, 41.64it/s]\rLoading weights: 100%|██████████| 195/195 [00:06\u003c00:00, 32.18it/s]\n"}
+,{"stream_name":"stderr","time":81.301039187,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (341468 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":89.538188179,"data":"[    74.5s] model=microsoft/Phi-3.5-mini-instruct wt=166 c4=256 calib=128\n"}
+,{"stream_name":"stdout","time":118.805054358,"data":"[   103.7s] RESULT bf16: wt2=6.1985 c4=10.3030 {\"method\": \"bf16\", \"bpw\": 16.0}\n"}
+,{"stream_name":"stdout","time":118.912845453,"data":"[   103.8s] target W2g32: bpw=2.567419\n"}
+,{"stream_name":"stdout","time":209.522578224,"data":"[   194.5s] pass1 done in 90.6s\n"}
+,{"stream_name":"stdout","time":234.689823849,"data":"[   219.6s] fisher done in 25.2s\n"}
+,{"stream_name":"stdout","time":240.263982227,"data":"[   225.2s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":264.381623946,"data":"[   249.3s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":288.518768833,"data":"[   273.5s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":312.670327717,"data":"[   297.6s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":336.814341245,"data":"[   321.7s]   seq-quant layer 28 done\n"}
+,{"stream_name":"stdout","time":347.157426301,"data":"[   332.1s]   seq-quant layer 31 done\n"}
+,{"stream_name":"stdout","time":373.859165148,"data":"[   358.8s] RESULT tier_row_fisher_at_w2g32_tg32: wt2=247.2273 c4=1407.6898 {\"method\": \"tier_row_fisher\", \"bpw\": 2.567418902008622}\n"}
+,{"stream_name":"stdout","time":374.204880204,"data":"[   359.1s] skip tier_row_fisher_234: ValueError('infeasible budget 9265872896.0 \u003c min cost 9286189056.0')\n"}
+,{"stream_name":"stdout","time":374.204898404,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":374.204900224,"data":"  File \"/kaggle/src/script.py\", line 1091, in job_wq\n"}
+,{"stream_name":"stdout","time":374.204901764,"data":"    bits, pred = fn()\n"}
+,{"stream_name":"stdout","time":374.204902874,"data":"                 ~~^^\n"}
+,{"stream_name":"stdout","time":374.204903974,"data":"  File \"/kaggle/src/script.py\", line 1081, in \u003clambda\u003e\n"}
+,{"stream_name":"stdout","time":374.204905394,"data":"    (\"tier_row_fisher_234\", lambda: alloc_rows(True, [2, 3, 4])),\n"}
+,{"stream_name":"stdout","time":374.204906674,"data":"                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":374.204907724,"data":"  File \"/kaggle/src/script.py\", line 1039, in alloc_rows\n"}
+,{"stream_name":"stdout","time":374.204908834,"data":"    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)\n"}
+,{"stream_name":"stdout","time":374.204909914,"data":"  File \"/kaggle/src/script.py\", line 798, in lagrangian_alloc\n"}
+,{"stream_name":"stdout","time":374.204919464,"data":"    raise ValueError(f\"infeasible budget {budget} \u003c min cost {cmin}\")\n"}
+,{"stream_name":"stdout","time":374.204920644,"data":"ValueError: infeasible budget 9265872896.0 \u003c min cost 9286189056.0\n"}
+,{"stream_name":"stdout","time":374.204922044,"data":"\n"}
+,{"stream_name":"stdout","time":421.532972456,"data":"[   406.5s] DONE\n"}
+,{"stream_name":"stderr","time":425.399911688,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":425.399930098,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":425.565135154,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":425.565143814,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":425.960240788,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":426.713838313,"data":"[NbConvertApp] Writing 881468 bytes to __results__.html\n"}
+]

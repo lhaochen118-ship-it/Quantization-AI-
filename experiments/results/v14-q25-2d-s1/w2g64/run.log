@@ -1,0 +1,36 @@
+[     0.4s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-c8ca504b-3a82-9178-ac66-e247a7fb4bc5)\n"}
+[   601.8s] model=Qwen/Qwen2.5-3B wt=146 c4=256 calib=128
+[   603.3s] target W2g64: bpw=2.290923
+[   612.7s]   seq-quant layer 0 done
+[   652.4s]   seq-quant layer 7 done
+[   692.2s]   seq-quant layer 14 done
+[   732.0s]   seq-quant layer 21 done
+[   771.9s]   seq-quant layer 28 done
+[   811.7s]   seq-quant layer 35 done
+[   858.7s] RESULT gptq_w2g64: wt2=57.0635 c4=59.0424 {"method": "gptq", "bpw": 2.290922619047619}
+[   919.3s]   tier_slim layer 0 done
+[  1320.8s]   tier_slim layer 7 done
+[  1708.6s]   tier_slim layer 14 done
+[  2123.9s]   tier_slim layer 21 done
+[  2514.7s]   tier_slim layer 28 done
+[  2914.6s]   tier_slim layer 35 done
+[  2914.9s] S10 gate: fast-search patterns == reference on all 252 matrices
+[  2914.9s] tier_slim budget = SliM bytes: 2.322510 bpw (+0.0005 tolerance), search=fast
+[  3187.3s]   tier_slim curves layer 0 done
+[  5104.8s]   tier_slim curves layer 7 done
+[  7006.7s]   tier_slim curves layer 14 done
+[  8941.5s]   tier_slim curves layer 21 done
+[ 10874.3s]   tier_slim curves layer 28 done
+[ 12812.7s]   tier_slim curves layer 35 done
+[ 12866.8s] skip tier_slim_tg64: ValueError('infeasible budget 6423156288.0 < min cost 6434859264.0')
+[ 12915.1s]   gate forced tier b=2 tg=128 vs slim(fast): bit-identical
+[ 12977.6s]   gate forced tier b=3 tg=128 vs slim(fast): bit-identical
+[ 13052.9s]   gate forced tier b=4 tg=128 vs slim(fast): bit-identical
+[ 13134.9s]   tier_slim layer 0 done
+[ 13799.1s]   tier_slim layer 7 done
+[ 14450.9s]   tier_slim layer 14 done
+[ 15121.0s]   tier_slim layer 21 done
+[ 15791.8s]   tier_slim layer 28 done
+[ 16444.4s]   tier_slim layer 35 done
+[ 16468.7s] RESULT tier_slim_tg128_at_w2g64: wt2=18.0978 c4=25.7104 {"method": "tier_slim", "bpw": 2.322278785777651}
+[ 16469.0s] DONE
