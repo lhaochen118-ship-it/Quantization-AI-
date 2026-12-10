@@ -1,89 +1,89 @@
-[{"stream_name":"stdout","time":1.195605173,"data":"BOOT 2026-12-10T17:09:07Z\n"}
-,{"stream_name":"stdout","time":1.234574,"data":"Tesla T4, 15360 MiB\n"}
-,{"stream_name":"stdout","time":1.234602501,"data":"Tesla T4, 15360 MiB\n"}
-,{"stream_name":"stdout","time":1.234608058,"data":"\n"}
-,{"stream_name":"stdout","time":20.407917804,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
-,{"stream_name":"stdout","time":20.407958491,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
-,{"stream_name":"stdout","time":20.407963718,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
-,{"stream_name":"stdout","time":20.407967833,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
-,{"stream_name":"stdout","time":20.407971912,"data":"\n"}
-,{"stream_name":"stdout","time":28.017074275,"data":"[     1.4s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\", \"Tesla T4\"], \"gpu_mem_gb\": [14.6, 14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-46c1f38c-082e-d488-91c1-8d42b5654077)\\nGPU 1: Tesla T4 (UUID: GPU-8186cbd6-92b6-feac-e2d4-aaa5f912a62f)\\n\"}\n"}
-,{"stream_name":"stderr","time":28.811581289,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
-,{"stream_name":"stderr","time":60.963136177,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:06\u003c00:06,  6.68s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:21\u003c00:00, 11.47s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:21\u003c00:00, 10.75s/it]\n"}
-,{"stream_name":"stderr","time":63.202934241,"data":"\rLoading weights:   0%|          | 0/311 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/311 [00:00\u003c04:53,  1.06it/s]\rLoading weights:  37%|███▋      | 114/311 [00:01\u003c00:01, 148.20it/s]\rLoading weights:  58%|█████▊    | 179/311 [00:01\u003c00:00, 185.03it/s]\rLoading weights:  73%|███████▎  | 226/311 [00:01\u003c00:00, 182.27it/s]\rLoading weights:  84%|████████▍ | 262/311 [00:01\u003c00:00, 196.53it/s]\rLoading weights:  95%|█████████▍| 294/311 [00:01\u003c00:00, 207.03it/s]\rLoading weights: 100%|██████████| 311/311 [00:01\u003c00:00, 165.55it/s]\n"}
-,{"stream_name":"stderr","time":70.386087649,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
-,{"stream_name":"stdout","time":86.101041197,"data":"[    59.5s] margin: FP pass 8 windows in 13s; FP NLL 2.6783\n"}
-,{"stream_name":"stdout","time":98.793677462,"data":"[    72.2s] RESULT margin rtn2: kl=13.7438 tv=0.9976 flip=0.9998 dnll=+12.6216\n"}
-,{"stream_name":"stdout","time":112.350259525,"data":"[    85.8s] RESULT margin rtn2.5: kl=7.7354 tv=0.9643 flip=0.9573 dnll=+6.7655\n"}
-,{"stream_name":"stdout","time":126.23078268,"data":"[    99.7s] RESULT margin rtn3: kl=1.2292 tv=0.4236 flip=0.4273 dnll=+0.9757\n"}
-,{"stream_name":"stdout","time":140.74856499,"data":"[   114.2s] RESULT margin rtn3.5: kl=0.6473 tv=0.2892 flip=0.3064 dnll=+0.5256\n"}
-,{"stream_name":"stdout","time":155.925341931,"data":"[   129.4s] RESULT margin rtn4: kl=0.2394 tv=0.1761 flip=0.1914 dnll=+0.2096\n"}
-,{"stream_name":"stdout","time":171.284829616,"data":"[   144.7s] RESULT margin rtn5: kl=0.0597 tv=0.0887 flip=0.0984 dnll=+0.0017\n"}
-,{"stream_name":"stdout","time":186.026639232,"data":"[   159.5s] RESULT margin rtn6: kl=0.0165 tv=0.0454 flip=0.0541 dnll=+0.0184\n"}
-,{"stream_name":"stdout","time":251.455487225,"data":"[   224.9s]   seq-quant layer 0 done\n"}
-,{"stream_name":"stdout","time":513.095725833,"data":"[   486.5s]   seq-quant layer 7 done\n"}
-,{"stream_name":"stdout","time":774.365673103,"data":"[   747.8s]   seq-quant layer 14 done\n"}
-,{"stream_name":"stdout","time":1036.710470518,"data":"[  1010.1s]   seq-quant layer 21 done\n"}
-,{"stream_name":"stdout","time":1261.745738595,"data":"[  1235.2s]   seq-quant layer 27 done\n"}
-,{"stream_name":"stdout","time":1274.154718484,"data":"[  1247.6s] RESULT margin gptq2: kl=4.8506 tv=0.7409 flip=0.7373 dnll=+4.4292\n"}
-,{"stream_name":"stdout","time":1311.933391409,"data":"[  1285.4s]   seq-quant layer 0 done\n"}
-,{"stream_name":"stdout","time":1573.51029016,"data":"[  1546.9s]   seq-quant layer 7 done\n"}
-,{"stream_name":"stdout","time":1835.982845441,"data":"[  1809.4s]   seq-quant layer 14 done\n"}
-,{"stream_name":"stdout","time":2099.02191495,"data":"[  2072.5s]   seq-quant layer 21 done\n"}
-,{"stream_name":"stdout","time":2325.792311918,"data":"[  2299.2s]   seq-quant layer 27 done\n"}
-,{"stream_name":"stdout","time":2338.344692008,"data":"[  2311.8s] RESULT margin gptq2.5: kl=1.8715 tv=0.5033 flip=0.4946 dnll=+1.4723\n"}
-,{"stream_name":"stdout","time":2376.154931896,"data":"[  2349.6s]   seq-quant layer 0 done\n"}
-,{"stream_name":"stdout","time":2639.96027411,"data":"[  2613.4s]   seq-quant layer 7 done\n"}
-,{"stream_name":"stdout","time":2905.677886279,"data":"[  2879.1s]   seq-quant layer 14 done\n"}
-,{"stream_name":"stdout","time":3171.795391298,"data":"[  3145.2s]   seq-quant layer 21 done\n"}
-,{"stream_name":"stdout","time":3400.057170533,"data":"[  3373.5s]   seq-quant layer 27 done\n"}
-,{"stream_name":"stdout","time":3412.613295768,"data":"[  3386.0s] RESULT margin gptq3: kl=0.4511 tv=0.2422 flip=0.2554 dnll=+0.2457\n"}
-,{"stream_name":"stdout","time":3450.114172072,"data":"[  3423.5s]   seq-quant layer 0 done\n"}
-,{"stream_name":"stdout","time":3713.177233464,"data":"[  3686.6s]   seq-quant layer 7 done\n"}
-,{"stream_name":"stdout","time":3977.132095394,"data":"[  3950.6s]   seq-quant layer 14 done\n"}
-,{"stream_name":"stdout","time":4242.497710147,"data":"[  4215.9s]   seq-quant layer 21 done\n"}
-,{"stream_name":"stdout","time":4469.748067155,"data":"[  4443.2s]   seq-quant layer 27 done\n"}
-,{"stream_name":"stdout","time":4482.353018865,"data":"[  4455.8s] RESULT margin gptq3.5: kl=0.3193 tv=0.1972 flip=0.2131 dnll=+0.2151\n"}
-,{"stream_name":"stdout","time":4520.543316365,"data":"[  4494.0s]   seq-quant layer 0 done\n"}
-,{"stream_name":"stdout","time":4786.715858717,"data":"[  4760.1s]   seq-quant layer 7 done\n"}
-,{"stream_name":"stdout","time":5053.027776555,"data":"[  5026.5s]   seq-quant layer 14 done\n"}
-,{"stream_name":"stdout","time":5320.954537916,"data":"[  5294.4s]   seq-quant layer 21 done\n"}
-,{"stream_name":"stdout","time":5550.083644249,"data":"[  5523.5s]   seq-quant layer 27 done\n"}
-,{"stream_name":"stdout","time":5562.745184303,"data":"[  5536.2s] RESULT margin gptq4: kl=0.1560 tv=0.1325 flip=0.1488 dnll=+0.1615\n"}
-,{"stream_name":"stdout","time":5600.868573265,"data":"[  5574.3s]   seq-quant layer 0 done\n"}
-,{"stream_name":"stdout","time":5865.422962601,"data":"[  5838.9s]   seq-quant layer 7 done\n"}
-,{"stream_name":"stdout","time":6130.746804186,"data":"[  6104.2s]   seq-quant layer 14 done\n"}
-,{"stream_name":"stdout","time":6397.621588269,"data":"[  6371.1s]   seq-quant layer 21 done\n"}
-,{"stream_name":"stdout","time":6626.292999341,"data":"[  6599.7s]   seq-quant layer 27 done\n"}
-,{"stream_name":"stdout","time":6639.035572376,"data":"[  6612.5s] RESULT margin gptq5: kl=0.0353 tv=0.0628 flip=0.0725 dnll=+0.0184\n"}
-,{"stream_name":"stdout","time":6676.951490861,"data":"[  6650.4s]   seq-quant layer 0 done\n"}
-,{"stream_name":"stdout","time":6940.888691535,"data":"[  6914.3s]   seq-quant layer 7 done\n"}
-,{"stream_name":"stdout","time":7206.665694105,"data":"[  7180.1s]   seq-quant layer 14 done\n"}
-,{"stream_name":"stdout","time":7472.755541893,"data":"[  7446.2s]   seq-quant layer 21 done\n"}
-,{"stream_name":"stdout","time":7701.302964797,"data":"[  7674.7s]   seq-quant layer 27 done\n"}
-,{"stream_name":"stderr","time":7703.598831828,"data":"Traceback (most recent call last):\n"}
-,{"stream_name":"stderr","time":7703.600289953,"data":"  File \"/kaggle/src/script.py\", line 6681, in \u003cmodule\u003e\n"}
-,{"stream_name":"stderr","time":7703.600314474,"data":"    main()\n"}
-,{"stream_name":"stderr","time":7703.600319993,"data":"    ~~~~^^\n"}
-,{"stream_name":"stderr","time":7703.600324614,"data":"  File \"/kaggle/src/script.py\", line 5632, in main\n"}
-,{"stream_name":"stderr","time":7703.600329451,"data":"    {\"wq\": job_wq, \"forq\": job_forq, \"kv\": job_kv, \"cnrg\": job_cnrg,\n"}
-,{"stream_name":"stderr","time":7703.600334447,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"}
-,{"stream_name":"stderr","time":7703.600339234,"data":"    ...\u003c2 lines\u003e...\n"}
-,{"stream_name":"stderr","time":7703.600343484,"data":"     \"kdiag\": lambda c: globals()[\"job_kdiag\"](c), \"kvq\": lambda c: globals()[\"job_kvq\"](c),\n"}
-,{"stream_name":"stderr","time":7703.600348089,"data":"     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"}
-,{"stream_name":"stderr","time":7703.600369751,"data":"     \"margin\": lambda c: globals()[\"job_margin\"](c)}[CFG[\"job\"]](CFG)\n"}
-,{"stream_name":"stderr","time":7703.600375252,"data":"     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^\n"}
-,{"stream_name":"stderr","time":7703.600379472,"data":"  File \"/kaggle/src/script.py\", line 5636, in \u003clambda\u003e\n"}
-,{"stream_name":"stderr","time":7703.600383792,"data":"    \"margin\": lambda c: globals()[\"job_margin\"](c)}[CFG[\"job\"]](CFG)\n"}
-,{"stream_name":"stderr","time":7703.600388236,"data":"                        ~~~~~~~~~~~~~~~~~~~~~~~^^^\n"}
-,{"stream_name":"stderr","time":7703.600392511,"data":"  File \"/kaggle/src/script.py\", line 6654, in job_margin\n"}
-,{"stream_name":"stderr","time":7703.600402217,"data":"    k_tok = (pf * (lf - lq)).sum(-1)\n"}
-,{"stream_name":"stderr","time":7703.600405565,"data":"             ~~~^~~~~~~~~~~\n"}
-,{"stream_name":"stderr","time":7703.600426946,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.16 GiB. GPU 0 has a total capacity of 14.56 GiB of which 772.81 MiB is free. Including non-PyTorch memory, this process has 13.80 GiB memory in use. Of the allocated memory 13.54 GiB is allocated by PyTorch, and 82.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
-,{"stream_name":"stderr","time":7710.401719789,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
-,{"stream_name":"stderr","time":7710.401767451,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
-,{"stream_name":"stderr","time":7710.684119514,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
-,{"stream_name":"stderr","time":7710.684145,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
-,{"stream_name":"stderr","time":7711.596547021,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
-,{"stream_name":"stderr","time":7714.460842814,"data":"[NbConvertApp] Writing 2791271 bytes to __results__.html\n"}
+[{"stream_name":"stdout","time":1.3557635270000001,"data":"BOOT 2026-12-10T19:34:57Z\n"}
+,{"stream_name":"stdout","time":1.397417655,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":1.397449585,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":1.397455437,"data":"\n"}
+,{"stream_name":"stdout","time":21.592109687,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":21.592164584,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":21.592171246,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":21.592175874,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":21.592179938,"data":"\n"}
+,{"stream_name":"stdout","time":29.79915164,"data":"[     1.5s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\", \"Tesla T4\"], \"gpu_mem_gb\": [14.6, 14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-24a3b607-65dc-5408-9fd3-600f8e96cdb0)\\nGPU 1: Tesla T4 (UUID: GPU-b613e9c0-6764-a840-3564-0d6b1d73fc39)\\n\"}\n"}
+,{"stream_name":"stderr","time":30.684385999,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":63.885750144,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:05\u003c00:05,  5.03s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:22\u003c00:00, 12.11s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:22\u003c00:00, 11.05s/it]\n"}
+,{"stream_name":"stderr","time":66.189208096,"data":"\rLoading weights:   0%|          | 0/311 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/311 [00:00\u003c04:57,  1.04it/s]\rLoading weights:   1%|          | 2/311 [00:01\u003c02:21,  2.18it/s]\rLoading weights:  44%|████▎     | 136/311 [00:01\u003c00:00, 199.26it/s]\rLoading weights:  59%|█████▉    | 183/311 [00:01\u003c00:00, 206.65it/s]\rLoading weights:  71%|███████   | 220/311 [00:01\u003c00:00, 216.66it/s]\rLoading weights:  81%|████████▏ | 253/311 [00:01\u003c00:00, 217.70it/s]\rLoading weights:  91%|█████████ | 282/311 [00:01\u003c00:00, 212.22it/s]\rLoading weights:  99%|█████████▉| 308/311 [00:01\u003c00:00, 220.81it/s]\rLoading weights: 100%|██████████| 311/311 [00:01\u003c00:00, 158.71it/s]\n"}
+,{"stream_name":"stderr","time":73.392321476,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":88.706420232,"data":"[    60.4s] margin: FP pass 8 windows in 13s; FP NLL 2.6783\n"}
+,{"stream_name":"stdout","time":101.090839263,"data":"[    72.8s] RESULT margin rtn2: kl=13.7438 tv=0.9976 flip=0.9998 dnll=+12.6216\n"}
+,{"stream_name":"stdout","time":114.081688774,"data":"[    85.8s] RESULT margin rtn2.5: kl=7.7354 tv=0.9643 flip=0.9573 dnll=+6.7655\n"}
+,{"stream_name":"stdout","time":127.325765849,"data":"[    99.1s] RESULT margin rtn3: kl=1.2292 tv=0.4236 flip=0.4273 dnll=+0.9757\n"}
+,{"stream_name":"stdout","time":140.934592478,"data":"[   112.7s] RESULT margin rtn3.5: kl=0.6473 tv=0.2892 flip=0.3064 dnll=+0.5256\n"}
+,{"stream_name":"stdout","time":154.870652479,"data":"[   126.6s] RESULT margin rtn4: kl=0.2394 tv=0.1761 flip=0.1914 dnll=+0.2096\n"}
+,{"stream_name":"stdout","time":169.289572677,"data":"[   141.0s] RESULT margin rtn5: kl=0.0597 tv=0.0887 flip=0.0984 dnll=+0.0017\n"}
+,{"stream_name":"stdout","time":184.134118543,"data":"[   155.9s] RESULT margin rtn6: kl=0.0165 tv=0.0454 flip=0.0541 dnll=+0.0184\n"}
+,{"stream_name":"stdout","time":251.254270755,"data":"[   223.0s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":508.286299366,"data":"[   480.0s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":766.588131275,"data":"[   738.3s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":1025.614990435,"data":"[   997.3s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":1247.298778328,"data":"[  1219.0s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":1259.472609939,"data":"[  1231.2s] RESULT margin gptq2: kl=4.8506 tv=0.7409 flip=0.7373 dnll=+4.4292\n"}
+,{"stream_name":"stdout","time":1296.43851644,"data":"[  1268.2s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":1554.977462542,"data":"[  1526.7s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":1812.722844878,"data":"[  1784.5s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":2070.586436592,"data":"[  2042.3s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":2293.499276173,"data":"[  2265.2s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":2305.902290486,"data":"[  2277.6s] RESULT margin gptq2.5: kl=1.8715 tv=0.5033 flip=0.4946 dnll=+1.4723\n"}
+,{"stream_name":"stdout","time":2343.059754583,"data":"[  2314.8s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":2600.411459368,"data":"[  2572.1s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":2861.335772695,"data":"[  2833.1s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":3124.598981706,"data":"[  3096.3s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":3350.834243114,"data":"[  3322.6s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":3363.308390355,"data":"[  3335.0s] RESULT margin gptq3: kl=0.4511 tv=0.2422 flip=0.2554 dnll=+0.2457\n"}
+,{"stream_name":"stdout","time":3401.048396876,"data":"[  3372.8s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":3661.574067431,"data":"[  3633.3s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":3923.089898241,"data":"[  3894.8s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":4184.817992259,"data":"[  4156.5s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":4408.788014892,"data":"[  4380.5s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":4421.339989979,"data":"[  4393.1s] RESULT margin gptq3.5: kl=0.3193 tv=0.1972 flip=0.2131 dnll=+0.2151\n"}
+,{"stream_name":"stdout","time":4458.873512577,"data":"[  4430.6s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":4721.539586902,"data":"[  4693.3s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":4984.636385357,"data":"[  4956.4s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":5248.807464261,"data":"[  5220.5s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":5474.914988177,"data":"[  5446.6s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":5487.474812461,"data":"[  5459.2s] RESULT margin gptq4: kl=0.1560 tv=0.1325 flip=0.1488 dnll=+0.1615\n"}
+,{"stream_name":"stdout","time":5525.084036778,"data":"[  5496.8s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":5785.850805323,"data":"[  5757.6s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":6046.74513744,"data":"[  6018.5s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":6308.415559903,"data":"[  6280.1s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":6534.216165048,"data":"[  6505.9s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":6546.840888087,"data":"[  6518.6s] RESULT margin gptq5: kl=0.0353 tv=0.0628 flip=0.0725 dnll=+0.0184\n"}
+,{"stream_name":"stdout","time":6584.045232748,"data":"[  6555.8s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":6844.258429116,"data":"[  6816.0s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":7104.226122571,"data":"[  7076.0s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":7365.55379455,"data":"[  7337.3s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":7589.644700515,"data":"[  7561.4s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stderr","time":7591.897112509,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":7591.898704962,"data":"  File \"/kaggle/src/script.py\", line 6847, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":7591.898721722,"data":"    main()\n"}
+,{"stream_name":"stderr","time":7591.89872713,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":7591.898731988,"data":"  File \"/kaggle/src/script.py\", line 5798, in main\n"}
+,{"stream_name":"stderr","time":7591.898737063,"data":"    {\"wq\": job_wq, \"forq\": job_forq, \"kv\": job_kv, \"cnrg\": job_cnrg,\n"}
+,{"stream_name":"stderr","time":7591.89874295,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"}
+,{"stream_name":"stderr","time":7591.89874736,"data":"    ...\u003c2 lines\u003e...\n"}
+,{"stream_name":"stderr","time":7591.898751554,"data":"     \"kdiag\": lambda c: globals()[\"job_kdiag\"](c), \"kvq\": lambda c: globals()[\"job_kvq\"](c),\n"}
+,{"stream_name":"stderr","time":7591.898757846,"data":"     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"}
+,{"stream_name":"stderr","time":7591.898766025,"data":"     \"margin\": lambda c: globals()[\"job_margin\"](c)}[CFG[\"job\"]](CFG)\n"}
+,{"stream_name":"stderr","time":7591.898769392,"data":"     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^\n"}
+,{"stream_name":"stderr","time":7591.898772398,"data":"  File \"/kaggle/src/script.py\", line 5802, in \u003clambda\u003e\n"}
+,{"stream_name":"stderr","time":7591.898775477,"data":"    \"margin\": lambda c: globals()[\"job_margin\"](c)}[CFG[\"job\"]](CFG)\n"}
+,{"stream_name":"stderr","time":7591.898778543,"data":"                        ~~~~~~~~~~~~~~~~~~~~~~~^^^\n"}
+,{"stream_name":"stderr","time":7591.898781387,"data":"  File \"/kaggle/src/script.py\", line 6820, in job_margin\n"}
+,{"stream_name":"stderr","time":7591.898784268,"data":"    k_tok = (pf * (lf - lq)).sum(-1)\n"}
+,{"stream_name":"stderr","time":7591.89878701,"data":"             ~~~^~~~~~~~~~~\n"}
+,{"stream_name":"stderr","time":7591.898794519,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.16 GiB. GPU 0 has a total capacity of 14.56 GiB of which 772.81 MiB is free. Including non-PyTorch memory, this process has 13.80 GiB memory in use. Of the allocated memory 13.54 GiB is allocated by PyTorch, and 82.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stderr","time":7598.713269792,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":7598.713301492,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":7598.990240624,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":7598.990267959,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":7599.865783719,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":7602.973360523,"data":"[NbConvertApp] Writing 2861174 bytes to __results__.html\n"}
 ]

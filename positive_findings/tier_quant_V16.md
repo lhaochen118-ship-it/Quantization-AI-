@@ -38,3 +38,14 @@ Số liệu đầy đủ: `experiments/qlab_docs/RESULTS_V16.md`, `experiments/r
   | `tierF__c4_seqnorm` | 0,652 |
 
 - **Hàm ý:** median-of-means (không dùng thông tin miền eval) loại được vài chuỗi C4 chi phối Fisher. Một seed; PPL của MoM trên Qwen3-4B đang chờ job `v16w3-agg-q4b-*`.
+
+### V16-P5 — HEADLINE: Fisher chuẩn hoá theo chuỗi (seqnorm) trên C4, không cần dữ liệu cùng miền, sửa được Qwen3 và không làm hại mô hình khác
+- **Cách làm:** mỗi chuỗi calib được chuẩn hoá về tổng năng lượng gradient bằng 1 trước khi lấy trung bình, nên không chuỗi nào chi phối được Fisher. Hessian và đường E giữ nguyên (C4).
+- **Bằng chứng (D23, 3 seed; ΔNLL so với GPTQ):**
+  - Qwen3-4B-Base W3g128: tier +0,020 → seqnorm **−0,051** [−0,054, −0,048] (PPL 9,71 → 9,23). Tốt hơn cả oracle (9,35): lấp 1,24 lần khoảng tier→oracle.
+  - Qwen3-4B-Base W2g64: 46,45 → 31,56 (tier 37,41), lấp 0,54.
+  - Qwen3-1.7B-Base: −0,073 (tier −0,077).
+  - Qwen2.5-3B: −0,075 (tier −0,073).
+- Đạt cả 3 tiêu chí headline mà **không dùng thông tin miền eval**. `c4_true_seqnorm` cũng đạt. `wikitext2_seqnorm` tốt nhất (lấp 1,04 khoảng) nhưng dùng dữ liệu cùng miền.
+- **Cơ chế:** Fisher gộp theo token bị vài chuỗi C4 chi phối. Trên Qwen3-4B seed 0, top-1% hàng giữ 70% khối lượng; Qwen2.5 chỉ khoảng 30%. Chuẩn hoá theo chuỗi là ước lượng M bền vững trên đơn vị chuỗi.
+- **Còn chờ:** Llama-3-8B (`v16w3-agg-l8`), Llama-3.2-3B, GSM8K instruct (`v16w3-gsm`).
