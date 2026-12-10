@@ -72,6 +72,54 @@ Kernel slug = `cq-<tên job>` trên owner tương ứng. Đang chạy (ETA 11:00
 
 **Hàng đợi chưa đẩy** (`jobs_w4.json`, `account: null`): `e2-l1b-gptqmse-b3`, `e2-l1b-gptq-b2`, `e2-l1b-rtn-b4`, `e2-q06-gptqmse-b2-g128-haar0`, `e2-q06-gptqlut-b2-g128-haar0`, `e2c4-q06-rtn-b4`, `e2c4-q06-fp`. Cần gán account/owner khi có phiên trống rồi `launch.py push`.
 
+### 4.3 Cách khung chat mới tự lấy kết quả E2 (và các job khác)
+
+Output của kernel Kaggle **vẫn nằm trên Kaggle** sau khi kernel xong, nên chat mới tải lại được, miễn là có token của tài khoản sở hữu (Long dán lại trong chat; chỉ đặt qua biến môi trường cho từng lệnh).
+
+Lệnh chung (kaggle CLI 2.x nhận token dạng KGAT_ qua env):
+```bash
+pip install -q "kaggle>=1.7"
+KAGGLE_API_TOKEN=<token của owner> kaggle kernels status <owner>/<slug>     # RUNNING / COMPLETE / ERROR
+KAGGLE_API_TOKEN=<token của owner> kaggle kernels output <owner>/<slug> -p <thư mục>
+```
+
+**Hướng B** (bảng đầy đủ: [`experiments/vector_search/kaggle/MANIFEST.md`](experiments/vector_search/kaggle/MANIFEST.md); `run.py` + `kernel-metadata.json` nguyên bản từng kernel ở `experiments/vector_search/kaggle/pushed/`):
+
+| Kernel id (owner/slug) | Output cần tải | Sau khi tải |
+|---|---|---|
+| `nhatlong1103/qvs-e2-dbp-b1` | `dbp_b1.json` | gộp 4 file thành `e2_dbp.json` (lệnh dưới) |
+| `yuan1103/qvs-e2-dbp-b2` | `dbp_b2.json` | như trên |
+| `anderson1202/qvs-e2-dbp-b3` | `dbp_b3.json` | như trên |
+| `dinhthinh/qvs-e2-dbp-b4` | `dbp_b4.json` | như trên |
+| `nhatlong1103/qvs-msm-enc-corpus-0` … `hieuho669/qvs-msm-enc-corpus-4` (owner theo thứ tự nhatlong1103, yuan1103, anderson1202, dinhthinh, hieuho669) | `msm_corpus_{k}.npy` (200000×384 f32), `msm_corpus_{k}_ids.txt` | `kaggle/collect_msm.py` |
+| `huuhien95/qvs-msm-enc-queries-0` | `msm_queries_0.npy`, `msm_queries_0_ids.txt` | **phải tải lại**: bản đã tải chỉ nằm trên đĩa container cũ |
+
+Gộp và xem E2 DBpedia (mỗi file là list dict: data, B, method, seed, mse, mse_top, pred, ratio, r10, r100, r10_rerank100, nzero_dims, maxbits, sec; log cuối `ALL_DONE` là xong):
+```bash
+python - <<'EOF'
+import json, glob, collections, statistics as st
+rows = sum([json.load(open(f)) for f in sorted(glob.glob("out/dbp_b*.json"))], [])
+json.dump(rows, open("e2_dbp.json", "w"), indent=1)
+g = collections.defaultdict(list)
+for r in rows: g[(r["B"], r["method"])].append(r)
+for (B, m), xs in sorted(g.items()):
+    print(B, f"{m:14s}", "r10=%.3f" % st.mean(x["r10"] for x in xs), "rr100=%.3f" % st.mean(x["r10_rerank100"] for x in xs), "ratio=%.2f" % st.mean(x["ratio"] for x in xs))
+EOF
+```
+Kiểm H3: `joint_qaware` so với `pca_recon` (SAQ-like) phải chênh trong ±0.5 điểm recall@10, không thua quá 1 điểm. Lưu `e2_dbp.json` vào `/mnt/project-files/vector-search/` (nếu cùng project) và `experiments/vector_search/results/`.
+
+MSMARCO: tải 5 shard + query vào một thư mục, **sửa đường dẫn `src`/`dst` ở đầu `collect_msm.py`** (đang trỏ `/home/user/kk/msm_out`, `/home/user/kup/msm` của container cũ), chạy để ghép 1M×384, chia query (permutation seed 2026: 10K test, 100K learn), tính GT top-100 IP → upload public `nhatlong1103/msmarco-e5small-1m-gt` → tạo kernel E2 bằng `python kaggle/build.py '<cfg>' run.py` với cfg như DBpedia nhưng `base=base.1M.fbin` (sửa đường dẫn `/home/user/qvs/...` trong `build.py` thành `experiments/vector_search/qvs/...`), push với `kernel-metadata.json` như trong `pushed/push_dbp_b*` (đổi id, dataset_sources).
+
+**Hướng C:** slug = `<owner>/cq-<tên job>` (tên job viết thường, ký tự lạ thành `-`, tối đa 50 ký tự), owner theo cột `owner` trong `jobs_w*.json`. Output mỗi kernel: `summary.json` (E2 có PPL), `layers.jsonl`, `arrays_L*.npz`, `DONE`. Cách nhanh nhất:
+```bash
+cd experiments/direction_c
+export KG_huyenco=... KG_loinguyentran=... KG_Mucnokieu=... KG_Mxuanquy=...   # tên biến theo cột account
+python launch.py status jobs_w4.json
+python launch.py pull jobs_w1.json; python launch.py pull jobs_w2.json; python launch.py pull jobs_w3.json; python launch.py pull jobs_w4.json
+python analyze.py          # đọc results/<job>/ → results/report.md (E1, E3, E4, bảng PPL E2)
+```
+Thư mục `results/` thô chưa có trong nhánh (nằm ở container của thread C), nên cần pull lại đủ cả 4 đợt thì `analyze.py` mới sinh lại toàn bộ báo cáo. Job `account: null` trong `jobs_w4.json` là job chưa đẩy, không có output.
+
 Lưu ý vận hành: vòng lặp nền trong cloud container chết khi turn kết thúc → dùng lịch đánh thức (send_later) để đẩy job hàng đợi và pull kết quả, không dùng sleep/poll trong turn. `pgrep -f "python X"` trong `bash -c` tự khớp chính nó, đừng dùng làm vòng chờ.
 
 ---
