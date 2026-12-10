@@ -16,8 +16,8 @@ VFE = [T] + [f"tierF__{f}" for f in FSRC] + ["tierP__25", "tierP__50", "tierP__7
                                              "tier_row_kcal_234", "tier_refish_234", "tier_refishgm_234"]
 
 
-def fe_rows(m, c):
-    return [r for r in (rows_in(f"v16-fe-{m}-{c}-s{s}") for s in (0, 1, 2)) if r]
+def fe_rows(m, c, prefix="v16-fe"):
+    return [r for r in (rows_in(f"{prefix}-{m}-{c}-s{s}") for s in (0, 1, 2)) if r]
 
 
 def pair(srows, c, ref, alt):
@@ -25,15 +25,16 @@ def pair(srows, c, ref, alt):
     return cmp_rows(ps) if ps else None
 
 
-def fe_study(res, md):
-    md.append("## D1–D9 — ước lượng Fisher (cùng E/Hessian C4; chỉ đổi Fisher)\n")
+def fe_study(res, md, prefix="v16-fe", VFE=VFE, title="## D1–D9 — ước lượng Fisher (cùng E/Hessian C4; chỉ đổi Fisher)\n",
+             key="fe"):
+    md.append(title)
     out, summ = {}, {v: {} for v in VFE}
     for m, c in FE_CELLS:
-        sr = fe_rows(m, c)
+        sr = fe_rows(m, c, prefix)
         if not sr:
             continue
-        g, tags = f"gptq_{c}", {v: f"{v}_at_{c}" for v in VFE}
-        orc = pair(sr, c, tags[T], tags["tierF__oracle"])
+        g, tags = f"gptq_{c}", {v: (f"gptq_{c}_noact" if v == "gptq_noact" else f"{v}_at_{c}") for v in VFE}
+        orc = pair(sr, c, tags[T], tags["tierF__oracle"]) if "tierF__oracle" in tags else None
         rows = []
         for v in VFE:
             a = pair(sr, c, g, tags[v]); b = pair(sr, c, tags[T], tags[v]) if v != T else None
@@ -61,7 +62,7 @@ def fe_study(res, md):
                      "**ĐẠT**" if ok else ""])
     md += ["### Tiêu chí headline (không thua GPTQ ở ô nào · giữ ≥ 90% lợi tier trên Llama/Qwen2.5 · lấp ≥ 50% khoảng "
            "tier→oracle trên Qwen3)\n", md_table(["variant", "không thua", "min giữ lợi", "TB lấp khoảng Qwen3", ""], head)]
-    res["fe"] = out
+    res[key] = out
 
 
 def flat(F, keys):
@@ -145,6 +146,11 @@ def main():
                    "_Sinh bởi `qlab/analyze_v16.py`. ΔNLL = alt − ref trên cửa sổ WikiText-2, âm = alt tốt hơn; seed gộp "
                    "theo cửa sổ (A33). 'khoảng đã lấp' = ΔNLL(variant − tier) / ΔNLL(oracle − tier)._\n"]
     fe_study(res, md)
+    fe_study(res, md, "v16w3-agg", [T] + [f"tierF__{f}" for f in ("c4_seqnorm", "c4_mom", "c4_true_seqnorm",
+                                                                  "wikitext2_seqnorm", "oracle")],
+             "## D23 — gộp Fisher bền vững theo chuỗi (seqnorm, median-of-means), C4\n", "agg")
+    fe_study(res, md, "v16w3-wtcal", [T, "gptq_noact"],
+             "## D24 — công bằng: MỌI phương pháp calib WikiText-2 train (GPTQ act làm ref)\n", "wtcal")
     fisher_drift(res, md)
     gsm(res, md)
     simple(res, md, "D12 — zero-shot Qwen3-4B-Base W3g128", "v16-zs-*")

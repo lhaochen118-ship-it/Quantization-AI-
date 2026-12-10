@@ -15,3 +15,26 @@ Số liệu đầy đủ: `experiments/qlab_docs/RESULTS_V16.md`, `experiments/r
 
 ### V16-P2 — AWQ làm base cứu tier trên Qwen3-4B-Base W3 (seed 0, là seed xấu)
 - AWQ base: GPTQ 9,685, tier 9,418. Trên base thường cùng seed: tier 11,13, GPTQ khoảng 9,7. Mới có một seed.
+
+### V16-P3 — Công bằng (D24): khi MỌI phương pháp calib cùng miền (WikiText-2 train), tier thắng GPTQ ở mọi ô, kể cả Qwen3
+- **Bằng chứng (ΔNLL tier − GPTQ):**
+  - Qwen3-4B-Base W3g128: 9,199 → 8,936, −0,029 [−0,031, −0,027], 3 seed.
+  - Qwen3-4B-Base W2g64: 27,93 → 19,96, −0,336.
+  - Qwen2.5-3B W3: −0,054.
+  - Llama-3-8B W3: 7,88 → 7,40, 1 seed.
+- PPL C4 (ngoài miền) của tier cũng tốt hơn GPTQ cùng calib: 15,37 so với 15,72 (Qwen3 W3); 49,4 so với 81,5 (W2).
+- **Hàm ý:** "Qwen3 anomaly" không phải giới hạn của phân bổ theo hàng. Đó là hệ quả của việc Fisher nhạy với miền calib hơn nhiều so với Hessian GPTQ.
+
+### V16-P4 — Zero-shot (D12/D25, Qwen3-4B-Base W3g128 seed 0, là seed xấu): median-of-means Fisher trên C4 cứu được tác vụ
+- **TB 6 tác vụ** (acc_norm/acc; arc_e, arc_c, hellaswag, piqa, winogrande, lambada):
+
+  | Phương pháp | TB |
+  |---|---|
+  | bf16 | 0,697 |
+  | GPTQ | 0,659 |
+  | tier (C4) | 0,607 (arc_e 0,603) |
+  | `tierF__c4_mom` | **0,677** (arc_e 0,773, arc_c 0,508) |
+  | `tierF__wikitext2` | 0,672 |
+  | `tierF__c4_seqnorm` | 0,652 |
+
+- **Hàm ý:** median-of-means (không dùng thông tin miền eval) loại được vài chuỗi C4 chi phối Fisher. Một seed; PPL của MoM trên Qwen3-4B đang chờ job `v16w3-agg-q4b-*`.

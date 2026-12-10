@@ -134,6 +134,75 @@ _Sinh bởi `qlab/analyze_v16.py`. ΔNLL = alt − ref trên cửa sổ WikiText
 | tier_refish_234 | ✗ | 0.82 | -0.47 |  |
 | tier_refishgm_234 | ✗ | 0.92 | -0.18 |  |
 
+## D23 — gộp Fisher bền vững theo chuỗi (seqnorm, median-of-means), C4
+
+### Qwen3-1.7B-Base w3g128
+
+| variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
+|---|---|---|---|---|---|
+| tier_row_fisher_234 | 12.749 → 11.809 | -0.0765 [-0.0796,-0.0734] | - | - | 3 |
+| tierF__c4_seqnorm | 12.749 → 11.857 | -0.0725 [-0.0758,-0.0691] | +0.0040 [+0.0022,+0.0060] | -0.20 | 3 |
+| tierF__c4_mom | 12.749 → 11.924 | -0.0668 [-0.0703,-0.0632] | +0.0097 [+0.0077,+0.0117] | -0.49 | 3 |
+| tierF__c4_true_seqnorm | 12.749 → 11.760 | -0.0807 [-0.0840,-0.0773] | -0.0042 [-0.0061,-0.0021] | 0.21 | 3 |
+| tierF__wikitext2_seqnorm | 12.749 → 11.648 | -0.0903 [-0.0933,-0.0873] | -0.0138 [-0.0156,-0.0119] | 0.70 | 3 |
+| tierF__oracle | 12.749 → 11.578 | -0.0963 [-0.0993,-0.0933] | -0.0198 [-0.0219,-0.0177] | 1.00 | 3 |
+
+### Qwen2.5-3B w3g128
+
+| variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
+|---|---|---|---|---|---|
+| tier_row_fisher_234 | 10.184 → 9.468 | -0.0729 [-0.0767,-0.0690] | - | - | 2 |
+| tierF__c4_seqnorm | 10.184 → 9.448 | -0.0750 [-0.0784,-0.0718] | -0.0020 [-0.0050,+0.0004] | 0.49 | 2 |
+| tierF__c4_mom | 10.184 → 9.504 | -0.0691 [-0.0722,-0.0662] | +0.0038 [+0.0008,+0.0064] | -0.91 | 2 |
+| tierF__c4_true_seqnorm | 10.184 → 9.501 | -0.0695 [-0.0729,-0.0661] | +0.0035 [+0.0008,+0.0059] | -0.83 | 2 |
+| tierF__wikitext2_seqnorm | 10.184 → 9.434 | -0.0765 [-0.0812,-0.0705] | -0.0036 [-0.0064,+0.0001] | 0.85 | 2 |
+| tierF__oracle | 10.184 → 9.428 | -0.0771 [-0.0805,-0.0738] | -0.0042 [-0.0066,-0.0019] | 1.00 | 2 |
+
+### Tiêu chí headline (không thua GPTQ ở ô nào · giữ ≥ 90% lợi tier trên Llama/Qwen2.5 · lấp ≥ 50% khoảng tier→oracle trên Qwen3)
+
+| variant | không thua | min giữ lợi | TB lấp khoảng Qwen3 |  |
+|---|---|---|---|---|
+| tierF__c4_seqnorm | ✓ | 1.03 | -0.20 |  |
+| tierF__c4_mom | ✓ | 0.95 | -0.49 |  |
+| tierF__c4_true_seqnorm | ✓ | 0.95 | 0.21 |  |
+| tierF__wikitext2_seqnorm | ✓ | 1.05 | 0.70 | **ĐẠT** |
+
+## D24 — công bằng: MỌI phương pháp calib WikiText-2 train (GPTQ act làm ref)
+
+### Qwen3-4B-Base w3g128
+
+| variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
+|---|---|---|---|---|---|
+| tier_row_fisher_234 | 9.199 → 8.936 | -0.0291 [-0.0311,-0.0270] | - | - | 3 |
+| gptq_noact | 9.199 → 9.188 | -0.0013 [-0.0033,+0.0007] | +0.0278 [+0.0258,+0.0298] | - | 3 |
+
+### Qwen3-4B-Base w2g64
+
+| variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
+|---|---|---|---|---|---|
+| tier_row_fisher_234 | 27.934 → 19.960 | -0.3361 [-0.3466,-0.3259] | - | - | 3 |
+| gptq_noact | 27.934 → 26.499 | -0.0521 [-0.0617,-0.0427] | +0.2840 [+0.2741,+0.2940] | - | 3 |
+
+### Qwen2.5-3B w3g128
+
+| variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
+|---|---|---|---|---|---|
+| tier_row_fisher_234 | 9.536 → 9.031 | -0.0544 [-0.0572,-0.0516] | - | - | 3 |
+| gptq_noact | 9.536 → 9.865 | +0.0340 [+0.0313,+0.0367] | +0.0883 [+0.0848,+0.0920] | - | 3 |
+
+### Llama-3-8B w3g128
+
+| variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
+|---|---|---|---|---|---|
+| tier_row_fisher_234 | 7.882 → 7.397 | -0.0634 [-0.1137,-0.0353] | - | - | 1 |
+| gptq_noact | 7.882 → 13.770 | +0.5579 [+0.3408,+0.7985] | +0.6213 [+0.4125,+0.8560] | - | 1 |
+
+### Tiêu chí headline (không thua GPTQ ở ô nào · giữ ≥ 90% lợi tier trên Llama/Qwen2.5 · lấp ≥ 50% khoảng tier→oracle trên Qwen3)
+
+| variant | không thua | min giữ lợi | TB lấp khoảng Qwen3 |  |
+|---|---|---|---|---|
+| gptq_noact | ✗ | -8.80 | - |  |
+
 ## D10 — độ trôi Fisher: Spearman (hàng) của từng ước lượng với Fisher oracle
 
 | job | top-1% khối lượng (C4) | c4_true | c4_skip1 | c4_skip4 | wikitext2 | mixwt | c4_n512 |
