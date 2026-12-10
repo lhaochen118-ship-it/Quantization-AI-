@@ -11,3 +11,7 @@
 ### V15-N3 — E07 lát cắt sớm: H-RS chưa có tín hiệu dương
 - **Bằng chứng:** Qwen3-4B W3g128: calib C4 tier thua 9–13 điểm GSM8K; calib GSM8K hai phương pháp ngang nhau (87.6–89.9%), nhưng PPL WikiText của tier tệ hẳn (23–25 so với 17–18).
 - **Hàm ý:** đúng tiêu chí kill nếu lặp lại ở Qwen3-8B/R1-Distill; liên quan V15-N1.
+
+### V15-N4 — Tính cộng tính của proxy Fisher×E gãy ở Qwen3-4B-Base W3g128 seed 0
+- **Bằng chứng (D15, `RESULTS_V16.md`):** Spearman giữa dự đoán Fisher×E và log PPL đo được, tính trên 10 phân bổ cùng job: Llama-3-8B 0.81–0.90, Qwen2.5-3B 0.90–0.95, Qwen3-4B-Base W2g64 0.55/0.93/0.95, Qwen3-4B-Base W3g128 **0.01**/0.84/0.88.
+- **Hàm ý:** ở Qwen3, proxy có lúc không xếp hạng nổi các phân bổ. Nguyên nhân có thể là phương sai của ước lượng Fisher theo seed calib, không chỉ lệch miền. Wave 2 (D1–D10) kiểm định giả thuyết này.
