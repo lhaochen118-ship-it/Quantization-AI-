@@ -679,3 +679,62 @@ Tài liệu trước ghi "E2E chưa đo". Thực ra **đã có số đo trước
 ### 15.5 Kiểm tra release lúc bàn giao
 
 _(xem dòng kết quả `test_speed` ngay dưới)_
+
+## 16. Rà soát lần 5: giả thuyết gốc của hướng A, mẫu phân bổ, dữ liệu dry-run 70B
+
+### 16.1 Các giả thuyết gốc H-A1..H-A8 (`docs/03_deep_dives/A_tiered_waterfilling.md`): trạng thái
+
+Đây là các giả thuyết ban đầu, có trước V10. Phần lớn **chưa từng được kiểm tra trực tiếp**; V10–V14 đi theo hướng phân bổ theo hàng bằng Fisher.
+
+| ID | Nội dung | Trạng thái và bằng chứng gián tiếp |
+|---|---|---|
+| H-A1 | R_crit tính từ phổ dự đoán vị trí "vách" 2–3 bit | **Chưa kiểm tra** (chưa đo phổ s_k hay R_crit) |
+| H-A2 | D_unif/D_wf dự đoán sai số từng lớp (ρ ≥ 0,7) | Gián tiếp: T1 ρ = 0,90 theo ma trận; T3 proxy rời rạc ρ = 0,60 theo job |
+| H-A3 | Phân bổ theo tier thu hẹp ≥ 30% khoảng cách tới FP16 so với GPTQ, ở 2–2,5 bit | Một phần. Đo trên ln PPL: 8B W2g64 27% (tier), **65% (tier_slim)**; 70B W3 24% (trên PPL thường: 30%) |
+| H-A4 | Tier 0 bit đóng góp phần lớn lợi ích ở rate thấp | **Ngược lại**: `_234` (không có tier 0) gần như luôn được chọn và tốt hơn (V10; SMOL_DIAGNOSIS khuyên phạt tier 0) |
+| H-A5 | Dưới R_crit, bỏ rotation + tier thắng rotation + đều, và thắng rotation + tier | **Lẫn lộn.** 70B W3: tier không rotation (4,56) thắng rotation + tier (4,62) và rotation + GPTQ (7,25), khớp H-A5. 8B W2g64 seed 0: rotation + tier (39,9) thắng tier (75,2), ngược H-A5. Chưa có KLT |
+| H-A6 | Mực nước toàn cục (giữa các lớp) thắng mực nước theo lớp | Code **đã dùng mực nước toàn cục** (một Lagrangian trên mọi hàng của mô hình, `jobs.py: alloc_rows`). **Chưa từng so** với ngân sách theo lớp. `tier_layer_fisher` là phân bổ theo ma trận, khác H-A6 |
+| H-A7 | R_crit và AM/GM giải thích "low-bit favors undertrained" (OLMo2/Pythia) | Chưa làm |
+| H-A8 | Lợi ích phần cứng: ≥ 1,2× W4A16 Marlin ở batch 1; Hexagon ≥ 1,3× token/J | Chưa so với Marlin hay Hexagon. Chỉ so với uniform cùng bit (§15.1) |
+
+Các failure case mà deep-dive A dặn phải chủ động tìm đều **chưa thử**: mô hình đã rotation sẵn hoặc đã QAT, MoE, INT2 với scale nhóm lớn.
+
+### 16.2 Mẫu phân bổ bit ở 70B (W3g128, số bit trung bình theo module)
+
+| Nền | q | k | v | o | gate | up | down | Tỷ lệ trọng số 2 / 3 / 4 bit |
+|---|---|---|---|---|---|---|---|---|
+| none | 2,23 | 3,10 | **3,99** | 3,10 | 2,93 | 2,98 | 3,23 | 12 / 76 / 12% |
+| rot | 2,21 | 2,98 | 4,00 | 3,03 | 2,97 | 3,02 | 3,18 | 12 / 77 / 11% |
+| awq | 2,25 | 3,15 | 3,98 | 3,10 | 2,92 | 2,97 | 3,25 | 12 / 75 / 12% |
+| awq-rtn | 2,31 | 3,27 | 3,99 | 3,42 | 2,91 | 2,96 | 3,15 | 12 / 76 / 12% |
+
+- Mẫu rất ổn định giữa các nền: **v_proj gần như toàn 4 bit, q_proj khoảng 2,2 bit**; down hơi trên 3.
+- **Rủi ro với reviewer [Suy]:** có thể hỏi "một heuristic theo module (v 4 bit, q 2 bit, còn lại 3 bit) có đạt cùng mức lợi không?". Cần thêm control **phân bổ theo module ở đúng số bit trung bình trên**.
+  - Nếu tier vẫn thắng, phần lợi đến từ việc chọn hàng trong module.
+  - Nếu không, claim phải đổi.
+  - Control này rẻ (không cần D-R mới) và nên làm **trước khi viết bài**.
+
+### 16.3 Số đo dry-run 70B (`v14-gate-dry70b/gate_summary_v3.json`, RTX)
+
+**Nạp và bộ nhớ:**
+- 141,1 GB đọc trong 124,5 s (1,13 GB/s, 16 luồng).
+- 29/80 lớp thường trú trên GPU, phần còn lại 87 GB ở host.
+- Sau khi nạp: GPU 53,8 GB, RSS 102 GB.
+
+**Thời gian mỗi đơn vị:**
+
+| Bước | Thời gian |
+|---|---|
+| Eval | 1,33 s/cửa sổ |
+| Fisher | 6,0 s/mẫu (đỉnh 63 GB) |
+| Pass 1 D-R | 36 s/lớp |
+| GPTQ | 22,8 s/lớp (trên nền rotation: 25,5) |
+| AWQ | 77 s/lớp |
+| HellaSwag | 0,16 s/doc |
+
+**Đỉnh:**
+- GPU đỉnh trong các bước theo lớp: 95,7 GB, lý do để trống 50 GB.
+- RSS đỉnh: 138 GB.
+- Offload: 357 lần nạp lớp, 347 lần trúng prefetch (97%), tổng 611 GB H2D.
+
+Từ các số này có thể ước tính thời gian cho mô hình hoặc cấu hình 70B mới.
