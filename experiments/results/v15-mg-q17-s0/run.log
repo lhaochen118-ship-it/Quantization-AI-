@@ -1,0 +1,50 @@
+[     1.4s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4", "Tesla T4"], "gpu_mem_gb": [14.6, 14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-46c1f38c-082e-d488-91c1-8d42b5654077)\nGPU 1: Tesla T4 (UUID: GPU-8186cbd6-92b6-feac-e2d4-aaa5f912a62f)\n"}
+[    59.5s] margin: FP pass 8 windows in 13s; FP NLL 2.6783
+[    72.2s] RESULT margin rtn2: kl=13.7438 tv=0.9976 flip=0.9998 dnll=+12.6216
+[    85.8s] RESULT margin rtn2.5: kl=7.7354 tv=0.9643 flip=0.9573 dnll=+6.7655
+[    99.7s] RESULT margin rtn3: kl=1.2292 tv=0.4236 flip=0.4273 dnll=+0.9757
+[   114.2s] RESULT margin rtn3.5: kl=0.6473 tv=0.2892 flip=0.3064 dnll=+0.5256
+[   129.4s] RESULT margin rtn4: kl=0.2394 tv=0.1761 flip=0.1914 dnll=+0.2096
+[   144.7s] RESULT margin rtn5: kl=0.0597 tv=0.0887 flip=0.0984 dnll=+0.0017
+[   159.5s] RESULT margin rtn6: kl=0.0165 tv=0.0454 flip=0.0541 dnll=+0.0184
+[   224.9s]   seq-quant layer 0 done
+[   486.5s]   seq-quant layer 7 done
+[   747.8s]   seq-quant layer 14 done
+[  1010.1s]   seq-quant layer 21 done
+[  1235.2s]   seq-quant layer 27 done
+[  1247.6s] RESULT margin gptq2: kl=4.8506 tv=0.7409 flip=0.7373 dnll=+4.4292
+[  1285.4s]   seq-quant layer 0 done
+[  1546.9s]   seq-quant layer 7 done
+[  1809.4s]   seq-quant layer 14 done
+[  2072.5s]   seq-quant layer 21 done
+[  2299.2s]   seq-quant layer 27 done
+[  2311.8s] RESULT margin gptq2.5: kl=1.8715 tv=0.5033 flip=0.4946 dnll=+1.4723
+[  2349.6s]   seq-quant layer 0 done
+[  2613.4s]   seq-quant layer 7 done
+[  2879.1s]   seq-quant layer 14 done
+[  3145.2s]   seq-quant layer 21 done
+[  3373.5s]   seq-quant layer 27 done
+[  3386.0s] RESULT margin gptq3: kl=0.4511 tv=0.2422 flip=0.2554 dnll=+0.2457
+[  3423.5s]   seq-quant layer 0 done
+[  3686.6s]   seq-quant layer 7 done
+[  3950.6s]   seq-quant layer 14 done
+[  4215.9s]   seq-quant layer 21 done
+[  4443.2s]   seq-quant layer 27 done
+[  4455.8s] RESULT margin gptq3.5: kl=0.3193 tv=0.1972 flip=0.2131 dnll=+0.2151
+[  4494.0s]   seq-quant layer 0 done
+[  4760.1s]   seq-quant layer 7 done
+[  5026.5s]   seq-quant layer 14 done
+[  5294.4s]   seq-quant layer 21 done
+[  5523.5s]   seq-quant layer 27 done
+[  5536.2s] RESULT margin gptq4: kl=0.1560 tv=0.1325 flip=0.1488 dnll=+0.1615
+[  5574.3s]   seq-quant layer 0 done
+[  5838.9s]   seq-quant layer 7 done
+[  6104.2s]   seq-quant layer 14 done
+[  6371.1s]   seq-quant layer 21 done
+[  6599.7s]   seq-quant layer 27 done
+[  6612.5s] RESULT margin gptq5: kl=0.0353 tv=0.0628 flip=0.0725 dnll=+0.0184
+[  6650.4s]   seq-quant layer 0 done
+[  6914.3s]   seq-quant layer 7 done
+[  7180.1s]   seq-quant layer 14 done
+[  7446.2s]   seq-quant layer 21 done
+[  7674.7s]   seq-quant layer 27 done

@@ -1,0 +1,37 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-b00965e7-5884-b6b4-92bd-fd12add93909)\nGPU 1: Tesla T4 (UUID: GPU-086a5f8b-fed9-93d8-fbcc-7d251fd26454)\n"}
+[    78.1s] model=Qwen/Qwen3-1.7B wt=146 c4=256 calib=128 [maxrss 8.8 GB, cgroup 17.9 GB {'anon': 7.5, 'file': 10.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   505.6s] RESULT bf16: wt2=16.6706 c4=22.3578 {"method": "bf16", "bpw": 16.0}
+[   505.6s]   host mem after bf16: [maxrss 8.8 GB, cgroup 22.8 GB {'anon': 12.4, 'file': 10.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   505.8s] target W2g64: bpw=2.292969
+[   539.2s]   seq-quant layer 0 done
+[   769.2s]   seq-quant layer 7 done
+[  1000.0s]   seq-quant layer 14 done
+[  1232.7s]   seq-quant layer 21 done
+[  1431.7s]   seq-quant layer 27 done
+[  1865.0s] RESULT gptq_w2g64: wt2=481.1212 c4=271.8180 {"method": "gptq", "bpw": 2.29296875}
+[  1865.0s]   host mem after gptq_w2g64: [maxrss 8.8 GB, cgroup 16.7 GB {'anon': 6.1, 'file': 10.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1898.5s]   seq-quant layer 0 done
+[  2131.8s]   seq-quant layer 7 done
+[  2364.9s]   seq-quant layer 14 done
+[  2598.6s]   seq-quant layer 21 done
+[  2799.0s]   seq-quant layer 27 done
+[  3232.0s] RESULT gptq_w2g64_noact: wt2=13784.5082 c4=4398.2973 {"method": "gptq", "bpw": 2.29296875}
+[  3232.0s]   host mem after gptq_w2g64_noact: [maxrss 8.8 GB, cgroup 16.7 GB {'anon': 6.1, 'file': 10.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  3688.9s] pass1 done in 456.3s
+[  3690.1s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  3919.4s] fisher done in 230.5s
+[  3919.5s] skip tier_row_fisher_234: ValueError('infeasible budget 3203465216.0 < min cost 3214934016.0')
+Traceback (most recent call last):
+  File "/tmp/qlab_job_self.py", line 4709, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/tmp/qlab_job_self.py", line 4685, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/qlab_job_self.py", line 4562, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/tmp/qlab_job_self.py", line 4063, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 3203465216.0 < min cost 3214934016.0
+
+[  3978.5s] DONE

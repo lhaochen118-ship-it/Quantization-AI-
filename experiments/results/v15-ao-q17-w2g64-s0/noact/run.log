@@ -1,0 +1,23 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-b00965e7-5884-b6b4-92bd-fd12add93909)\nGPU 1: Tesla T4 (UUID: GPU-086a5f8b-fed9-93d8-fbcc-7d251fd26454)\n"}
+[    77.9s] model=Qwen/Qwen3-1.7B wt=146 c4=256 calib=128 [maxrss 9.1 GB, cgroup 17.6 GB {'anon': 7.2, 'file': 10.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   586.3s] RESULT bf16: wt2=16.6706 c4=22.3578 {"method": "bf16", "bpw": 16.0}
+[   586.3s]   host mem after bf16: [maxrss 9.1 GB, cgroup 22.9 GB {'anon': 12.5, 'file': 10.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   586.4s] target W2g64: bpw=2.292969
+[  1088.8s] pass1 done in 502.4s
+[  1090.4s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  1351.0s] fisher done in 262.2s
+[  1351.2s] skip tier_row_fisher_234: ValueError('infeasible budget 3203465216.0 < min cost 3214934016.0')
+Traceback (most recent call last):
+  File "/tmp/qlab_job_self.py", line 4709, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/tmp/qlab_job_self.py", line 4685, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/qlab_job_self.py", line 4562, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/tmp/qlab_job_self.py", line 4063, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 3203465216.0 < min cost 3214934016.0
+
+[  1411.6s] DONE
