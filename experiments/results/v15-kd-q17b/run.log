@@ -1,0 +1,42 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-55bca247-6e15-a9b1-5a04-5c14ac5fca64)\n"}
+[   759.6s] kdiag seq 0/16 loss 3.186 t=1s
+[   760.0s] kdiag seq 4/16 loss 2.124 t=2s
+[   760.5s] kdiag seq 8/16 loss 2.516 t=2s
+[   760.9s] kdiag seq 12/16 loss 5.240 t=3s
+[   761.5s] RESULT kdiag L512 s0 down_proj: r2_add=0.944 r2_kfac=0.835 dmg=1.01 var_row=0.06 var_col=0.86 g_tok0=0.005
+[   761.5s] RESULT kdiag L512 s0 up_proj: r2_add=0.946 r2_kfac=0.937 dmg=0.99 var_row=0.86 var_col=0.64 g_tok0=0.001
+[   761.5s] RESULT kdiag L512 s0 gate_proj: r2_add=0.932 r2_kfac=0.921 dmg=0.98 var_row=1.24 var_col=0.66 g_tok0=0.000
+[   761.5s] RESULT kdiag L512 s0 o_proj: r2_add=0.980 r2_kfac=0.946 dmg=1.04 var_row=0.06 var_col=1.03 g_tok0=0.005
+[   761.5s] RESULT kdiag L512 s0 v_proj: r2_add=0.974 r2_kfac=0.565 dmg=5.26 var_row=0.48 var_col=0.59 g_tok0=0.881
+[   761.5s] RESULT kdiag L512 s0 k_proj: r2_add=0.974 r2_kfac=0.567 dmg=3.12 var_row=0.80 var_col=0.57 g_tok0=0.856
+[   761.5s] RESULT kdiag L512 s0 q_proj: r2_add=0.983 r2_kfac=0.975 dmg=0.98 var_row=2.12 var_col=0.53 g_tok0=0.000
+[   764.6s] kdiag seq 0/16 loss 2.843 t=0s
+[   765.1s] kdiag seq 4/16 loss 2.692 t=1s
+[   765.5s] kdiag seq 8/16 loss 2.477 t=1s
+[   766.0s] kdiag seq 12/16 loss 2.965 t=1s
+[   766.4s] RESULT kdiag L512 s1 down_proj: r2_add=0.933 r2_kfac=0.809 dmg=1.01 var_row=0.07 var_col=0.83 g_tok0=0.010
+[   766.4s] RESULT kdiag L512 s1 up_proj: r2_add=0.934 r2_kfac=0.924 dmg=0.99 var_row=0.85 var_col=0.64 g_tok0=0.001
+[   766.4s] RESULT kdiag L512 s1 gate_proj: r2_add=0.917 r2_kfac=0.904 dmg=0.98 var_row=1.08 var_col=0.65 g_tok0=0.000
+[   766.4s] RESULT kdiag L512 s1 o_proj: r2_add=0.974 r2_kfac=0.891 dmg=1.03 var_row=0.07 var_col=1.03 g_tok0=0.012
+[   766.4s] RESULT kdiag L512 s1 v_proj: r2_add=0.962 r2_kfac=0.572 dmg=4.97 var_row=0.50 var_col=0.59 g_tok0=0.875
+[   766.4s] RESULT kdiag L512 s1 k_proj: r2_add=0.964 r2_kfac=0.550 dmg=3.23 var_row=0.86 var_col=0.59 g_tok0=0.841
+[   766.4s] RESULT kdiag L512 s1 q_proj: r2_add=0.976 r2_kfac=0.963 dmg=1.00 var_row=1.96 var_col=0.55 g_tok0=0.000
+[   769.9s] kdiag seq 0/8 loss 2.264 t=0s
+[   771.6s] kdiag seq 4/8 loss 2.398 t=2s
+[   773.0s] RESULT kdiag L2048 s0 down_proj: r2_add=0.958 r2_kfac=0.868 dmg=1.03 var_row=0.06 var_col=0.88 g_tok0=0.003
+[   773.0s] RESULT kdiag L2048 s0 up_proj: r2_add=0.963 r2_kfac=0.955 dmg=0.98 var_row=0.89 var_col=0.64 g_tok0=0.000
+[   773.0s] RESULT kdiag L2048 s0 gate_proj: r2_add=0.958 r2_kfac=0.951 dmg=0.97 var_row=1.42 var_col=0.65 g_tok0=0.000
+[   773.0s] RESULT kdiag L2048 s0 o_proj: r2_add=0.988 r2_kfac=0.959 dmg=1.04 var_row=0.06 var_col=0.72 g_tok0=0.005
+[   773.0s] RESULT kdiag L2048 s0 v_proj: r2_add=0.981 r2_kfac=0.542 dmg=4.68 var_row=0.38 var_col=0.60 g_tok0=0.850
+[   773.0s] RESULT kdiag L2048 s0 k_proj: r2_add=0.980 r2_kfac=0.530 dmg=3.83 var_row=0.76 var_col=0.59 g_tok0=0.817
+[   773.0s] RESULT kdiag L2048 s0 q_proj: r2_add=0.989 r2_kfac=0.982 dmg=1.00 var_row=1.71 var_col=0.57 g_tok0=0.000
+[   776.6s] kdiag seq 0/8 loss 2.320 t=0s
+[   778.3s] kdiag seq 4/8 loss 2.077 t=2s
+[   779.7s] RESULT kdiag L2048 s1 down_proj: r2_add=0.945 r2_kfac=0.853 dmg=0.96 var_row=0.06 var_col=0.84 g_tok0=0.003
+[   779.7s] RESULT kdiag L2048 s1 up_proj: r2_add=0.953 r2_kfac=0.941 dmg=0.96 var_row=0.80 var_col=0.64 g_tok0=0.000
+[   779.7s] RESULT kdiag L2048 s1 gate_proj: r2_add=0.934 r2_kfac=0.922 dmg=0.96 var_row=1.10 var_col=0.65 g_tok0=0.000
+[   779.7s] RESULT kdiag L2048 s1 o_proj: r2_add=0.980 r2_kfac=0.939 dmg=1.01 var_row=0.06 var_col=0.86 g_tok0=0.005
+[   779.7s] RESULT kdiag L2048 s1 v_proj: r2_add=0.978 r2_kfac=0.557 dmg=4.78 var_row=0.43 var_col=0.58 g_tok0=0.869
+[   779.7s] RESULT kdiag L2048 s1 k_proj: r2_add=0.980 r2_kfac=0.557 dmg=3.60 var_row=0.92 var_col=0.57 g_tok0=0.827
+[   779.7s] RESULT kdiag L2048 s1 q_proj: r2_add=0.985 r2_kfac=0.978 dmg=0.98 var_row=2.36 var_col=0.55 g_tok0=0.000
+[   779.8s] DONE

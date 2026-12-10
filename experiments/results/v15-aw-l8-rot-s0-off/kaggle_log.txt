@@ -1,0 +1,37 @@
+[{"stream_name":"stdout","time":0.719713736,"data":"BOOT 2026-12-10T17:10:16Z\n"}
+,{"stream_name":"stdout","time":0.738308689,"data":"NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB\n"}
+,{"stream_name":"stdout","time":0.738324709,"data":"\n"}
+,{"stream_name":"stdout","time":3.25662459,"data":"offline assets: ['/kaggle/input/datasets/nhatlong1103/qlab-assets', '/kaggle/input/datasets/nhatlong1103/qlab-shared-v14', '/kaggle/input/notebooks/longayay/qlab-m-llama3-8b']\n"}
+,{"stream_name":"stdout","time":12.364954373,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":12.364986703,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":12.364989253,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":12.364990723,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":12.364992033,"data":"\n"}
+,{"stream_name":"stdout","time":17.505687904,"data":"[     0.8s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 48, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"NVIDIA RTX PRO 6000 Blackwell Server Edition\"], \"gpu_mem_gb\": [95.0], \"nvidia_smi\": \"GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-78c89628-1ffc-fd91-86d5-e35ace873129)\\n\"}\n"}
+,{"stream_name":"stderr","time":17.870310412,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":17.870745711,"data":"  File \"/kaggle/src/script.py\", line 6681, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":17.870754451,"data":"    main()\n"}
+,{"stream_name":"stderr","time":17.870756231,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":17.870757721,"data":"  File \"/kaggle/src/script.py\", line 5632, in main\n"}
+,{"stream_name":"stderr","time":17.870758971,"data":"    {\"wq\": job_wq, \"forq\": job_forq, \"kv\": job_kv, \"cnrg\": job_cnrg,\n"}
+,{"stream_name":"stderr","time":17.870760411,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"}
+,{"stream_name":"stderr","time":17.870761511,"data":"    ...\u003c2 lines\u003e...\n"}
+,{"stream_name":"stderr","time":17.870762701,"data":"     \"kdiag\": lambda c: globals()[\"job_kdiag\"](c), \"kvq\": lambda c: globals()[\"job_kvq\"](c),\n"}
+,{"stream_name":"stderr","time":17.870763981,"data":"     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"}
+,{"stream_name":"stderr","time":17.870765131,"data":"     \"margin\": lambda c: globals()[\"job_margin\"](c)}[CFG[\"job\"]](CFG)\n"}
+,{"stream_name":"stderr","time":17.870766271,"data":"     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^\n"}
+,{"stream_name":"stderr","time":17.870767391,"data":"  File \"/kaggle/src/script.py\", line 4287, in job_wq\n"}
+,{"stream_name":"stderr","time":17.870768421,"data":"    model, tok = load_model_layered(cfg[\"model\"], dev, reserve_gb=cfg.get(\"reserve_gb\", 30.0),\n"}
+,{"stream_name":"stderr","time":17.870769561,"data":"                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":17.870770790999998,"data":"                                    threads=cfg.get(\"threads\", 16))\n"}
+,{"stream_name":"stderr","time":17.870771871,"data":"                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":17.870778711,"data":"  File \"/kaggle/src/script.py\", line 1436, in load_model_layered\n"}
+,{"stream_name":"stderr","time":17.870779751,"data":"    raise FileNotFoundError(f\"no qlab-per-layer-v14 parts of {name} under {_asset_roots()}\")\n"}
+,{"stream_name":"stderr","time":17.870780671,"data":"FileNotFoundError: no qlab-per-layer-v14 parts of unsloth/llama-3-8b under ['/kaggle/input/datasets/nhatlong1103/qlab-assets', '/kaggle/input/datasets/nhatlong1103/qlab-shared-v14', '/kaggle/input/notebooks/longayay/qlab-m-llama3-8b']\n"}
+,{"stream_name":"stderr","time":20.928094359,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":20.928112799,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":21.097034334,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":21.097040964,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":21.492480764,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":22.835041519,"data":"[NbConvertApp] Writing 2790019 bytes to __results__.html\n"}
+]
