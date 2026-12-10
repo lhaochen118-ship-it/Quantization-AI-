@@ -311,6 +311,10 @@ def job_wq(cfg):
         log(f"fisher probe: {PROV['fisher_probe']}")
         del f1, f2
     want = cfg.get("variants", ["rtn", "gptq", "tier_row_fisher", "tier_row_mse", "tier_layer_fisher", "tier_row_fisher_234"])
+    if cfg.get("extra_tiers"):                 # V15 E03: E curves at extra bit widths (e.g. 5, 6) for shifted bit sets
+        TIERS_FULL[:] = sorted(set(TIERS_FULL) | {int(b) for b in cfg["extra_tiers"]})
+        GPTQ_TIERS[:] = sorted(set(GPTQ_TIERS) | {int(b) for b in cfg["extra_tiers"]})
+        PROV["tiers_full"] = list(TIERS_FULL)
 
     b0, g0 = cfg["target"]                      # uniform config that defines this shard's byte budget
     budget_bpw = bpw_uniform(b0, g0)
@@ -385,9 +389,15 @@ def job_wq(cfg):
     E_rq = {}   # V13: AWQ-quantizer per-row output error for tiers [2,3,4]
     E_rtn = {}  # (li, name) -> [rows, len(KAPPA_TIERS)] RTN per-row output error (for kappa calibration)
 
+    SAL, OUTL = {}, {}   # V15 E20(a): MixLLM-like salience and CLAQ-like outlier row scores
+
     def per_group(li, names, mods, H):
         W = torch.cat([m.weight.data.float() for m in mods], 0)
         R = W.shape[0]
+        hd = torch.diagonal(H).float().clone()
+        sal = (W.pow(2) * hd[None, :]).sum(1).double().cpu()
+        rms2 = W.pow(2).mean(1).clamp_min(1e-30)
+        outl = ((W.abs().amax(1).pow(2) / rms2) * W.pow(2).sum(1)).double().cpu()
         Wrep = W.repeat(len(GPTQ_TIERS), 1)
         bits = torch.cat([torch.full((R,), b, device=W.device) for b in GPTQ_TIERS])
         Q = gptq_quantize(Wrep, H, bits, group=TG, act_order=TAO)
@@ -401,6 +411,7 @@ def job_wq(cfg):
         o = 0
         for n, m in zip(names, mods):
             E[(li, n)] = M[o:o + m.out_features]; E_rtn[(li, n)] = Mr[o:o + m.out_features]
+            SAL[(li, n)] = sal[o:o + m.out_features]; OUTL[(li, n)] = outl[o:o + m.out_features]
             if "tier_row_fisher_234_rtnq" in want: E_rq[(li, n)] = Mq[o:o + m.out_features]
             o += m.out_features
         del Q, Wrep
@@ -556,6 +567,71 @@ def job_wq(cfg):
             s += float((E[k][:, j].numpy() * f).sum())
         return s
 
+    # ---------------- V15 (E01 controls, E20(a) allocation rules, E03 bit sets) -----------------
+    _cache = {}
+
+    def tier234():
+        if "t234" not in _cache:
+            _cache["t234"] = alloc_rows(True, [2, 3, 4])
+        return _cache["t234"]
+
+    def alloc_rows_D(dfun, tiers):
+        """knapsack on an arbitrary per-row distortion model dfun(k, tiers) -> [rows, len(tiers)] (same ledger)"""
+        Ds, Cs, idx = [], [], []
+        for k in keys:
+            r, c = shapes[k]
+            Ds.append(np.asarray(dfun(k, tiers), dtype=np.float64))
+            Cs.append(np.tile(np.array([row_bits_cost(b, c, TG) for b in tiers], dtype=np.float64), (r, 1)))
+            idx.append((k, r))
+        D, C = np.concatenate(Ds), np.concatenate(Cs)
+        ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+        bits, o = {}, 0
+        for k, r in idx:
+            bits[k] = [tiers[j] for j in ch[o:o + r]]; o += r
+        return bits, float(D[np.arange(len(ch)), ch].sum())
+
+    def fE(k, tiers, f=None):
+        f = fis[k].double().cpu().numpy() if f is None else f
+        return E[k][:, [TIERS_FULL.index(b) for b in tiers]].numpy() * f[:, None]
+
+    def model_rd(score, tiers, b_ref=None):
+        sc = score.numpy()[:, None]
+        return sc * np.power(4.0, -(np.array(tiers, dtype=np.float64)[None, :] - (b_ref or 0)))
+
+    def ctl_random():
+        bits_t, _ = tier234()
+        rng = np.random.default_rng(1000 + seed)
+        return {k: [int(x) for x in rng.permutation(np.array(bits_t[k]))] for k in keys}, None
+
+    def ctl_shuffled():
+        rng = np.random.default_rng(2000 + seed)
+        return alloc_rows_D(lambda k, t: fE(k, t, rng.permutation(fis[k].double().cpu().numpy())), [2, 3, 4])
+
+    def ctl_module(tiers=(2, 3, 4)):
+        """one bit width per module type over the whole model; exact search over len(tiers)**ntypes choices"""
+        import itertools
+        types = sorted({k[1] for k in keys})
+        Dt = {t: [sum(float(fE(k, [b]).sum()) for k in keys if k[1] == t) for b in tiers] for t in types}
+        Ct = {t: [sum(matrix_bits([b] * shapes[k][0], shapes[k][1], TG, True) for k in keys if k[1] == t)
+                  for b in tiers] for t in types}
+        best = None
+        for ch in itertools.product(range(len(tiers)), repeat=len(types)):
+            c = sum(Ct[t][j] for t, j in zip(types, ch))
+            if c <= budget_bits:
+                d = sum(Dt[t][j] for t, j in zip(types, ch))
+                if best is None or d < best[0]:
+                    best = (d, ch)
+        if best is None:
+            raise ValueError("ctl_module: no feasible per-type assignment")
+        pick = dict(zip(types, best[1]))
+        return {k: [tiers[pick[k[1]]]] * shapes[k][0] for k in keys}, best[0]
+
+    def ctl_oracle():
+        n = int(cfg.get("fisher_samples", 128))
+        fo = output_fisher(model, wt[:n], dev)      # Fisher on the evaluation windows themselves (cheating bound)
+        torch.save({f"{k[0]}|{k[1]}": v.cpu() for k, v in fo.items()}, os.path.join(OUT, "fisher_oracle.pt"))
+        return alloc_rows_D(lambda k, t: fE(k, t, fo[k].double().cpu().numpy()), [2, 3, 4])
+
     variants = [v for v in [
         ("tier_row_fisher", lambda: alloc_rows(True, TIERS_FULL)),
         ("tier_row_mse", lambda: alloc_rows(False, TIERS_FULL)),
@@ -566,6 +642,19 @@ def job_wq(cfg):
         ("tier_layer_calib", lambda: alloc_layers(True, TIERS_FULL, "tier")),
         ("tier_row_kcal", lambda: alloc_rows(True, TIERS_FULL, "pool")),
         ("tier_layer_kcal", lambda: alloc_layers(True, TIERS_FULL, "pool")),
+        ("ctl_random_234", ctl_random),
+        ("ctl_shuffled_234", ctl_shuffled),
+        ("ctl_module_234", ctl_module),
+        ("ctl_oracle_234", ctl_oracle),
+        ("tier_layer_fisher_234", lambda: alloc_layers(True, [2, 3, 4])),
+        ("rule_hmse_234", lambda: alloc_rows(False, [2, 3, 4])),
+        ("rule_closedform_234", lambda: alloc_rows_D(
+            lambda k, t: model_rd(torch.from_numpy(fE(k, [3])[:, 0]), t, 3), [2, 3, 4])),
+        ("rule_salience_234", lambda: alloc_rows_D(lambda k, t: model_rd(SAL[k], t), [2, 3, 4])),
+        ("rule_outlier_234", lambda: alloc_rows_D(lambda k, t: model_rd(OUTL[k], t), [2, 3, 4])),
+        ("tier_row_fisher_2345", lambda: alloc_rows(True, [2, 3, 4, 5])),
+        ("tier_row_fisher_345", lambda: alloc_rows(True, [3, 4, 5])),
+        ("tier_row_fisher_3456", lambda: alloc_rows(True, [3, 4, 5, 6])),
     ] if v[0] in want]
     summary = {"target": [b0, g0], "budget_bpw": budget_bpw, "t_pass1": t_pass1, "t_fisher": t_fisher,
                "pred_uniform_fisher": pred_uniform(True), "pred_uniform_mse": pred_uniform(False), "variants": {}}
@@ -577,6 +666,14 @@ def job_wq(cfg):
             log(f"skip {name}: {e!r}\n{traceback.format_exc()}")
             summary["variants"][name] = {"skipped": repr(e)}
             continue
+        try:                                    # V15: the same Fisher x measured-E proxy for every allocation
+            pred_f = float(sum((fis[k].double().cpu().numpy()
+                                * E[k].numpy()[np.arange(shapes[k][0]), [TIERS_FULL.index(b) for b in bits[k]]]).sum()
+                               for k in keys))
+        except Exception:
+            pred_f = None
+        if name == "tier_row_fisher_234":
+            _cache["t234"] = (bits, pred)
         bpw = exact_bpw(bits, act_order=not name.endswith("_rtnq"))   # RTN tier stores no act-order index
         assert bpw <= (bpw_uniform_rtn(b0, g0) if name.endswith("_rtnq") else budget_bpw) + 1e-9, (name, bpw, budget_bpw)
         hist = {}
@@ -601,11 +698,12 @@ def job_wq(cfg):
             sequential_quantize(model, calib, qfn, dev)
         qt = time.time() - t
         nwt, nc4 = evaluate(f"{name}_at_w{b0}g{g0}" + SFX, {"method": name, "bpw": bpw, "budget_bpw": budget_bpw,
-                                                      "pred_distortion": pred, "weight_frac_by_tier": frac,
+                                                      "pred_distortion": pred, "pred_fisher_E": pred_f,
+                                                      "weight_frac_by_tier": frac,
                                                       "mean_bits_by_module": {m: float(np.mean(v)) for m, v in per_mod.items()},
                                                       "quant_s": qt})
         restore_weights(model, snap)
-        summary["variants"][name] = {"bpw": bpw, "pred": pred, "frac": frac}
+        summary["variants"][name] = {"bpw": bpw, "pred": pred, "pred_fisher_E": pred_f, "frac": frac}
         if "gptq" in ref:
             summary["variants"][name].update({"vs_gptq_wt2": paired_bootstrap(ref["gptq"][0], nwt),
                                               "vs_gptq_c4": paired_bootstrap(ref["gptq"][1], nc4)})
@@ -1393,6 +1491,9 @@ def job_multi(cfg):
     for name, sub in cfg["jobs"].items():
         d = os.path.join(OUT, name); os.makedirs(d, exist_ok=True)
         env = dict(os.environ, QLAB_OUT=d, QLAB_CFG_JSON=json.dumps(sub))
+        ng = torch.cuda.device_count() if torch.cuda.is_available() else 0
+        if ng > 1:                              # V15: T4 x2 -> one child per GPU (round robin), no variant split
+            env["CUDA_VISIBLE_DEVICES"] = str(len(procs) % ng)
         procs[name] = subprocess.Popen([sys.executable, path], env=env, stdout=open(os.path.join(d, "stdout.txt"), "w"),
                                        stderr=subprocess.STDOUT)
         log(f"multi: started {name}")
@@ -1441,4 +1542,5 @@ def main():
         PROV["worker"] = [i, n]
     {"wq": job_wq, "forq": job_forq, "kv": job_kv, "cnrg": job_cnrg,
      "speed": lambda c: globals()["job_speed"](c), "speed_v14": lambda c: globals()["job_speed_v14"](c),
-     "gate_v14": job_gate_v14, "multi": job_multi}[CFG["job"]](CFG)
+     "gate_v14": job_gate_v14, "multi": job_multi,
+     "kdiag": lambda c: globals()["job_kdiag"](c), "kvq": lambda c: globals()["job_kvq"](c)}[CFG["job"]](CFG)

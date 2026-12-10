@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from build_jobs import write_kernel
 
-ACC_FILE = os.environ["QLAB_ACCOUNTS"]
+ACC_FILE = os.environ.get("QLAB_ACCOUNTS")   # V15: accounts come from env QLAB_ACC_ENV (never a file)
 WORK = os.environ.get("QLAB_WORK", "/tmp/qlab_work")
 RESULTS = os.environ.get("QLAB_RESULTS", os.path.join(HERE, "..", "results"))
 PLAN = os.environ.get("QLAB_PLAN", os.path.join(HERE, "plan.json"))
@@ -71,7 +71,11 @@ def ev(msg):
 
 def load_accounts():
     acc = []
-    for line in open(ACC_FILE):
+    src = os.environ["QLAB_ACC_ENV"].strip().splitlines() if os.environ.get("QLAB_ACC_ENV") else open(ACC_FILE)
+    for line in src:
+        p = line.split()
+        if len(p) == 2:                          # V15 env form "user token" (token "user:key" = legacy key)
+            p = p + ["0"]
         p = line.split()
         if len(p) >= 3:
             acc.append({"user": p[0], "token": p[1], "gpu_h": float(p[2]), "gpu_active": 0, "cpu_active": 0,
@@ -80,8 +84,11 @@ def load_accounts():
 
 
 def kg(token, *args, timeout=180):
-    env = dict(os.environ, KAGGLE_API_TOKEN=token)
-    env.pop("KAGGLE_USERNAME", None); env.pop("KAGGLE_KEY", None)
+    env = {k: v for k, v in os.environ.items() if k not in ("QLAB_ACC_ENV", "KAGGLE_API_TOKEN", "KAGGLE_USERNAME", "KAGGLE_KEY")}
+    if token.startswith("KGAT_"):
+        env["KAGGLE_API_TOKEN"] = token
+    else:                                        # legacy username:key
+        env["KAGGLE_USERNAME"], env["KAGGLE_KEY"] = token.split(":", 1)
     try:
         r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout, env=env)
         return r.returncode, (r.stdout or "") + (r.stderr or "")
@@ -114,7 +121,8 @@ def asset_sources(user, model=None, zs=False):
     if a.get("dataset"):
         zk = [f"{user}/{a['zs_kernel']['slug']}"] if zs and a.get("zs_kernel") else []
         mks = (mk.get("slugs") or [mk["slug"]]) if mk else []        # V13: a model may be split over several kernels
-        return [f"{user}/{s}" for s in mks] + zk, [a["dataset"]]
+        ds = a["dataset"] if isinstance(a["dataset"], list) else [a["dataset"]]   # V15: several shared datasets
+        return [f"{user}/{s}" for s in mks] + zk, ds
     return [f"{user}/{a['slug']}"], []
 
 
@@ -134,7 +142,7 @@ def asset_holders(job):
     """Accounts that can run `job` offline: None = any (shared dataset), else the set holding the private copy."""
     a = load_assets()
     mk = a.get("model_kernels", {}).get(job["cfg"].get("model"))
-    zk = set(a.get("zs_kernel", {}).get("ready", [])) if needs_zs(job["cfg"]) else None
+    zk = set(a["zs_kernel"].get("ready", [])) if (needs_zs(job["cfg"]) and a.get("zs_kernel")) else None   # V15: zs data in the shared dataset
     if mk is not None:
         return set(mk.get("ready", [])) & zk if zk is not None else set(mk.get("ready", []))
     if zk is not None:
@@ -388,7 +396,7 @@ def release_sha():
     """Identity of the code a push ships: sha256 over the frozen release files."""
     import hashlib
     h = hashlib.sha256()
-    for f in ("qlab.py", "jobs.py"):
+    for f in ("qlab.py", "jobs.py", "tier_slim.py", "v15_jobs.py", "speed.py"):
         p = os.path.join(SRC_DIR, f)
         if os.path.exists(p):
             h.update(open(p, "rb").read())
