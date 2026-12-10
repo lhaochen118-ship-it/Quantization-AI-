@@ -1,0 +1,31 @@
+BOOT 2026-12-10T16:19:17Z
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+
+pip rc 0  
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-5d151022-6e19-7ec4-a54f-bddf12fc3ae3)\nGPU 1: Tesla T4 (UUID: GPU-f5781c73-5afb-218c-25a9-662155f2680b)\n"}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<02:14,  1.61it/s]Loading weights:  19%|█▉        | 41/218 [00:00<00:02, 70.76it/s]Loading weights:  27%|██▋       | 58/218 [00:00<00:02, 76.05it/s]Loading weights:  33%|███▎      | 72/218 [00:01<00:01, 83.49it/s]Loading weights:  39%|███▉      | 85/218 [00:01<00:01, 72.25it/s]Loading weights:  44%|████▎     | 95/218 [00:01<00:01, 71.57it/s]Loading weights:  48%|████▊     | 104/218 [00:01<00:01, 72.77it/s]Loading weights:  52%|█████▏    | 113/218 [00:01<00:01, 71.00it/s]Loading weights:  56%|█████▌    | 122/218 [00:01<00:01, 66.89it/s]Loading weights:  63%|██████▎   | 138/218 [00:02<00:01, 69.66it/s]Loading weights:  67%|██████▋   | 147/218 [00:02<00:01, 70.17it/s]Loading weights:  72%|███████▏  | 156/218 [00:02<00:00, 67.74it/s]Loading weights:  76%|███████▌  | 165/218 [00:02<00:00, 66.19it/s]Loading weights:  80%|███████▉  | 174/218 [00:02<00:00, 67.06it/s]Loading weights:  84%|████████▍ | 183/218 [00:02<00:00, 69.45it/s]Loading weights:  88%|████████▊ | 192/218 [00:02<00:00, 67.73it/s]Loading weights:  92%|█████████▏| 201/218 [00:03<00:00, 70.34it/s]Loading weights: 100%|██████████| 218/218 [00:03<00:00, 70.07it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (304986 > 8192). Running this sequence through the model will result in indexing errors
+[    82.8s] model=HuggingFaceTB/SmolLM2-1.7B wt=148 c4=256 calib=128 [maxrss 7.5 GB, cgroup 14.8 GB {'anon': 5.7, 'file': 8.7, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   291.1s] RESULT bf16: wt2=8.1113 c4=12.3484 {"method": "bf16", "bpw": 16.0}
+[   291.1s]   host mem after bf16: [maxrss 7.5 GB, cgroup 21.2 GB {'anon': 12.1, 'file': 8.7, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   291.3s] target W2g64: bpw=2.291016
+[   787.6s] pass1 done in 496.3s
+[   789.1s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  1024.6s] fisher done in 237.0s
+[  1024.7s] skip tier_row_fisher_234: ValueError('infeasible budget 3661430784.0 < min cost 3674210304.0')
+Traceback (most recent call last):
+  File "/tmp/qlab_job_self.py", line 4709, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/tmp/qlab_job_self.py", line 4685, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/qlab_job_self.py", line 4562, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/tmp/qlab_job_self.py", line 4063, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 3661430784.0 < min cost 3674210304.0
+
+[  1096.7s] DONE
