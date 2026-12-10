@@ -1,233 +1,337 @@
-# HANDOFF — Quantization-AI (V10 → V14), 10/12/2026
+# HANDOFF — Quantization-AI, vòng thực nghiệm V10 → V14 (07–10/12/2026)
 
-Tài liệu chuyển giao cho người, hoặc phiên, làm tiếp. Nội dung gồm phát hiện dương, phát hiện âm, việc còn mở, cách chạy lại và các bẫy hạ tầng.
+Tài liệu chuyển giao đầy đủ cho người, hoặc phiên, làm tiếp. Nội dung gồm:
+- bối cảnh và phương pháp;
+- mọi giả thuyết đã đăng ký và kết quả của chúng;
+- phát hiện dương, âm, null;
+- các phân tích chẩn đoán;
+- suy luận của tôi, kèm mức độ chắc chắn;
+- hướng phát triển;
+- rủi ro khi viết bài;
+- cách chạy lại;
+- toàn bộ bài học hạ tầng.
 
-Số liệu chi tiết nằm ở các file sau, mỗi file do script `qlab/analyze_v1x.py` sinh ra theo protocol đã khóa trước khi chạy:
-- `RESULTS_V10_INTERPRETATION.md`
-- `RESULTS_V11.md`, `RESULTS_V12.md`, `RESULTS_V13.md`, `RESULTS_V14.md`
+**Nguyên tắc đọc số:**
+- ΔNLL = phương pháp mới − tham chiếu. Đơn vị là nats, tính trung bình theo cửa sổ 2048 token của WikiText2-test. **Âm nghĩa là phương pháp mới tốt hơn.**
+- Mọi so sánh ở **cùng số byte thực** theo sổ byte (byte ledger). Sổ tính scale, zero, `g_idx` act-order, 16 bit/hàng cho hoán vị và 4 bit/hàng cho tier id.
+- Kiểm định: bootstrap ghép cặp trên các cửa sổ (10k lần), Holm trong mỗi họ giả thuyết. Khi có nhiều seed, các cửa sổ được lấy mẫu lại chung giữa các seed (A33).
+- Calibration: C4, 128 × 2048 token, seed bằng seed của job. Đánh giá: WikiText2-test và C4-val ở độ dài 2048.
 
-Lỗi và bài học vận hành nằm trong `LESSONS_LEARNED.md` (A1–A48). Nhánh làm việc là `claude/gracious-euler-v8nigw`.
+## 0. Bản đồ tài liệu
 
-Quy ước dấu:
-- ΔNLL = phương pháp mới − tham chiếu, đo trên các cửa sổ WikiText2. **Âm nghĩa là phương pháp mới tốt hơn.**
-- So sánh luôn ở **cùng số byte thực**, theo sổ byte (byte ledger) đếm cả scale, zero, chỉ số hoán vị và tier id.
-
----
-
-## 1. Phương pháp chính, tóm tắt
-
-**`tier_row_fisher_234`** phân bổ bit theo từng hàng của ma trận trọng số.
-- Mỗi hàng được gán 2, 3 hoặc 4 bit. Trọng số quyết định là Fisher của đầu ra mô hình: f_r = E‖∂L/∂y_r‖², với y_r là đầu ra của hàng r.
-- Phân bổ dùng waterfilling trên các đường cong distortion–rate (D-R) đo theo từng hàng.
-- Mỗi hàng sau đó được lượng tử bằng GPTQ (hoặc RTN, AWQ, rotation) ở số bit đã gán.
-- Sổ byte tính thêm 16 bit/hàng cho hoán vị và 4 bit/hàng cho tier id.
-
-**`tier_slim` (V14)** phân bổ 2 chiều: tier theo hàng × mẫu bit theo nhóm cột của SliM-LLM. Code nằm trong `tier_slim.py`.
-
----
-
-## 2. Phát hiện DƯƠNG (có kiểm định, protocol khóa trước)
-
-| # | Phát hiện | Bằng chứng chính | Nguồn |
-|---|---|---|---|
-| P1 | tier thắng GPTQ ở cùng byte, trong dải 2–3 bit | V10: Qwen3-1.7B thắng 7/7 ô, Qwen3-4B thắng 5/7; V11 C2: 17/18 ô xác nhận ΔNLL < 0 (sign test p = 1.5e-4) | V10, V11 |
-| P2 | Lợi thế giữ được khi lên Llama-3-8B | W2g64: PPL 123,9 → 75,2; W3g128: 10,42 → 7,85; V14 gộp 3 seed: W2g64 ΔNLL −0,91, W3g128 −0,136 (Holm p ≤ 1e-7) | V12 H8, V14 H-SEED8B |
-| P3 | Lợi thế chuyển thành độ chính xác zero-shot | V12 HZ: Δacc > 0 ở 7/8 ô, +1,0 đến +3,9 điểm; V14 70B: +2,70 điểm [+2,13; +3,28] | V12, V14 |
-| P4 | **Llama-3-70B W3g128** (H-70B) | tier so với GPTQ: 5,276 → **4,560** (ΔNLL −0,146); trên nền AWQ: 5,296 → 4,718; trên nền rotation: 7,249 → 4,623. Bản bf16 là 2,856. Cả 3 cặp thắng, p ≤ 1e-39. Cặp thứ 4 (tier_rtnq vs awq_rtn) xem mục 5 | V14 |
-| P5 | Kết hợp được với kỹ thuật khác (trực giao) | Rotation: 5/5 ô thắng (HOLDS); trên RTN-AWQ: 5/5 thắng; trên AWQ-GPTQ: 5 thắng, 1 thua (13B W4, +0,003) | V13 |
-| P6 | Lên được 13B | Llama-2-13B: 2/2 ô thắng | V13 H-13B |
-| P7 | **Phân bổ 2-D tier × SliM** thắng SliM-LLM ở cả 4 ô (H-2D HOLDS) | Qwen2.5-3B W2g64: 27,4 → 18,2; Llama-3-8B W2g64: 50,5 → 20,3 (3 seed, ΔNLL −0,91); W3g128: −0,09 đến −0,12 | V14 |
-| P8 | 2-D thắng cả tier đơn (H-2D-b) | 4/4 ô. Cẩn thận: ở W2g64, tier_slim dùng nhiều byte hơn tier (2,32–2,34 so với 2,29 bpw, vì phải cân bằng với SliM). Lợi thế ở W2g64 vì vậy chưa phải so sánh cùng byte | V14 |
-| P9 | Fisher tất định | 34/34 job: Fisher trùng từng bit; chạy lại một cặp cho PPL giống hệt | V13 H-DET |
-| P10 | Tái lập số đã công bố | Llama-3-8B (V13 VAL) và Llama-3-70B: bf16 2,856 (công bố 2,9), GPTQ 5,28 (5,2), AWQ 4,79 (4,8) | V13, V14 |
-| P11 | **Kernel không chậm hơn uniform (sau tối ưu)** | Tỷ lệ thời gian ở M = 1: RTX 1,013 / 1,005, L4 1,043 / 1,000 (W3g128 / W2g64). **Đây là kết quả sau khi khóa protocol**, xem N8 | V14 |
-| P12 | Lý thuyết T1 (một phần) | Xếp hạng của ΔL đo được so với ½ Σ f_r E_r: Spearman ρ = 0,90 (đạt ngưỡng 0,8) | V14 T1 |
-| P13 | Calibration cùng miền rất quan trọng | GSM8K Qwen3-1.7B W3: accuracy 0,265 → 0,72 khi calibration trên GSM8K thay vì C4 | V10 B |
-| P14 | KV cache | Key nhạy hơn value rất nhiều. Lượng tử K theo channel (kiểu KIVI) là tốt nhất. Sai số K tích lũy theo độ dài ngữ cảnh | V10 C |
-
-## 3. Phát hiện ÂM / NULL / giới hạn
-
-| # | Phát hiện | Chi tiết | Nguồn |
-|---|---|---|---|
-| N1 | Không phổ quát với mọi mô hình | SmolLM2-1.7B thua ở W2g64 (+0,51) và W3g64. Chưa có giải thích cơ chế (có thể độ phân tán Fisher giữa các hàng hẹp) | V10 |
-| N2 | Không có lợi ở 4 bit | W4: ≈0 trên mọi mô hình; Llama-3-8B W4g128 +0,0005 (n.s.); 13B AWQ W4 thua nhẹ (+0,003, có ý nghĩa) | V10, V12, V13 |
-| N3 | W2g128 là chế độ sụp | PPL hàng trăm đến hàng nghìn cho mọi phương pháp. Thắng ở đây vô nghĩa và không được dùng làm claim | V10, V12 |
-| N4 | Trọng số MSE (không Fisher) sụp | `tier_row_mse` sụp ở mọi ô, nên Fisher-output là cần thiết | V10 |
-| N5 | **tier đơn thua SliM-LLM ở Qwen2.5-3B W2g64** | +0,32 (V13 H-SLIM: không non-inferior). Phân bổ 2-D (P7) mới vượt được SliM | V13 |
-| N6 | FORQ: chọn calibration theo Fisher là null | Không hơn chọn ngẫu nhiên, theo margin hay on-policy (mọi p ≥ 0,14). Lợi ích đến từ miền dữ liệu, không từ cách chọn | V10 B |
-| N7 | Sigma-delta cho KV | Trên K sụp (PPL 10⁴): error feedback làm softmax bị chiếm bởi vài key; cơ chế ở `KV_SD_MECHANISM.md`. Trên V an toàn nhưng không thắng | V10 C |
-| N8 | **H-SPEED đăng ký trước: trượt** | Lần đo trước khi khóa: W2g64 RTX 1,216, L4 1,241 (trượt); W3g128 đạt. Chỉ đạt sau 2 vòng tối ưu sau khóa: không gian autotune mở rộng (uniform cũng nhanh hơn khoảng 20%), chọn cấu hình ở mức cả lớp cho cả hai kernel, kernel giữ mặt phẳng 2 bit theo thứ tự hàng gốc. **Bài phải báo cáo cả hai lần đo.** L4 W3g128 chỉ dư khoảng 0,7%. E2E và M = 8/32 chưa đo lại với kernel mới | V14 |
-| N9 | T1 không đạt phần cross-row | Tỷ lệ cross-row trung vị 0,318 > 0,2. Xấp xỉ "ΔL = ½ Σ f_r E_r, các hàng độc lập" chỉ đúng về thứ hạng, không đúng về độ lớn | V14 T1 |
-| N10 | Phi-3.5 W3g128 zero-shot không cải thiện | −0,10 điểm (n.s.) | V12 HZ |
-| N11 | Tương tác giữa các block (CNRG) | Mô hình cộng tính chỉ đạt R² 0,87–0,89; thêm tương tác cặp đạt 0,99; block cuối chiếm phần lớn. Mới có trên 1 mô hình nhỏ với RTN | V10 D |
-| N12 | Nhóm tier 64 không khả thi ở W2g64 | `tier_slim_tg64` bị bỏ qua trong job: chi phí cố định vượt ngân sách byte. Ô được quyết bằng tg128 (đã ghi trong RESULTS_V14) | V14 |
-| N13 | Fisher 70B sau AWQ lệch nhiều so với không AWQ | Trên các hàng q/k/gate, sai khác L1 tương đối trung vị 0,50, lớn nhất 11,2. Rotation lệch 0. Kỳ vọng là gần bằng (chỉ khác do clipping). **Chưa giải thích, cần kiểm tra** | V14 |
-
-## 4. Trạng thái V14 (kết quả, 10/12)
-
-| Giả thuyết | Kết quả |
+| Muốn biết | Đọc |
 |---|---|
-| H-70B | 3/3 cặp đã có đều thắng. Cặp thứ 4 (tier_rtnq vs awq_rtn) đang chạy bù dưới tên `v14-l70-a2` (lần đầu bị tắt vì hết RAM, A48). Kết quả xem mục 5 |
-| H-70B-ZS | Không kém hơn, +2,70 điểm |
-| VAL-70B | Cả 3 số đều nằm trong ngưỡng |
-| H-2D | **HOLDS** (4/4) |
-| H-SEED8B | **HOLDS** |
-| H-SPEED | Xem N8 |
-| T1 | ρ đạt, phần cross-row trượt |
-| T2, T3, T4 | Chưa phân tích (`theory_v14.py`) |
-
-## 5. Cặp còn lại của H-70B
-
-_(Điền khi `v14-l70-a2` xong.)_
+| Bối cảnh, lộ trình 12 bước, khảo sát, ý tưởng ban đầu | `README.md`, `integration/INTEGRATED_MASTER_PLAN.md`, `docs/01_survey.md`, `docs/02_topic_selection.md`, `docs/03_deep_dives/`, `docs/07_idea_bank.md`, `state/` |
+| Protocol đã khóa (giả thuyết, luật quyết định) | `experiments/PROTOCOL_V11.md` … `PROTOCOL_V14.md`; V10: `RUN_PLAN_V10.md` |
+| Kết quả (do script sinh ra) | `RESULTS_V10.md` (+ `RESULTS_V10_INTERPRETATION.md`), `RESULTS_V11.md`, `RESULTS_V12.md`, `RESULTS_V13.md`, `RESULTS_V14.md`, `results_v14.json` |
+| Chẩn đoán | `analysis/SMOL_DIAGNOSIS.md`, `analysis/V11_AUDIT.md`, `analysis/ZS_CHECK.md`, `analysis/THEORY_V14_EXPLORATORY.md`, `KV_SD_MECHANISM.md` |
+| Kế hoạch V14 (lý do của từng quyết định tối ưu thời gian) | `PLAN_V14.md` (rev. 3) |
+| Lỗi và bài học (A1–A48, B1–B13, C1–C4) | `LESSONS_LEARNED.md`, cùng checklist bắt buộc ở cuối file đó |
+| Dữ liệu thô | `experiments/results/<job id>/` (khoảng 280 job) |
 
 ---
 
-## 6. Việc còn mở (theo ưu tiên)
+## 1. Phương pháp
 
-1. **H-2D-b ở W2g64 cùng byte:** chạy tier đơn ở đúng ngân sách byte của SliM, hoặc tier_slim ở ngân sách của tier, để tách công lao của 2-D khỏi phần byte dư.
-2. **N13:** kiểm tra Fisher 70B sau AWQ. So từng tensor f_A với f_G trên q/k/gate: có phải do clipping không, hay có lỗi trong đường offload + AWQ replay?
-3. **Bench tốc độ đầy đủ với kernel mới:** M = 8/32, 13B và 70B, decode E2E. E2E hiện vẫn dùng biến thể 2 với cấu hình cố định.
-4. **T2–T4** (`theory_v14.py`): lý thuyết vì sao Fisher đầu ra × D-R theo hàng là tối ưu. Phần cross-row cần mô hình hóa thêm (N9).
-5. **N1, SmolLM2:** kiểm tra giả định về độ phân tán Fisher giữa các hàng.
-6. **70B với nhiều seed hơn** (hiện chỉ seed 0), và 2-D cho 70B.
+### 1.1 `tier_row_fisher` / `tier_row_fisher_234`: phân bổ bit theo hàng bằng Fisher đầu ra
 
-## 7. Cách chạy lại
+1. **Fisher đầu ra theo hàng:** f_r = E_x ‖∂L/∂y_r‖², với y_r là đầu ra của hàng r trong một ma trận Linear. Tính bằng backward trên 128 mẫu calibration.
+   - Fisher tất định (`fisher_det`, từ V13): tích lũy fp32, cho kết quả trùng từng bit giữa các lần chạy.
+   - Không tất định gây hỗn loạn: A35 cho thấy Fisher dao động 2% làm 0,01–0,03% số hàng đổi số bit, và PPL của Llama-3.2-3B nhảy từ 12,6 lên 14,6.
+2. **Đường cong D-R theo hàng** (pass 1): E_r(b) là sai số đầu ra của hàng r khi lượng tử ở b bit (GPTQ act-order, nhóm g128), đo trên đầu vào thật của lớp.
+3. **Bộ phân bổ:** min Σ_r f_r E_r(b_r) với ràng buộc Σ chi phí ≤ ngân sách byte của cấu hình đều (uniform) cùng ô. Giải bằng Lagrangian/waterfilling rời rạc.
+   - T2: lời giải chỉ cách cận đối ngẫu tối đa 1,9 phần triệu, tức tối ưu cho chính mục tiêu proxy.
+4. **Lượng tử thật:** mỗi hàng lượng tử ở số bit được gán (`_234` nghĩa là tập {2, 3, 4}), các hàng được nhóm theo tier, GPTQ chạy tuần tự theo lớp.
+   - Biến thể `_rtnq` dùng lượng tử RTN có zero-point (kiểu AWQ).
+   - Biến thể `tier_row_fisher` (không có `_234`) cho phép tier 0, tức bỏ hẳn hàng. Đây là phương án dự phòng khi ngân sách quá thấp.
+5. **Sổ byte:** ma trận có hàng trộn nhiều mức bit tốn thêm 16 bit/hàng cho hoán vị và 4 bit/hàng cho tier id.
+   - Baseline GPTQ act-order bị tính `g_idx`, 32 bit/cột. Khi baseline tốt nhất là no-act, phần này hơi bất lợi cho baseline, khoảng ≤ 0,01 bpw (V11_AUDIT).
+   - Mọi job assert bpw(tier) ≤ ngân sách.
 
-- **Code:**
-  - `experiments/qlab/qlab.py`: lõi, gồm quantizer, Fisher, D-R, tier, AWQ, rotation, SliM và offload engine.
-  - `jobs.py`: các loại job.
-  - `tier_slim.py`, `speed.py`: phân bổ 2-D và kernel Triton.
-  - `build_jobs.py` ghép mọi thứ thành một script Kaggle.
-- **Release:** `python3 experiments/qlab/release.py`. Script chạy toàn bộ test (qlab, jobs smoke, tier_slim, offload, gate, speed, plan gate) rồi mới ghi `release/` (gitignored). Kernel Kaggle **chỉ** được dựng từ `release/`.
+### 1.2 `tier_slim` (V14): phân bổ 2-D, theo hàng × theo nhóm cột
+
+- SliM-LLM gán bit theo nhóm cột dựa trên độ nổi bật của kích hoạt (SBA, salience-weighted calibration). tier gán theo hàng.
+- `tier_slim` chạy SliM trong mỗi tier hàng: mẫu bit cột của SliM được giữ, mỗi tier dịch các mức bit đó lên hoặc xuống. Sổ byte dùng chung (`BudgetTracker`, 20 bit/hàng cho ma trận trộn).
+- Có tìm kiếm nhanh mẫu SliM (`slim_sequential_fast`), được gate S10 kiểm tra trùng khớp với bản tham chiếu trong mọi job.
+- `tg` là kích thước nhóm của tier (64 hoặc 128).
+
+### 1.3 Hạ tầng tính toán
+
+- **Offload engine (V14)** cho mô hình lớn hơn GPU:
+  - n lớp đầu nằm trên GPU; các lớp còn lại nằm trong RAM host đã ghim (pinned), được đưa lên GPU qua hook, kèm prefetch trên stream phụ.
+  - `resident(layer)` dùng cho các bước theo lớp.
+  - Fisher dùng checkpointing theo lớp.
+  - Kết quả trùng từng bit với chạy toàn bộ trên GPU (gate trên Qwen2.5-3B).
+- **Nạp mô hình theo lớp** (`load_model_layered`): mỗi lớp một file safetensors, kiểm sha256, đọc tuần tự nhiều luồng; khoảng 1,1 GB/s từ gcsfuse.
+- **Kernel Triton** (`speed.py`): GEMV/GEMM bit trộn.
+  - V13 có kernel fused.
+  - V14 có `qgemm_tier` / `qgemm_tier_lohi`: mặt phẳng 2 bit giữ thứ tự hàng gốc; các mặt phẳng bit cao được cộng thêm ở một bước riêng.
+
+---
+
+## 2. Toàn bộ giả thuyết đã đăng ký và kết quả
+
+| Phiên bản | Giả thuyết (khóa trước khi chạy) | Kết quả | Số chính |
+|---|---|---|---|
+| V10 | tier thắng best-GPTQ {act, noact} cùng byte (3 mô hình × 7 ô) | Qwen3-1.7B thắng 7/7; Qwen3-4B 5 thắng, 2 hòa; **SmolLM2 3 thắng, 2 thua, 1 hòa, 1 sụp** | W2g64: −0,37 / −0,23 / **+0,51** |
+| V10 FORQ | Chọn calibration theo Fisher-output tốt hơn chọn ngẫu nhiên, margin hay on-policy | **NULL** (mọi p ≥ 0,14) | Calibration cùng miền GSM8K: 0,265 → 0,72 |
+| V10 KV | Sigma-delta (noise shaping) cho KV tốt hơn per-token / per-channel | **Âm**: K sụp (PPL 10⁴); V không thắng | K per-channel tốt nhất |
+| V10 CNRG | Tương tác giữa các block là cộng tính | Một phần: R² 0,87–0,89 cộng tính; 0,99 khi thêm tương tác cặp | Block cuối gấp 4× block đứng thứ hai |
+| V11 C1 | Mỗi mô hình mới: ≥ 4/6 ô thắng có ý nghĩa, 0 thua | Qwen2.5-3B HOLDS; Phi-3.5 HOLDS; **Llama-3.2-3B không đạt (2/6)** | Phương sai giữa các seed lớn (A35) |
+| V11 C2 | Trung vị ΔNLL gộp < 0 trên 18 ô xác nhận | **HOLDS** | 17/18 âm, sign test p = 1,5e-4 |
+| V12 H8 | Llama-3-8B: ≥ 3/4 ô thắng | **Không đạt** (2 thắng; W4 hòa; W2g128 không khả thi với {2,3,4}, A34) | W2g64 123,9 → 75,2; W3g128 10,42 → 7,85 |
+| V12 HZ | Zero-shot (6 tác vụ): tier ≥ GPTQ | **HOLDS** (7/8 ô thắng) | +1,0 đến +3,9 điểm; Phi-3.5 W3 −0,1 (n.s.) |
+| V13 H-ORTH-AWQ | tier cộng thêm được trên AWQ (GPTQ trên nền AWQ) | **Không đạt** (5 thắng, 1 thua: Llama-2-13B W4 +0,003) | |
+| V13 H-ORTH-ROT | … trên rotation | **HOLDS** (5/5) | Llama-3-8B W2g64 96,8 → 39,9 |
+| V13 H-ORTH-RTN | … trên AWQ-RTN (`_rtnq`) | **HOLDS** (5/5); 13B W4 hòa | Llama-3-8B W2g64: AWQ-RTN 1,4e6 → 31,2 |
+| V13 H-SLIM | tier không kém SliM-LLM | **Không đạt** (thua Qwen2.5-3B W2g64 +0,32) | Thắng 4 ô còn lại |
+| V13 H-13B | Llama-2-13B tier thắng | **HOLDS** (2/2) | |
+| V13 H-DET | Fisher tất định | **HOLDS** (34/34 trùng từng bit) | |
+| V13 VAL | Tái lập số Llama-3-8B đã công bố | Đạt | |
+| V14 H-70B | Llama-3-70B W3g128, 4 cặp: ≥ 3 thắng, 0 thua | 3/3 cặp đã có đều thắng; cặp thứ 4 xem §5 | 5,276 → 4,560 (−0,146) |
+| V14 H-70B-ZS | Zero-shot 70B không kém hơn | **HOLDS**: +2,70 điểm [+2,13; +3,28] | Thắng 6/6 tác vụ |
+| V14 VAL-70B | bf16 ∈ [2,80; 2,95]; GPTQ ≤ 6,5; AWQ ≤ 6,0 | Đạt cả 3 | 2,856 / 5,276 / 4,786 |
+| V14 H-2D | tier_slim thắng SliM (≥ 3/4 ô) | **HOLDS (4/4)** | 8B W2g64: 50,5 → 20,3 |
+| V14 H-2D-b | tier_slim thắng tier đơn | 4/4 thắng; **W2g64 chưa cùng byte** (xem N9) | |
+| V14 H-SEED8B | Llama-3-8B, 3 seed gộp | **HOLDS** | W2g64 −0,91; W3g128 −0,136 |
+| V14 H-SPEED | Kernel ≤ 1,05 × uniform ở M = 1, RTX và L4 | **Lần đăng ký trước trượt ở W2g64 (1,216 / 1,241)**; đạt sau khi khóa (N10) | |
+| V14 T1 | ΔL ≈ ½ Σ f_r E_r: ρ ≥ 0,8 và cross-row ≤ 0,2 | ρ đạt (0,90); **cross-row trượt (0,32)** | |
+| V14 T2–T4 | (thăm dò trên dữ liệu cũ, kiểm tra ngoài mẫu trên V14) | T2 đạt; T3 proxy rời rạc ρ = 0,60; T4: sự phân tán của f còn nguyên sau AWQ và rotation | Chưa chạy trên job V14 |
+
+---
+
+## 3. Phát hiện DƯƠNG
+
+1. **tier thắng GPTQ ở cùng byte trong dải 2–3 bit, trên nhiều họ mô hình.**
+   - Các mô hình: Qwen3, Qwen2.5, Phi-3.5, Llama-3.2-3B, Llama-3-8B, Llama-2-13B, Llama-3-70B.
+   - W3g128 Llama-3-8B: −0,136 (3 seed); W2g64: −0,91.
+   - Ở 70B, W3g128: 5,28 → 4,56. Khoảng cách tới bf16 (2,86) thu hẹp khoảng 30%.
+2. **Lợi thế lên được đến 70B mà không giảm;** tương đối còn tăng: ΔNLL −0,146 ở 70B so với −0,02 ở 13B W3.
+3. **Lợi thế chuyển thành độ chính xác tác vụ:** V12 HZ thắng 7/8 ô; 70B: +2,7 điểm, thắng 6/6 tác vụ (ARC-c +4,7, ARC-e +4,7).
+4. **Trực giao với rotation và với AWQ-RTN:**
+   - Rotation thắng 5/5; AWQ-RTN 5/5; AWQ-GPTQ 5/6.
+   - 70B trên nền rotation: 7,25 → 4,62. Trên nền AWQ-GPTQ: 5,30 → 4,72.
+   - Cơ chế (T4): rotation không làm thay đổi sự phân tán của f_r, đúng như lý thuyết vì đó là phép tái tham số chính xác; AWQ làm nó tăng.
+5. **Phân bổ 2-D (tier × SliM) vượt SliM-LLM ở cả 4 ô (3 seed):** Qwen2.5-3B W2g64 27,4 → 18,2; Llama-3-8B W2g64 50,5 → 20,3; W3g128 −0,09 đến −0,12.
+   - Điều này đảo ngược thất bại H-SLIM của V13.
+6. **Bộ phân bổ là tối ưu chứng minh được cho mục tiêu của nó** (T2): cách cận đối ngẫu ≤ 1,9e-6 trên 146 job.
+7. **Proxy rời rạc dự đoán được mức lợi** (T3: ρ = 0,60, p = 5e-5, trên 43 job). Dạng đóng liên tục log(AM/GM) thì không (ρ = 0,07).
+   - Kết luận: lợi ích được quyết định bởi phân bổ rời rạc có kẹp vào {2,3,4}, không chỉ bởi độ phân tán.
+8. **T1: thứ hạng ΔL đo được khớp với ½ Σ f E** (ρ = 0,90, Llama-3-8B, RTN từng ma trận).
+9. **Tái lập được số công bố** của Llama-3-8B (V13) và Llama-3-70B (V14). Bộ chấm zero-shot của mình trùng lm-eval 0.4.13 từng mẫu (0/150 sai khác mỗi tác vụ, ZS_CHECK).
+10. **Kỹ thuật:**
+    - Fisher tất định.
+    - Offload engine trùng từng bit.
+    - Chạy được 70B trên một GPU 96 GB và 188 GB RAM: mỗi job 1–4 giờ.
+    - Kernel bit trộn ngang tốc độ uniform ở M = 1 (sau tối ưu): RTX 1,013 / 1,005; L4 1,043 / 1,000.
+11. **Calibration cùng miền rất quan trọng** (V10 FORQ): GSM8K, Qwen3-1.7B W3, accuracy 0,265 → 0,72 khi calibration trên GSM8K thay vì C4. Ở 0,265, 54% câu trả lời bị cắt cụt.
+12. **KV cache** (V10):
+    - Key nhạy hơn value nhiều: 2 bit, lượng tử V chỉ làm ΔNLL tăng +0,01–0,02; lượng tử K làm tăng +0,10 (per-channel) đến +0,56 (per-token).
+    - K per-channel kiểu KIVI là tốt nhất; DCT theo khối và top-k kém hơn.
+    - Sai số K tăng theo vị trí trong ngữ cảnh: per-token 2 bit tăng từ 0,34 lên 1,22 nats giữa đoạn [0, 512) và [4k, 8k). V gần như phẳng.
+
+## 4. Phát hiện ÂM / NULL / giới hạn
+
+1. **SmolLM2-1.7B thua ở W2g64 (+0,51) và W3g64 (+0,008).** Đã chẩn đoán trong `analysis/SMOL_DIAGNOSIS.md`.
+   - **Nguyên nhân:** bất đối xứng act-order. Pipeline tier bị cố định ở GPTQ act-order. Riêng trên SmolLM2, act-order làm hại end-to-end +0,5 đến +2,3 nats, nên baseline tốt nhất là bản no-act.
+   - So trong cùng họ act-order, tier thắng mọi ô SmolLM2 với biên độ lớn (W2g64 −1,32).
+   - Đã **bác bỏ**: phân tán Fisher hẹp (Gini 0,739 ≈ Qwen), outlier trong hàng, phân bổ bệnh lý, vài cửa sổ đuôi.
+   - Bài học: proxy ở mức lớp còn dự đoán sai chiều tác động của act-order so với end-to-end.
+2. **Không có lợi ở 4 bit.**
+   - W4 hòa ở mọi mô hình; Llama-3-8B W4g128 +0,0005 (n.s.).
+   - 13B AWQ-GPTQ W4 thua nhẹ (+0,003, có ý nghĩa). Đây là lý do H-ORTH-AWQ không đạt.
+   - Nguyên nhân: E(b) giảm khoảng 4× mỗi bit nên ở 4 bit không còn gì để phân bổ lại, trong khi vẫn trả phụ phí sổ byte.
+3. **W2g128 là chế độ sụp.**
+   - Mọi phương pháp cho PPL hàng trăm đến hàng nghìn. {2,3,4} không khả thi về ngân sách (A34); chỉ phương án dự phòng có tier 0 chạy được.
+   - Thắng ở đây vô nghĩa và không dùng làm claim. Llama-3-8B W2g128 với phương án dự phòng: −0,13, n.s.
+4. **Trọng số MSE thay vì Fisher thì sụp** (`tier_row_mse` sụp ở mọi ô V10). Phân bổ theo lớp (`tier_layer_fisher`) kém phân bổ theo hàng.
+5. **Llama-3.2-3B không đạt C1 (V11).** Phương sai giữa các seed lớn, do Fisher không tất định khiến phân bổ nhảy (A35). Fisher tất định từ V13 đã sửa nguồn nhiễu này.
+6. **tier đơn thua SliM-LLM ở Qwen2.5-3B W2g64** (+0,32, V13). Trục nhóm cột quan trọng ở mô hình này. 2-D sửa được (P5).
+7. **Phi-3.5 W3g128 zero-shot** không cải thiện (−0,1 điểm, n.s.) dù PPL thắng.
+8. **FORQ null.** Lợi ích đến từ miền dữ liệu, không từ cách chọn mẫu. Không claim FORQ.
+9. **H-2D-b ở W2g64 chưa cùng byte.** tier_slim dùng 2,32–2,34 bpw, tier đơn 2,29. Phần thắng (−0,73 / −1,27) một phần có thể do byte dư.
+10. **H-SPEED đăng ký trước: trượt ở W2g64** (RTX 1,216; L4 1,241).
+    - Chỉ đạt sau 2 vòng tối ưu sau khi khóa protocol:
+      - không gian autotune mở rộng với BLOCK_K = 64, nhờ đó uniform cũng nhanh hơn khoảng 20%;
+      - chọn cấu hình ở mức cả lớp, giống nhau cho mọi phương pháp;
+      - mặt phẳng 2 bit giữ thứ tự hàng gốc, bỏ hoán vị đầu ra (chiếm 11% thời gian lớp).
+    - L4 W3g128 chỉ dư khoảng 0,7%. M = 8/32, 13B/70B và E2E **chưa đo lại**.
+    - Ở V13, kernel fused chậm hơn uniform 1,18–1,43 lần.
+11. **T1 cross-row 0,32 > 0,2.** Xấp xỉ các hàng độc lập chỉ đúng về thứ hạng, không về độ lớn.
+12. **Dạng đóng liên tục log(AM/GM) không dự đoán được mức lợi** (T3, ρ = 0,07).
+13. **Sigma-delta KV:** trên K sụp. Cơ chế đã xác minh: đuôi dương của sai số score tăng 4–13×, vài key chiếm toàn bộ softmax mass. Giả thuyết sink token và mất mức zero đã bị bác bỏ. Trên V an toàn nhưng không thắng per-token.
+14. **Nhóm tier 64 không khả thi ở W2g64** (phụ phí vượt ngân sách). Ô được quyết bằng tg128.
+15. **Fisher 70B sau AWQ lệch nhiều trên các hàng q/k/gate.** Sai khác L1 tương đối trung vị 0,50, lớn nhất 11,2, trong khi rotation lệch 0. Kỳ vọng là gần bằng. **Chưa giải thích**: có thể do clipping AWQ thay đổi hàm, hoặc do lỗi đường offload + phát lại AWQ. Cần kiểm tra.
+16. **GPTQ trên nền rotation ở 70B kém bất thường:** 7,25 so với 5,28 khi không rotation. Ở 8B và 13B, rotation giúp GPTQ. Chưa giải thích.
+
+## 5. Cặp thứ 4 của H-70B (tier_rtnq vs awq_rtn trên nền AWQ)
+
+_(Điền khi `v14-l70-a2` xong. Lần chạy đầu bị tắt vì hết RAM sau 3/4 biến thể, A48; awq_rtn = 4,786.)_
+
+---
+
+## 6. Suy luận của tôi: cơ chế và diễn giải
+
+Mức độ chắc chắn ghi trong ngoặc. [Đo] = có số liệu trực tiếp; [Suy] = nhất quán với dữ liệu nhưng chưa kiểm định riêng; [Giả thuyết] = cần thí nghiệm.
+
+1. **Cơ chế cốt lõi là độ nhạy đầu ra rất không đều giữa các hàng.**
+   - ΔL ≈ ½ Σ_r f_r E_r. f_r có đuôi dày: sd của log f là 2,3–4,4 [Đo, T4]. Dồn bit cho hàng nhạy lợi hơn phụ phí 20 bit/hàng.
+   - Bộ phân bổ tối ưu đúng mục tiêu này [Đo, T2]. Phần sai lệch còn lại nằm ở proxy, không ở thuật toán.
+2. **Lợi thế giảm theo số bit.**
+   - Vì E(b) ~ 4^(−b): ở 4 bit, tổng sai số nhỏ đến mức phân bổ lại không đáng phụ phí [Đo, N2].
+   - Dự đoán [Giả thuyết]: lợi thế ở mức bpw giữa 3 và 4 (ví dụ 3,5) giảm đơn điệu. Ngưỡng hòa vốn khoảng 3,5–3,8 bpw.
+3. **Proxy đúng thứ hạng nhưng sai độ lớn** [Đo, T1/T3].
+   - Sai số tương quan giữa các hàng cùng head hoặc cùng lớp (cross-row 0,32), và lan qua các lớp sau. CNRG V10 cũng thấy tương tác dương có hệ thống, nghĩa là hỏng chồng hỏng.
+   - Hệ quả [Suy]: mô hình Fisher theo khối (per-head) sẽ dự đoán tốt hơn. Có thể cho phân bổ tốt hơn ở 2 bit, nơi tương tác mạnh nhất.
+4. **Trực giao với rotation và AWQ** [Đo T4 + Suy].
+   - Rotation và AWQ thay đổi hình dạng E_r(b), tức phân phối trong hàng. tier thay đổi b_r.
+   - Sự phân tán f mà tier khai thác vẫn còn sau hai phép biến đổi này, nên lợi ích cộng dồn.
+5. **2-D mạnh ở 2 bit** [Suy].
+   - Ma trận độ nhạy theo phần tử xấp xỉ tích ngoài: độ nhạy đầu ra theo hàng × độ nổi bật đầu vào theo cột. 1-D chỉ khai thác một trục.
+   - Ở 2 bit cả hai trục đều phân tán mạnh. Qwen W2g64 cho thấy trục cột có thể còn quan trọng hơn trục hàng (N6).
+6. **SmolLM2:** thất bại là do chọn baseline (best-of-2 act/no-act), không phải do phương pháp [Đo, SMOL_DIAGNOSIS].
+   - Sửa đơn giản [Giả thuyết]: cho pipeline tier chọn act/no-act theo C4, như baseline.
+7. **Biên độ lợi thế tăng theo kích thước mô hình ở W3** (−0,02 ở 13B, −0,136 ở 8B, −0,146 ở 70B; không đơn điệu theo kích thước, phụ thuộc họ mô hình) [Đo].
+   - Llama-3 lượng tử khó hơn Llama-2, nên còn nhiều chỗ để cải thiện hơn. Tôi không claim có quy luật theo kích thước.
+8. **Không tất định của Fisher là nguồn phương sai chính của tier ở Llama** [Đo, A35]. Llama rất nhạy với việc vài hàng đổi số bit.
+   - Hàm ý [Suy]: tồn tại vài hàng "then chốt". Một ràng buộc bảo vệ (tối thiểu 3 bit cho top-k hàng theo f) có thể làm phương pháp bền hơn.
+9. **Calibration:** miền dữ liệu chi phối f_r và E_r nhiều hơn mọi cách chọn mẫu trong cùng miền [Đo, FORQ null + GSM8K].
+10. **KV:** lỗi của K bị khuếch đại phi tuyến qua softmax. Đuôi dương của sai số score, chứ không phải phương sai, mới quyết định mức hỏng [Đo, KV_SD_MECHANISM].
+    - Mọi phân tích dựa trên MSE hay phương sai đều bỏ sót chế độ hỏng này.
+11. **GPTQ + rotation ở 70B kém** [Giả thuyết]: rotation ngẫu nhiên không tối ưu cho act-order + g128 ở chiều 8192/28672, hoặc tương tác với `percdamp`. Thử Hadamard có cấu trúc, hoặc tắt act-order với rotation.
+
+## 7. Hướng phát triển
+
+**A. Để hoàn thiện bài (rẻ, tác động cao):**
+1. **H-2D-b cùng byte ở W2g64:** tier đơn ở ngân sách của SliM, hoặc tier_slim ở ngân sách của tier. Tái dùng đường cong D-R đã lưu; khoảng 6 job nhỏ.
+2. **Làm rõ N15** (Fisher 70B sau AWQ): so f trên các hàng q/k/gate giữa L70-A và L70-G. Nếu do clipping thì chấp nhận; nếu là lỗi thì sửa và chạy lại L70-A.
+3. **Bench tốc độ đầy đủ với kernel mới:** M ∈ {1, 8, 32}; 8B/13B/70B; tokens/s E2E. Báo cáo cả hai lần đo trước và sau khi khóa protocol.
+4. **T3/T4 ngoài mẫu** trên các job V14 (`theory_v14.py`). Đã đăng ký trước.
+5. **Biến thể tier chọn act/no-act** để sửa SmolLM2, kèm chạy lại một ô SmolLM2.
+
+**B. Mở rộng phương pháp (trung hạn):**
+6. **Fisher theo khối (per-head):** đưa tương quan giữa các hàng vào bộ phân bổ (giảm cross-row).
+7. **Gán tier theo block hàng liền kề (16–32 hàng):** bỏ 16 bit/hàng của hoán vị. Lợi về byte ở W3–W4, kernel đơn giản hơn.
+8. **Ràng buộc bảo vệ hàng then chốt** để giảm phương sai giữa các seed.
+9. **2-D và nhiều seed cho 70B;** thêm Qwen2.5-72B hoặc một mô hình MoE (GAP-09).
+10. **Tiêu chí trước khi chạy:** từ proxy rời rạc (T3) dự đoán mức lợi trên CPU, rồi quyết định có dùng tier cho một mô hình hoặc ô hay không.
+11. **Kết hợp lượng tử vector hoặc codebook** (QuIP#, AQLM) ở 2 bit: phân bổ kích thước codebook theo hàng bằng cùng tiêu chí.
+12. **Định dạng phần cứng (MXFP4/NVFP4, GAP-01):** tier theo hàng với các mức là định dạng FP khác nhau.
+
+**C. Hướng nghiên cứu khác:**
+13. **KV cache:** ngân sách bit cho K tăng theo độ dài ngữ cảnh, kết hợp phân bổ theo head bằng Fisher. Cùng khung với tier; ý tưởng I-2 trong `docs/07_idea_bank.md`.
+14. **Phân bổ giữa các lớp có tương tác** (CNRG): mô hình cặp cho các block đầu và cuối.
+15. Các ý tưởng chưa thử trong `docs/07_idea_bank.md`:
+    - I-1: token là bộ lặp số.
+    - V-18: cái giá của scale tĩnh.
+    - IV-17: độ nhạy từ trạng thái Adam, không cần dữ liệu.
+    - III-10: lỗi tương quan giới hạn test-time scaling.
+
+## 8. Rủi ro khi viết bài (câu người review có thể hỏi)
+
+1. **H-SPEED:** lần đo đăng ký trước trượt; phải công khai các tối ưu sau khi khóa và việc baseline cũng được tinh chỉnh lại.
+2. **Calibration C4, đánh giá WikiText2:** số tuyệt đối cao hơn các bảng dùng calibration WikiText2. So sánh nội bộ vẫn công bằng; VAL đã đối chiếu.
+3. **Phụ phí sổ byte:** đã tính đủ. Cần trình bày rõ, kèm bất đối xứng nhỏ của `g_idx` (V11_AUDIT).
+4. **Các giả thuyết đã khóa nhưng không đạt:** V12 H8, V11 C1 (Llama-3.2-3B), V13 H-ORTH-AWQ, V13 H-SLIM. Phải báo cáo đúng như đã khóa.
+5. **70B chỉ có 1 seed.**
+6. **Phản ví dụ:** SmolLM2 (đã có chẩn đoán), Phi-3.5 W3 zero-shot.
+7. **Pooling nhiều seed:** V11 dùng DerSimonian–Laird, giả định các seed độc lập dù dùng chung cửa sổ đánh giá. Phân tích lại có tính tương quan vẫn giữ nguyên các kết luận (V11_AUDIT). V14 dùng bootstrap chung giữa các seed.
+8. **Tính mới:** WaterSIC (entropy-coded), SliM-LLM, các phân bổ hỗn hợp độ chính xác (HAWQ…). Điểm khác cần nhấn: Fisher **đầu ra** theo **hàng** + D-R đo thật + sổ byte đủ, cùng phân bổ 2-D.
+
+---
+
+## 9. Cách chạy lại
+
+- **Code:** `experiments/qlab/`.
+  - `qlab.py`: lõi (GPTQ/RTN/AWQ/rotation/SliM, Fisher, D-R, bộ phân bổ, offload, eval).
+  - `jobs.py`: các loại job wq, forq, kv, cnrg, speed, gate_v14, multi.
+  - `tier_slim.py`, `speed.py`.
+  - `build_jobs.py`: ghép một script Kaggle.
+  - `orchestrate.py`: bộ điều phối V10–V13.
+- **Release:** `python3 experiments/qlab/release.py [dest]`.
+  - Chạy toàn bộ test: `test_qlab`, jobs smoke, `test_tier_slim`, `test_offload`, `test_gate_v14`, `test_speed`, plan gate.
+  - Sau đó mới ghi `release/` (gitignored) kèm `RELEASE_OK` và sha256. **Kernel chỉ được dựng từ `release/`.**
+  - Khi cây làm việc có thay đổi dở dang của người khác, chạy release trong một git worktree sạch và truyền `dest`.
 - **Plan và phân tích:**
-  - `make_plan_v14.py` sinh `plan_v14.json`.
-  - `analyze_v14.py` sinh `RESULTS_V14.md`. Test: `test_analyze_v14.py`.
-- **Kết quả:** `experiments/results/<job id>/`, gồm `results.jsonl`, `nll_*.pt` (NLL từng cửa sổ, dùng cho bootstrap ghép cặp), `provenance.json` (sha256 của calibration và eval) và `alloc_*.pt`. File `dr_curves*.pt` lớn nên bị gitignore.
-- **Dữ liệu và mô hình trên Kaggle:**
-  - Dataset công khai `acc21/qlab-assets` (không sửa) và `acc21/qlab-shared-v14` (dữ liệu đã tokenize sẵn, zero-shot).
-  - Trọng số Llama và Qwen (giấy phép hạn chế) chỉ nằm trong kernel **private** của từng tài khoản: `qlab-m-llama3-70b-p0..p9` (định dạng theo lớp, có sha256), `qlab-m-llama3-8b`, `qlab-m-qwen25-3b`, `qlab-zs-data`.
-- **Tài khoản:** token nằm ngoài repo, tuyệt đối không commit. Repo công khai, nên tên tài khoản được hook pre-commit ẩn danh thành acc01..acc30.
+  - `make_plan_v14.py` sinh `plan_v14.json` (13 phiên). `analyze_v14.py` sinh `RESULTS_V14.md` và `results_v14.json`. Test: `test_analyze_v14.py`.
+  - Có `analyze_v11/12/13.py` tương ứng.
+- **Kết quả:** `results/<job>/`, gồm:
+  - `results.jsonl`;
+  - `nll_<tag>.pt`: NLL từng cửa sổ, dùng cho bootstrap;
+  - `zs_<tag>.pt`: đúng/sai từng mẫu zero-shot;
+  - `provenance.json`: sha256 của calibration và eval, thiết bị, thời gian;
+  - `alloc_*.pt`, `summary*.json`.
+  - File `dr_curves*.pt` bị gitignore vì lớn (66–350 MB).
+- **Kaggle:**
+  - Dataset công khai `acc21/qlab-assets` (**không sửa**) và `acc21/qlab-shared-v14`.
+  - Trọng số Llama và Qwen chỉ nằm trong kernel **private** của từng tài khoản: `qlab-m-llama3-70b-p0..p9`, `qlab-m-llama3-8b`, `qlab-m-qwen25-3b`, `qlab-zs-data`; tạo bằng `assets_kernel.py` và `reshard_kernel.py`.
+- **Bảo mật:**
+  - Token Kaggle và HF nằm ngoài repo; không bao giờ commit (`grep -r KGAT` phải rỗng).
+  - Repo công khai: hook pre-commit ẩn danh tên tài khoản thành accNN.
 
-## 8. Bẫy hạ tầng cần nhớ (chi tiết ở LESSONS A40–A48)
+## 10. Bài học hạ tầng (tóm tắt; chi tiết ở LESSONS)
 
-- **Máy RTX PRO 6000 trên Kaggle:**
-  - 95 GB GPU; giới hạn bộ nhớ container khoảng 188 GB.
-  - `/kaggle/input` là gcsfuse, đọc tuần tự với nhiều luồng đạt khoảng 1,1 GB/s.
-  - **File ghi vào `/tmp` vẫn bị tính vào bộ nhớ container.**
-- **Bộ nhớ ghim (pinned) không trả lại hệ điều hành** cho tới khi tiến trình kết thúc (bộ nhớ đệm host của CUDA). Chỉ ghim bộ đệm sống suốt job.
-- **70B:**
-  - Snapshot và khôi phục trọng số phải đọc lại file nguồn. Biến đổi AWQ được ghi lại rồi phát lại khi khôi phục, cho kết quả trùng từng bit; không chép 141 GB.
-  - Để trống 50 GB trên GPU và bật `expandable_segments`.
-  - Zero-shot dùng lô 65 536 token.
-- **Lần chạy thử phải dùng đúng kích thước thật cho mọi bước:** batch đầy, snapshot toàn bộ lớp. Chạy thử 2 lớp hoặc 20 câu đã bỏ sót 4 lỗi hết bộ nhớ.
-- **Log `memory.stat` (anon/file/shmem)** ở ranh giới mỗi bước. Phiên bị tắt vì hết RAM sẽ không để lại traceback.
-- **Mỗi phiên Kaggle tốn khoảng 15 phút quota** dù chỉ chạy 2 phút. Hãy gom các lần đo vào một phiên.
-- **Tài khoản không chạy được L4/RTX:** thường do (a) chưa chấp nhận luật của cuộc thi dùng để xin máy (`gemma-4-developer-agent` cho L4, `generalist-gaming-agent` cho RTX), hoặc (b) tài khoản đang bận phiên của project khác (giới hạn 5 phiên). Không phải bị Kaggle chặn.
+**Kaggle:**
+- **GPU tầng cao:** metadata cần `machine_shape` + `competition_sources`.
+  - RTX PRO 6000 dùng `generalist-gaming-agent`; L4 dùng `gemma-4-developer-agent`.
+  - Tài khoản phải chấp nhận luật cuộc thi trên web.
+  - Sai tên shape thì Kaggle **âm thầm cấp T4 hoặc CPU** (A14, A16–A19). Luôn kiểm tra `nvidia-smi` trong log.
+- **Giới hạn số phiên:** "Maximum batch CPU/GPU session count" nghĩa là tài khoản đang bận phiên khác (có thể của project khác), không phải bị chặn.
+- **Mỗi phiên tốn khoảng 15 phút quota** dù chỉ chạy 2 phút. Hãy gom việc vào một phiên.
+- **Gọi `kernels status` bị giới hạn theo IP** (B10). Trạng thái "không rõ" không bao giờ được kích hoạt hành động phá hủy.
+- **`/kaggle/input` là gcsfuse:** đọc ngẫu nhiên rất chậm, đọc tuần tự nhiều luồng khoảng 1,1 GB/s. Việc nạp mô hình từng chiếm 38,5% GPU-giờ V13 (A40).
 
-## 9. Chi phí GPU
+**Máy RTX PRO 6000 trên Kaggle:**
+- 95 GB GPU; giới hạn bộ nhớ container khoảng 188 GB; 48 CPU.
+- **File ghi vào `/tmp` bị tính vào bộ nhớ container** (A46).
+- **Bộ nhớ ghim (pinned) không được trả lại** cho tới khi tiến trình kết thúc (A48).
+- **Phiên bị tắt vì hết RAM không để lại traceback.** Log `memory.stat` (anon/file/shmem) ở mỗi ranh giới bước.
 
-| Mục | GPU-giờ |
-|---|---|
-| Các job kết quả V14 | khoảng 32 (dự toán) |
-| Các lần tắt vì hết bộ nhớ 70B (mục 8) | khoảng 3 |
-| Vòng tối ưu kernel | khoảng 4,2 |
-| Chạy bù L70-A | khoảng 2,5 |
+**70B:**
+- Để trống 50 GB trên GPU; `expandable_segments`.
+- Snapshot bằng file nguồn, cộng phát lại AWQ (không chép 141 GB).
+- Đặc trưng AWQ để ở RAM không ghim; zero-shot dùng lô 65 536 token.
+- Thời gian đo được:
 
-Quota còn lại sau V14 (10/12):
-- Hai tài khoản bận project khác còn khoảng 26 giờ mỗi tài khoản.
-- Tài khoản dùng cho lần chạy bù: khoảng 2,9 giờ.
-- Hai tài khoản 70B: khoảng 3,8 giờ mỗi tài khoản.
-- Các tài khoản còn lại gần như 0. Quota được làm mới hàng tuần.
+  | Bước | Thời gian |
+  |---|---|
+  | Nạp mô hình | 2 phút |
+  | AWQ | khoảng 100 phút |
+  | Pass 1 | khoảng 30 phút |
+  | Fisher (128 mẫu) | 13 phút |
+  | GPTQ | khoảng 30 phút |
+  | Đánh giá | khoảng 6 phút/biến thể |
+  | Zero-shot | 33 phút |
 
----
+**Quy trình:**
+- Chạy thử phải dùng **đúng kích thước thật** cho mọi bước: batch đầy, snapshot toàn bộ lớp, mọi phương pháp theo lớp. 4 lỗi hết bộ nhớ ở 70B đều do chạy thử quá nhỏ (A42–A47).
+- Tính trước bộ nhớ đỉnh của từng bước theo công thức (token × chiều × byte, tính cả bản tạm).
+- Release trước khi đẩy job (B1); không đọc thẳng code đang sửa.
+- Một job chạy quá 2× ước tính thì điều tra ngay; watcher phải bắt cả tần suất bất thường (B11).
+- Khóa protocol trước khi có số. Sửa đổi sau khi khóa phải ghi là deviation. Không chọn biến thể trên tập test (A23).
+- Trước khi khóa một ô, kiểm tra ngân sách có khả thi cho biến thể chính không (A34).
+- Hook trong PyTorch mà trả về giá trị sẽ âm thầm thay đầu ra của module (A36).
 
-## 10. Các giả thuyết đã đăng ký, theo phiên bản
+**Khoa học** (LESSONS mục C):
+- Kiểm định proxy trước khi dùng nó để phân bổ.
+- Hiệu chỉnh nhiễu cần co về trung vị.
+- Smoke không dùng để kết luận.
+- Baseline phải đáng tin trước khi so.
 
-| Phiên bản | Giả thuyết (khóa trước khi chạy) | Kết quả |
-|---|---|---|
-| V10 | tier thắng best-GPTQ ở cùng byte trên Qwen3 và SmolLM2 | Có, ở Qwen3 (2–3 bit). Không phổ quát: SmolLM2 thua 2 ô |
-| V11 C1 | Thắng trên từng ô xác nhận (mô hình chưa thấy, ≥ 2 seed) | Phần lớn các ô HOLDS (Qwen2.5-3B, Phi-3.5) |
-| V11 C2 | Trung vị ΔNLL gộp < 0 trên các ô xác nhận | HOLDS (17/18 âm) |
-| V12 H8 | Llama-3-8B: ≥ 3/4 ô thắng | Không đạt (2 thắng; W4 hòa; W2g128 sụp) |
-| V12 HZ | Zero-shot: tier ≥ GPTQ | HOLDS (7/8) |
-| V13 H-ORTH-AWQ / ROT / RTN | tier cộng thêm được trên AWQ / rotation / RTN | AWQ không đạt (1 thua ở W4); ROT và RTN HOLDS |
-| V13 H-SLIM | tier không kém SliM-LLM | Không đạt (thua Qwen2.5-3B W2g64) |
-| V13 H-13B, H-DET | 13B; Fisher tất định | HOLDS |
-| V14 H-70B | Llama-3-70B: ≥ 3 thắng, 0 thua trên 4 cặp | 3/3 cặp đã có đều thắng; cặp thứ 4 xem mục 5 |
-| V14 H-70B-ZS | Zero-shot 70B không kém hơn | HOLDS (+2,7 điểm) |
-| V14 H-2D | tier × SliM thắng SliM (≥ 3/4 ô) | HOLDS (4/4) |
-| V14 H-SEED8B | Lợi thế 8B bền qua 3 seed | HOLDS |
-| V14 H-SPEED | Kernel ≤ 1,05 × uniform ở M = 1 | Lần đăng ký trước trượt ở W2g64; đạt sau khi khóa protocol (N8) |
-| V14 T1 | ΔL ≈ ½ Σ_r f_r E_r (ρ ≥ 0,8; cross-row ≤ 0,2) | ρ đạt (0,90); cross-row trượt (0,32) |
+## 11. Chi phí và tài nguyên
 
-## 11. Suy luận: vì sao phương pháp hoạt động, và vì sao có lúc không
+- **GPU-giờ V14:**
 
-Các ý dưới đây là diễn giải của tôi. Chúng nhất quán với dữ liệu nhưng **chưa được kiểm định riêng**, trừ chỗ có ghi.
+  | Mục | GPU-giờ |
+  |---|---|
+  | Các job kết quả | khoảng 32 |
+  | Các lần 70B bị tắt vì hết bộ nhớ | khoảng 3 |
+  | Hai vòng tối ưu kernel | khoảng 4,2 |
+  | Chạy bù L70-A | khoảng 2,5 |
 
-1. **Cơ chế cốt lõi: độ nhạy của các hàng rất không đều.**
-   - Khai triển bậc hai quanh trọng số gốc cho ΔL ≈ ½ Σ_r f_r · E_r, với f_r là Fisher của đầu ra hàng r và E_r là sai số lượng tử của đầu ra hàng đó (đo trên dữ liệu calibration).
-   - Khi f_r phân tán mạnh giữa các hàng (đuôi dày), dồn bit cho hàng nhạy và bớt bit ở hàng ít nhạy giảm ΔL nhiều hơn chi phí 20 bit/hàng của sổ byte.
-   - Waterfilling trên đường cong D-R đo thật là lời giải tối ưu của bài toán tách được: min Σ f_r E_r(b_r), ràng buộc Σ b_r ≤ B.
-   - T1 xác nhận xếp hạng (ρ = 0,90). Điều này giải thích vì sao phân bổ đúng thứ tự dù độ lớn chưa chính xác.
-
-2. **Vì sao lợi thế giảm dần khi tăng bit:**
-   - E_r(b) giảm theo hàm mũ khi b tăng (khoảng 4× mỗi bit).
-   - Ở 4 bit, mọi hàng đã có sai số nhỏ, nên chuyển bit giữa các hàng gần như không đổi được tổng ΔL, trong khi vẫn trả chi phí hoán vị và tier id. Đó là N2: hòa hoặc thua nhẹ.
-   - Hệ quả thiết kế: chỉ bật tier khi ngân sách ≤ 3,2 bpw. Hoặc giảm phần phụ phí, ví dụ bỏ hoán vị bằng cách nhóm hàng theo block cố định.
-
-3. **Vì sao Fisher, không phải MSE (N4):**
-   - Theo MSE, mọi hàng có trọng như nhau, nên bit bị dồn vào hàng có trọng số lớn hoặc khó lượng tử. Đó thường không phải hàng quan trọng với đầu ra.
-   - Hàng có MSE thấp nhưng nằm trên đường dẫn quan trọng (q/k của head chú ý mạnh, các kênh outlier) bị bỏ đói bit, nên mô hình sụp.
-   - Fisher đầu ra đo đúng đại lượng cần tối thiểu.
-
-4. **Vì sao trực giao với AWQ và rotation:**
-   - AWQ và rotation thay đổi **phân phối** trọng số trong từng hàng, tức hình dạng của E_r(b). tier thay đổi **số bit** của từng hàng. Hai việc này tác động lên hai trục khác nhau.
-   - Rotation làm phân phối trong hàng gần Gaussian và đồng đều hơn, nhưng không làm f_r đồng đều. Vì vậy lợi thế của tier trên nền rotation còn lớn, ví dụ 70B: 7,25 → 4,62.
-   - GPTQ trên nền rotation ở 70B kém bất thường (7,25 so với 5,28 khi không rotation). Có thể rotation ngẫu nhiên tương tác xấu với act-order và nhóm g128 ở 70B. Cần kiểm tra trước khi đưa vào bài.
-
-5. **Vì sao 2-D (tier × SliM) mạnh ở 2 bit:**
-   - SliM phân bổ theo **nhóm cột**, dựa trên độ nổi bật của kích hoạt đầu vào. tier phân bổ theo **hàng**, dựa trên độ nhạy của đầu ra.
-   - Ở 2 bit, cả hai trục đều có phân tán lớn. Ma trận độ nhạy xấp xỉ hạng 1 (cột × hàng), nên phân bổ 2-D xấp xỉ tốt hơn hẳn phân bổ 1-D.
-   - N5 (tier đơn thua SliM ở Qwen W2g64) cho thấy trục cột quan trọng hơn trục hàng ở mô hình đó. P7 cho thấy kết hợp cả hai vượt từng cái riêng.
-   - **Cảnh báo:** một phần lợi thế ở W2g64 trong H-2D-b có thể đến từ phần byte dư (mục 6.1).
-
-6. **Vì sao SmolLM2 thua (N1):** có hai giả thuyết, chưa kiểm tra.
-   - (a) Fisher theo hàng của SmolLM2 phẳng hơn, nên phụ phí sổ byte nuốt hết lợi ích.
-   - (b) Đường cong D-R đo trên C4 không chuyển được sang WikiText2 với mô hình này.
-   - Phép thử: tính hệ số Gini hoặc tỷ lệ đuôi của f_r cho từng mô hình, rồi xem có tương quan với ΔNLL qua các mô hình không. Nếu có, đó là tiêu chí để biết trước khi nào nên dùng tier.
-
-7. **Vì sao cross-row lớn (N9):**
-   - Sai số của các hàng trong cùng ma trận cộng dồn qua các lớp sau, qua chuẩn hóa và attention softmax. Như vậy số hạng chéo E[δy_r δy_s] khác 0, nhất là giữa các hàng cùng head.
-   - Hệ quả: một bộ phân bổ xét tương quan theo khối (block-diagonal Fisher theo head) có thể tốt hơn. Kết quả CNRG ở V10 (tương tác cặp có hệ thống, hỏng chồng hỏng) cùng chiều với điều này.
-
-8. **Vì sao calibration cùng miền quan trọng hơn cách chọn mẫu (N6, P13):** Fisher và đường cong D-R phụ thuộc phân phối đầu vào. Đổi miền thay đổi f_r nhiều hơn mọi cách chọn mẫu bên trong cùng một miền.
-
-## 12. Hướng phát triển (ưu tiên theo giá trị cho bài và chi phí)
-
-**Ngắn hạn, để hoàn thiện bài:**
-1. **So sánh 2-D ở đúng cùng byte tại W2g64** (mục 6.1). Rẻ: 2 mô hình × 3 seed, có thể tái dùng đường cong D-R đã lưu.
-2. **Làm rõ N13** (Fisher 70B sau AWQ) bằng phân tích trên CPU, từ file `alloc` và Fisher đã lưu nếu có; nếu không thì một phiên 70B ngắn.
-3. **Bench tốc độ đầy đủ với kernel mới:** M = 1/8/32, 8B/13B/70B, E2E tokens/s. Báo cáo thẳng cả hai lần đo trước và sau khi khóa protocol.
-4. **Viết phần lý thuyết:**
-   - Định lý: với ΔL tách được theo hàng và E_r(b) lồi, giảm dần, waterfilling cho lời giải tối ưu. Kèm cận sai số khi có tương quan chéo, đo bằng tỷ lệ cross-row.
-   - T1 đã cho dữ liệu thực nghiệm.
-
-**Trung hạn, để mở rộng:**
-5. **Fisher theo khối (per-head):** phân bổ có xét tương quan trong head, nhắm vào N9.
-6. **Tiêu chí trước khi chạy:** dự đoán lợi ích của tier từ độ phân tán của f_r (giải thích N1); có thể thành một phần bài.
-7. **Giảm phụ phí sổ byte:** gán tier theo block 16–32 hàng liền kề thay vì hoán vị tự do. Mất một ít độ linh hoạt nhưng bỏ được 16 bit/hàng, có thể giúp ở W4 và ở kernel.
-8. **2-D cho 70B và nhiều seed 70B,** khi có quota: 70B chạy ổn với offload engine, khoảng 2–4 giờ mỗi job.
-9. **Kết hợp với lượng tử vector hoặc codebook** (QuIP#, AQLM) ở 2 bit: phân bổ số codebook hoặc độ dài mã theo hàng bằng cùng tiêu chí Fisher.
-
-**Dài hạn, hướng nghiên cứu khác:**
-10. **KV cache:** ngân sách bit cho K tăng theo độ dài ngữ cảnh (P14) kết hợp phân bổ theo head bằng Fisher, cùng khung lý thuyết với tier.
-11. **Phân bổ giữa các lớp có tương tác** (từ CNRG): mô hình cặp cho các block đầu và cuối.
-12. **Chọn tập calibration:** bỏ FORQ (N6); tập trung vào khớp miền giữa dữ liệu calibration và tác vụ.
-
-## 13. Rủi ro cho bài (người review có thể hỏi)
-
-- **H-SPEED sau khi khóa protocol** và baseline được tinh chỉnh lại: phải công khai đầy đủ (N8).
-- **Calibration C4, đánh giá WikiText2:** khác với nhiều bài dùng calibration WikiText2. Số tuyệt đối vì vậy cao hơn bảng công bố, nhưng các so sánh nội bộ cùng điều kiện.
-- **Phụ phí sổ byte:** đã tính đủ, nên đây là điểm mạnh nếu trình bày rõ.
-- **70B chỉ có 1 seed;** H-12 (H8 của V12) không đạt như đã khóa. Phải báo cáo trung thực.
-- **SmolLM2 và Phi-3.5 W3:** các phản ví dụ cần nêu trong phần giới hạn.
+- **Thời gian lượng tử (V12):** tier ngang GPTQ, ví dụ 195 s so với 195 s ở 8B. Không tính pass D-R và Fisher, chiếm khoảng 1–2× thời gian GPTQ. Bộ nhớ đỉnh cao hơn khoảng 15–40%.
+- **Quota còn lại** (10/12, trước khi chạy bù xong):
+  - Hai tài khoản đang bận project khác: khoảng 26 giờ mỗi tài khoản.
+  - Tài khoản dùng chạy bù: khoảng 2,9 giờ sau khi chạy bù.
+  - Hai tài khoản 70B: khoảng 3,8 giờ mỗi tài khoản.
+  - Năm tài khoản 0,25–0,9 giờ; còn lại 0. Quota được làm mới hàng tuần.
