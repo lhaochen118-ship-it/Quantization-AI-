@@ -105,6 +105,14 @@ pending
 
 | job | tag | bpw | PPL wt2 | PPL c4 | zero-shot TB % |
 |---|---|---|---|---|---|
+| v16-awq-q4b-w3g128-s0 | awq_rtn_w3g128 | 3.1484 | 10.028 | 16.188 |  |
+| v16-awq-q4b-w3g128-s0 | gptq_w3g128 | 3.1569 | 9.685 | 15.378 |  |
+| v16-awq-q4b-w3g128-s0 | tier_row_fisher_234_at_w3g128 | 3.1567 | 9.418 | 15.118 |  |
+| v16-awq-q4b-w3g128-s0 | tier_row_fisher_234_rtnq_at_w3g128 | 3.1483 | 9.767 | 15.748 |  |
+| v16-rot-q4b-w2g64-s0 | gptq_w2g64 | 2.2897 | 28.083 | 35.067 |  |
+| v16-rot-q4b-w2g64-s0 | tier_row_fisher_234_at_w2g64 | 2.2869 | 36.925 | 38.867 |  |
+| v16-rot-q4b-w2g64-s0 | tierF__c4_skip1_at_w2g64 | 2.2867 | 43.118 | 40.625 |  |
+| v16-rot-q4b-w2g64-s0 | tierP__50_at_w2g64 | 2.2888 | 27.336 | 31.575 |  |
 | v16-rot-q4b-w3g128-s0 | gptq_w3g128 | 3.1569 | 9.226 | 14.830 |  |
 | v16-rot-q4b-w3g128-s0 | tier_row_fisher_234_at_w3g128 | 3.1566 | 10.600 | 15.885 |  |
 | v16-rot-q4b-w3g128-s0 | tierF__c4_skip1_at_w3g128 | 3.1567 | 10.653 | 16.042 |  |
@@ -116,7 +124,10 @@ pending
 
 ## D18 — SliM-LLM trên Qwen3
 
-pending
+| job | tag | bpw | PPL wt2 | PPL c4 | zero-shot TB % |
+|---|---|---|---|---|---|
+| v16-slim-q4b-w3g128-s0 | slim_w3g128 | 3.1484 | 9.237 | 14.879 |  |
+| v16-slim-q4b-w3g128-s0 | tier_row_fisher_234_at_w3g128 | 3.1565 | 11.133 | 16.389 |  |
 
 ## D15 — tính cộng tính: Spearman(dự đoán Fisher×E, log PPL đo) giữa các phân bổ của cùng job
 
