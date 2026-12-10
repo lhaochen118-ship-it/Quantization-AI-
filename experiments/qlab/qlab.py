@@ -627,6 +627,9 @@ def gptq_group(mods, H, bits_per_module, group=128, act_order=True, percdamp=0.0
 
 
 FISHER_DET = {"on": False}
+# V16: estimator options (defaults = the V10-V15 empirical Fisher). skip_first: positions < k of every forward piece
+# contribute no gradient energy (attention-sink test); true: targets sampled from the model (true Fisher), seeded.
+FISHER_OPTS = {"skip_first": 0, "true": False, "seed": 0}
 
 
 # ----------------------------------------------------------------------------------------------
@@ -643,7 +646,11 @@ def output_fisher(model, samples, dev):
             fis[(li, n)] = torch.zeros(m.out_features, device=dev, dtype=torch.float64)
 
             def bh(mod, gin, gout, key=(li, n)):
-                g = gout[0].reshape(-1, gout[0].shape[-1]).double()
+                g0_ = gout[0]
+                k0 = int(FISHER_OPTS["skip_first"])
+                if k0 > 0 and g0_.dim() == 3:
+                    g0_ = g0_[:, k0:]
+                g = g0_.reshape(-1, g0_.shape[-1]).double()
                 fis[key] += (g * g).sum(0)
             handles.append(m.register_full_backward_hook(bh))
     for p in model.parameters():
@@ -688,6 +695,7 @@ def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
 
     while True:
         oom = nonfin = False
+        _tf_gen = torch.Generator(device=dev).manual_seed(int(FISHER_OPTS["seed"]))
         try:
             for v in fis.values():
                 v.zero_()
@@ -699,12 +707,17 @@ def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
                     ids = piece.view(1, -1).to(dev)
                     hs = model.model(ids).last_hidden_state[0, :-1]
                     tgt = ids[0, 1:]
+                    if FISHER_OPTS["true"]:    # V16: true Fisher -- targets ~ p_model (sampled once, outside checkpoint)
+                        with torch.no_grad():
+                            tgt = torch.cat([torch.multinomial(torch.softmax(lm(hs[a:a + 1024]).float(), -1), 1,
+                                                               generator=_tf_gen).view(-1)
+                                             for a in range(0, hs.shape[0], 1024)])
                     loss = sum(torch.utils.checkpoint.checkpoint(chunk_ce, hs[a:a + 1024], tgt[a:a + 1024],
                                                                  use_reentrant=False)
                                for a in range(0, hs.shape[0], 1024))
                     # fp16 models: static loss scale S (as in AMP) so small dL/dy do not flush to zero; Fisher /= S^2.
                     (loss * lscale).backward()
-                    ntok[0] += tgt.numel()
+                    ntok[0] += max(tgt.numel() - int(FISHER_OPTS["skip_first"]), 1)
                     del hs, loss
                 # fp16 overflow (inf/nan grads) is detected per sample (fail fast) -> restart, never mix attempts
                 if not finite_now():
@@ -737,6 +750,7 @@ def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
             lscale = lscale0           # shorter context: the original scale again (fp16 underflow protection)
         else:
             raise RuntimeError("output_fisher: non-finite gradients even at ctx=128, loss scale 1")
+    PROV.setdefault("fisher_opts_log", []).append(dict(FISHER_OPTS))
     PROV["fisher_ctx"] = ctx
     PROV["fisher_loss_scale"] = lscale
     PROV["fisher_retries"] = retries

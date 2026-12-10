@@ -230,6 +230,48 @@ def t1_check(model, layers, fis, E_rtn, wins, dev, TG, sel_layers=None):
     return out
 
 
+def _spearman(a, b):
+    ra = np.argsort(np.argsort(a)).astype(np.float64); rb = np.argsort(np.argsort(b)).astype(np.float64)
+    ra -= ra.mean(); rb -= rb.mean()
+    d = np.sqrt((ra * ra).sum() * (rb * rb).sum())
+    return float((ra * rb).sum() / d) if d > 0 else float("nan")
+
+
+def fisher_diag(fis, fis_alt, keys, E, tiers):
+    """V16: per estimator vs the main Fisher -- global rank corr over all rows, per-matrix median rank corr, mass share
+    of the top 1% rows, mass by module type, and rank corr of the marginal 2->3 bit benefit f*(E2-E3)."""
+    j2, j3 = tiers.index(2), tiers.index(3)
+
+    def flat(F):
+        return np.concatenate([F[k].double().cpu().numpy() for k in keys])
+
+    def gain(F):
+        return np.concatenate([F[k].double().cpu().numpy() * (E[k][:, j2] - E[k][:, j3]).numpy() for k in keys])
+
+    def top1(x):
+        x = np.sort(x)[::-1]
+        return float(x[: max(1, len(x) // 100)].sum() / max(x.sum(), 1e-300))
+
+    def by_type(F):
+        tot = sum(float(F[k].double().sum()) for k in keys)
+        out = {}
+        for k in keys:
+            out[k[1]] = out.get(k[1], 0.0) + float(F[k].double().sum()) / max(tot, 1e-300)
+        return out
+    base, gbase = flat(fis), gain(fis)
+    rng = np.random.default_rng(0)
+    sub = rng.choice(len(base), size=min(len(base), 200000), replace=False)
+    out = {"main": {"top1_mass": top1(base), "mass_by_type": by_type(fis)}}
+    for sp, F in fis_alt.items():
+        x, gx = flat(F), gain(F)
+        out[sp] = {"spearman_rows": _spearman(base[sub], x[sub]), "spearman_gain23": _spearman(gbase[sub], gx[sub]),
+                   "median_spearman_within": float(np.median([_spearman(fis[k].double().cpu().numpy(),
+                                                                         F[k].double().cpu().numpy()) for k in keys])),
+                   "top1_mass": top1(x), "mass_by_type": by_type(F),
+                   "total_ratio": float(x.sum() / max(base.sum(), 1e-300))}
+    return out
+
+
 def job_wq(cfg):
     dev = DEV
     seed = int(cfg.get("seed", 0))             # calibration-sample seed (V11: >=3 seeds per main cell)
@@ -328,6 +370,8 @@ def job_wq(cfg):
     if cfg.get("budget_bpw") is not None:       # V13 deviation 1: explicit byte budget (e.g. SliM's measured bpw)
         assert float(cfg["budget_bpw"]) >= budget_bpw - 1e-9, "budget override may only add bytes"
         budget_bpw = float(cfg["budget_bpw"]); PROV["budget_bpw_override"] = budget_bpw
+    if cfg.get("budget_add_bpw"):              # V16 D13: rate sweep between uniform grid points (tier only)
+        budget_bpw += float(cfg["budget_add_bpw"]); PROV["budget_add_bpw"] = float(cfg["budget_add_bpw"])
     budget_bits = budget_bpw * total_w
     log(f"target W{b0}g{g0}: bpw={budget_bpw:.6f}")
 
@@ -434,6 +478,54 @@ def job_wq(cfg):
                 "F": {f"{k[0]}|{k[1]}": v.cpu() for k, v in fis.items()}, "tiers": TIERS_FULL},
                os.path.join(OUT, "dr_curves.pt"))
 
+    # ---------------- V16: alternative Fisher estimators (same E curves / Hessian / calibration for the quantizer) --
+    fis_alt = {}
+
+    def fisher_samples_for(src, n, s_):
+        if src == "oracle":
+            return wt[:n]
+        if src == "c4":
+            return calib_c4(tok, n, seqlen, seed=s_)
+        if src == "wikitext2":
+            return calib_wikitext2(tok, n, seqlen, seed=s_)
+        if src == "gsm8k":
+            return calib_gsm8k(tok, n, seqlen, seed=s_)
+        if src == "mixgsm":                     # half C4, half GSM8K-train (instruct models, E07 trade-off)
+            return calib_c4(tok, n - n // 2, seqlen, seed=s_) + calib_gsm8k(tok, n // 2, seqlen, seed=s_)
+        if src == "mixwt":                      # half C4, half WikiText-2 train
+            return calib_c4(tok, n - n // 2, seqlen, seed=s_) + calib_wikitext2(tok, n // 2, seqlen, seed=s_)
+        raise ValueError(f"unknown fisher source {src}")
+
+    def fisher_from_spec(spec):
+        """spec = <src>[_true][_skip<k>][_n<N>][_s<seed>]; src in c4|wikitext2|gsm8k|mixgsm|mixwt|oracle"""
+        parts = spec.split("_")
+        src, n, s_, skip, true = parts[0], int(cfg.get("fisher_samples", 128)), seed, 0, False
+        for q in parts[1:]:
+            if q == "true":
+                true = True
+            elif q.startswith("skip"):
+                skip = int(q[4:])
+            elif q.startswith("n"):
+                n = int(q[1:])
+            elif q.startswith("s"):
+                s_ = int(q[1:])
+            else:
+                raise ValueError(f"bad fisher spec {spec}")
+        samples = fisher_samples_for(src, n, s_)
+        FISHER_OPTS.update({"skip_first": skip, "true": true, "seed": 7000 + s_})
+        try:
+            return output_fisher(model, samples, dev)
+        finally:
+            FISHER_OPTS.update({"skip_first": 0, "true": False, "seed": 0})
+
+    for spec in cfg.get("fisher_srcs", []):
+        t = time.time()
+        fis_alt[spec] = fisher_from_spec(spec)
+        log(f"fisher[{spec}] done in {time.time() - t:.1f}s")
+    if fis_alt:
+        torch.save({sp: {f"{k[0]}|{k[1]}": v.cpu() for k, v in fa.items()} for sp, fa in fis_alt.items()},
+                   os.path.join(OUT, "fisher_alt.pt"))
+
     if cfg.get("t1_check"):                    # V14 WP3 T1 (S6): measured dL vs the Fisher-diagonal prediction
         t1_check(model, layers, fis, E_rtn, c4[: cfg.get("t1_windows", 32)], dev, TG, cfg.get("t1_layers"))
 
@@ -480,7 +572,7 @@ def job_wq(cfg):
             med = float(np.median(typ)) if typ else gmed
             kpool[k] = float(min(max(raw[k], med / 4), med * 4))
 
-    if any(v.endswith("_calib") or v.endswith("_kcal") for v in want):
+    if any(v.endswith("_calib") or "_kcal" in v for v in want):
         t = time.time()
         try:
             measure_kappa()
@@ -493,7 +585,7 @@ def job_wq(cfg):
             import traceback
             log("kappa calibration FAILED -> dropping *_calib/*_kcal variants:\n" + traceback.format_exc())
             kappa, kpool = {}, {}
-            want = [v for v in want if not (v.endswith("_calib") or v.endswith("_kcal"))]
+            want = [v for v in want if not (v.endswith("_calib") or "_kcal" in v)]
             PROV["kappa_failed"] = True
         t_kappa = time.time() - t
 
@@ -639,6 +731,59 @@ def job_wq(cfg):
         torch.save({f"{k[0]}|{k[1]}": v.cpu() for k, v in fo.items()}, os.path.join(OUT, "fisher_oracle.pt"))
         return alloc_rows_D(lambda k, t: fE(k, t, fo[k].double().cpu().numpy()), [2, 3, 4])
 
+    def fis_np(k):
+        return fis[k].double().cpu().numpy()
+
+    def f_pow(alpha):                         # tempered Fisher f^alpha (alpha=1: tier, 0: hmse)
+        return lambda k, t: fE(k, t, np.power(np.maximum(fis_np(k), 0.0), alpha))
+
+    def f_shrink(lam):                        # James-Stein-like shrinkage of row Fisher to its matrix mean
+        return lambda k, t: fE(k, t, (1 - lam) * fis_np(k) + lam * fis_np(k).mean())
+
+    def f_clip(q):                            # winsorise row Fisher at the q-quantile of its matrix
+        return lambda k, t: fE(k, t, np.minimum(fis_np(k), np.quantile(fis_np(k), q)))
+
+    def refish(mode):
+        """V16 closed loop: Fisher re-estimated at the tier-quantized operating point, then re-allocated"""
+        if "fq" not in _cache:
+            bits_t, _ = tier234()
+            sequential_quantize(model, calib, lambda li, names, mods, H: gptq_group(
+                mods, H, [bits_t[(li, n)] for n in names], group=TG, act_order=TAO), dev)
+            try:
+                _cache["fq"] = output_fisher(model, calib[: cfg.get("fisher_samples", 128)], dev)
+            finally:
+                restore_weights(model, snap)
+            torch.save({f"{k[0]}|{k[1]}": v.cpu() for k, v in _cache["fq"].items()}, os.path.join(OUT, "fisher_q.pt"))
+        fq = _cache["fq"]
+        if mode == "q":
+            return alloc_rows_D(lambda k, t: fE(k, t, fq[k].double().cpu().numpy()), [2, 3, 4])
+        return alloc_rows_D(lambda k, t: fE(k, t, np.sqrt(np.maximum(fis_np(k), 0) *
+                                                          np.maximum(fq[k].double().cpu().numpy(), 0))), [2, 3, 4])
+
+    def dyn_variant(v):
+        if v.startswith("tierF__"):
+            sp = v[len("tierF__"):]
+            return lambda: alloc_rows_D(lambda k, t: fE(k, t, fis_alt[sp][k].double().cpu().numpy()), [2, 3, 4])
+        if v.startswith("tierP__"):
+            return lambda: alloc_rows_D(f_pow(int(v[7:]) / 100.0), [2, 3, 4])
+        if v.startswith("tierS__"):
+            return lambda: alloc_rows_D(f_shrink(int(v[7:]) / 100.0), [2, 3, 4])
+        if v.startswith("tierC__"):
+            return lambda: alloc_rows_D(f_clip(int(v[7:]) / 100.0), [2, 3, 4])
+        if v == "tierM":
+            return lambda: alloc_rows_D(f_shrink(1.0), [2, 3, 4])
+        if v == "tier_row_kcal_234":
+            return lambda: alloc_rows(True, [2, 3, 4], "pool")
+        if v == "tier_refish_234":
+            return lambda: refish("q")
+        if v == "tier_refishgm_234":
+            return lambda: refish("gm")
+        if v.startswith("tier_row_fisher_") and v[16:].isdigit():
+            ts = [int(c) for c in v[16:]]
+            assert all(b in TIERS_FULL for b in ts), (v, TIERS_FULL)
+            return lambda: alloc_rows(True, ts)
+        return None
+
     variants = [v for v in [
         ("tier_row_fisher", lambda: alloc_rows(True, TIERS_FULL)),
         ("tier_row_mse", lambda: alloc_rows(False, TIERS_FULL)),
@@ -663,6 +808,13 @@ def job_wq(cfg):
         ("tier_row_fisher_345", lambda: alloc_rows(True, [3, 4, 5])),
         ("tier_row_fisher_3456", lambda: alloc_rows(True, [3, 4, 5, 6])),
     ] if v[0] in want]
+    _fixed = {v[0] for v in variants}
+    variants += [(v, dyn_variant(v)) for v in want if v not in _fixed and dyn_variant(v) is not None]
+    _known = _fixed | {v for v, _ in variants} | {"rtn", "gptq", "gptq_noact", "awq_rtn", "slim", "tier_slim"}
+    assert not [v for v in want if v not in _known and not v.startswith("tier_row_") and not v.startswith("tier_layer_")], \
+        ("unknown variants", [v for v in want if v not in _known])
+    if fis_alt:                                # V16 diagnostics: how far is each estimator from the main Fisher?
+        dump_json("fisher_diag.json", fisher_diag(fis, fis_alt, keys, E, TIERS_FULL))
     summary = {"target": [b0, g0], "budget_bpw": budget_bpw, "t_pass1": t_pass1, "t_fisher": t_fisher,
                "pred_uniform_fisher": pred_uniform(True), "pred_uniform_mse": pred_uniform(False), "variants": {}}
     for name, fn in variants:

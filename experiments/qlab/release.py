@@ -37,6 +37,10 @@ r = subprocess.run([sys.executable, os.path.join(HERE, "test_v15.py")], capture_
 if r.returncode != 0 or "V15 SMOKE OK" not in r.stdout:
     sys.exit("test_v15 FAILED:\n" + r.stdout[-3000:] + r.stderr[-3000:])
 print("V15 smoke OK")
+r = subprocess.run([sys.executable, os.path.join(HERE, "test_v16.py")], capture_output=True, text=True)   # V16
+if r.returncode != 0 or "V16 SMOKE OK" not in r.stdout:
+    sys.exit("test_v16 FAILED:\n" + r.stdout[-3000:] + r.stderr[-3000:])
+print("V16 smoke OK")
 _spt = os.path.join(HERE, "test_speed.py")
 if os.path.exists(_spt):
     # kernels must really be exercised: a python with triton (QLAB_SPEED_PYTHON) and QLAB_REQUIRE_TRITON=1
