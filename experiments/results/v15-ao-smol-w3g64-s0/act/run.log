@@ -1,0 +1,30 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-213873f3-0618-153d-add9-054bbd57c725)\nGPU 1: Tesla T4 (UUID: GPU-ecb08e88-6bb4-9c60-7fd1-a944cee4df32)\n"}
+[    80.1s] model=HuggingFaceTB/SmolLM2-1.7B wt=148 c4=256 calib=128 [maxrss 7.5 GB, cgroup 14.7 GB {'anon': 5.7, 'file': 8.7, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   288.6s] RESULT bf16: wt2=8.1113 c4=12.3484 {"method": "bf16", "bpw": 16.0}
+[   288.6s]   host mem after bf16: [maxrss 7.5 GB, cgroup 21.1 GB {'anon': 12.1, 'file': 8.7, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   288.7s] target W3g64: bpw=3.306641
+[   318.1s]   seq-quant layer 0 done
+[   519.4s]   seq-quant layer 7 done
+[   720.6s]   seq-quant layer 14 done
+[   922.4s]   seq-quant layer 21 done
+[   980.1s]   seq-quant layer 23 done
+[  1192.7s] RESULT gptq_w3g64: wt2=20.2998 c4=26.4510 {"method": "gptq", "bpw": 3.306640625}
+[  1192.7s]   host mem after gptq_w3g64: [maxrss 7.5 GB, cgroup 21.4 GB {'anon': 12.3, 'file': 8.8, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1221.5s]   seq-quant layer 0 done
+[  1421.6s]   seq-quant layer 7 done
+[  1621.8s]   seq-quant layer 14 done
+[  1822.7s]   seq-quant layer 21 done
+[  1880.3s]   seq-quant layer 23 done
+[  2092.9s] RESULT gptq_w3g64_noact: wt2=10.7596 c4=15.1122 {"method": "gptq", "bpw": 3.306640625}
+[  2092.9s]   host mem after gptq_w3g64_noact: [maxrss 7.5 GB, cgroup 15.9 GB {'anon': 6.7, 'file': 9.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2585.0s] pass1 done in 491.3s
+[  2586.3s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  2818.6s] fisher done in 233.7s
+[  2849.4s]   seq-quant layer 0 done
+[  3050.2s]   seq-quant layer 7 done
+[  3251.4s]   seq-quant layer 14 done
+[  3452.4s]   seq-quant layer 21 done
+[  3509.9s]   seq-quant layer 23 done
+[  3722.3s] RESULT tier_row_fisher_234_at_w3g64: wt2=10.7817 c4=15.2641 {"method": "tier_row_fisher_234", "bpw": 3.306488037109375}
+[  3722.3s]   host mem after tier_row_fisher_234_at_w3g64: [maxrss 7.5 GB, cgroup 16.0 GB {'anon': 6.7, 'file': 9.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  3793.4s] DONE

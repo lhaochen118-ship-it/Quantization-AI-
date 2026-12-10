@@ -33,6 +33,11 @@ pending
 
 | job | tag | bpw | PPL wt2 | PPL c4 | zero-shot TB % |
 |---|---|---|---|---|---|
+| v16-bs-l8-w3g128-s0 | tier_row_fisher_234_at_w3g128 | 3.1541 | 7.801 | 12.164 |  |
+| v16-bs-l8-w3g128-s0 | tier_row_fisher_2345_at_w3g128 | 3.1541 | 7.775 | 12.110 |  |
+| v16-bs-l8-w3g128-s0 | tier_row_fisher_0234_at_w3g128 | 3.1541 | 9.004 | 12.265 |  |
+| v16-bs-l8-w3g128-s0 | tier_row_fisher_23456_at_w3g128 | 3.1541 | 7.853 | 12.151 |  |
+| v16-bs-l8-w3g128-s0 | tier_row_fisher_2348_at_w3g128 | 3.1541 | 7.933 | 12.250 |  |
 | v16-bs-q4b-w3g128-s0 | tier_row_fisher_234_at_w3g128 | 3.1565 | 11.133 | 16.389 |  |
 | v16-bs-q4b-w3g128-s0 | tier_row_fisher_2345_at_w3g128 | 3.1568 | 14.119 | 18.676 |  |
 | v16-bs-q4b-w3g128-s0 | tier_row_fisher_0234_at_w3g128 | 3.1564 | 11.102 | 16.392 |  |
@@ -78,5 +83,6 @@ pending
 | v15-wq-q4b-w3g128/s0 | 10 | 0.01 |
 | v15-wq-q4b-w3g128/s1 | 10 | 0.84 |
 | v15-wq-q4b-w3g128/s2 | 10 | 0.88 |
+| v16-bs-l8-w3g128-s0 | 5 | -0.10 |
 | v16-bs-q4b-w3g128-s0 | 5 | -0.80 |
 | v16-bs-q4b-w3g128-s1 | 5 | -0.20 |
