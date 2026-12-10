@@ -109,6 +109,10 @@ pending
 | v16-rot-q4b-w3g128-s0 | tier_row_fisher_234_at_w3g128 | 3.1566 | 10.600 | 15.885 |  |
 | v16-rot-q4b-w3g128-s0 | tierF__c4_skip1_at_w3g128 | 3.1567 | 10.653 | 16.042 |  |
 | v16-rot-q4b-w3g128-s0 | tierP__50_at_w3g128 | 3.1568 | 9.590 | 15.068 |  |
+| v16-rot-q4b-w3g128-s1 | gptq_w3g128 | 3.1569 | 9.291 | 14.815 |  |
+| v16-rot-q4b-w3g128-s1 | tier_row_fisher_234_at_w3g128 | 3.1567 | 9.173 | 14.591 |  |
+| v16-rot-q4b-w3g128-s1 | tierF__c4_skip1_at_w3g128 | 3.1569 | 9.284 | 14.718 |  |
+| v16-rot-q4b-w3g128-s1 | tierP__50_at_w3g128 | 3.1568 | 9.084 | 14.717 |  |
 
 ## D18 — SliM-LLM trên Qwen3
 
