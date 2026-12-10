@@ -1,0 +1,32 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-51d5d1d4-e684-04d0-8be2-ab968b4ab005)\n"}
+[   125.0s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128
+[   148.7s] RESULT bf16: wt2=7.8171 c4=11.3381 {"method": "bf16", "bpw": 16.0}
+[   148.8s] target W2g64: bpw=2.289714
+[   172.0s] RESULT rtn_w2g64: wt2=27358.8984 c4=21720.0777 {"method": "rtn", "bpw": 2.2897135416666665}
+[   175.7s]   seq-quant layer 0 done
+[   198.6s]   seq-quant layer 7 done
+[   221.4s]   seq-quant layer 14 done
+[   244.3s]   seq-quant layer 21 done
+[   263.9s]   seq-quant layer 27 done
+[   285.1s] RESULT gptq_w2g64: wt2=385.2921 c4=97.9680 {"method": "gptq", "bpw": 2.2897135416666665}
+[   288.6s]   seq-quant layer 0 done
+[   311.6s]   seq-quant layer 7 done
+[   334.5s]   seq-quant layer 14 done
+[   357.4s]   seq-quant layer 21 done
+[   377.1s]   seq-quant layer 27 done
+[   398.4s] RESULT gptq_w2g64_noact: wt2=1637.9947 c4=299.3606 {"method": "gptq", "bpw": 2.2897135416666665}
+[   470.6s] pass1 done in 72.0s
+[   492.2s] fisher done in 21.5s
+[   497.1s]   seq-quant layer 0 done
+[   519.9s]   seq-quant layer 7 done
+[   542.7s]   seq-quant layer 14 done
+[   565.5s]   seq-quant layer 21 done
+[   585.0s]   seq-quant layer 27 done
+[   606.4s] RESULT tier_row_fisher_at_w2g64: wt2=115.7732 c4=76.8073 {"method": "tier_row_fisher", "bpw": 2.289713368529365}
+[   611.1s]   seq-quant layer 0 done
+[   633.8s]   seq-quant layer 7 done
+[   656.5s]   seq-quant layer 14 done
+[   679.3s]   seq-quant layer 21 done
+[   698.8s]   seq-quant layer 27 done
+[   720.1s] RESULT tier_row_fisher_234_at_w2g64: wt2=175.0851 c4=63.9600 {"method": "tier_row_fisher_234", "bpw": 2.289546183177403}
+[   757.2s] DONE

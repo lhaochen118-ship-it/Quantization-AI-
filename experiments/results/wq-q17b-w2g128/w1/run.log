@@ -1,0 +1,41 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-3edbb214-b383-c6f1-2566-ae3602f7230d)\nGPU 1: Tesla T4 (UUID: GPU-18532960-c27b-ebbc-d12a-48a08add7ed7)\n"}
+[    81.0s] model=Qwen/Qwen3-1.7B-Base wt=146 c4=256 calib=128
+[   481.4s] RESULT bf16: wt2=9.3879 c4=15.4081 {"method": "bf16", "bpw": 16.0}
+[   481.6s] target W2g128: bpw=2.152344
+[   512.6s]   seq-quant layer 0 done
+[   726.5s]   seq-quant layer 7 done
+[   940.9s]   seq-quant layer 14 done
+[  1154.9s]   seq-quant layer 21 done
+[  1338.6s]   seq-quant layer 27 done
+[  1735.0s] RESULT gptq_w2g128: wt2=269.6592 c4=218.4031 {"method": "gptq", "bpw": 2.15234375}
+[  2163.9s] pass1 done in 428.2s
+[  2165.0s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  2370.1s] fisher done in 206.2s
+[  7061.8s] kappa calibration done in 4691.7s (196 matrices x 3 tiers)
+[  7092.9s]   seq-quant layer 0 done
+[  7294.7s]   seq-quant layer 7 done
+[  7502.7s]   seq-quant layer 14 done
+[  7713.8s]   seq-quant layer 21 done
+[  7895.6s]   seq-quant layer 27 done
+[  8278.9s] RESULT tier_row_mse_at_w2g128: wt2=121220.0882 c4=99812.5317 {"method": "tier_row_mse", "bpw": 2.152209622519357}
+[  8279.8s] skip tier_row_fisher_234: ValueError('infeasible budget 3005284352.0 < min cost 3016753152.0')
+Traceback (most recent call last):
+  File "/tmp/qlab_job_self.py", line 922, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/tmp/qlab_job_self.py", line 912, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/qlab_job_self.py", line 870, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/tmp/qlab_job_self.py", line 645, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 3005284352.0 < min cost 3016753152.0
+
+[  8310.7s]   seq-quant layer 0 done
+[  8524.1s]   seq-quant layer 7 done
+[  8737.5s]   seq-quant layer 14 done
+[  8951.2s]   seq-quant layer 21 done
+[  9134.6s]   seq-quant layer 27 done
+[  9529.2s] RESULT tier_layer_kcal_at_w2g128: wt2=2046.6038 c4=1446.0671 {"method": "tier_layer_kcal", "bpw": 2.1517392113095237}
+[  9595.6s] DONE

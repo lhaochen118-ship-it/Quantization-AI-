@@ -1,0 +1,32 @@
+[     1.1s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-1d98667f-14c8-9643-e71d-3f65c83beed7)\n"}
+[   174.3s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128
+[   200.2s] RESULT bf16: wt2=7.8171 c4=11.3381 {"method": "bf16", "bpw": 16.0}
+[   200.3s] target W3g128: bpw=3.156901
+[   223.0s] RESULT rtn_w3g128: wt2=13.2161 c4=19.6953 {"method": "rtn", "bpw": 3.1569010416666665}
+[   227.0s]   seq-quant layer 0 done
+[   249.5s]   seq-quant layer 7 done
+[   272.0s]   seq-quant layer 14 done
+[   294.5s]   seq-quant layer 21 done
+[   313.7s]   seq-quant layer 27 done
+[   335.1s] RESULT gptq_w3g128: wt2=14.2571 c4=16.1936 {"method": "gptq", "bpw": 3.1569010416666665}
+[   338.5s]   seq-quant layer 0 done
+[   361.0s]   seq-quant layer 7 done
+[   383.5s]   seq-quant layer 14 done
+[   406.0s]   seq-quant layer 21 done
+[   425.3s]   seq-quant layer 27 done
+[   446.7s] RESULT gptq_w3g128_noact: wt2=1818.1787 c4=403.3431 {"method": "gptq", "bpw": 3.1569010416666665}
+[   517.6s] pass1 done in 70.7s
+[   539.4s] fisher done in 21.8s
+[   544.3s]   seq-quant layer 0 done
+[   566.8s]   seq-quant layer 7 done
+[   589.3s]   seq-quant layer 14 done
+[   611.8s]   seq-quant layer 21 done
+[   631.1s]   seq-quant layer 27 done
+[   652.5s] RESULT tier_row_fisher_at_w3g128: wt2=14.7947 c4=15.0665 {"method": "tier_row_fisher", "bpw": 3.1568935825711204}
+[   657.2s]   seq-quant layer 0 done
+[   679.6s]   seq-quant layer 7 done
+[   702.1s]   seq-quant layer 14 done
+[   724.5s]   seq-quant layer 21 done
+[   743.8s]   seq-quant layer 27 done
+[   765.2s] RESULT tier_row_fisher_234_at_w3g128: wt2=12.6009 c4=14.5090 {"method": "tier_row_fisher_234", "bpw": 3.1567189466385615}
+[   801.3s] DONE

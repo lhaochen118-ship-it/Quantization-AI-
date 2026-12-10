@@ -1,0 +1,56 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-ad451702-0127-c29b-8343-acfa731ad4c7)\n"}
+[   136.0s] layered load NousResearch/Meta-Llama-3-70B: 141.1 GB in 129s (1.09 GB/s), 25/80 layers on cuda [maxrss 108.3 GB, cgroup 108.0 GB {'anon': 1.3, 'file': 106.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   146.4s] model=NousResearch/Meta-Llama-3-70B wt=141 c4=252 calib=128 [maxrss 108.3 GB, cgroup 110.4 GB {'anon': 2.7, 'file': 107.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   146.4s] snapshot: source files (no disk copy)
+[   228.5s]   awq layer 0 ratios [0.75, 0.4, 0.4]
+[   764.6s]   awq layer 7 ratios [0.25, 0.45, 0.2]
+[  1301.5s]   awq layer 14 ratios [0.15, 0.25, 0.2]
+[  1838.4s]   awq layer 21 ratios [0.2, 0.25, 0.25]
+[  2374.4s]   awq layer 28 ratios [0.2, 0.2, 0.25]
+[  2910.1s]   awq layer 35 ratios [0.35, 0.25, 0.25]
+[  3446.4s]   awq layer 42 ratios [0.1, 0.2, 0.35]
+[  3982.8s]   awq layer 49 ratios [0.1, 0.0, 0.35]
+[  4519.2s]   awq layer 56 ratios [0.15, 0.0, 0.35]
+[  5054.6s]   awq layer 63 ratios [0.2, 0.15, 0.35]
+[  5591.0s]   awq layer 70 ratios [0.1, 0.25, 0.3]
+[  6127.2s]   awq layer 77 ratios [0.25, 0.3, 0.3]
+[  6280.3s]   awq layer 79 ratios [0.0, 0.25, 0.3]
+[  6280.5s] awq transform done in 6134s
+[  6280.5s] snapshot: source files + AWQ replay (no disk copy)
+[  6281.3s] target W3g128: bpw=3.151348
+[  6632.7s] RESULT awq_rtn_w3g128_awq: wt2=4.7855 c4=8.6562 {"method": "awq_rtn", "bpw": 3.1484375}
+[  6632.7s]   host mem after awq_rtn_w3g128_awq: [maxrss 141.6 GB, cgroup 142.9 GB {'anon': 5.0, 'file': 137.3, 'shmem': 135.3, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  6749.1s] restore from source files: 116s [maxrss 176.2 GB, cgroup 142.7 GB {'anon': 5.9, 'file': 136.1, 'shmem': 135.3, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  6776.6s]   seq-quant layer 0 done
+[  6956.4s]   seq-quant layer 7 done
+[  7136.4s]   seq-quant layer 14 done
+[  7316.4s]   seq-quant layer 21 done
+[  7496.6s]   seq-quant layer 28 done
+[  7677.9s]   seq-quant layer 35 done
+[  7859.4s]   seq-quant layer 42 done
+[  8040.8s]   seq-quant layer 49 done
+[  8222.0s]   seq-quant layer 56 done
+[  8402.8s]   seq-quant layer 63 done
+[  8583.9s]   seq-quant layer 70 done
+[  8764.9s]   seq-quant layer 77 done
+[  8816.6s]   seq-quant layer 79 done
+[  9161.9s] RESULT gptq_w3g128_awq: wt2=5.2955 c4=8.9863 {"method": "gptq", "bpw": 3.1513480392156863}
+[  9161.9s]   host mem after gptq_w3g128_awq: [maxrss 176.2 GB, cgroup 147.1 GB {'anon': 10.3, 'file': 136.2, 'shmem': 135.3, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  9281.4s] restore from source files: 119s [maxrss 179.6 GB, cgroup 142.6 GB {'anon': 6.5, 'file': 135.5, 'shmem': 135.3, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[ 11075.5s] pass1 done in 1794.1s
+[ 11844.6s] fisher done in 769.1s
+[ 11883.6s]   seq-quant layer 0 done
+[ 12065.1s]   seq-quant layer 7 done
+[ 12246.4s]   seq-quant layer 14 done
+[ 12427.9s]   seq-quant layer 21 done
+[ 12609.2s]   seq-quant layer 28 done
+[ 12790.9s]   seq-quant layer 35 done
+[ 12972.5s]   seq-quant layer 42 done
+[ 13154.0s]   seq-quant layer 49 done
+[ 13335.5s]   seq-quant layer 56 done
+[ 13516.3s]   seq-quant layer 63 done
+[ 13696.9s]   seq-quant layer 70 done
+[ 13877.7s]   seq-quant layer 77 done
+[ 13929.6s]   seq-quant layer 79 done
+[ 14273.3s] RESULT tier_row_fisher_234_at_w3g128_awq: wt2=4.7182 c4=8.4529 {"method": "tier_row_fisher_234", "bpw": 3.1512980582667334}
+[ 14273.3s]   host mem after tier_row_fisher_234_at_w3g128_awq: [maxrss 179.6 GB, cgroup 143.2 GB {'anon': 6.3, 'file': 136.2, 'shmem': 135.3, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]

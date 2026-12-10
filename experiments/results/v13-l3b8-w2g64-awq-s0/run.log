@@ -1,0 +1,31 @@
+[     1.1s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-5ba398b1-89ca-f56d-ba66-ad6a686ab61c)\n"}
+[   313.1s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128
+[   359.8s] RESULT bf16: wt2=6.1383 c4=9.4473 {"method": "bf16", "bpw": 16.0}
+[   377.4s]   awq layer 0 ratios [0.55, 0.2, 0.25]
+[   499.7s]   awq layer 7 ratios [0.0, 0.4, 0.25]
+[   622.0s]   awq layer 14 ratios [0.1, 0.4, 0.25]
+[   744.4s]   awq layer 21 ratios [0.0, 0.4, 0.4]
+[   866.7s]   awq layer 28 ratios [0.0, 0.3, 0.4]
+[   919.1s]   awq layer 31 ratios [0.1, 0.45, 0.35]
+[   919.1s] awq transform done in 559s
+[   942.5s] fisher probe: {'n': 16, 'max_rel_diff': 0.0, 'identical': True}
+[   942.7s] target W2g64: bpw=2.286959
+[   983.6s] RESULT awq_rtn_w2g64_awq: wt2=1375683.3220 c4=1737672.0612 {"method": "awq_rtn", "bpw": 2.28125}
+[   991.2s]   seq-quant layer 0 done
+[  1037.4s]   seq-quant layer 7 done
+[  1083.5s]   seq-quant layer 14 done
+[  1129.6s]   seq-quant layer 21 done
+[  1175.7s]   seq-quant layer 28 done
+[  1195.5s]   seq-quant layer 31 done
+[  1236.3s] RESULT gptq_w2g64_awq: wt2=35.8575 c4=45.1012 {"method": "gptq", "bpw": 2.2869591346153846}
+[  1420.9s] pass1 done in 184.1s
+[  1498.7s] fisher done in 77.8s
+[  1507.5s]   seq-quant layer 0 done
+[  1553.6s]   seq-quant layer 7 done
+[  1599.7s]   seq-quant layer 14 done
+[  1645.8s]   seq-quant layer 21 done
+[  1691.7s]   seq-quant layer 28 done
+[  1711.4s]   seq-quant layer 31 done
+[  1752.2s] RESULT tier_row_fisher_234_at_w2g64_awq: wt2=20.7013 c4=28.4795 {"method": "tier_row_fisher_234", "bpw": 2.2868883518072276}
+[  1796.4s] RESULT tier_row_fisher_234_rtnq_at_w2g64_awq: wt2=31.2002 c4=44.3319 {"method": "tier_row_fisher_234_rtnq", "bpw": 2.281176282809331}
+[  1863.9s] DONE

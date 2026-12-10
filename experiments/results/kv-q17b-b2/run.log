@@ -1,0 +1,5 @@
+[     1.5s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4", "Tesla T4"], "gpu_mem_gb": [14.6, 14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-afa5174d-b67b-2734-6a41-55edc6a8ff3d)\nGPU 1: Tesla T4 (UUID: GPU-4cfdb2b8-c6c5-9504-d9f1-89297d9f768e)\n"}
+[     1.5s] spawned worker 0/2 for [['tok', 'fp', 2], ['sd', 'fp', 2], ['topk', 'fp', 2], ['fp', 'sd', 2], ['fp', 'topk', 2], ['chan', 'tok', 2], ['chan', 'dct', 2], ['sd', 'sd', 2]]
+[     1.5s] spawned worker 1/2 for [['chan', 'fp', 2], ['dct', 'fp', 2], ['fp', 'tok', 2], ['fp', 'dct', 2], ['tok', 'tok', 2], ['chan', 'sd', 2], ['chan', 'topk', 2], ['dct', 'dct', 2]]
+[ 10686.9s] workers finished rc=[0, 0]
+[ 10686.9s] DONE

@@ -1,0 +1,14 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-a037df0d-aa11-8b75-8ba4-c51526c4a9fa)\n"}
+[   134.3s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128
+[   179.1s] RESULT bf16: wt2=6.1383 c4=9.4473 {"method": "bf16", "bpw": 16.0}
+[   196.6s]   awq layer 0 ratios [0.55, 0.2, 0.25]
+[   318.7s]   awq layer 7 ratios [0.15, 0.25, 0.2]
+[   440.9s]   awq layer 14 ratios [0.3, 0.25, 0.25]
+[   563.0s]   awq layer 21 ratios [0.1, 0.3, 0.35]
+[   685.1s]   awq layer 28 ratios [0.0, 0.15, 0.35]
+[   737.4s]   awq layer 31 ratios [0.05, 0.4, 0.3]
+[   737.5s] awq transform done in 558s
+[   760.7s] fisher probe: {'n': 16, 'max_rel_diff': 0.0, 'identical': True}
+[   760.8s] target W3g128: bpw=3.154147
+[   802.1s] RESULT awq_rtn_w3g128_awq_wt2: wt2=8.1972 c4=13.1347 {"method": "awq_rtn", "bpw": 3.1484375}
+[   802.7s] DONE

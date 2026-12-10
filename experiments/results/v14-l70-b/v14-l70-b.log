@@ -1,0 +1,30 @@
+[{"stream_name":"stdout","time":0.7184126,"data":"BOOT 2026-12-09T14:20:51Z\n"}
+,{"stream_name":"stdout","time":0.736694194,"data":"NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB\n"}
+,{"stream_name":"stdout","time":0.736710844,"data":"\n"}
+,{"stream_name":"stdout","time":5.869130051,"data":"offline assets: ['/kaggle/input/datasets/acc21/qlab-assets', '/kaggle/input/datasets/acc21/qlab-shared-v14', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p0', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p1', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p2', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p3', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p4', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p5', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p6', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p7', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p8', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p9', '/kaggle/input/notebooks/acc27/qlab-zs-data']\n"}
+,{"stream_name":"stdout","time":15.252657908,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":15.252674768,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":15.252677568,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":15.252679018,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":15.252680248,"data":"\n"}
+,{"stream_name":"stdout","time":20.837146747,"data":"[     0.8s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 48, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"NVIDIA RTX PRO 6000 Blackwell Server Edition\"], \"gpu_mem_gb\": [95.0], \"nvidia_smi\": \"GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-81f51c7e-a89a-2629-2342-d6810d33e90a)\\n\"}\n"}
+,{"stream_name":"stdout","time":150.009473381,"data":"[   129.9s] layered load NousResearch/Meta-Llama-3-70B: 141.1 GB in 123s (1.146 GB/s), 25/80 layers on cuda [maxrss 107.3 GB, cgroup 108.1 GB {'anon': 1.4, 'file': 106.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":160.273403646,"data":"[   140.2s] model=NousResearch/Meta-Llama-3-70B wt=141 c4=252 calib=128 [maxrss 107.3 GB, cgroup 110.5 GB {'anon': 2.8, 'file': 107.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":160.273428906,"data":"[   140.2s] snapshot: source files (no disk copy)\n"}
+,{"stream_name":"stdout","time":672.119741064,"data":"[   652.0s]   zeroshot arc_easy: acc=0.8695 acc_norm=0.8594 n=2376 (167s)\n"}
+,{"stream_name":"stdout","time":778.22721983,"data":"[   758.2s]   zeroshot arc_challenge: acc=0.6024 acc_norm=0.6399 n=1172 (106s)\n"}
+,{"stream_name":"stdout","time":2158.535977827,"data":"[  2138.5s]   zeroshot hellaswag: acc=0.6637 acc_norm=0.8493 n=10042 (1380s)\n"}
+,{"stream_name":"stdout","time":2250.940613617,"data":"[  2230.9s]   zeroshot piqa: acc=0.8237 acc_norm=0.8439 n=1838 (92s)\n"}
+,{"stream_name":"stdout","time":2287.723939755,"data":"[  2267.7s]   zeroshot winogrande: acc=0.8066 n=1267 (37s)\n"}
+,{"stream_name":"stdout","time":2477.078855562,"data":"[  2457.0s]   zeroshot lambada_openai: acc=0.7945 ppl=2.581 n=5153 (189s)\n"}
+,{"stream_name":"stdout","time":2477.094191699,"data":"[  2457.0s] RESULT bf16: wt2=2.8556 c4=7.1696 {\"method\": \"bf16\", \"bpw\": 16.0}\n"}
+,{"stream_name":"stdout","time":2477.094358379,"data":"[  2457.0s]   host mem after bf16: [maxrss 107.3 GB, cgroup 111.1 GB {'anon': 3.3, 'file': 107.3, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":2477.826159687,"data":"[  2457.8s] target W3g128: bpw=3.151348\n"}
+,{"stream_name":"stdout","time":2477.839394614,"data":"[  2457.8s] DONE\n"}
+,{"stream_name":"stderr","time":2488.266885244,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2488.266903804,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2488.429813978,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2488.429827728,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2488.865547812,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2490.059729408,"data":"[NbConvertApp] Writing 2446262 bytes to __results__.html\n"}
+]

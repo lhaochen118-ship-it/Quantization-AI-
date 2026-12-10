@@ -1,0 +1,51 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-03e9fb68-18e0-bbb2-c266-1ca72febf9a6)\n"}
+[   173.4s] generate: bs=192 (kv/seq=174 MiB)
+[   449.6s] RESULT bf16: acc=0.9174 tok=300.4 wt2=13.663
+[   482.5s] generate: bs=192 (kv/seq=135 MiB)
+[   709.4s] on-policy calibration: 702 sequences, 262144 tokens
+[   738.2s]   seq-quant layer 0 done
+[   763.7s]   seq-quant layer 7 done
+[   789.2s]   seq-quant layer 14 done
+[   814.7s]   seq-quant layer 21 done
+[   840.2s]   seq-quant layer 28 done
+[   865.7s]   seq-quant layer 35 done
+[   866.1s] generate: bs=192 (kv/seq=174 MiB)
+[  1265.5s] RESULT gptq_w3g128_c4: acc=0.8082 tok=352.0 wt2=15.832
+[  1265.5s] AUDIT gptq_w3g128_c4: harmful=175 helpful=31 {'n_diverged': 1319, 'frac_top20_entropy': 0.7452615617892343, 'mean_entropy_percentile': 0.8521452432920573, 'median_entropy_at_div': 0.41935452818870544}
+[  1270.5s]   seq-quant layer 0 done
+[  1302.9s]   seq-quant layer 7 done
+[  1335.2s]   seq-quant layer 14 done
+[  1367.6s]   seq-quant layer 21 done
+[  1399.9s]   seq-quant layer 28 done
+[  1432.3s]   seq-quant layer 35 done
+[  1432.5s] generate: bs=192 (kv/seq=174 MiB)
+[  1720.8s] RESULT gptq_w3g128_onpolicy: acc=0.8992 tok=310.8 wt2=18.138
+[  1720.9s] AUDIT gptq_w3g128_onpolicy: harmful=59 helpful=35 {'n_diverged': 1319, 'frac_top20_entropy': 0.9583017437452616, 'mean_entropy_percentile': 0.9290186760098398, 'median_entropy_at_div': 0.6891950368881226}
+[  1726.2s]   seq-quant layer 0 done
+[  1760.9s]   seq-quant layer 7 done
+[  1795.6s]   seq-quant layer 14 done
+[  1830.2s]   seq-quant layer 21 done
+[  1864.8s]   seq-quant layer 28 done
+[  1899.5s]   seq-quant layer 35 done
+[  1899.7s] generate: bs=192 (kv/seq=174 MiB)
+[  2237.8s] RESULT gptq_w3g128_forq_fisher: acc=0.8825 tok=307.4 wt2=19.804
+[  2237.8s] AUDIT gptq_w3g128_forq_fisher: harmful=79 helpful=33 {'n_diverged': 1318, 'frac_top20_entropy': 0.9620637329286799, 'mean_entropy_percentile': 0.9302006333568932, 'median_entropy_at_div': 0.6931492388248444}
+[  2243.2s]   seq-quant layer 0 done
+[  2277.9s]   seq-quant layer 7 done
+[  2312.6s]   seq-quant layer 14 done
+[  2347.3s]   seq-quant layer 21 done
+[  2382.0s]   seq-quant layer 28 done
+[  2416.8s]   seq-quant layer 35 done
+[  2417.1s] generate: bs=192 (kv/seq=174 MiB)
+[  2700.7s] RESULT gptq_w3g128_random_perm: acc=0.8954 tok=308.0 wt2=18.485
+[  2700.7s] AUDIT gptq_w3g128_random_perm: harmful=66 helpful=37 {'n_diverged': 1318, 'frac_top20_entropy': 0.9468892261001517, 'mean_entropy_percentile': 0.9241640913852791, 'median_entropy_at_div': 0.6854614913463593}
+[  2706.1s]   seq-quant layer 0 done
+[  2740.8s]   seq-quant layer 7 done
+[  2775.4s]   seq-quant layer 14 done
+[  2810.1s]   seq-quant layer 21 done
+[  2844.8s]   seq-quant layer 28 done
+[  2879.5s]   seq-quant layer 35 done
+[  2879.8s] generate: bs=192 (kv/seq=174 MiB)
+[  3212.6s] RESULT gptq_w3g128_margin_c08: acc=0.8984 tok=311.1 wt2=17.743
+[  3212.7s] AUDIT gptq_w3g128_margin_c08: harmful=68 helpful=43 {'n_diverged': 1318, 'frac_top20_entropy': 0.936267071320182, 'mean_entropy_percentile': 0.9166222708540006, 'median_entropy_at_div': 0.6629140377044678}
+[  3212.9s] DONE

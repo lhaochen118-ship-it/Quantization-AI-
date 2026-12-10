@@ -1,0 +1,22 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-09bb899d-c666-e8d6-b26e-e879511adbdd)\n"}
+[   189.9s] model=Qwen/Qwen2.5-3B wt=146 c4=256 calib=128
+[   214.1s] RESULT bf16: wt2=8.0312 c4=13.3604 {"method": "bf16", "bpw": 16.0}
+[   225.8s] fisher probe: {'n': 16, 'max_rel_diff': 0.0, 'identical': True}
+[   225.9s] target W3g128: bpw=3.158110
+[   230.1s]   seq-quant layer 0 done
+[   255.9s]   seq-quant layer 7 done
+[   281.8s]   seq-quant layer 14 done
+[   307.7s]   seq-quant layer 21 done
+[   333.6s]   seq-quant layer 28 done
+[   359.5s]   seq-quant layer 35 done
+[   381.2s] RESULT gptq_w3g128_rot: wt2=9.5336 c4=15.0310 {"method": "gptq", "bpw": 3.158110119047619}
+[   499.3s] pass1 done in 117.8s
+[   545.1s] fisher done in 45.9s
+[   550.5s]   seq-quant layer 0 done
+[   576.5s]   seq-quant layer 7 done
+[   602.5s]   seq-quant layer 14 done
+[   628.5s]   seq-quant layer 21 done
+[   654.5s]   seq-quant layer 28 done
+[   680.5s]   seq-quant layer 35 done
+[   702.3s] RESULT tier_row_fisher_234_at_w3g128_rot: wt2=9.0465 c4=14.5420 {"method": "tier_row_fisher_234", "bpw": 3.1580265092741606}
+[   753.9s] DONE

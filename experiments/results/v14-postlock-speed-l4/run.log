@@ -1,0 +1,11 @@
+[     1.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA L4", "NVIDIA L4", "NVIDIA L4", "NVIDIA L4"], "gpu_mem_gb": [22.0, 22.0, 22.0, 22.0], "nvidia_smi": "GPU 0: NVIDIA L4 (UUID: GPU-04d99fd9-1ad3-46b4-c67d-a415519dfbb5)\nGPU 1: NVIDIA L4 (UUID: GPU-3193ccc5-da5a-60db-2167-93b567791f8c)\nGPU 2: NVIDIA L4 (UUID: GPU-c5b56e20-4fb0-408f-2097-927b1298e6e8)\nGPU 3: NVIDIA L4 (UUID: GPU-2c358810-6f23-01f8-35c1-2189e27d88d0)\n"}
+[     2.8s] bench_v14: gpu=NVIDIA L4 sms=58 peak=300 GB/s triton=3.6.0 Ms=[1] iters=300 budget=1300s tasks=['core_8b']
+[    27.2s] bench_v14: probes ok, unpack=1 (25s)
+[    27.3s] bench_v14: === core_8b (llama3_8b) start at 26s
+[    30.1s] bench_v14: core_8b: built 7 modules x 4 versions in 2.7s
+[    93.5s] bench_v14: core_8b M=1 linears done (92s)
+[   103.9s] bench_v14: core_8b M=1 layer ratios vs uniform: uniform_dispatch/w3g128=1.016, tier_dispatch/w3g128=1.043, uniform_dispatch/w2g64=1.003, tier_dispatch/w2g64=1.000
+[   103.9s] bench_v14: === core_8b done in 77s (total 102s)
+[   103.9s] bench_v14: H-SPEED {"w3g128": {"tier_ms": 0.5263360142707825, "uniform_ms": 0.5048320293426514, "uniform_dispatch_ms": 0.5130239725112915, "uniform_best_ms": 0.5048320293426514, "ratio": 1.0425963165533132, "ratio_vs_uniform_v13": 1.0425963165533132, "pass": true}, "w2g64": {"tier_ms": 0.3840000033378601, "uniform_ms": 0.3840000033378601, "uniform_dispatch_ms": 0.3850240111351013, "uniform_best_ms": 0.3840000033378601, "ratio": 1.0, "ratio_vs_uniform_v13": 1.0, "pass": true}}
+[   103.9s] bench_v14: done in 102s -> /kaggle/working/bench_v14.json
+[   104.0s] DONE

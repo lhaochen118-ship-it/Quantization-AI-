@@ -1,0 +1,6 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-ce7cbf09-0dbc-d1a8-f4b8-2882a9d7c232)\nGPU 1: Tesla T4 (UUID: GPU-00489acd-7964-fddb-3d64-e26f315490b5)\n"}
+[    81.0s] generate: bs=18 (kv/seq=174 MiB)
+[  3813.0s] RESULT bf16: acc=0.9181 tok=299.0 wt2=13.638
+[  4186.5s] generate: bs=23 (kv/seq=135 MiB)
+[  6469.5s] on-policy calibration: 707 sequences, 262144 tokens
+[  6733.2s]   seq-quant layer 0 done

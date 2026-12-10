@@ -1,0 +1,33 @@
+[{"stream_name":"stdout","time":1.288227398,"data":"BOOT 2026-12-07T16:37:29Z\n"}
+,{"stream_name":"stdout","time":1.29880485,"data":"no nvidia-smi [Errno 2] No such file or directory: 'nvidia-smi'\n"}
+,{"stream_name":"stdout","time":23.801549415,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":23.801586472,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":23.801590887,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":23.801593981,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":23.801597184,"data":"\n"}
+,{"stream_name":"stdout","time":29.573377879,"data":"[     1.4s] device: {\"python\": \"3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]\", \"torch\": \"2.11.0+cpu\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"nvidia_smi\": \"\"}\n"}
+,{"stream_name":"stderr","time":30.502023742,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":51.691980319,"data":"\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/310 [00:00\u003c01:38,  3.14it/s]\rLoading weights:  44%|████▍     | 137/310 [00:00\u003c00:00, 399.22it/s]\rLoading weights:  66%|██████▌   | 205/310 [00:00\u003c00:00, 400.10it/s]\rLoading weights:  84%|████████▍ | 260/310 [00:00\u003c00:00, 408.91it/s]\rLoading weights: 100%|██████████| 310/310 [00:00\u003c00:00, 367.65it/s]\n"}
+,{"stream_name":"stderr","time":57.547763992,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (528225 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":451.686806048,"data":"[   423.5s] RESULT [0, 1]: {'A_c4': 3.308817058801651, 'B_wt2': 3.082449495792389} (217s)\n"}
+,{"stream_name":"stdout","time":662.67226786,"data":"[   634.5s] RESULT [1, 5]: {'A_c4': 3.2774797081947327, 'B_wt2': 3.052811920642853} (211s)\n"}
+,{"stream_name":"stdout","time":867.867955315,"data":"[   839.7s] RESULT [2, 10]: {'A_c4': 3.315526083111763, 'B_wt2': 3.0721533596515656} (205s)\n"}
+,{"stream_name":"stdout","time":1067.093702699,"data":"[  1038.9s] RESULT [3, 16]: {'A_c4': 3.2859560400247574, 'B_wt2': 3.0609776079654694} (199s)\n"}
+,{"stream_name":"stdout","time":1260.283974813,"data":"[  1232.1s] RESULT [4, 23]: {'A_c4': 3.280650705099106, 'B_wt2': 3.046346038579941} (193s)\n"}
+,{"stream_name":"stdout","time":1442.218243473,"data":"[  1414.1s] RESULT [6, 10]: {'A_c4': 3.289910152554512, 'B_wt2': 3.0618254244327545} (182s)\n"}
+,{"stream_name":"stdout","time":1618.38135888,"data":"[  1590.2s] RESULT [7, 20]: {'A_c4': 3.290809914469719, 'B_wt2': 3.063956558704376} (176s)\n"}
+,{"stream_name":"stdout","time":1782.129603116,"data":"[  1754.0s] RESULT [9, 13]: {'A_c4': 3.278582751750946, 'B_wt2': 3.0584098547697067} (164s)\n"}
+,{"stream_name":"stdout","time":1939.893939302,"data":"[  1911.7s] RESULT [10, 26]: {'A_c4': 3.306786388158798, 'B_wt2': 3.08965103328228} (158s)\n"}
+,{"stream_name":"stdout","time":2085.790816776,"data":"[  2057.6s] RESULT [12, 25]: {'A_c4': 3.279174104332924, 'B_wt2': 3.0613591223955154} (146s)\n"}
+,{"stream_name":"stdout","time":2214.960770725,"data":"[  2186.8s] RESULT [15, 16]: {'A_c4': 3.2946092188358307, 'B_wt2': 3.064338505268097} (129s)\n"}
+,{"stream_name":"stdout","time":2331.720071566,"data":"[  2303.6s] RESULT [17, 25]: {'A_c4': 3.287036806344986, 'B_wt2': 3.0696981251239777} (117s)\n"}
+,{"stream_name":"stdout","time":2423.939232918,"data":"[  2395.8s] RESULT [21, 25]: {'A_c4': 3.287598729133606, 'B_wt2': 3.077395796775818} (92s)\n"}
+,{"stream_name":"stdout","time":2635.957874721,"data":"[  2607.8s] RESULT [1, 8, 16, 27]: {'A_c4': 3.5000759810209274, 'B_wt2': 3.2755753844976425} (212s)\n"}
+,{"stream_name":"stdout","time":2635.961579285,"data":"[  2607.8s] DONE\n"}
+,{"stream_name":"stderr","time":2642.00235807,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2642.00239789,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2642.408858786,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2642.408912937,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2643.453127554,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2645.290289875,"data":"[NbConvertApp] Writing 739871 bytes to __results__.html\n"}
+]

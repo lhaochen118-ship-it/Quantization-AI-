@@ -1,0 +1,37 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-0fa17519-70bf-7df7-5cea-08d5f8b22498)\n"}
+[  1321.8s] model=Qwen/Qwen3-4B-Base wt=146 c4=256 calib=128
+[  1353.4s] RESULT bf16: wt2=7.8953 c4=13.3025 {"method": "bf16", "bpw": 16.0}
+[  1353.5s] target W3g128: bpw=3.156879
+[  1384.9s] RESULT rtn_w3g128: wt2=14.5523 c4=22.2803 {"method": "rtn", "bpw": 3.1568790584415583}
+[  1389.1s]   seq-quant layer 0 done
+[  1415.0s]   seq-quant layer 7 done
+[  1441.0s]   seq-quant layer 14 done
+[  1467.0s]   seq-quant layer 21 done
+[  1493.0s]   seq-quant layer 28 done
+[  1519.0s]   seq-quant layer 35 done
+[  1548.9s] RESULT gptq_w3g128: wt2=9.6738 c4=15.3560 {"method": "gptq", "bpw": 3.1568790584415583}
+[  1552.9s]   seq-quant layer 0 done
+[  1578.9s]   seq-quant layer 7 done
+[  1605.0s]   seq-quant layer 14 done
+[  1631.0s]   seq-quant layer 21 done
+[  1657.0s]   seq-quant layer 28 done
+[  1683.1s]   seq-quant layer 35 done
+[  1713.0s] RESULT gptq_w3g128_noact: wt2=9.5932 c4=15.2143 {"method": "gptq", "bpw": 3.1568790584415583}
+[  1819.9s] pass1 done in 106.6s
+[  1841.4s] output_fisher: non-finite grads at ctx=2048, scale=256.0 -> restarting at scale=16.0
+[  1871.2s] fisher done in 51.3s
+[  1877.3s]   seq-quant layer 0 done
+[  1903.3s]   seq-quant layer 7 done
+[  1929.3s]   seq-quant layer 14 done
+[  1955.4s]   seq-quant layer 21 done
+[  1981.5s]   seq-quant layer 28 done
+[  2007.5s]   seq-quant layer 35 done
+[  2037.6s] RESULT tier_row_fisher_at_w3g128: wt2=9.4661 c4=14.9234 {"method": "tier_row_fisher", "bpw": 3.156878872385617}
+[  2043.4s]   seq-quant layer 0 done
+[  2069.3s]   seq-quant layer 7 done
+[  2095.3s]   seq-quant layer 14 done
+[  2121.3s]   seq-quant layer 21 done
+[  2147.3s]   seq-quant layer 28 done
+[  2173.3s]   seq-quant layer 35 done
+[  2203.2s] RESULT tier_row_fisher_234_at_w3g128: wt2=9.2968 c4=14.8579 {"method": "tier_row_fisher_234", "bpw": 3.1567320940642474}
+[  2257.5s] DONE

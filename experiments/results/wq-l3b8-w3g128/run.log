@@ -1,0 +1,52 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-2f188a34-5785-d977-d1df-bec830a83c93)\n"}
+[   116.8s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128
+[   186.7s]   zeroshot arc_easy: acc=0.8030 acc_norm=0.7786 n=2376 (25s)
+[   200.8s]   zeroshot arc_challenge: acc=0.5017 acc_norm=0.5350 n=1172 (14s)
+[   392.8s]   zeroshot hellaswag: acc=0.6008 acc_norm=0.7919 n=10042 (192s)
+[   404.4s]   zeroshot piqa: acc=0.7960 acc_norm=0.8074 n=1838 (12s)
+[   410.0s]   zeroshot winogrande: acc=0.7332 n=1267 (6s)
+[   435.2s]   zeroshot lambada_openai: acc=0.7551 ppl=3.094 n=5153 (25s)
+[   435.2s] RESULT bf16: wt2=6.1383 c4=9.4473 {"method": "bf16", "bpw": 16.0}
+[   435.3s] target W3g128: bpw=3.154147
+[   441.8s]   seq-quant layer 0 done
+[   484.7s]   seq-quant layer 7 done
+[   527.4s]   seq-quant layer 14 done
+[   570.0s]   seq-quant layer 21 done
+[   612.5s]   seq-quant layer 28 done
+[   630.8s]   seq-quant layer 31 done
+[   696.6s]   zeroshot arc_easy: acc=0.7269 acc_norm=0.7083 n=2376 (24s)
+[   710.8s]   zeroshot arc_challenge: acc=0.4104 acc_norm=0.4505 n=1172 (14s)
+[   903.0s]   zeroshot hellaswag: acc=0.5518 acc_norm=0.7384 n=10042 (192s)
+[   914.6s]   zeroshot piqa: acc=0.7601 acc_norm=0.7693 n=1838 (12s)
+[   920.1s]   zeroshot winogrande: acc=0.6969 n=1267 (6s)
+[   945.0s]   zeroshot lambada_openai: acc=0.6707 ppl=4.947 n=5153 (25s)
+[   945.1s] RESULT gptq_w3g128: wt2=10.4147 c4=13.6434 {"method": "gptq", "bpw": 3.1541466346153846}
+[   951.6s]   seq-quant layer 0 done
+[   994.4s]   seq-quant layer 7 done
+[  1037.0s]   seq-quant layer 14 done
+[  1079.7s]   seq-quant layer 21 done
+[  1122.3s]   seq-quant layer 28 done
+[  1140.6s]   seq-quant layer 31 done
+[  1206.5s]   zeroshot arc_easy: acc=0.5901 acc_norm=0.5265 n=2376 (24s)
+[  1220.6s]   zeroshot arc_challenge: acc=0.2935 acc_norm=0.3353 n=1172 (14s)
+[  1412.7s]   zeroshot hellaswag: acc=0.5215 acc_norm=0.6957 n=10042 (192s)
+[  1424.3s]   zeroshot piqa: acc=0.6882 acc_norm=0.6757 n=1838 (12s)
+[  1429.8s]   zeroshot winogrande: acc=0.6969 n=1267 (6s)
+[  1454.7s]   zeroshot lambada_openai: acc=0.6569 ppl=5.686 n=5153 (25s)
+[  1454.7s] RESULT gptq_w3g128_noact: wt2=13.3813 c4=15.9734 {"method": "gptq", "bpw": 3.1541466346153846}
+[  1621.0s] pass1 done in 165.8s
+[  1660.1s] fisher done in 39.1s
+[  1668.4s]   seq-quant layer 0 done
+[  1711.1s]   seq-quant layer 7 done
+[  1753.7s]   seq-quant layer 14 done
+[  1796.3s]   seq-quant layer 21 done
+[  1838.9s]   seq-quant layer 28 done
+[  1857.2s]   seq-quant layer 31 done
+[  1923.1s]   zeroshot arc_easy: acc=0.7285 acc_norm=0.6995 n=2376 (24s)
+[  1937.3s]   zeroshot arc_challenge: acc=0.4070 acc_norm=0.4377 n=1172 (14s)
+[  2129.5s]   zeroshot hellaswag: acc=0.5641 acc_norm=0.7579 n=10042 (192s)
+[  2141.1s]   zeroshot piqa: acc=0.7748 acc_norm=0.7824 n=1838 (12s)
+[  2146.6s]   zeroshot winogrande: acc=0.7119 n=1267 (6s)
+[  2171.5s]   zeroshot lambada_openai: acc=0.7050 ppl=3.892 n=5153 (25s)
+[  2171.5s] RESULT tier_row_fisher_234_at_w3g128: wt2=7.8461 c4=12.2057 {"method": "tier_row_fisher_234", "bpw": 3.1540556137378397}
+[  2237.9s] DONE

@@ -1,0 +1,116 @@
+{
+ "start_utc": "2026-12-07T23:20:06Z",
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 4,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "gpu_mem_gb": [
+   14.6,
+   14.6
+  ],
+  "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-b03ad649-01f8-ac90-c571-334369807bca)\nGPU 1: Tesla T4 (UUID: GPU-536b7159-46b8-d6fd-07c9-e8d8ed4cc54d)\n"
+ },
+ "wall_seconds": 4692.441111326218,
+ "job": "kv",
+ "cfg": {
+  "job": "kv",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "configs": [
+   [
+    "tok",
+    "fp",
+    3
+   ],
+   [
+    "chan",
+    "fp",
+    3
+   ],
+   [
+    "sd",
+    "fp",
+    3
+   ],
+   [
+    "dct",
+    "fp",
+    3
+   ],
+   [
+    "topk",
+    "fp",
+    3
+   ],
+   [
+    "fp",
+    "tok",
+    3
+   ],
+   [
+    "fp",
+    "sd",
+    3
+   ],
+   [
+    "fp",
+    "dct",
+    3
+   ],
+   [
+    "fp",
+    "topk",
+    3
+   ],
+   [
+    "tok",
+    "tok",
+    3
+   ],
+   [
+    "chan",
+    "tok",
+    3
+   ],
+   [
+    "chan",
+    "sd",
+    3
+   ],
+   [
+    "chan",
+    "dct",
+    3
+   ],
+   [
+    "chan",
+    "topk",
+    3
+   ],
+   [
+    "sd",
+    "sd",
+    3
+   ],
+   [
+    "dct",
+    "dct",
+    3
+   ]
+  ],
+  "seqlen": 2048,
+  "B": 128,
+  "k_hi": 8
+ },
+ "workers": 2,
+ "worker_rc": [
+  0,
+  0
+ ]
+}

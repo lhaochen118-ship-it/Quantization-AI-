@@ -1,0 +1,32 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-d7b03e18-5a2f-ab96-3b59-8205c8e5fc70)\n"}
+[   153.9s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128
+[   177.8s] RESULT bf16: wt2=7.8171 c4=11.3381 {"method": "bf16", "bpw": 16.0}
+[   177.8s] target W3g64: bpw=3.305339
+[   201.1s] RESULT rtn_w3g64: wt2=11.4448 c4=16.9796 {"method": "rtn", "bpw": 3.3053385416666665}
+[   204.8s]   seq-quant layer 0 done
+[   227.3s]   seq-quant layer 7 done
+[   249.9s]   seq-quant layer 14 done
+[   272.4s]   seq-quant layer 21 done
+[   291.8s]   seq-quant layer 27 done
+[   313.1s] RESULT gptq_w3g64: wt2=13.6091 c4=14.5068 {"method": "gptq", "bpw": 3.3053385416666665}
+[   316.5s]   seq-quant layer 0 done
+[   339.0s]   seq-quant layer 7 done
+[   361.6s]   seq-quant layer 14 done
+[   384.1s]   seq-quant layer 21 done
+[   403.5s]   seq-quant layer 27 done
+[   424.8s] RESULT gptq_w3g64_noact: wt2=1210.2820 c4=249.3876 {"method": "gptq", "bpw": 3.3053385416666665}
+[   495.6s] pass1 done in 70.6s
+[   517.2s] fisher done in 21.5s
+[   522.0s]   seq-quant layer 0 done
+[   544.6s]   seq-quant layer 7 done
+[   567.1s]   seq-quant layer 14 done
+[   589.6s]   seq-quant layer 21 done
+[   608.9s]   seq-quant layer 27 done
+[   630.3s] RESULT tier_row_fisher_at_w3g64: wt2=11.0173 c4=13.9521 {"method": "tier_row_fisher", "bpw": 3.3053308924039206}
+[   634.9s]   seq-quant layer 0 done
+[   657.3s]   seq-quant layer 7 done
+[   679.8s]   seq-quant layer 14 done
+[   702.2s]   seq-quant layer 21 done
+[   721.4s]   seq-quant layer 27 done
+[   742.8s] RESULT tier_row_fisher_234_at_w3g64: wt2=11.3992 c4=13.8941 {"method": "tier_row_fisher_234", "bpw": 3.3050617149897983}
+[   779.0s] DONE
