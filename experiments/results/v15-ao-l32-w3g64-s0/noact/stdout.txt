@@ -1,0 +1,25 @@
+BOOT 2026-12-10T16:19:55Z
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+
+pip rc 0  
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-2ccf8318-9cce-8c24-de26-123d5997dd81)\nGPU 1: Tesla T4 (UUID: GPU-992a09b2-e31e-06e6-fa1c-4a5ebe0ccf2d)\n"}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:17<00:17, 17.00s/it]Fetching 2 files: 100%|██████████| 2/2 [00:33<00:00, 16.75s/it]Fetching 2 files: 100%|██████████| 2/2 [00:33<00:00, 16.79s/it]
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights:   0%|          | 1/254 [00:02<10:44,  2.55s/it]Loading weights:  40%|████      | 102/254 [00:02<00:02, 53.64it/s]Loading weights:  61%|██████    | 155/254 [00:03<00:01, 53.79it/s]Loading weights:  73%|███████▎  | 186/254 [00:04<00:01, 50.23it/s]Loading weights:  81%|████████▏ | 207/254 [00:04<00:00, 51.76it/s]Loading weights:  88%|████████▊ | 223/254 [00:05<00:00, 47.17it/s]Loading weights:  93%|█████████▎| 235/254 [00:05<00:00, 46.48it/s]Loading weights:  96%|█████████▌| 244/254 [00:05<00:00, 45.64it/s]Loading weights:  99%|█████████▉| 252/254 [00:05<00:00, 43.61it/s]Loading weights: 100%|██████████| 254/254 [00:05<00:00, 42.84it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (289077 > 131072). Running this sequence through the model will result in indexing errors
+[    90.7s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128 [maxrss 13.5 GB, cgroup 21.2 GB {'anon': 7.2, 'file': 13.5, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   707.6s] RESULT bf16: wt2=7.8137 c4=11.3335 {"method": "bf16", "bpw": 16.0}
+[   707.6s]   host mem after bf16: [maxrss 13.5 GB, cgroup 29.7 GB {'anon': 19.2, 'file': 10.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   707.9s] target W3g64: bpw=3.305339
+[  1521.1s] pass1 done in 813.2s
+[  1604.9s] output_fisher: non-finite grads at ctx=512, scale=256.0 -> restarting at scale=16.0
+[  1937.6s] fisher done in 416.5s
+[  1995.1s]   seq-quant layer 0 done
+[  2369.4s]   seq-quant layer 7 done
+[  2740.3s]   seq-quant layer 14 done
+[  3115.0s]   seq-quant layer 21 done
+[  3436.5s]   seq-quant layer 27 done
+[  4046.0s] RESULT tier_row_fisher_234_at_w3g64_tnoact: wt2=37.4477 c4=28.5864 {"method": "tier_row_fisher_234", "bpw": 3.305149027279445}
+[  4046.0s]   host mem after tier_row_fisher_234_at_w3g64_tnoact: [maxrss 13.5 GB, cgroup 31.2 GB {'anon': 26.8, 'file': 4.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  4128.5s] DONE
