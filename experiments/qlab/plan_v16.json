@@ -3726,7 +3726,7 @@
  {
   "id": "v16-fe-l32-w3g128-s0",
   "kind": "gpu",
-  "est_h": 2.2,
+  "est_h": 5.0,
   "prio": 1,
   "cfg": {
    "job": "wq",
@@ -3770,9 +3770,8 @@
     "oracle"
    ]
   },
-  "rtx_only": true,
-  "no_t4": true,
-  "model": "unsloth/Llama-3.2-3B"
+  "model": "unsloth/Llama-3.2-3B",
+  "t4_only": true
  },
  {
   "id": "v16-gsm-q4-s0",
@@ -4853,7 +4852,7 @@
  {
   "id": "v16w3-agg-l32-w3g128-s0",
   "kind": "gpu",
-  "est_h": 1.2,
+  "est_h": 5.0,
   "prio": 1,
   "cfg": {
    "job": "wq",
@@ -4885,9 +4884,8 @@
    ],
    "skip_bf16": true
   },
-  "rtx_only": true,
-  "no_t4": true,
-  "model": "unsloth/Llama-3.2-3B"
+  "model": "unsloth/Llama-3.2-3B",
+  "t4_only": true
  },
  {
   "id": "v16w3-wtcal-q4b-w3g128-s0",

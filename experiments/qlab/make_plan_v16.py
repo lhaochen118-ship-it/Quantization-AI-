@@ -93,6 +93,9 @@ for s in (0, 1, 2):
                                  fisher_srcs=["c4_seqnorm", "mixgsm_seqnorm"], calib="c4", gsm_eval=1319,
                                  gsm_max_new=2048, skip_bf16=True), 2.0, 1, Q4)
 
+for _j in plan:                                 # Llama-3.2-3B is not staged offline (RTX = no internet): T4 x2 only
+    if _j["id"].startswith("v16") and "-l32-" in _j["id"]:
+        _j.pop("no_t4", None); _j.pop("rtx_only", None); _j["t4_only"] = True; _j["est_h"] = 5.0
 ids = [j["id"] for j in plan]
 assert len(ids) == len(set(ids))
 json.dump(plan, open(os.path.join(HERE, "plan_v16.json"), "w"), indent=1)

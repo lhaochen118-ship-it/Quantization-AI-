@@ -88,3 +88,7 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §4 gap 13 — mức *Nhẹ*
 - **Chuyện gì xảy ra:** Chưa có quy tắc không đọc kết quả từng phần, review code độc lập trước wave lớn, canary mỗi wave, handoff hợp nhất.
 - **Quy tắc:** Áp dụng cả bốn quy tắc. Xem thêm: HMM-M-1B-2, HMM-M-1G-9, HMM-M-1H-6, HMM-M-1H-9.
+
+### QL-A54 — Job V16 cho một mô hình chưa stage offline được gắn `no_t4`/`rtx_only`, nằm TODO vô thời hạn
+- **Nguồn:** V16, 2026-12-10 19:05–21:30 UTC. `v16-fe-l32-*` và `v16w3-agg-l32-*` (unsloth/Llama-3.2-3B) đứng ở TODO hơn 2 giờ. `offline_ok` trả False vì mô hình không có trong `assets.json`. RTX tắt internet nên không tải được; V15 chạy mô hình này bằng `t4_only`.
+- **Quy tắc:** khi sinh plan mới, mỗi job RTX phải qua kiểm tra `offline_ok(job)` ngay trong `make_plan_*` hoặc ở bước xem trước. Một job nằm TODO quá 30 phút mà vẫn có slot trống thì phải đọc nhánh chọn tài khoản để tìm lý do, không chờ thêm.
