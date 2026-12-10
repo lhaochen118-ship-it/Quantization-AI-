@@ -93,6 +93,19 @@ for s in (0, 1, 2):
                                  fisher_srcs=["c4_seqnorm", "mixgsm_seqnorm"], calib="c4", gsm_eval=1319,
                                  gsm_max_new=2048, skip_bf16=True), 2.0, 1, Q4)
 
+# ---------------- wave 4 (21:45 UTC): confirm the V16-P5 headline (seqnorm Fisher) on more cells -------------------
+W4S = ["c4_seqnorm", "c4_mom"]
+for m, tgt, seeds, h in ((L8, (2, 64), (0,), 2.5), (Q25, (2, 64), (0, 1, 2), 1.0), (Q17B, (2, 64), (0, 1, 2), 0.8),
+                         (Q4B, (4, 128), (0, 1, 2), 1.0)):
+    for s in seeds:
+        job(f"v16w4-conf-{SH[m]}-w{tgt[0]}g{tgt[1]}-s{s}",
+            wq(m, tgt, s, ["gptq", "gptq_noact", "tier_row_fisher_234"] + [f"tierF__{f}" for f in W4S], fisher_srcs=W4S,
+               skip_bf16=True), h, 1, m)
+for s in (1, 2):
+    job(f"v16w4-zs-q4b-w3g128-s{s}", wq(Q4B, (3, 128), s, ["gptq", "tier_row_fisher_234", "tierF__c4_seqnorm",
+                                                          "tierF__c4_mom"], fisher_srcs=W4S, zeroshot=True,
+                                       skip_bf16=True), 2.5, 1, Q4B)
+
 for _j in plan:                                 # Llama-3.2-3B is not staged offline (RTX = no internet): T4 x2 only
     if _j["id"].startswith("v16") and "-l32-" in _j["id"]:
         _j.pop("no_t4", None); _j.pop("rtx_only", None); _j["t4_only"] = True; _j["est_h"] = 5.0
