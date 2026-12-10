@@ -1,0 +1,16 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-bb45b5ac-22e7-fcb7-b311-0e38654097f3)\nGPU 1: Tesla T4 (UUID: GPU-c3a453a6-5038-d83c-0e04-abcb89230d2a)\n"}
+[    80.2s] model=HuggingFaceTB/SmolLM2-1.7B wt=148 c4=256 calib=128 [maxrss 7.5 GB, cgroup 14.5 GB {'anon': 5.5, 'file': 8.7, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   291.3s] RESULT bf16: wt2=8.1113 c4=12.3484 {"method": "bf16", "bpw": 16.0}
+[   291.3s]   host mem after bf16: [maxrss 7.5 GB, cgroup 21.1 GB {'anon': 12.0, 'file': 8.7, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   291.5s] target W3g64: bpw=3.306641
+[   770.6s] pass1 done in 479.1s
+[   772.0s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  1000.4s] fisher done in 229.8s
+[  1030.8s]   seq-quant layer 0 done
+[  1228.6s]   seq-quant layer 7 done
+[  1426.3s]   seq-quant layer 14 done
+[  1624.6s]   seq-quant layer 21 done
+[  1681.2s]   seq-quant layer 23 done
+[  1891.9s] RESULT tier_row_fisher_234_at_w3g64_tnoact: wt2=10.2202 c4=14.4624 {"method": "tier_row_fisher_234", "bpw": 3.306462605794271}
+[  1891.9s]   host mem after tier_row_fisher_234_at_w3g64_tnoact: [maxrss 7.5 GB, cgroup 21.3 GB {'anon': 12.1, 'file': 8.8, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1960.6s] DONE
