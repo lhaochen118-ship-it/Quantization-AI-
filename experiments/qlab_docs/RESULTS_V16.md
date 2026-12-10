@@ -31,7 +31,18 @@ pending
 
 ## D13 — tập bit ở W3
 
-pending
+| job | tag | bpw | PPL wt2 | PPL c4 | zero-shot TB % |
+|---|---|---|---|---|---|
+| v16-bs-q4b-w3g128-s0 | tier_row_fisher_234_at_w3g128 | 3.1565 | 11.133 | 16.389 |  |
+| v16-bs-q4b-w3g128-s0 | tier_row_fisher_2345_at_w3g128 | 3.1568 | 14.119 | 18.676 |  |
+| v16-bs-q4b-w3g128-s0 | tier_row_fisher_0234_at_w3g128 | 3.1564 | 11.102 | 16.392 |  |
+| v16-bs-q4b-w3g128-s0 | tier_row_fisher_23456_at_w3g128 | 3.1569 | 15.354 | 19.893 |  |
+| v16-bs-q4b-w3g128-s0 | tier_row_fisher_2348_at_w3g128 | 3.1569 | 16.933 | 21.246 |  |
+| v16-bs-q4b-w3g128-s1 | tier_row_fisher_234_at_w3g128 | 3.1567 | 9.515 | 14.999 |  |
+| v16-bs-q4b-w3g128-s1 | tier_row_fisher_2345_at_w3g128 | 3.1569 | 9.536 | 15.042 |  |
+| v16-bs-q4b-w3g128-s1 | tier_row_fisher_0234_at_w3g128 | 3.1567 | 9.607 | 15.043 |  |
+| v16-bs-q4b-w3g128-s1 | tier_row_fisher_23456_at_w3g128 | 3.1569 | 9.604 | 15.072 |  |
+| v16-bs-q4b-w3g128-s1 | tier_row_fisher_2348_at_w3g128 | 3.1569 | 9.648 | 15.053 |  |
 
 ## D14 — quét tốc độ W2g64 + Δbpw
 
@@ -67,3 +78,5 @@ pending
 | v15-wq-q4b-w3g128/s0 | 10 | 0.01 |
 | v15-wq-q4b-w3g128/s1 | 10 | 0.84 |
 | v15-wq-q4b-w3g128/s2 | 10 | 0.88 |
+| v16-bs-q4b-w3g128-s0 | 5 | -0.80 |
+| v16-bs-q4b-w3g128-s1 | 5 | -0.20 |
