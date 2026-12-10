@@ -989,10 +989,25 @@
  },
  "H-C1": {
   "holds": "pending",
-  "cells": {}
+  "cells": {
+   "l8-b2": {
+    "rho_tv": 0.9500000000000001,
+    "rho_kl": 0.9500000000000001,
+    "rho_mse": 0.6833333333333333,
+    "n": 9,
+    "ok": true
+   },
+   "l8-b3": {
+    "rho_tv": 0.9833333333333333,
+    "rho_kl": 0.9666666666666667,
+    "rho_mse": 0.5666666666666667,
+    "n": 9,
+    "ok": true
+   }
+  }
  },
  "H-AW": {
-  "holds": "pending",
+  "holds": "not met",
   "rows": {
    "rot-s0-gptq_w3g128_rot": {
     "ppl_res": 7.9132834887748995,
@@ -1016,6 +1031,18 @@
     "ppl_res": 7.669885398607502,
     "ppl_off": 7.669885398607502,
     "rel": 0.0,
+    "fisher_max_rel": null
+   },
+   "awq-s0-gptq_w3g128_awq": {
+    "ppl_res": 8.247202338135732,
+    "ppl_off": 8.251054281006516,
+    "rel": 0.0004670605513061865,
+    "fisher_max_rel": null
+   },
+   "awq-s0-tier_row_fisher_234_at_w3g128_awq": {
+    "ppl_res": 8.010082349043666,
+    "ppl_off": 8.037577012507072,
+    "rel": 0.0034325069662597407,
     "fisher_max_rel": null
    }
   }
