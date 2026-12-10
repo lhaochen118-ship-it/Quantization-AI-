@@ -83,3 +83,39 @@ Job `v16-fe-*`:
 - **Thực hành:** D11 cho mô hình instruct, D16/D17 cho các base hiện đại.
 
 _Kết quả: `RESULTS_V16.md` (sinh bởi `analyze_v16.py`)._
+
+## 7. Trạng thái sau wave 2–4 (22:45 UTC 10/12)
+
+Chi tiết: `RESULTS_V16.md`, `positive_findings/tier_quant_V16.md` (V16-P1…P6), `negative_findings/tier_quant_V15.md` (V16-N1…N4).
+
+| # | Kết luận |
+|---|---|
+| D1 | **Đúng.** Lỗi trên Qwen3 là do lệch nguồn Fisher. Fisher WikiText lấp 0,80–1,02 khoảng tier→oracle |
+| D2 | Một phần: true Fisher giúp trên Qwen3 W3, hại ở W2 |
+| D3 | **Sai.** Gỡ token sink làm hại; năng lượng ở token 0 là tín hiệu |
+| D4–D6 | Không tổng quát (f^α, co rút, winsorize) |
+| D7 | Tăng mẫu C4 lên 512 không giúp: nguyên nhân là lệch, không phải phương sai |
+| D8, D9 | κ-cal và Fisher vòng kín không tổng quát |
+| D10 | Độ trôi Spearman so với oracle khớp với thất bại. Khối lượng top-1% (0,70 ở Qwen3-4B seed 0) là dấu hiệu dự báo |
+| D11/D27 | Instruct GSM8K: seqnorm 77,0% so với GPTQ 79,3% và tier 65,5% |
+| D12/D25 | Zero-shot: seqnorm 0,669, MoM 0,672, GPTQ 0,655, tier 0,643 |
+| D13 | Tập bit rộng không sửa được; cho tỉa hàng thì hại |
+| D14 | Quét tốc độ: Llama tier giảm đều theo bpw; Qwen3 không đơn điệu (seed 0) |
+| D15 | Proxy cộng tính gãy trên Qwen3 (ρ −0,53 đến 0,71) |
+| D16–D18 | Rotation trộn lẫn; AWQ base và SliM tốt trên seed xấu của Qwen3 |
+| D19, D20 | Qwen3-1.7B: tier thắng sẵn. Llama-3.2-3B đang chạy trên T4 |
+| D21 | KV: xem RESULTS_V15 E11 |
+| D22 | **70B đạt:** tier thắng ở seed 1 và 2 |
+| **D23** | **HEADLINE: seqnorm Fisher trên C4 (không cần dữ liệu cùng miền) đạt cả 3 tiêu chí.** Qwen3-4B W3: 9,71 → 9,23, tốt hơn oracle |
+| D24 | Công bằng: calib cùng miền thì tier thắng GPTQ ở mọi ô |
+
+**Bài báo đề xuất:** "Sensitivity-based bit allocation is a robust-estimation problem". Ba đóng góp:
+1. Chỉ ra Fisher gộp theo token bị vài chuỗi chi phối, và đây là nguyên nhân thất bại trên Qwen3.
+2. Seqnorm: ước lượng M ở mức chuỗi, miễn phí.
+3. Kiểm chứng trên 6 mô hình, 3 bit-rate, zero-shot, GSM8K, 70B.
+
+**Còn mở:**
+- Llama W2: seqnorm thua tier. Cần chuẩn hoá một phần với mũ β chọn trên C4-val.
+- Thêm seed cho Llama-3-8B.
+- Seqnorm trên 70B.
+- Thay chuẩn hoá theo chuỗi bằng trọng số theo tài liệu.
