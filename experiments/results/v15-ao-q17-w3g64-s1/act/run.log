@@ -1,0 +1,30 @@
+[     0.3s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-ecde0d82-86ef-9943-909b-c177c62719c2)\n"}
+[   362.3s] model=Qwen/Qwen3-1.7B wt=146 c4=256 calib=128 [maxrss 8.8 GB, cgroup 13.4 GB {'anon': 7.1, 'file': 6.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   396.8s] RESULT bf16: wt2=16.6705 c4=22.3577 {"method": "bf16", "bpw": 16.0}
+[   396.8s]   host mem after bf16: [maxrss 8.8 GB, cgroup 18.5 GB {'anon': 12.2, 'file': 6.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   396.9s] target W3g64: bpw=3.308594
+[   400.7s]   seq-quant layer 0 done
+[   425.2s]   seq-quant layer 7 done
+[   449.6s]   seq-quant layer 14 done
+[   474.2s]   seq-quant layer 21 done
+[   496.4s]   seq-quant layer 27 done
+[   532.3s] RESULT gptq_w3g64: wt2=21.9958 c4=26.7300 {"method": "gptq", "bpw": 3.30859375}
+[   532.3s]   host mem after gptq_w3g64: [maxrss 8.8 GB, cgroup 19.4 GB {'anon': 13.1, 'file': 6.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   537.0s]   seq-quant layer 0 done
+[   562.0s]   seq-quant layer 7 done
+[   586.7s]   seq-quant layer 14 done
+[   611.5s]   seq-quant layer 21 done
+[   632.7s]   seq-quant layer 27 done
+[   665.8s] RESULT gptq_w3g64_noact: wt2=35.9968 c4=39.1269 {"method": "gptq", "bpw": 3.30859375}
+[   665.8s]   host mem after gptq_w3g64_noact: [maxrss 8.8 GB, cgroup 19.5 GB {'anon': 13.1, 'file': 6.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   727.1s] pass1 done in 61.0s
+[   735.5s] output_fisher: non-finite grads at ctx=2048, scale=256.0 -> restarting at scale=16.0
+[   768.2s] fisher done in 41.1s
+[   771.6s]   seq-quant layer 0 done
+[   788.4s]   seq-quant layer 7 done
+[   805.2s]   seq-quant layer 14 done
+[   822.1s]   seq-quant layer 21 done
+[   836.5s]   seq-quant layer 27 done
+[   852.3s] RESULT tier_row_fisher_234_at_w3g64: wt2=20.3747 c4=25.9635 {"method": "tier_row_fisher_234", "bpw": 3.3083464758736745}
+[   852.3s]   host mem after tier_row_fisher_234_at_w3g64: [maxrss 8.8 GB, cgroup 13.3 GB {'anon': 6.7, 'file': 6.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   878.0s] DONE
