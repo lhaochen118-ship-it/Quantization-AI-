@@ -8,6 +8,8 @@ Repo này gom **toàn bộ** công việc nghiên cứu Quantization đã có, g
 | **Nhánh `loving-galileo`** | Kế hoạch NeurIPS 2027 (23 tuần), bản đồ lĩnh vực 2026, hướng đề xuất **FORQ** (Fisher-weighted On-policy calibration cho reasoning LLM) | [`docs/RESEARCH_PLAN.md`](docs/RESEARCH_PLAN.md) · [PDF](docs/RESEARCH_PLAN.pdf) |
 | **Nhánh `wonderful-volta`** | Khảo sát 5 lăng kính, Qualcomm/ex-VinAI, 10 đề tài, 3 deep dives (**Tiered Waterfilling**, Trajectory Anatomy, NPU one-step), idea bank 24 ý tưởng, protocol, templates, state | [`docs/00_overview.md`](docs/00_overview.md) … [`docs/07_idea_bank.md`](docs/07_idea_bank.md), [`state/`](state/), [`templates/`](templates/) |
 
+🎓 **Người mới bắt đầu:** đọc [`docs/08_nhap_mon_quantization.md`](docs/08_nhap_mon_quantization.md) — tóm tắt kiến thức Quantization, hướng nghiên cứu và nền tảng cần học (toán, xác suất thống kê, C++/CUDA…).
+
 👉 **Đọc trước:** [`integration/INTEGRATED_MASTER_PLAN.md`](integration/INTEGRATED_MASTER_PLAN.md) — bản đồ 12 bước × 3 nguồn, crosswalk landscape/gaps/ý tưởng, mâu thuẫn giữa các nguồn và cách giải quyết, trạng thái hợp nhất, hành động tiếp theo.
 
 ## Trạng thái hiện tại (07/12/2026)
@@ -55,6 +57,7 @@ handoff/
 docs/
   RESEARCH_PLAN.md/.pdf            ← nhánh loving-galileo
   00_overview.md … 07_idea_bank.md, 03_deep_dives/   ← nhánh wonderful-volta
+  08_nhap_mon_quantization.md      ← tài liệu nhập môn cho người mới
 state/                             ← trạng thái sống của nhánh wonderful-volta (+ D-003 ghép)
 templates/                         ← templates của nhánh wonderful-volta
 sources/branch_readmes/            ← README gốc của hai nhánh (nguyên văn)
