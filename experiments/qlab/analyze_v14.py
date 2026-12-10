@@ -158,7 +158,7 @@ def zs_cmp(dref, dalt, B=10000, seed=0):
 
 
 def h70(res, md):
-    rows = rows_of(["v14-l70-b", "v14-l70-g", "v14-l70-a", "v14-l70-r"])
+    rows = rows_of(["v14-l70-b", "v14-l70-g", "v14-l70-a", "v14-l70-a2", "v14-l70-r"])
     c3 = "w3g128"
     pairs = [(f"gptq_{c3}", f"{T}_at_{c3}"), (f"awq_rtn_{c3}_awq", f"{T}_rtnq_at_{c3}_awq"),
              (f"gptq_{c3}_awq", f"{T}_at_{c3}_awq"), (f"gptq_{c3}_rot", f"{T}_at_{c3}_rot")]

@@ -88,7 +88,7 @@ Tài liệu chuyển giao đầy đủ cho người, hoặc phiên, làm tiếp.
 | V13 H-13B | Llama-2-13B tier thắng | **HOLDS** (2/2) | |
 | V13 H-DET | Fisher tất định | **HOLDS** (34/34 trùng từng bit) | |
 | V13 VAL | Tái lập số Llama-3-8B đã công bố | Đạt | |
-| V14 H-70B | Llama-3-70B W3g128, 4 cặp: ≥ 3 thắng, 0 thua | 3/3 cặp đã có đều thắng; cặp thứ 4 xem §5 | 5,276 → 4,560 (−0,146) |
+| V14 H-70B | Llama-3-70B W3g128, 4 cặp: ≥ 3 thắng, 0 thua | **HOLDS: thắng 4/4** (cặp AWQ-RTN −0,035; trên C4 ngược chiều, xem §5) | 5,276 → 4,560 (−0,146) |
 | V14 H-70B-ZS | Zero-shot 70B không kém hơn | **HOLDS**: +2,70 điểm [+2,13; +3,28] | Thắng 6/6 tác vụ |
 | V14 VAL-70B | bf16 ∈ [2,80; 2,95]; GPTQ ≤ 6,5; AWQ ≤ 6,0 | Đạt cả 3 | 2,856 / 5,276 / 4,786 |
 | V14 H-2D | tier_slim thắng SliM (≥ 3/4 ô) | **HOLDS (4/4)** | 8B W2g64: 50,5 → 20,3 |
@@ -168,9 +168,15 @@ Tài liệu chuyển giao đầy đủ cho người, hoặc phiên, làm tiếp.
 15. **Fisher 70B sau AWQ lệch nhiều trên các hàng q/k/gate.** Sai khác L1 tương đối trung vị 0,50, lớn nhất 11,2, trong khi rotation lệch 0. Kỳ vọng là gần bằng. **Chưa giải thích**: có thể do clipping AWQ thay đổi hàm, hoặc do lỗi đường offload + phát lại AWQ. Cần kiểm tra.
 16. **GPTQ trên nền rotation ở 70B kém bất thường:** 7,25 so với 5,28 khi không rotation. Ở 8B và 13B, rotation giúp GPTQ. Chưa giải thích.
 
-## 5. Cặp thứ 4 của H-70B (tier_rtnq vs awq_rtn trên nền AWQ)
+## 5. Cặp thứ 4 của H-70B (tier_rtnq vs awq_rtn trên nền AWQ): ĐÃ XONG
 
-_(Điền khi `v14-l70-a2` xong. Lần chạy đầu bị tắt vì hết RAM sau 3/4 biến thể, A48; awq_rtn = 4,786.)_
+- Kết quả: `v14-l70-a2`, chạy bù sau lỗi A48.
+- WikiText2: awq_rtn 4,786 → tier_rtnq **4,622**. ΔNLL −0,035 [−0,048; −0,020], p (Holm) 1,4e-6. Cùng byte: 3,1484 bpw.
+- **H-70B: thắng 4/4, thua 0 → HOLDS.**
+- **Lưu ý:** trên C4-val, cặp này **xấu hơn** (8,656 → 8,739). Đây là cặp duy nhất mà hai bộ đánh giá ngược chiều nhau.
+  - Mức lợi trên nền AWQ-RTN cũng nhỏ nhất trong 4 cặp, nhất quán với N15 (Fisher sau AWQ lệch).
+  - Phải báo cáo trung thực trong bài. Hướng 2 ở §7 (kiểm tra Fisher sau AWQ) càng trở nên quan trọng.
+- Phân bổ bit theo khối lượng trọng số: 2 bit 12%, 3 bit 76%, 4 bit 12%. Số bit trung bình: v_proj 3,99, q_proj 2,31.
 
 ---
 

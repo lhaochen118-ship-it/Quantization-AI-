@@ -1,0 +1,26 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-66b29bba-d0b9-4f49-3a06-fd49f6519939)\n"}
+[   128.1s] layered load NousResearch/Meta-Llama-3-70B: 141.1 GB in 122s (1.159 GB/s), 25/80 layers on cuda [maxrss 106.1 GB, cgroup 108.0 GB {'anon': 1.4, 'file': 106.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   138.5s] model=NousResearch/Meta-Llama-3-70B wt=141 c4=252 calib=128 [maxrss 106.1 GB, cgroup 110.5 GB {'anon': 2.8, 'file': 107.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   138.5s] snapshot: source files (no disk copy)
+[   232.7s]   awq layer 0 ratios [0.75, 0.4, 0.4]
+[   878.7s]   awq layer 7 ratios [0.25, 0.45, 0.2]
+[  1524.9s]   awq layer 14 ratios [0.15, 0.25, 0.2]
+[  2171.1s]   awq layer 21 ratios [0.2, 0.25, 0.25]
+[  2817.5s]   awq layer 28 ratios [0.2, 0.2, 0.25]
+[  3463.5s]   awq layer 35 ratios [0.35, 0.25, 0.25]
+[  4109.6s]   awq layer 42 ratios [0.1, 0.2, 0.35]
+[  4755.6s]   awq layer 49 ratios [0.1, 0.0, 0.35]
+[  5401.5s]   awq layer 56 ratios [0.15, 0.0, 0.35]
+[  6047.6s]   awq layer 63 ratios [0.2, 0.15, 0.35]
+[  6693.9s]   awq layer 70 ratios [0.1, 0.25, 0.3]
+[  7340.4s]   awq layer 77 ratios [0.25, 0.3, 0.3]
+[  7525.0s]   awq layer 79 ratios [0.0, 0.25, 0.3]
+[  7525.4s] awq transform done in 7387s
+[  7525.4s] snapshot: source files + AWQ replay (no disk copy)
+[  7526.1s] target W3g128: bpw=3.151348
+[  9313.8s] pass1 done in 1787.7s
+[ 10084.9s] fisher done in 771.1s
+[ 10450.0s] RESULT tier_row_fisher_234_rtnq_at_w3g128_awq: wt2=4.6217 c4=8.7388 {"method": "tier_row_fisher_234_rtnq", "bpw": 3.148390810162413}
+[ 10450.0s]   host mem after tier_row_fisher_234_rtnq_at_w3g128_awq: [maxrss 139.6 GB, cgroup 114.4 GB {'anon': 5.8, 'file': 108.0, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[ 10564.3s] restore from source files: 114s [maxrss 147.6 GB, cgroup 115.3 GB {'anon': 6.7, 'file': 108.0, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[ 10900.0s] DONE
