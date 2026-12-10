@@ -2228,5 +2228,615 @@
    "model": "Qwen/Qwen3-1.7B-Base"
   },
   "t4_ok": true
+ },
+ {
+  "id": "v15-mg-l8-s0",
+  "kind": "gpu",
+  "est_h": 3.0,
+  "prio": 2,
+  "cfg": {
+   "job": "margin",
+   "model": "unsloth/llama-3-8b",
+   "seqlen": 2048,
+   "n_eval": 8,
+   "seed": 0,
+   "nsamples": 128,
+   "configs": [
+    {
+     "name": "rtn2",
+     "q": "rtn",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "rtn2.5",
+     "q": "rtn",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "rtn3",
+     "q": "rtn",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "rtn3.5",
+     "q": "rtn",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "rtn4",
+     "q": "rtn",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "rtn5",
+     "q": "rtn",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "rtn6",
+     "q": "rtn",
+     "bits": 6,
+     "group": 128
+    },
+    {
+     "name": "gptq2",
+     "q": "gptq",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "gptq2.5",
+     "q": "gptq",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "gptq3",
+     "q": "gptq",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "gptq3.5",
+     "q": "gptq",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "gptq4",
+     "q": "gptq",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "gptq5",
+     "q": "gptq",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "gptq6",
+     "q": "gptq",
+     "bits": 6,
+     "group": 128
+    }
+   ]
+  },
+  "rtx_only": true,
+  "no_t4": true
+ },
+ {
+  "id": "v15-mg-l8-s1",
+  "kind": "gpu",
+  "est_h": 3.0,
+  "prio": 2,
+  "cfg": {
+   "job": "margin",
+   "model": "unsloth/llama-3-8b",
+   "seqlen": 2048,
+   "n_eval": 8,
+   "seed": 1,
+   "nsamples": 128,
+   "configs": [
+    {
+     "name": "rtn2",
+     "q": "rtn",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "rtn2.5",
+     "q": "rtn",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "rtn3",
+     "q": "rtn",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "rtn3.5",
+     "q": "rtn",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "rtn4",
+     "q": "rtn",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "rtn5",
+     "q": "rtn",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "rtn6",
+     "q": "rtn",
+     "bits": 6,
+     "group": 128
+    },
+    {
+     "name": "gptq2",
+     "q": "gptq",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "gptq2.5",
+     "q": "gptq",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "gptq3",
+     "q": "gptq",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "gptq3.5",
+     "q": "gptq",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "gptq4",
+     "q": "gptq",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "gptq5",
+     "q": "gptq",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "gptq6",
+     "q": "gptq",
+     "bits": 6,
+     "group": 128
+    }
+   ]
+  },
+  "rtx_only": true,
+  "no_t4": true
+ },
+ {
+  "id": "v15-mg-q4-s0",
+  "kind": "gpu",
+  "est_h": 2.0,
+  "prio": 2,
+  "cfg": {
+   "job": "margin",
+   "model": "Qwen/Qwen3-4B",
+   "seqlen": 2048,
+   "n_eval": 8,
+   "seed": 0,
+   "nsamples": 128,
+   "configs": [
+    {
+     "name": "rtn2",
+     "q": "rtn",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "rtn2.5",
+     "q": "rtn",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "rtn3",
+     "q": "rtn",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "rtn3.5",
+     "q": "rtn",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "rtn4",
+     "q": "rtn",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "rtn5",
+     "q": "rtn",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "rtn6",
+     "q": "rtn",
+     "bits": 6,
+     "group": 128
+    },
+    {
+     "name": "gptq2",
+     "q": "gptq",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "gptq2.5",
+     "q": "gptq",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "gptq3",
+     "q": "gptq",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "gptq3.5",
+     "q": "gptq",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "gptq4",
+     "q": "gptq",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "gptq5",
+     "q": "gptq",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "gptq6",
+     "q": "gptq",
+     "bits": 6,
+     "group": 128
+    }
+   ]
+  },
+  "rtx_only": true
+ },
+ {
+  "id": "v15-mg-q4-s1",
+  "kind": "gpu",
+  "est_h": 2.0,
+  "prio": 2,
+  "cfg": {
+   "job": "margin",
+   "model": "Qwen/Qwen3-4B",
+   "seqlen": 2048,
+   "n_eval": 8,
+   "seed": 1,
+   "nsamples": 128,
+   "configs": [
+    {
+     "name": "rtn2",
+     "q": "rtn",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "rtn2.5",
+     "q": "rtn",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "rtn3",
+     "q": "rtn",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "rtn3.5",
+     "q": "rtn",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "rtn4",
+     "q": "rtn",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "rtn5",
+     "q": "rtn",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "rtn6",
+     "q": "rtn",
+     "bits": 6,
+     "group": 128
+    },
+    {
+     "name": "gptq2",
+     "q": "gptq",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "gptq2.5",
+     "q": "gptq",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "gptq3",
+     "q": "gptq",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "gptq3.5",
+     "q": "gptq",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "gptq4",
+     "q": "gptq",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "gptq5",
+     "q": "gptq",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "gptq6",
+     "q": "gptq",
+     "bits": 6,
+     "group": 128
+    }
+   ]
+  },
+  "rtx_only": true
+ },
+ {
+  "id": "v15-mg-q17-s0",
+  "kind": "gpu",
+  "est_h": 2.0,
+  "prio": 2,
+  "cfg": {
+   "job": "margin",
+   "model": "Qwen/Qwen3-1.7B",
+   "seqlen": 2048,
+   "n_eval": 8,
+   "seed": 0,
+   "nsamples": 128,
+   "configs": [
+    {
+     "name": "rtn2",
+     "q": "rtn",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "rtn2.5",
+     "q": "rtn",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "rtn3",
+     "q": "rtn",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "rtn3.5",
+     "q": "rtn",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "rtn4",
+     "q": "rtn",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "rtn5",
+     "q": "rtn",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "rtn6",
+     "q": "rtn",
+     "bits": 6,
+     "group": 128
+    },
+    {
+     "name": "gptq2",
+     "q": "gptq",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "gptq2.5",
+     "q": "gptq",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "gptq3",
+     "q": "gptq",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "gptq3.5",
+     "q": "gptq",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "gptq4",
+     "q": "gptq",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "gptq5",
+     "q": "gptq",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "gptq6",
+     "q": "gptq",
+     "bits": 6,
+     "group": 128
+    }
+   ],
+   "dtype": "fp16"
+  },
+  "t4_ok": true
+ },
+ {
+  "id": "v15-mg-q17-s1",
+  "kind": "gpu",
+  "est_h": 2.0,
+  "prio": 2,
+  "cfg": {
+   "job": "margin",
+   "model": "Qwen/Qwen3-1.7B",
+   "seqlen": 2048,
+   "n_eval": 8,
+   "seed": 1,
+   "nsamples": 128,
+   "configs": [
+    {
+     "name": "rtn2",
+     "q": "rtn",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "rtn2.5",
+     "q": "rtn",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "rtn3",
+     "q": "rtn",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "rtn3.5",
+     "q": "rtn",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "rtn4",
+     "q": "rtn",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "rtn5",
+     "q": "rtn",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "rtn6",
+     "q": "rtn",
+     "bits": 6,
+     "group": 128
+    },
+    {
+     "name": "gptq2",
+     "q": "gptq",
+     "bits": 2,
+     "group": 128
+    },
+    {
+     "name": "gptq2.5",
+     "q": "gptq",
+     "bits": 2.5,
+     "group": 128
+    },
+    {
+     "name": "gptq3",
+     "q": "gptq",
+     "bits": 3,
+     "group": 128
+    },
+    {
+     "name": "gptq3.5",
+     "q": "gptq",
+     "bits": 3.5,
+     "group": 128
+    },
+    {
+     "name": "gptq4",
+     "q": "gptq",
+     "bits": 4,
+     "group": 128
+    },
+    {
+     "name": "gptq5",
+     "q": "gptq",
+     "bits": 5,
+     "group": 128
+    },
+    {
+     "name": "gptq6",
+     "q": "gptq",
+     "bits": 6,
+     "group": 128
+    }
+   ],
+   "dtype": "fp16"
+  },
+  "t4_ok": true
  }
 ]

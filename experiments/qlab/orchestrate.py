@@ -76,7 +76,6 @@ def load_accounts():
         p = line.split()
         if len(p) == 2:                          # V15 env form "user token" (token "user:key" = legacy key)
             p = p + ["0"]
-        p = line.split()
         if len(p) >= 3:
             acc.append({"user": p[0], "token": p[1], "gpu_h": float(p[2]), "gpu_active": 0, "cpu_active": 0,
                         "cooldown": 0})

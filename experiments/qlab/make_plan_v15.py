@@ -88,6 +88,15 @@ job("v15-kv-q17b", multi({"a": {"job": "kvq", "model": "Qwen/Qwen3-1.7B-Base", "
                           "b": {"job": "kvq", "model": "Qwen/Qwen3-1.7B-Base", "seqlen": 2048, "n_eval": 24,
                                 "n_cal": 4, "n_stat": 4, "bits": [2, 3], "methods": KVM[6:]}}), 3.0, 2, t4_ok=True)
 plan[-1]["cfg"]["model"] = "Qwen/Qwen3-1.7B-Base"
+# E09: cliff law of top-1 flips vs bit width (uniform RTN / GPTQ, fractional b by random rows), 2 seeds
+MG = [{"name": f"{q}{b}", "q": q, "bits": b, "group": 128} for q in ("rtn", "gptq") for b in (2, 2.5, 3, 3.5, 4, 5, 6)]
+for m, kw in ((L8, {"rtx_only": True, "no_t4": True}), ("Qwen/Qwen3-4B", {"rtx_only": True}),
+              ("Qwen/Qwen3-1.7B", {"t4_ok": True})):
+    for s in (0, 1):
+        job(f"v15-mg-{SHORT.get(m, 'q4')}-s{s}", {"job": "margin", "model": m, "seqlen": 2048, "n_eval": 8, "seed": s,
+                                                  "nsamples": 128, "configs": MG,
+                                                  **({"dtype": "fp16"} if m == "Qwen/Qwen3-1.7B" else {})},
+            3.0 if m == L8 else 2.0, 2, **kw)
 for p in plan:
     p.pop("model", None)
 json.dump(plan, open(os.path.join(HERE, "plan_v15.json"), "w"), indent=1)

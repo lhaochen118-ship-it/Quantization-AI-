@@ -346,3 +346,112 @@ def job_kvq(cfg):
             f"kl={agg.get('kl', float('nan')):.5f} t={row['secs']:.0f}s")
         dump_json("kvq.json", out)
     finish({"job": "kvq", "cfg": cfg})
+
+
+# ------------------------------------------------------------------------------------------------------------
+# margin (E09, part of E08): decision-margin view of weight quantization.
+#   FP pass stores per-token log-probs (bf16, CPU) and the FP top-1 logit margin; every quantized config is compared
+#   token by token: KL(fp||q), TV, top-1 flip, NLL, and flip counts per FP-margin bin (cliff law ln P_flip ~ -4^b).
+#   Fractional bit widths = random rows at floor/ceil(b) per matrix (same histogram in every matrix).
+# ------------------------------------------------------------------------------------------------------------
+MARGIN_BINS = [0.0, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 1e9]
+
+
+def _margin_bits(R, b, rng):
+    lo = int(math.floor(b)); hi = int(math.ceil(b))
+    if lo == hi:
+        return [lo] * R
+    n_hi = int(round((b - lo) * R))
+    v = np.array([hi] * n_hi + [lo] * (R - n_hi))
+    return [int(x) for x in rng.permutation(v)]
+
+
+def job_margin(cfg):
+    dev = DEV
+    seed = int(cfg.get("seed", 0))
+    set_seed(seed)
+    model, tok = load_model(cfg["model"], dtype={"fp16": torch.float16, "bf16": torch.bfloat16}.get(cfg.get("dtype")))
+    model.eval()
+    L = int(cfg.get("seqlen", 2048))
+    wins = eval_windows_wikitext(tok, L)[: int(cfg.get("n_eval", 8))]
+    layers = decoder_layers(model)
+    snap = snapshot_weights(model, from_source=True)
+    nb = len(MARGIN_BINS) - 1
+    edges = torch.tensor(MARGIN_BINS[1:-1])
+
+    @torch.no_grad()
+    def logp_of(x):
+        hs = model.model(x.view(1, -1).to(dev)).last_hidden_state[0, :-1]
+        out = []
+        for a in range(0, hs.shape[0], 512):
+            out.append(F.log_softmax(model.lm_head(hs[a:a + 512]).float(), -1))
+        return torch.cat(out)
+
+    t0 = time.time()
+    FP = []
+    for w in wins:
+        lp = logp_of(w)
+        top2 = lp.topk(2, -1)
+        # logit margin = log-prob margin (softmax shift-invariant)
+        FP.append({"lp": lp.to(torch.bfloat16).cpu(), "top1": top2.indices[:, 0].cpu(),
+                   "margin": (top2.values[:, 0] - top2.values[:, 1]).cpu(),
+                   "nll": (-lp.gather(-1, w[1:].view(-1, 1).to(dev)).squeeze(-1)).cpu()})
+    mbin = [torch.bucketize(f["margin"], edges) for f in FP]
+    tot_bin = torch.zeros(nb, dtype=torch.long)
+    for b_ in mbin:
+        tot_bin += torch.bincount(b_, minlength=nb)
+    log(f"margin: FP pass {len(wins)} windows in {time.time() - t0:.0f}s; FP NLL {float(torch.cat([f['nll'] for f in FP]).mean()):.4f}")
+    calib = None
+    res = {"model": cfg["model"], "n_eval": len(wins), "bins": MARGIN_BINS, "tokens_per_bin": tot_bin.tolist(),
+           "fp_nll": float(torch.cat([f["nll"] for f in FP]).mean()), "runs": []}
+    for c in cfg["configs"]:
+        name, q, b, g = c["name"], c["q"], float(c["bits"]), int(c.get("group", 128))
+        rng = np.random.default_rng(seed + 17)
+        t = time.time()
+        bits = {}
+        for li, l in enumerate(layers):
+            for n in LINEAR_NAMES:
+                m = get_sub(l, n)
+                bits[(li, n)] = _margin_bits(m.out_features, b, rng)
+        if q == "rtn":
+            for li, l in enumerate(layers):
+                with resident(l):
+                    for n in LINEAR_NAMES:
+                        m = get_sub(l, n)
+                        m.weight.data.copy_(rtn_quantize_weight(m.weight.data, bits[(li, n)], g).to(m.weight.dtype))
+        elif q == "gptq":
+            if calib is None:
+                calib = calib_c4(tok, int(cfg.get("nsamples", 128)), L, seed=seed)
+            sequential_quantize(model, calib, lambda li, names, mods, H: gptq_group(
+                mods, H, [bits[(li, n)] for n in names], group=g, act_order=True), dev)
+        else:
+            raise ValueError(q)
+        kl = tv = flips = nll = 0.0
+        ntok = 0
+        flip_bin = torch.zeros(nb, dtype=torch.long)
+        kl_bin = torch.zeros(nb, dtype=torch.float64)
+        per_win = []
+        for w, f, mb in zip(wins, FP, mbin):
+            lq = logp_of(w)
+            lf = f["lp"].to(dev).float()
+            pf = lf.exp()
+            k_tok = (pf * (lf - lq)).sum(-1)
+            tv_tok = 0.5 * (pf - lq.exp()).abs().sum(-1)
+            fl = (lq.argmax(-1).cpu() != f["top1"])
+            nl = (-lq.gather(-1, w[1:].view(-1, 1).to(dev)).squeeze(-1)).cpu()
+            kl += float(k_tok.sum()); tv += float(tv_tok.sum()); flips += float(fl.sum()); nll += float(nl.sum())
+            ntok += fl.numel()
+            flip_bin += torch.bincount(mb[fl], minlength=nb)
+            kl_bin += torch.zeros(nb, dtype=torch.float64).index_add_(0, mb, k_tok.double().cpu())
+            per_win.append(float((nl - f["nll"]).mean()))
+            del lf, pf, lq
+        row = {"name": name, "q": q, "bits": b, "group": g, "kl": kl / ntok, "tv": tv / ntok, "flip": flips / ntok,
+               "dnll": nll / ntok - res["fp_nll"], "dnll_per_window": per_win,
+               "flip_by_bin": flip_bin.tolist(), "kl_by_bin": (kl_bin / tot_bin.clamp_min(1).double()).tolist(),
+               "secs": time.time() - t}
+        res["runs"].append(row)
+        append_jsonl("results.jsonl", row)
+        dump_json("margin.json", res)
+        log(f"RESULT margin {name}: kl={row['kl']:.4f} tv={row['tv']:.4f} flip={row['flip']:.4f} dnll={row['dnll']:+.4f}")
+        restore_weights(model, snap)
+    finish({"job": "margin", "cfg": cfg})

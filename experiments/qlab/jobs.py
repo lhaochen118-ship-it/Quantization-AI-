@@ -1543,4 +1543,5 @@ def main():
     {"wq": job_wq, "forq": job_forq, "kv": job_kv, "cnrg": job_cnrg,
      "speed": lambda c: globals()["job_speed"](c), "speed_v14": lambda c: globals()["job_speed_v14"](c),
      "gate_v14": job_gate_v14, "multi": job_multi,
-     "kdiag": lambda c: globals()["job_kdiag"](c), "kvq": lambda c: globals()["job_kvq"](c)}[CFG["job"]](CFG)
+     "kdiag": lambda c: globals()["job_kdiag"](c), "kvq": lambda c: globals()["job_kvq"](c),
+     "margin": lambda c: globals()["job_margin"](c)}[CFG["job"]](CFG)

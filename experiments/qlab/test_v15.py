@@ -103,6 +103,17 @@ def main():
             assert torch.isfinite(torch.tensor(r["dnll"])) and r["stats"].get("tv") is not None, r
         # fp must be reproduced exactly when nothing is quantized: the custom attention equals the reference
         print(f"ok kvq {arch}:", {f"{r['side']}{r['method']}": round(r["dnll"], 3) for r in kv["runs"]})
+    # E09
+    for arch in ("llama", "qwen3"):
+        files, ns = run(arch, "job_margin", {"job": "margin", "model": f"tiny-{arch}", "seqlen": 64, "n_eval": 3,
+                                              "nsamples": 4, "configs": [{"name": "rtn2.5", "q": "rtn", "bits": 2.5, "group": 32},
+                                                                         {"name": "gptq3", "q": "gptq", "bits": 3, "group": 32},
+                                                                         {"name": "rtn8", "q": "rtn", "bits": 8, "group": 32}]})
+        mg = json.loads(files["margin.json"])
+        r = {x["name"]: x for x in mg["runs"]}
+        assert sum(mg["tokens_per_bin"]) == 3 * 63 and r["rtn8"]["kl"] < r["rtn2.5"]["kl"], (mg["tokens_per_bin"], r)
+        assert all(0 <= x["flip"] <= 1 and x["kl"] >= -1e-6 for x in mg["runs"])
+        print(f"ok margin {arch}:", {k: (round(v['kl'], 4), round(v['flip'], 3)) for k, v in r.items()})
     print("V15 SMOKE OK")
 
 
