@@ -146,3 +146,7 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §1.D L26 (A55/A56)
 - **Chuyện gì xảy ra:** HMM A55/A56: chỉ có 1 nhóm → SE=0 → chia 0; sửa bằng sàn SE 1e-3. Quant: THIẾU test.
 - **Quy tắc:** Viết unit test cho `boot`, `mcnemar`, DL, Holm với n=1, mọi Δ=0, cửa sổ NaN, ô thiếu; đặt sàn SE (~1e-4 nats cho ΔNLL).
+
+### QL-A52 — Test mặc định trỏ vào đường dẫn scratchpad của phiên cũ, release thất bại sau khi phiên đổi
+- **Nguồn:** V16, 2026-12-10 khoảng 19:30 UTC. `release.py` → `test_offload.py`: `OSError: Repo id must be in the form ...` với `/tmp/claude-0/s/157881563250/scratchpad/tokt/...`; scratchpad của phiên hiện tại có id khác.
+- **Quy tắc:** test không được hard-code đường dẫn có id phiên. Phải dò bằng glob (`/tmp/claude-0/s/*/scratchpad/...`) hoặc nhận qua biến môi trường. Khi release thất bại, đọc dòng lỗi cuối trước khi nghĩ là lỗi code mới.

@@ -7,7 +7,9 @@ src = open(os.path.join(HERE, "qlab.py")).read() + "\n" + open(os.path.join(HERE
 G = {"__name__": "qlab_offload_test"}
 exec(compile(src, "qlab_inline", "exec"), G)
 torch, nn = G["torch"], G["nn"]
-TOK = os.environ.get("QLAB_TEST_TOK", "/tmp/claude-0/s/157881563250/scratchpad/tokt/unsloth_llama-3-8b")
+import glob as _glob
+TOK = os.environ.get("QLAB_TEST_TOK") or next(iter(sorted(_glob.glob("/tmp/claude-0/s/*/scratchpad/tokt/unsloth_llama-3-8b"))),
+                                             "unsloth/llama-3-8b")   # scratchpad ids change per session (QL-A52)
 
 
 def tiny(dtype=torch.float32, L=4, seed=0, vocab=512):
