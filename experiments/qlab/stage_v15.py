@@ -46,7 +46,7 @@ def write(d, user, slug, code):
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "job.py"), "w").write(code)
     json.dump({"id": f"{user}/{slug}", "title": slug, "code_file": "job.py", "language": "python",
-               "kernel_type": "script", "is_private": True, "enable_gpu": False, "enable_tpu": False,
+               "kernel_type": "script", "is_private": os.environ.get("QLAB_STAGE_PUBLIC") != "1", "enable_gpu": False, "enable_tpu": False,
                "enable_internet": True, "dataset_sources": [], "kernel_sources": [], "competition_sources": [],
                "model_sources": []}, open(os.path.join(d, "kernel-metadata.json"), "w"), indent=1)
 

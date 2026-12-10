@@ -52,7 +52,7 @@ def main():
         d = os.path.join(OUT, m.replace("/", "__"))
         rev = api.model_info(m).sha
         snapshot_download(m, revision=rev, local_dir=d,
-                          allow_patterns=["*.json", "*.txt", "*.model", "*.jinja", *PATTERNS])
+                          allow_patterns=["*.json", "*.txt", "*.model", "*.jinja", "LICENSE*", "USE_POLICY*", *PATTERNS])
         man[m] = {"revision": rev, "files": {f: sha256(os.path.join(d, f)) for f in sorted(os.listdir(d))
                                             if os.path.isfile(os.path.join(d, f))}}
         print("model", m, rev, len(man[m]["files"]), "files", flush=True)

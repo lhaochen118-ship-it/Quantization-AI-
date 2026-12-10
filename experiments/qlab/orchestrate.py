@@ -145,7 +145,8 @@ def asset_sources(user, model=None, zs=False):
         zk = [f"{user}/{a['zs_kernel']['slug']}"] if zs and a.get("zs_kernel") else []
         mks = (mk.get("slugs") or [mk["slug"]]) if mk else []        # V13: a model may be split over several kernels
         ds = a["dataset"] if isinstance(a["dataset"], list) else [a["dataset"]]   # V15: several shared datasets
-        return [f"{user}/{s}" for s in mks] + zk, ds
+        own = mk.get("public_owner") if mk and mk.get("public_ready") else user   # V15: one PUBLIC copy for all (owner 10/12)
+        return [f"{own}/{s}" for s in mks] + zk, ds
     return [f"{user}/{a['slug']}"], []
 
 
@@ -166,6 +167,8 @@ def asset_holders(job):
     a = load_assets()
     mk = a.get("model_kernels", {}).get(job["cfg"].get("model"))
     zk = set(a["zs_kernel"].get("ready", [])) if (needs_zs(job["cfg"]) and a.get("zs_kernel")) else None   # V15: zs data in the shared dataset
+    if mk is not None and mk.get("public_ready"):
+        return zk                                   # public copy: every account can run it
     if mk is not None:
         return set(mk.get("ready", [])) & zk if zk is not None else set(mk.get("ready", []))
     if zk is not None:
