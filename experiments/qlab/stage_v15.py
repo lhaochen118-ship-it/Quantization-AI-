@@ -54,6 +54,9 @@ def write(d, user, slug, code):
 def plan(user, with70):
     ks = [(slug, script("asset", QLAB_ASSET_DATA="0", QLAB_ASSET_MODELS=json.dumps([m])))
           for slug, m in SMALL.items()]
+    if os.environ.get("QLAB_STAGE_PL8") == "1":     # V15 E17: per-layer copy of Llama-3-8B for the offload engine
+        ks.append(("qlab-pl-llama3-8b", script("reshard", QLAB_RS_REPO="unsloth/llama-3-8b", QLAB_RS_REV=REV["unsloth/llama-3-8b"],
+                                               QLAB_RS_PART="0", QLAB_RS_LAYERS="0,32")))
     if with70:
         for p in range(L70_PARTS):
             ks.append((f"qlab-m-llama3-70b-p{p}", script("reshard", QLAB_RS_REPO="NousResearch/Meta-Llama-3-70B",

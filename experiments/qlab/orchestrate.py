@@ -135,7 +135,7 @@ def load_assets():
     return json.load(open(ASSET_F)) if os.path.exists(ASSET_F) else {"slug": None, "models": [], "ready": []}
 
 
-def asset_sources(user, model=None, zs=False):
+def asset_sources(user, model=None, zs=False, layered=False):
     """(kernel_sources, dataset_sources) that give an offline kernel of `user` the staged assets: the shared dataset
     (data, wheels, open models) plus, for a model under "model_kernels" (licence-restricted weights kept private:
     Llama-3.2, Qwen2.5), that account's own private model kernel."""
@@ -146,7 +146,8 @@ def asset_sources(user, model=None, zs=False):
         mks = (mk.get("slugs") or [mk["slug"]]) if mk else []        # V13: a model may be split over several kernels
         ds = a["dataset"] if isinstance(a["dataset"], list) else [a["dataset"]]   # V15: several shared datasets
         if mk and mk.get("public_ready"):             # V15: PUBLIC copies for all accounts (owner 10/12), parts may
-            return list(mk["public_refs"]) + zk, ds     # live on different owners: full "owner/slug" refs
+            lay = list(mk.get("layered_refs", [])) if layered else []   # V15: per-layer parts for the offload engine
+            return list(mk["public_refs"]) + lay + zk, ds   # live on different owners: full "owner/slug" refs
         return [f"{user}/{s}" for s in mks] + zk, ds
     return [f"{user}/{a['slug']}"], []
 
@@ -257,7 +258,8 @@ def push(job, acc):
     d = os.path.join(WORK, "k", slug)
     shutil.rmtree(d, ignore_errors=True)               # no stale files from an earlier build of the same slug
     offline = bool(accel) and accel != T4
-    ksrc, dsrc = asset_sources(acc["user"], job["cfg"].get("model"), needs_zs(job["cfg"])) if offline else ([], [])
+    ksrc, dsrc = asset_sources(acc["user"], job["cfg"].get("model"), needs_zs(job["cfg"]),
+                               bool(job["cfg"].get("layered"))) if offline else ([], [])
     write_kernel(d, acc["user"], slug, job["cfg"], gpu=(job["kind"] == "gpu"), machine_shape=accel,
                  competitions=[comp] if comp else [], internet=not offline, kernel_sources=ksrc, dataset_sources=dsrc)
     job["release_sha"] = release_sha()
