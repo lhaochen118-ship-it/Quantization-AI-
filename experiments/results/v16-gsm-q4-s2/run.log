@@ -1,0 +1,50 @@
+[     1.1s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-714593f5-8d73-b26f-7ca0-e2ed8f6c6988)\n"}
+[   135.2s] model=Qwen/Qwen3-4B wt=146 c4=256 calib=128 [maxrss 4.9 GB, cgroup 12.2 GB {'anon': 2.1, 'file': 10.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   137.0s] target W3g128: bpw=3.156879
+[   258.6s] pass1 done in 121.5s
+[   332.4s] fisher done in 73.9s
+[   411.4s] fisher[mixgsm] done in 78.9s
+[   485.4s] fisher[gsm8k] done in 74.0s
+[   567.8s] fisher[c4_true] done in 82.3s
+[   647.9s] fisher[c4_skip1] done in 80.1s
+[   654.2s]   seq-quant layer 0 done
+[   682.4s]   seq-quant layer 7 done
+[   710.6s]   seq-quant layer 14 done
+[   738.9s]   seq-quant layer 21 done
+[   767.2s]   seq-quant layer 28 done
+[   795.4s]   seq-quant layer 35 done
+[   825.4s] generate: bs=126 (kv/seq=318 MiB)
+[  1716.2s] GSM8K tierF__mixgsm_at_w3g128: acc=0.7892 n=1319 (891s)
+[  1716.2s] RESULT tierF__mixgsm_at_w3g128: wt2=18.5560 c4=24.7987 {"method": "tierF__mixgsm", "bpw": 3.1566816475828317}
+[  1716.2s]   host mem after tierF__mixgsm_at_w3g128: [maxrss 11.9 GB, cgroup 21.4 GB {'anon': 11.0, 'file': 10.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1722.3s]   seq-quant layer 0 done
+[  1750.4s]   seq-quant layer 7 done
+[  1778.6s]   seq-quant layer 14 done
+[  1806.8s]   seq-quant layer 21 done
+[  1835.0s]   seq-quant layer 28 done
+[  1863.3s]   seq-quant layer 35 done
+[  1893.2s] generate: bs=126 (kv/seq=318 MiB)
+[  2973.6s] GSM8K tierF__gsm8k_at_w3g128: acc=0.7809 n=1319 (1081s)
+[  2973.6s] RESULT tierF__gsm8k_at_w3g128: wt2=19.6472 c4=24.9312 {"method": "tierF__gsm8k", "bpw": 3.156687142288186}
+[  2973.6s]   host mem after tierF__gsm8k_at_w3g128: [maxrss 11.9 GB, cgroup 21.4 GB {'anon': 10.9, 'file': 10.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2979.7s]   seq-quant layer 0 done
+[  3007.9s]   seq-quant layer 7 done
+[  3036.0s]   seq-quant layer 14 done
+[  3064.2s]   seq-quant layer 21 done
+[  3092.4s]   seq-quant layer 28 done
+[  3120.6s]   seq-quant layer 35 done
+[  3150.6s] generate: bs=126 (kv/seq=318 MiB)
+[  4244.8s] GSM8K tierF__c4_true_at_w3g128: acc=0.8158 n=1319 (1094s)
+[  4244.8s] RESULT tierF__c4_true_at_w3g128: wt2=15.4484 c4=21.7373 {"method": "tierF__c4_true", "bpw": 3.1567264573398606}
+[  4244.8s]   host mem after tierF__c4_true_at_w3g128: [maxrss 11.9 GB, cgroup 21.4 GB {'anon': 10.9, 'file': 10.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  4251.0s]   seq-quant layer 0 done
+[  4279.2s]   seq-quant layer 7 done
+[  4307.4s]   seq-quant layer 14 done
+[  4335.7s]   seq-quant layer 21 done
+[  4363.9s]   seq-quant layer 28 done
+[  4392.2s]   seq-quant layer 35 done
+[  4422.1s] generate: bs=126 (kv/seq=318 MiB)
+[  5582.1s] GSM8K tierF__c4_skip1_at_w3g128: acc=0.7400 n=1319 (1160s)
+[  5582.1s] RESULT tierF__c4_skip1_at_w3g128: wt2=16.4117 c4=22.5089 {"method": "tierF__c4_skip1", "bpw": 3.156839049808563}
+[  5582.1s]   host mem after tierF__c4_skip1_at_w3g128: [maxrss 11.9 GB, cgroup 21.4 GB {'anon': 10.9, 'file': 10.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  5638.5s] DONE

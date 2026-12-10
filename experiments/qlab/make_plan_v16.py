@@ -64,6 +64,35 @@ job("v16-zs-q4b-w3g128-s0", wq(Q4B, (3, 128), 0, ["gptq", "tier_row_fisher_234",
 # D21: SliM-LLM baseline on Qwen3 (is the anomaly allocation-generic?)
 job("v16-slim-q4b-w3g128-s0", wq(Q4B, (3, 128), 0, ["slim", "tier_row_fisher_234"], skip_bf16=True), 3.0, 3, Q4B)
 
+# ---------------- wave 3 (after the D1-D10 results, 20:45 UTC): robust aggregation + fairness controls -------------
+# D23: one C4 sequence can dominate the pooled Fisher (Qwen3-4B seed 0: top-1% mass 0.70; WikiText-Fisher also wins on
+# C4) -> per-sequence normalised Fisher / median-of-means, with the oracle for the gap-closure metric
+W3S = ["c4_seqnorm", "c4_mom", "c4_true_seqnorm", "wikitext2_seqnorm", "oracle"]
+for m, cells, seeds, h in ((Q4B, ((3, 128), (2, 64)), (0, 1, 2), 1.3), (Q17B, ((3, 128),), (0, 1, 2), 1.0),
+                           (Q25, ((3, 128),), (0, 1, 2), 1.2), (L8, ((3, 128),), (0,), 2.5), (L32, ((3, 128),), (0,), 1.2)):
+    for tgt in cells:
+        for s in seeds:
+            job(f"v16w3-agg-{SH[m]}-w{tgt[0]}g{tgt[1]}-s{s}",
+                wq(m, tgt, s, ["gptq", "tier_row_fisher_234"] + [f"tierF__{f}" for f in W3S], fisher_srcs=W3S,
+                   skip_bf16=True), h, 0 if m == Q4B else 1, m)
+# D24: fairness -- every method calibrated in-domain (WikiText-2 train): is the WikiText-Fisher win just in-domain
+# calibration that GPTQ would get too?
+for m, cells, seeds, h in ((Q4B, ((3, 128), (2, 64)), (0, 1, 2), 1.0), (Q25, ((3, 128),), (0, 1, 2), 1.0),
+                           (L8, ((3, 128),), (0,), 2.0)):
+    for tgt in cells:
+        for s in seeds:
+            job(f"v16w3-wtcal-{SH[m]}-w{tgt[0]}g{tgt[1]}-s{s}",
+                wq(m, tgt, s, ["gptq", "gptq_noact", "tier_row_fisher_234"], calib="wikitext2", skip_bf16=True), h, 1, m)
+# D25: zero-shot of the WikiText-Fisher and robust-aggregation allocations (Qwen3-4B-Base W3g128)
+job("v16w3-zs-q4b-w3g128-s0", wq(Q4B, (3, 128), 0, ["tierF__wikitext2", "tierF__c4_seqnorm", "tierF__c4_mom"],
+                                 fisher_srcs=["wikitext2", "c4_seqnorm", "c4_mom"], zeroshot=True, skip_bf16=True),
+    2.5, 1, Q4B)
+# D27: instruct + GSM8K with the robust aggregation
+for s in (0, 1, 2):
+    job(f"v16w3-gsm-q4-s{s}", wq(Q4, (3, 128), s, ["tierF__c4_seqnorm", "tierF__mixgsm_seqnorm"],
+                                 fisher_srcs=["c4_seqnorm", "mixgsm_seqnorm"], calib="c4", gsm_eval=1319,
+                                 gsm_max_new=2048, skip_bf16=True), 2.0, 1, Q4)
+
 ids = [j["id"] for j in plan]
 assert len(ids) == len(set(ids))
 json.dump(plan, open(os.path.join(HERE, "plan_v16.json"), "w"), indent=1)

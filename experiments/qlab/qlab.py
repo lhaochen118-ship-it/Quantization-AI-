@@ -629,7 +629,9 @@ def gptq_group(mods, H, bits_per_module, group=128, act_order=True, percdamp=0.0
 FISHER_DET = {"on": False}
 # V16: estimator options (defaults = the V10-V15 empirical Fisher). skip_first: positions < k of every forward piece
 # contribute no gradient energy (attention-sink test); true: targets sampled from the model (true Fisher), seeded.
-FISHER_OPTS = {"skip_first": 0, "true": False, "seed": 0}
+FISHER_OPTS = {"skip_first": 0, "true": False, "seed": 0, "agg": "mean"}
+# agg (V16 wave 3): mean = pooled sum over tokens; seqnorm = every calibration sequence normalised to unit total
+# energy before averaging (no sequence dominates); mom = element-wise median of 8 group means (median-of-means).
 
 
 # ----------------------------------------------------------------------------------------------
@@ -700,7 +702,11 @@ def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
             for v in fis.values():
                 v.zero_()
             ntok[0] = 0
-            for s in samples:
+            AGG = FISHER_OPTS.get("agg", "mean")
+            acc = {k: torch.zeros_like(v) for k, v in fis.items()} if AGG == "seqnorm" else None
+            ngrp = min(8, len(samples))
+            grp = [{k: torch.zeros_like(v) for k, v in fis.items()} for _ in range(ngrp)] if AGG == "mom" else None
+            for si, s in enumerate(samples):
                 for piece in s.view(-1).split(ctx):
                     if piece.numel() < 2:
                         continue
@@ -722,6 +728,23 @@ def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
                 # fp16 overflow (inf/nan grads) is detected per sample (fail fast) -> restart, never mix attempts
                 if not finite_now():
                     raise _NonFinite()
+                if AGG == "seqnorm":
+                    tot = sum(float(v.sum()) for v in fis.values())
+                    for k, v in fis.items():
+                        acc[k] += v / max(tot, 1e-300)
+                        v.zero_()
+                elif AGG == "mom":
+                    for k, v in fis.items():
+                        grp[si % ngrp][k] += v
+                        v.zero_()
+            if AGG == "seqnorm":           # rescale to the pooled magnitude scale is irrelevant for the allocator
+                for k in fis:
+                    fis[k].copy_(acc[k])
+            elif AGG == "mom":
+                for k in fis:
+                    fis[k].copy_(torch.stack([g[k] for g in grp]).median(0).values)
+            elif AGG != "mean":
+                raise ValueError(f"unknown fisher agg {AGG}")
         except torch.OutOfMemoryError:
             if ctx <= 128:
                 raise

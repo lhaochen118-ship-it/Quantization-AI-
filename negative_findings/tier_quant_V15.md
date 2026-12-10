@@ -15,3 +15,14 @@
 ### V15-N4 — Tính cộng tính của proxy Fisher×E gãy ở Qwen3-4B-Base W3g128 seed 0
 - **Bằng chứng (D15, `RESULTS_V16.md`):** Spearman giữa dự đoán Fisher×E và log PPL đo được, tính trên 10 phân bổ cùng job: Llama-3-8B 0.81–0.90, Qwen2.5-3B 0.90–0.95, Qwen3-4B-Base W2g64 0.55/0.93/0.95, Qwen3-4B-Base W3g128 **0.01**/0.84/0.88.
 - **Hàm ý:** ở Qwen3, proxy có lúc không xếp hạng nổi các phân bổ. Nguyên nhân có thể là phương sai của ước lượng Fisher theo seed calib, không chỉ lệch miền. Wave 2 (D1–D10) kiểm định giả thuyết này.
+
+### V16-N1 — Loại token sink khỏi Fisher (skip1/skip4) làm HẠI trên Qwen3
+- **Bằng chứng (D3):** khoảng tier→oracle đã lấp: Qwen3-4B W3 −0,21/−0,24, Qwen3-1.7B −2,1/−2,6. Riêng Qwen2.5 có lợi nhẹ.
+- **Hàm ý:** tỉ trọng gradient lớn ở token 0 (V15-N2) là tín hiệu thật, không phải nhiễu. Gỡ "tách sink" khỏi danh sách biện pháp.
+
+### V16-N2 — Định hình Fisher (f^α, co rút, winsorize, chỉ dùng trung bình ma trận) và Fisher vòng kín không tổng quát
+- **Bằng chứng:** tierP__75 thắng trên Qwen3-4B W3 nhưng thua trên Qwen3-1.7B; tierS__50 và tierM thua phần lớn các ô; refish và refishgm thua tier ở 3/4 ô; kcal_234 thua ở Qwen3-1.7B (+0,045).
+- **Hàm ý:** lỗi nằm ở nguồn dữ liệu của Fisher, không ở hình dạng phân phối của nó. Fisher trong ma trận có tín hiệu thật (tierM luôn thua), khẳng định lại K1.
+
+### V16-N3 — Tập bit rộng hơn và cho tỉa hàng không sửa được seed xấu của Qwen3; SliM thắng tier ở seed đó
+- **Bằng chứng:** Qwen3-4B W3 seed 0: {2,3,4} 11,13; 2345 14,12; 23456 15,35; 2348 16,93; SliM 9,24. Llama: 0234 (tỉa) 9,00 so với 234 là 7,80.

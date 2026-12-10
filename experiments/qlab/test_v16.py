@@ -11,12 +11,12 @@ from test_v15 import run  # noqa: E402
 
 def main():
     V = ["gptq", "tier_row_fisher_234", "tierF__c4", "tierF__c4_true", "tierF__c4_skip1", "tierF__c4_n6_s3",
-         "tierF__oracle", "tierF__wikitext2", "tierP__50", "tierS__50", "tierC__99", "tierM", "tier_row_kcal_234",
+         "tierF__oracle", "tierF__wikitext2", "tierF__c4_seqnorm", "tierF__c4_mom", "tierP__50", "tierS__50", "tierC__99", "tierM", "tier_row_kcal_234",
          "tier_refish_234", "tier_refishgm_234", "tier_row_fisher_2345"]
     for arch in ("llama", "qwen3"):
         cfg = {"job": "wq", "model": f"tiny-{arch}", "target": [3, 64], "seqlen": 64, "nsamples": 4, "fisher_samples": 2,
-               "seed": 1, "tier_group": 64, "extra_tiers": [5], "variants": V, "kappa_samples": 2,
-               "fisher_srcs": ["c4", "c4_true", "c4_skip1", "c4_n6_s3", "oracle", "wikitext2"]}
+               "seed": 1, "tier_group": 64, "extra_tiers": [5], "variants": V, "nsamples": 8, "kappa_samples": 2,
+               "fisher_srcs": ["c4", "c4_true", "c4_skip1", "c4_n6_s3", "oracle", "wikitext2", "c4_seqnorm", "c4_mom"]}
         import test_v15
         orig = test_v15.build_ns
 
@@ -46,7 +46,7 @@ def main():
         assert diag["c4_true"]["spearman_rows"] < 1 and diag["c4_skip1"]["total_ratio"] != 1
         prov = json.loads(files["provenance.json"])
         assert any(o["true"] for o in prov["fisher_opts_log"]) and any(o["skip_first"] == 1 for o in prov["fisher_opts_log"])
-        assert ns["FISHER_OPTS"] == {"skip_first": 0, "true": False, "seed": 0}
+        assert ns["FISHER_OPTS"] == {"skip_first": 0, "true": False, "seed": 0, "agg": "mean"}
         print(f"ok v16 {arch}:", {t.split('_at_')[0]: round(r['ppl_wikitext2'], 1) for t, r in rows.items()})
     # unknown variant names fail fast
     cfg = {"job": "wq", "model": "tiny-llama", "target": [3, 64], "seqlen": 64, "nsamples": 4, "fisher_samples": 2,

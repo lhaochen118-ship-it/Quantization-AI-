@@ -497,14 +497,16 @@ def job_wq(cfg):
         raise ValueError(f"unknown fisher source {src}")
 
     def fisher_from_spec(spec):
-        """spec = <src>[_true][_skip<k>][_n<N>][_s<seed>]; src in c4|wikitext2|gsm8k|mixgsm|mixwt|oracle"""
+        """spec = <src>[_true][_skip<k>][_seqnorm|_mom][_n<N>][_s<seed>]; src in c4|wikitext2|gsm8k|mixgsm|mixwt|oracle"""
         parts = spec.split("_")
-        src, n, s_, skip, true = parts[0], int(cfg.get("fisher_samples", 128)), seed, 0, False
+        src, n, s_, skip, true, agg = parts[0], int(cfg.get("fisher_samples", 128)), seed, 0, False, "mean"
         for q in parts[1:]:
             if q == "true":
                 true = True
             elif q.startswith("skip"):
                 skip = int(q[4:])
+            elif q in ("seqnorm", "mom"):
+                agg = q
             elif q.startswith("n"):
                 n = int(q[1:])
             elif q.startswith("s"):
@@ -512,11 +514,11 @@ def job_wq(cfg):
             else:
                 raise ValueError(f"bad fisher spec {spec}")
         samples = fisher_samples_for(src, n, s_)
-        FISHER_OPTS.update({"skip_first": skip, "true": true, "seed": 7000 + s_})
+        FISHER_OPTS.update({"skip_first": skip, "true": true, "seed": 7000 + s_, "agg": agg})
         try:
             return output_fisher(model, samples, dev)
         finally:
-            FISHER_OPTS.update({"skip_first": 0, "true": False, "seed": 0})
+            FISHER_OPTS.update({"skip_first": 0, "true": False, "seed": 0, "agg": "mean"})
 
     for spec in cfg.get("fisher_srcs", []):
         t = time.time()
