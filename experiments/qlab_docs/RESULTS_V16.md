@@ -180,6 +180,17 @@ _Sinh bởi `qlab/analyze_v16.py`. ΔNLL = alt − ref trên cửa sổ WikiText
 | tierF__wikitext2_seqnorm | 10.210 → 9.413 | -0.0813 [-0.0853,-0.0768] | -0.0052 [-0.0074,-0.0027] | 1.06 | 3 |
 | tierF__oracle | 10.210 → 9.415 | -0.0810 [-0.0844,-0.0777] | -0.0049 [-0.0069,-0.0032] | 1.00 | 3 |
 
+### Llama-3-8B w3g128
+
+| variant | PPL GPTQ → variant | ΔNLL vs GPTQ [95% CI] | ΔNLL vs tier [95% CI] | khoảng tier→oracle đã lấp | seeds |
+|---|---|---|---|---|---|
+| tier_row_fisher_234 | 10.415 → 7.801 | -0.2890 [-0.4480,-0.1606] | - | - | 1 |
+| tierF__c4_seqnorm | 10.415 → 7.754 | -0.2950 [-0.4544,-0.1666] | -0.0060 [-0.0090,-0.0029] | 0.74 | 1 |
+| tierF__c4_mom | 10.415 → 7.785 | -0.2910 [-0.4501,-0.1622] | -0.0020 [-0.0048,+0.0008] | 0.25 | 1 |
+| tierF__c4_true_seqnorm | 10.415 → 7.798 | -0.2894 [-0.4487,-0.1614] | -0.0004 [-0.0051,+0.0052] | 0.05 | 1 |
+| tierF__wikitext2_seqnorm | 10.415 → 7.718 | -0.2996 [-0.4589,-0.1714] | -0.0106 [-0.0139,-0.0073] | 1.32 | 1 |
+| tierF__oracle | 10.415 → 7.738 | -0.2970 [-0.4567,-0.1686] | -0.0080 [-0.0112,-0.0050] | 1.00 | 1 |
+
 ### Tiêu chí headline (không thua GPTQ ở ô nào · giữ ≥ 90% lợi tier trên Llama/Qwen2.5 · lấp ≥ 50% khoảng tier→oracle trên Qwen3)
 
 | variant | không thua | min giữ lợi | TB lấp khoảng Qwen3 |  |
@@ -187,7 +198,7 @@ _Sinh bởi `qlab/analyze_v16.py`. ΔNLL = alt − ref trên cửa sổ WikiText
 | tierF__c4_seqnorm | ✓ | 1.01 | 0.52 | **ĐẠT** |
 | tierF__c4_mom | ✓ | 0.95 | 0.40 |  |
 | tierF__c4_true_seqnorm | ✓ | 0.94 | 0.61 | **ĐẠT** |
-| tierF__wikitext2_seqnorm | ✓ | 1.07 | 1.04 | **ĐẠT** |
+| tierF__wikitext2_seqnorm | ✓ | 1.04 | 1.04 | **ĐẠT** |
 
 ## D24 — công bằng: MỌI phương pháp calib WikiText-2 train (GPTQ act làm ref)
 
