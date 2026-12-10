@@ -440,3 +440,158 @@ Tất cả là deviation hoặc thăm dò; không dùng làm claim chính nếu 
   `qlab/orchestrate.py` đã áp dụng các kinh nghiệm này (A18).
 - **Script chẩn đoán SmolLM2:** `analysis/smol_diag_*.py` (kèm json kết quả). **Script lý thuyết:** `analysis/theory_v14.py` (`theory_v14_out.json`).
 - **Bảng tổng hợp V10:** `experiments/results_tables.json`.
+
+## 14. Chi tiết bổ sung theo từng nguồn (rà soát lần 3, 10/12)
+
+Các chi tiết dưới đây chưa có ở các mục trên. Mỗi chi tiết ghi nguồn.
+
+### 14.1 V10 (`RESULTS_V10_INTERPRETATION.md`; bằng chứng dev, chưa xác nhận)
+
+- **Bảng tier − best-GPTQ trên WikiText2 (ΔNLL):**
+
+  | Ô | Qwen3-1.7B | Qwen3-4B | SmolLM2 |
+  |---|---|---|---|
+  | W2g128 | −1,10 | ≈ 0 | cả hai sụp (PPL 1938 / 28 871) |
+  | W2g64 | −0,37 | −0,23 | +0,51 |
+  | W2g32 | −0,54 | −0,35 | −0,40 |
+  | W3g128 | −0,081 | −0,025 | −0,040 |
+  | W3g64 | −0,052 | −0,021 | +0,008 |
+  | W3g32 | −0,049 | −0,024 | −0,028 |
+  | W4g128 | −0,012 | ≈ 0 | ≈ 0 |
+
+- Ở V10, best-GPTQ được chọn **trên WikiText2** trong {act on/off, fp16/fp32, damping}. Cách chọn này có lợi cho baseline. Biến thể tier được chọn trên C4.
+- **Các biến thể thêm sau khi xem kết quả:** `_234`, `-gptqnoact`, các job `-rtx`.
+  - `kcal` (hiệu chỉnh κ) được thêm rồi bị bỏ: không thắng ô nào trong 14 ô.
+- **SmolLM2 W2g64 trên C4** không có ý nghĩa (+0,10 [−0,23; +0,37]).
+- **Smoke ban đầu** (calibration 4 × 128 token): tier 163,5 so với GPTQ 54,8. Hessian bậc thấp khiến smoke không đại diện. Bài học C1/C3: không kết luận từ smoke.
+- **Baseline SmolLM2 bất thường:** ở W3g128, GPTQ act-order 22,67 kém cả RTN 18,67.
+  - fp32 cho 23,05; damp 0,1 cho 25,17; **tắt act-order cho 12,07**.
+  - Từ đó mọi ô có thêm baseline no-act (bài học C4).
+- **FORQ, độ chính xác GSM8K** (C4 / FORQ / onpolicy / random / margin / bf16):
+
+  | Mô hình | C4 | FORQ | onpolicy | random | margin | bf16 |
+  |---|---|---|---|---|---|---|
+  | Qwen3-1.7B W4 | 0,769 | 0,804 | 0,820 | 0,801 | 0,806 | 0,821 |
+  | Qwen3-1.7B W3 | 0,265 | 0,721 | 0,723 | 0,716 | 0,716 | 0,821 |
+  | Qwen3-4B W3 | 0,792 | 0,886 | 0,899 | 0,895 | 0,897 | 0,918 |
+
+  - McNemar cho calibration cùng miền so với C4: p < 0,001 (2/3), p = 0,003.
+  - FORQ thua onpolicy ở cả 3 trường hợp.
+- **KV:**
+  - Sigma-delta trên V: +0,019 so với per-token +0,014 (không thắng).
+  - K per-channel theo vị trí: 0,10 → 0,17 (tăng nhẹ); per-token: 0,34 → 1,22.
+- **Số PPL của sigma-delta trên K** (`KV_SD_MECHANISM.md`):
+  - Qwen3-1.7B: `sd` 2 bit 10 540, 4 bit 2 046; per-token 16,4 / 9,97.
+  - SmolLM2: `sd` 2 bit 41 501.
+  - Bản clip `sdc` vẫn nổ: 14 188 / 6 407 / 1 471.
+  - Cơ chế: tỷ lệ max/median của |k| theo kênh là 26–284. Ở các lớp 0, 7, 27, `sdc` dồn 0,93–1,00 softmax mass vào các key đã lượng tử, so với 0,21–0,79 khi FP.
+  - Hướng sửa đề xuất: error feedback trong metric có trọng số theo query, hoặc chặn q·e.
+- **CNRG:**
+  - 74–80% số tương tác cặp mang dấu dương.
+  - Chuyển giao từ C4 sang WikiText2: Spearman 0,66 cho ΔL đơn, 0,52 cho tương tác cặp.
+  - Block cuối: ΔL 0,19.
+
+### 14.2 V11 (`RESULTS_V11.md`, `analysis/V11_AUDIT.md`)
+
+- **Các ô xác nhận (pooled ΔNLL):**
+  - Llama-3.2-3B: W3g64 −0,39 và W3g32 −0,13 thắng. W2g32 (−0,78) và W2g64 (−0,55) hòa vì τ² rất lớn; có seed dương: +0,51 và +0,18.
+  - Qwen2.5-3B: W2g32 −0,62; W2g64 −0,42; W3 −0,05 đến −0,08.
+  - Phi-3.5: W2g64 −1,66; W2g32 −1,12; W3 khoảng −0,05 đến −0,06.
+  - Mọi W4: hòa.
+- **Metric phụ C4** cùng dấu với WikiText2 ở mọi ô W2/W3 của V11.
+- **Độ bền theo seed trên các mô hình V10** (3 seed):
+  - Qwen3-1.7B / 4B: cùng dấu ở mọi ô.
+  - SmolLM2 W2g64 dương ở cả 3 seed (+0,36 pooled), tức là thua thật, không phải nhiễu. W3g64 hòa.
+- **Audit:**
+  - Không có bug làm đổi số liệu.
+  - Nếu dùng Student-t với k = 3 seed (rất bảo thủ), đa số ô mất ý nghĩa thống kê. Đây là giới hạn công suất của 3 seed; cần nói rõ trong bài.
+  - Fisher ctx của Qwen3-1.7B là 512 (OOM trên T4); các mô hình khác là 2048. Giá trị này cố định trong từng mô hình.
+
+### 14.3 V12 (`RESULTS_V12.md`)
+
+- **Llama-3-8B, seed 0:**
+  - W2g64: 123,9 → 75,2 (−0,50).
+  - W3g128: 10,42 → 7,85 (**−0,283**). Gộp 3 seed ở V14 chỉ còn −0,136, nên seed 0 là seed may mắn.
+  - bf16 6,138.
+- **W2g128 dùng phương án dự phòng:** WikiText2 809 → 711, nhưng **C4 376 → 806 (xấu hơn)**. Đây là một ví dụ nữa về WikiText2 và C4 ngược chiều trong chế độ sụp.
+- **Zero-shot theo tác vụ:**
+  - Lợi lớn nhất ở LAMBADA W2: Llama-3-8B 8,1 → 20,6; Qwen 8,3 → 16,0.
+  - Tiếp theo là HellaSwag.
+  - ARC-c thường không cải thiện ở W2 (gần mức ngẫu nhiên).
+  - Llama-3-8B W3: ARC-e và ARC-c giảm nhẹ (−0,9 / −1,3) dù trung bình tăng +1,0.
+
+### 14.4 V13 (`RESULTS_V13.md`)
+
+- **AWQ giúp GPTQ rất mạnh ở Llama-3-8B W2g64** (123,9 → 35,9), nhưng không giúp ở 70B W3 (5,276 → 5,296).
+- **AWQ-RTN W2 sụp hoàn toàn ở Llama-3-8B** (1,4e6). tier_rtnq cứu được về 31,2 (ΔNLL −10,7).
+- **H-SLIM chi tiết:**
+  - Llama-3-8B W2g64: hòa (+0,01).
+  - Llama-2-13B: thắng nhỏ (−0,018 / −0,014).
+- **SliM so với GPTQ act-order** (mô tả, không hiệu chỉnh):
+  - SliM thắng lớn ở W2: −0,81 (Qwen), −0,88 (8B), −0,36 (13B).
+  - Ở W3 không đồng nhất: Qwen thua nhẹ +0,005; Llama-3-8B −0,20.
+  - Lưu ý: SliM dùng nhiều byte hơn GPTQ ở W2g64 (2,32 so với 2,29).
+- **Kernel V13** (8B shapes, RTX, M = 1):
+  - Uniform nhanh hơn fp16 2,0–2,5×.
+  - Kernel fused tier chậm hơn uniform 1,18× (W3) và 1,43× (W2).
+  - Ở M = 8 kém hơn nữa: 1,30–1,75×.
+
+### 14.5 V14 (`RESULTS_V14.md`, `PLAN_V14.md`)
+
+- **70B, nền tốt nhất cho tier là không biến đổi** (tier 4,560).
+  - tier trên rotation: 4,623. tier trên AWQ-GPTQ: 4,718. tier_rtnq trên AWQ: 4,622.
+  - Ở 70B, AWQ và rotation **không cộng thêm lợi** cho tier, dù tier vẫn thắng baseline cùng nền.
+  - Kết luận viết bài: "tier trực giao" nghĩa là tier thắng trên mọi nền, **không** có nghĩa là kết hợp tốt hơn tier đơn.
+- **H-2D-b ở W3g128:** tier_slim dùng **ít byte hơn** tier (3,148 so với 3,158 / 3,154) mà vẫn thắng (−0,011 / −0,014). Vậy ở W3, phần thắng không do byte.
+- **H-2D:** ở W3g128, tg64 và tg128 gần như bằng nhau (Qwen −0,092 / −0,086; 8B −0,113 / −0,115).
+- **Đo đạc Phase 0** trên máy RTX:
+  - bf16 GEMM 410 TFLOP/s; H2D pinned 53 GB/s; `/dev/shm` 87 GB; đĩa local 2,5 TB; `/kaggle/working` 20 GB.
+  - Chạy đồng thời 2 job 3B/8B trong một phiên tốn 1,15× thời gian một job (−42% GPU-giờ); 3 job tốn 1,61× (−46%). Kết quả trùng từng bit.
+  - Đọc từ gcsfuse trên máy CPU: 0,15 GB/s với 1 luồng, 0,31 GB/s với 8 luồng.
+- **Các việc PLAN_V14 cố ý không làm** (chỗ trống cho bài sau):
+  - 70B ở W2/W4, nhiều seed, SliM.
+  - Zero-shot cho AWQ và rotation ở 70B.
+  - Zero-shot mới cho 3B/8B.
+- **Phương án dự phòng đã lập sẵn trong PLAN_V14:**
+  - Nếu T1/T3 trượt: trình bày mục tiêu như một heuristic, giữ T2.
+  - Nếu tier_slim thua SliM ở W2: định vị bài là "trực giao, bổ sung ở W3".
+  - Mục 70B không vừa RAM không xảy ra, nhưng phương án dự phòng là Qwen2.5-32B.
+
+### 14.6 Chẩn đoán SmolLM2: các chi tiết chưa nêu (`analysis/SMOL_DIAGNOSIS.md`)
+
+- **Phạt end-to-end của act-order trên SmolLM2:** W3 +0,54 đến +0,64; W2g64 +1,83; W2g32 +2,28. Trên Qwen3 phạt ≤ 0.
+- **Vì sao chỉ thua ở g64:** bước 128 → 64 là bước tăng độ mịn nhóm hiệu quả nhất trên mỗi byte (0,77 nats/bpw cho GPTQ, so với 0,72 cho tier). Ở bước 64 → 32 độ mịn bão hòa, nên tier lại thắng.
+- **Proxy theo lớp đoán sai dấu tác động của act-order** trên cả SmolLM2 và Qwen3-1.7B. Muốn chọn act/no-act phải dùng tiêu chí end-to-end, ví dụ ΔNLL trên 8 mẫu calibration.
+- **Khuyến nghị chưa làm:**
+  - PGRE đầy đủ: bộ phân bổ chọn cặp (b, g) ∈ {2, 3, 4} × {128, 64, 32}, pass 1 tốn khoảng 3×.
+  - Phạt hoặc bỏ tier 0 bit (κ_full ≈ 1,4–2,2 × κ_234).
+  - Tách các ô có PPL GPTQ > 100 thành "chế độ sụp" khi báo cáo.
+  - Điều tra các kênh massive-activation (`1.down_proj`, `v_proj` ở các lớp 2–9) và `static_groups=True`.
+
+### 14.7 Mô thức xuyên suốt: WikiText2 và C4 ngược chiều
+
+Ba trường hợp đã thấy:
+- SmolLM2 W2g64 (V10);
+- Llama-3-8B W2g128 dùng phương án dự phòng (V12);
+- 70B tier_rtnq trên nền AWQ (V14).
+
+Cả ba đều ở chế độ sụp hoặc trên nền AWQ. Mọi claim chính nên kèm C4. [Giả thuyết] Calibration bằng C4 làm Fisher thiên về miền C4 thì đúng ra phải có lợi cho C4; việc C4 lại xấu hơn gợi ý quá khớp vào một số hàng then chốt. Cần kiểm tra.
+
+### 14.8 Ngân hàng ý tưởng: trạng thái từng mục (`docs/07_idea_bank.md`)
+
+- **Đã thử:**
+  - I-4 sigma-delta KV: âm (§4 N13).
+  - IV-14 waterfilling bộ nhớ: phần trọng số chính là tier.
+  - I-2 luật theo độ dài: mới có số đo thô V10 (sai số K tăng theo vị trí), chưa có lý thuyết hay phân bổ.
+- **Chưa thử, xếp theo điểm:**
+  - I-1 token là bộ lặp số (4,03).
+  - V-18 cái giá của scale tĩnh (4,00).
+  - IV-17 độ nhạy từ trạng thái Adam (3,90).
+  - II-6 lượng tử hóa xóa post-training (3,78).
+  - I-3 bias–variance của KV dưới softmax (3,78). Liên quan trực tiếp tới phát hiện đuôi score ở N13.
+  - V-19 retrofit attention dễ lượng tử.
+  - III-10 lỗi tương quan giới hạn test-time scaling.
+  - IV-16 chỉ số khả lượng tử trên 50+ mô hình. Có thể dùng proxy rời rạc T3 làm chỉ số.
+  - V-21 transform coding nhân quả cho KV.
+  - VI-23 lượng tử hóa công bằng cho tiếng Việt.
+- **Đã bị công bố trước, tránh:** III-11, III-13, IV-15, VI-24.
