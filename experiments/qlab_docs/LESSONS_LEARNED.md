@@ -5,7 +5,7 @@ Ngày 10/12/2026, toàn bộ nội dung file này (A1–A48, B1–B13, C1–C4, 
 - [`experience_good/`](../../experience_good/README.md): cách làm hay, checklist trước khi đẩy job (`QL-CHK-*`)
 - [`positive_findings/`](../../positive_findings/README.md), [`negative_findings/`](../../negative_findings/README.md): bài học khoa học có số liệu (`QL-C*`)
 
-ID mới = `QL-` + ID cũ. Code ghi "LESSONS A44" thì tra `grep -rn "QL-A44" experience_*`. Bản gốc đầy đủ vẫn còn trong lịch sử git (`git log --follow -- experiments/qlab_docs/LESSONS_LEARNED.md`).
+ID mới = `QL-` + ID cũ. Code ghi "LESSONS A44" thì tra `grep -rn "QL-A44" experience_*`. Dòng **Nguồn** của các mục `QL-*` trỏ về file này. Nguyên văn đầy đủ: `git show 8bd897e:experiments/LESSONS_LEARNED.md`.
 
 | ID gốc (LESSONS_LEARNED) | ID mới | Loại | File đích |
 |---|---|---|---|

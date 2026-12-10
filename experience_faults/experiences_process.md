@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Quy trình: bàn giao, tài liệu, giao tiếp, git, vận hành phiên Claude
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 14 mục.
+> Tổng: 15 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (4 mục)
 
@@ -28,6 +28,12 @@
 - **Chuyện gì xảy ra:** `kaggle/build.py`, `collect_msm.py` dùng đường dẫn của cloud container cũ (`/home/user/qvs`, `/home/user/kk/msm_out`, `/home/user/kup/msm`), phải sửa (`src`/`dst`, `experiments/vector_search/qvs/...`) khi chạy lại ở khung chat mới.
 - **Nguyên nhân:** Đường dẫn tuyệt đối gắn với một container tạm.
 - **Quy tắc:** Dùng đường dẫn tương đối theo repo hoặc tham số/biến môi trường; handoff phải liệt kê mọi đường dẫn cần sửa.
+
+### NEW-20261210-6 — Cùng nhãn "hướng A/B/C" nhưng hai nghĩa khác nhau giữa các đợt
+- **Nguồn:** rà soát repo 10/12/2026 (`state/STATUS.md`, `docs/03_deep_dives/` so với `handoff/HANDOFF_RESEARCH.md`)
+- **Chuyện gì xảy ra:** Ngày 05/12, A = Tiered Waterfilling. Từ 10/12, A = GPTQ-Babai và C = Tiered Waterfilling. `state/STATUS.md` cũ vẫn ghi "A chính 60%", nên agent đọc lẫn sẽ hiểu sai hướng chính.
+- **Nguyên nhân:** mỗi khung chat đặt nhãn lại từ đầu, không tra nhãn đã dùng; file trạng thái cũ không được đánh dấu là đã cũ.
+- **Quy tắc:** Đặt tên hướng bằng tên mô tả (vd "vector-search-qaware"), không chỉ dùng chữ cái. File trạng thái bị thay thế phải có dòng "Đã cũ" ở đầu, trỏ tới file mới.
 
 ## Kế thừa từ HMM-Develop — vận hành (7 mục)
 

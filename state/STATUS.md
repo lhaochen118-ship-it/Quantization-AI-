@@ -1,3 +1,6 @@
+> ⚠️ **Đã cũ (05/12/2026), giữ làm lịch sử.** Trạng thái hiện tại xem `README.md` §Trạng thái và `handoff/HANDOFF_WORK.md`.
+> Lưu ý tên hướng: "A/B/C" ở file này và trong `docs/03_deep_dives/` (A = Tiered Waterfilling, B = Trajectory Anatomy, C = NPU one-step) **khác** "A/B/C" trong `handoff/` từ 10/12 (A = GPTQ-Babai, B = vector search query-aware, C = Tiered Waterfilling → c_Q).
+
 # STATUS — cập nhật 2026-12-05
 
 - **Giai đoạn:** P1 (Khảo sát, vòng 1 xong) → chuẩn bị P2 (pilot 72 giờ)

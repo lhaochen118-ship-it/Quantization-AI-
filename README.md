@@ -13,6 +13,8 @@
 | **qlab V10–V14 — PTQ LLM phân bổ bit theo tier** (GPU) | Đã chạy xong V14 | Xem findings | `experiments/qlab_docs/HANDOFF.md` |
 | **Lộ trình 12 bước (handoff V9.0)** | Bước 1–5 | Nền tảng khảo sát, ý tưởng, pilot CPU | `integration/INTEGRATED_MASTER_PLAN.md` |
 
+> **Tên hướng A/B/C:** từ 10/12 dùng theo bảng trên (A = GPTQ-Babai, B = vector search, C = Tiered Waterfilling → c_Q). `docs/03_deep_dives/` và `state/STATUS.md` (05/12) dùng tên cũ: A = Tiered Waterfilling, B = Trajectory Anatomy, C = NPU one-step.
+
 Kết quả rút gọn của mọi dòng nằm ở [`positive_findings/`](positive_findings/README.md) và [`negative_findings/`](negative_findings/README.md).
 
 ## Cấu trúc repo
