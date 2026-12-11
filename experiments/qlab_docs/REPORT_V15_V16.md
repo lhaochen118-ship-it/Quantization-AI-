@@ -194,3 +194,24 @@ _Thời gian: 10/12/2026 khoảng 12:00 → 11/12/2026 khoảng 01:30 UTC._
 - **V16-N3:** tập bit rộng và tỉa hàng không sửa được seed xấu; SliM thắng tier ở seed đó.
 - **V16-N4:** seqnorm thua tier ở Llama-3-8B W2. Fisher GSM8K/mixgsm/c4_true/skip1 không ổn định trên instruct.
 - **Không đạt khác:** H-C1 (gần), H-AW (AWQ offload lệch 0,34%). MoM và true_seqnorm hỏng trên Llama-3.2-3B.
+- **MP-N1 (chẩn đoán CPU của Master Plan):** lọc nhiễu cho V cache (TV-NS) làm hại trên Qwen3-0.6B. ΔNLL ở 2 bit tăng 0,326 → 0,703 khi α tăng 0 → 1. Script và dữ liệu: `experiments/analysis/master_plan_diag/` (cùng D-KFAC, D-KTOK, D-KTAIL).
+
+## 8. Vận hành: bài học chính của phiên (chi tiết ở `experience_faults/`)
+
+| ID | Bài học |
+|---|---|
+| QL-A52 | Không dùng đường dẫn gắn với id phiên |
+| QL-A53 | `no_t4` phải thắng mọi cờ T4 |
+| QL-A54 | Job RTX cần mô hình đã được stage offline |
+| QL-A55 | Tên tài khoản thật lọt lên repo public; đã ẩn danh |
+| QL-A56 | Sửa tận gốc, tìm mọi chỗ cùng mẫu |
+| QL-A57 | Container bị thu hồi khi chat rảnh; orchestrator chỉ sống trong lượt chat; không khởi động khi có 0 tài khoản |
+| QL-A58 | Một job lỗi code thì giữ các job cùng loại |
+| QL-A59 | Đếm slot lệch với Kaggle |
+| QL-A60 | Không sleep trong lượt |
+| QL-A51 (bổ sung) | NO_GPU trên RTX có thể do tài khoản chưa accept luật cuộc thi |
+
+**Quy tắc chạy mới** (`quy_tac_van_hanh/01`, lần cập nhật 4):
+- RTX chờ quá 35 phút → huỷ → kiểm tra toàn bộ code, sửa triệt để → đẩy lại.
+- 5 lần không được → đẩy sang tài khoản khác.
+- Hết phiên → đẩy job mới ngay.

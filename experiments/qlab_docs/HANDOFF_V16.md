@@ -1,6 +1,6 @@
 # HANDOFF V16: chuyển giao toàn bộ ngữ cảnh cho khung chat mới
 
-_Cập nhật lần cuối: 11/12/2026._
+_Cập nhật lần cuối: 11/12/2026 ~05:15 UTC._
 
 **Nhánh:**
 - `claude/focused-sagan-wln53f` (nhánh làm việc).
@@ -33,17 +33,41 @@ Phân bổ bit hỗn hợp theo hàng (tier_row_fisher_234) thắng GPTQ ở cù
 
 **Khung bài:** "bit allocation is a robust-estimation problem".
 
-## 2. Trạng thái tại lúc chuyển giao
+## 2. Trạng thái tại lúc chuyển giao (cập nhật 11/12/2026 ~05:15 UTC)
 
-- Plan V16 (`experiments/qlab/plan_v16.json`, 128 job): **127 DONE**. Còn `v16-fe-l32-w3g128-s0` (Llama-3.2-3B, Fisher-estimator study) đang RUNNING trên một tài khoản T4.
-  - Khi xong, orchestrator tự tải kết quả về `experiments/results/v16-fe-l32-w3g128-s0/`.
-  - Sau đó chạy `python3 experiments/qlab/analyze_v16.py` rồi commit.
-- Orchestrator (pid khoảng 451) chạy trong container cũ. **Container mới sẽ không có nó, cũng không có `/tmp/qlab_work`** (state, `account_rules.json`). Nếu container đã mất:
-  - job l32 vẫn chạy trên Kaggle;
-  - tải kết quả thủ công bằng `kaggle kernels output <acc>/<slug>` (cần token do chủ dự án cung cấp qua biến môi trường);
-  - hoặc chạy lại job bằng plan con.
-- Lịch kiểm tra hằng giờ: scheduled task `trig_01Auku6kk6PhojcbUWJMUwRh`, bắn vào session cũ. Session mới nên tắt nó (update_trigger enabled=false) khi tiếp quản.
-- Quota GPU: tài khoản RTX chính còn khoảng 20–28 h/tuần. Reset 12/12/2026 00:00 UTC.
+**Job:**
+- Plan V16 (`experiments/qlab/plan_v16.json`, 128 job): **127 DONE**, tất cả đã có kết quả trên repo và trong `RESULTS_V15/V16.md`.
+- Còn đúng 1 job: `v16-fe-l32-w3g128-s0` (Llama-3.2-3B W3g128 s0, nghiên cứu bộ ước lượng Fisher), kernel `acc59/v16-fe-l32-w3g128-s0-0` trên T4.
+  - Đẩy lúc 10/12 21:30 UTC. Lúc 05:05 UTC 11/12 Kaggle báo vẫn RUNNING (khoảng 7,5 h, vượt ước tính 5 h).
+  - Kaggle tự dừng phiên ở 12 h, tức khoảng **09:30 UTC 11/12**. Nếu bị dừng: chạy lại với `est_h` 10, tách bớt `fisher_srcs`.
+  - Khi xong: `kaggle kernels output acc59/<slug>` (thay tên thật, token qua biến môi trường) vào `experiments/results/v16-fe-l32-w3g128-s0/`, rồi `python3 experiments/qlab/analyze_v16.py`, rồi commit. Hoặc bật orchestrator một lần, nó tự tải.
+- **Chưa có plan V17.** Việc tiếp ở §5.
+
+**Orchestrator và lịch kiểm tra:**
+- **Orchestrator ĐÃ DỪNG** theo lệnh chủ dự án (11/12 ~05:00 UTC).
+- **Lịch kiểm tra hằng giờ `trig_01Auku6kk6PhojcbUWJMUwRh` ĐÃ TẮT** (enabled=false, không xoá). Lịch này bắn vào session cũ; session mới nên tạo lịch riêng.
+- **Container bị thu hồi khi chat rảnh** (QL-A57): orchestrator chỉ sống trong lúc có lượt chat. Đợt sau cần lịch kiểm tra ≤ 30 phút, hoặc chạy orchestrator ở nơi bền. Chủ dự án chưa chọn cách nào.
+- State orchestrator ở `/tmp/qlab_work` của container cũ, không theo sang khung chat mới. Bản ẩn danh của luật tài khoản và asset nằm ở `experiments/qlab/ops/`.
+
+**Quota GPU** (lần đọc 03:09 UTC 11/12; reset 12/12 00:00 UTC):
+- Khoảng 13 tài khoản RTX chính còn 20–28 h.
+- acc59 (T4) còn 12,3 h. acc60 (T4) còn 19,3 h.
+- **Gần cạn, chỉ còn dùng CPU:** acc58 0,2 h; acc57 0,3 h; acc56 0,4 h; acc55 0,5 h; acc52 0,6 h; acc54 0,9 h; acc51 1,4 h; acc53 1,8 h.
+- acc61: bị cấm GPU (2 lần NO_GPU trên T4), còn 30 h nhưng chỉ dùng CPU.
+
+**Thay đổi tài khoản:**
+- acc42 đã được chủ dự án verify và accept luật cuộc thi, nên **đã gỡ khỏi danh sách loại RTX** (`excluded.json`). Xem bổ sung trong QL-A51.
+
+**Code mới trong `orchestrate.py`** (11/12; `test_orchestrate_policy` ALL OK):
+- `avoid_acc` / `MOVE-ACC`: sau 5 lần RTX thất bại (và đã kiểm tra code), job chuyển sang tài khoản khác.
+- `held_by_sibling` / `HOLD-SIBLING`: một job lỗi CODE thì giữ các job cùng mô hình và cùng đường chạy cho tới khi có release mới (QL-A58).
+- `ops/start_orch.sh` từ chối chạy khi `QLAB_ACC_ENV` rỗng (QL-A57 mục 6).
+- Chưa làm: đồng bộ slot bằng `kernels list --mine` (QL-A59).
+
+**Ẩn danh:**
+- Repo không còn tên tài khoản thật, trừ `CLAUDE.md`. Đây là file của chủ dự án và vẫn ghi tên 2 tài khoản T4.
+- Lịch sử git cũ còn tên thật. Xoá cần rewrite history; đã hỏi chủ dự án nhưng chưa có trả lời.
+- 12 đường dẫn trong `experience_*` trỏ tới tài liệu các hướng CPU đã tách sang khung chat khác (`direction_c`, `vector_search`, ...). Không phải nội dung bị mất; chưa sửa.
 
 ## 3. Hạ tầng
 
