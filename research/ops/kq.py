@@ -154,7 +154,8 @@ def build(job, owner, shape):
     meta = {"id": f"{owner}/{slug(job['id'])}", "title": slug(job["id"]), "code_file": "script.py",
             "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": gpu,
             "enable_tpu": False, "enable_internet": shape != "rtx",
-            "dataset_sources": [SHARED_DS if x == "@SHARED" else x for x in job.get("datasets", [])],
+            "dataset_sources": [SHARED_DS if x == "@SHARED" else os.environ.get("QR_EXTRA_DS", "") if x == "@EXTRA" else x
+                                for x in job.get("datasets", [])],
             "kernel_sources": job.get("kernel_sources", []), "model_sources": [],
             "competition_sources": ["generalist-gaming-agent"] if shape == "rtx" else []}
     if shape == "rtx":
@@ -188,6 +189,8 @@ def deps_ok(job, st):
 
 
 def push(job, accs, st):
+    if "@EXTRA" in job.get("datasets", []) and not os.environ.get("QR_EXTRA_DS"):
+        return False                       # wait until the offline extra-asset dataset is published
     a = pick(accs, st, job["kind"], job.get("accel"))
     if a is None:
         return False

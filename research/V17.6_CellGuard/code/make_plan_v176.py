@@ -7,8 +7,15 @@ BASE = {"entry": "research/V17.6_CellGuard/code/cellguard/e1.py", "code_dirs": [
         "datasets": ["@SHARED"], "results_dir": "research/V17.6_CellGuard/results", "track": "V17.6", "kind": "cpu",
         "pip": ["datasets"]}
 T4 = {"q17b"}          # QR-A01/T4 rule: 1.7B fp32 fits one T4 (16 GB); runs on the T4-only account, CUDA
+RTX = {"q4", "l32i", "q4b", "q25", "l32"}   # D-176-RTX: offline assets (@SHARED + @EXTRA), no internet, no pip
 def lane(mk, job):
-    if mk in T4:
+    if job["id"].split("-")[1] != "e00":
+        job["deps"] = []          # speed-up (11/12): every w1 job records its own G0 checks in meta.json
+    if mk in RTX and job["id"].split("-")[1] != "e00":
+        job.update(kind="gpu", accel="rtx", datasets=["@SHARED", "@EXTRA"], pip=[])
+        job["cfg"]["device"] = "cuda"
+        job["cfg"]["time_budget_s"] = int(9 * 3600)
+    elif mk in T4:
         job.update(kind="gpu", accel="t4")
         job["cfg"]["device"] = "cuda"
     return job

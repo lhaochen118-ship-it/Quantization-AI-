@@ -33,6 +33,8 @@ def load_model(model_id, dtype="float32", device="cpu", attn=None):
     kw = dict(dtype=getattr(torch, dtype))
     if attn:
         kw["attn_implementation"] = attn
+    if device != "cpu":
+        kw["device_map"] = device       # load shards straight to GPU (T4 load took 10-12 min via CPU)
     model = AutoModelForCausalLM.from_pretrained(src, **kw).to(device).eval()
     prov = {"model_id": model_id, "source": "asset" if local else "hub", "load_s": round(time.time() - t0, 1),
             "dtype": dtype, "device": device,
@@ -120,7 +122,22 @@ def gsm8k_windows(n, seqlen, tok, seed):
 
 
 def code_windows(n, seqlen, tok, seed):
-    """Code-domain shift set. Internet only (CPU kernels); returns [] when unavailable (logged by caller)."""
+    """Code-domain shift set: offline asset code__codeparrot-clean-valid.jsonl first, else internet; [] if unavailable."""
+    ap = find_asset("code__codeparrot-clean-valid.jsonl")
+    if ap:
+        rows = list(_iter_jsonl(ap, 4000))
+        random.Random(seed).shuffle(rows)
+        eos = tok.eos_token_id or 0
+        out, buf = [], []
+        for t in rows:
+            buf += tok(t, add_special_tokens=False)["input_ids"] + [eos]
+            while len(buf) >= seqlen:
+                out.append((sha16(str(buf[:16])), buf[:seqlen]))
+                buf = buf[seqlen:]
+                if len(out) >= n:
+                    return out, "codeparrot/codeparrot-clean-valid(asset)"
+        if out:
+            return out, "codeparrot/codeparrot-clean-valid(asset)"
     cands = [("codeparrot/codeparrot-clean-valid", None, "content"), ("bigcode/the-stack-smol", "data/python", "content")]
     for name, cfg, field in cands:
         try:

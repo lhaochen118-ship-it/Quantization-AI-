@@ -230,3 +230,11 @@
 ### QR-A02 — Tải output Kaggle cần host `www.kaggleusercontent.com`
 - **Nguồn:** V17.5/V17.6 wave 1, 11/12. Launcher báo NO_OUTPUT cho v176-e00-q17b, nhưng thực ra job đã đạt G0 và có đủ output. Nguyên nhân: proxy chặn host lưu file output của Kaggle.
 - **Quy tắc:** môi trường chạy launcher phải cho phép `www.kaggleusercontent.com`. Gặp NO_OUTPUT/INFRA_FAIL thì tải lại thủ công và đọc lỗi proxy trước khi kết luận job hỏng.
+
+### QR-A03 — Chuẩn bị tài sản offline và mạng trễ làm mất hơn 1 giờ GPU
+- **Nguồn:** 11/12. Job RTX không có internet, nên Llama, Qwen2.5 và tập code phải đưa vào dataset. Việc tải HF lần lượt vướng các host bị chặn: xethub cas-server, rồi us.aws.cdn.hf.co.
+- **Quy tắc:**
+  - Trước wave, kiểm tra mọi model/data của plan đều có sẵn offline: `find_asset` phải khác None khi đặt `QR_INPUT_ROOT` vào bản sao dataset.
+  - Môi trường phải cho phép sẵn toàn bộ host HF: huggingface.co, cas-server/cas-bridge/transfer.xethub.hf.co, cdn-lfs*.hf.co, us/eu.aws.cdn.hf.co.
+  - Dataset nhiều thư mục phải upload bằng `--dir-mode zip`, vì `skip` bỏ qua các thư mục.
+  - Job w1 không chờ E00 mà tự ghi G0 vào `meta.json`.
