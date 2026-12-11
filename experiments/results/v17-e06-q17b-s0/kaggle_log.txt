@@ -1,28 +1,19 @@
-[{"stream_name":"stdout","time":1.374030222,"data":"BOOT 2026-12-11T08:39:45Z\n"}
-,{"stream_name":"stdout","time":1.383591298,"data":"no nvidia-smi [Errno 2] No such file or directory: 'nvidia-smi'\n"}
-,{"stream_name":"stdout","time":25.852177204,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
-,{"stream_name":"stdout","time":25.852222587,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
-,{"stream_name":"stdout","time":25.852229166,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
-,{"stream_name":"stdout","time":25.852234101,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
-,{"stream_name":"stdout","time":25.852238032,"data":"\n"}
-,{"stream_name":"stdout","time":31.93568366,"data":"[     1.5s] device: {\"python\": \"3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]\", \"torch\": \"2.11.0+cpu\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"nvidia_smi\": \"\"}\n"}
-,{"stream_name":"stderr","time":31.938589484,"data":"Traceback (most recent call last):\n"}
-,{"stream_name":"stderr","time":31.939336068,"data":"  File \"/kaggle/src/script.py\", line 6973, in \u003cmodule\u003e\n"}
-,{"stream_name":"stderr","time":31.939362169,"data":"    main()\n"}
-,{"stream_name":"stderr","time":31.939366727,"data":"    ~~~~^^\n"}
-,{"stream_name":"stderr","time":31.939370576,"data":"  File \"/kaggle/src/script.py\", line 5924, in main\n"}
-,{"stream_name":"stderr","time":31.939374809,"data":"    {\"wq\": job_wq, \"forq\": job_forq, \"kv\": job_kv, \"cnrg\": job_cnrg,\n"}
-,{"stream_name":"stderr","time":31.939378952,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"}
-,{"stream_name":"stderr","time":31.939382976,"data":"    ...\u003c2 lines\u003e...\n"}
-,{"stream_name":"stderr","time":31.939386525,"data":"     \"kdiag\": lambda c: globals()[\"job_kdiag\"](c), \"kvq\": lambda c: globals()[\"job_kvq\"](c),\n"}
-,{"stream_name":"stderr","time":31.939390746,"data":"     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"}
-,{"stream_name":"stderr","time":31.939394522,"data":"     \"margin\": lambda c: globals()[\"job_margin\"](c)}[CFG[\"job\"]](CFG)\n"}
-,{"stream_name":"stderr","time":31.939398401,"data":"     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n"}
-,{"stream_name":"stderr","time":31.939402137,"data":"KeyError: 'estsem'\n"}
-,{"stream_name":"stderr","time":35.288411012,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
-,{"stream_name":"stderr","time":35.288457626,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
-,{"stream_name":"stderr","time":35.6477674,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
-,{"stream_name":"stderr","time":35.647809145,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
-,{"stream_name":"stderr","time":36.613755035,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
-,{"stream_name":"stderr","time":40.329826519,"data":"[NbConvertApp] Writing 2921320 bytes to __results__.html\n"}
+[{"stream_name":"stdout","time":1.49863444,"data":"BOOT 2026-12-11T09:05:56Z\n"}
+,{"stream_name":"stdout","time":1.510648412,"data":"no nvidia-smi [Errno 2] No such file or directory: 'nvidia-smi'\n"}
+,{"stream_name":"stdout","time":26.677418097,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":26.677459525,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":26.677467127,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":26.677470209,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":26.677473499,"data":"\n"}
+,{"stream_name":"stdout","time":33.216476223,"data":"[     1.5s] device: {\"python\": \"3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]\", \"torch\": \"2.11.0+cpu\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"nvidia_smi\": \"\"}\n"}
+,{"stream_name":"stderr","time":34.215659566,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":71.506999695,"data":"\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/310 [00:01\u003c05:22,  1.04s/it]\rLoading weights:  47%|████▋     | 146/310 [00:01\u003c00:00, 170.63it/s]\rLoading weights:  70%|██████▉   | 216/310 [00:01\u003c00:00, 168.55it/s]\rLoading weights:  85%|████████▍ | 262/310 [00:01\u003c00:00, 160.01it/s]\rLoading weights:  95%|█████████▌| 295/310 [00:02\u003c00:00, 158.74it/s]\rLoading weights: 100%|██████████| 310/310 [00:02\u003c00:00, 142.87it/s]\n"}
+,{"stream_name":"stderr","time":96.20352253,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (528225 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stderr","time":156.680633649,"data":"Killed\n"}
+,{"stream_name":"stderr","time":160.681226879,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":160.681263375,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":161.219194065,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":161.219230297,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":163.834186911,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":167.712904644,"data":"[NbConvertApp] Writing 2978349 bytes to __results__.html\n"}
 ]
