@@ -277,7 +277,8 @@ class DownQ:
 def nll_windows(model, wins, chunk=512):
     dev = next(model.parameters()).device
     res = []
-    for _, ids in wins:
+    for w in wins:                       # concat_docs -> (h, ids, members); gsm8k/code -> (h, ids)
+        ids = w[1]
         x = torch.tensor([ids], device=dev)
         h = model.model(x, use_cache=False).last_hidden_state[0]
         head = model.get_output_embeddings()

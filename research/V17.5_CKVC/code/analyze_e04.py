@@ -7,7 +7,7 @@ rng = np.random.default_rng(0)
 p = r[r.method != "bf16"].pivot_table(index=["run", "doc", "bp"], columns="method", values="dnll_closed").reset_index()
 print("docs", r.groupby("run").doc.nunique().to_dict())
 for bp, g in p.groupby("bp"):
-    for m in [c for c in ["ckvc_prefix", "vonly_prefix"] if c in g]:
+    for m in [c for c in ["ckvc_prefix", "vonly_prefix", "ckvc_mix"] if c in g]:
         dd = (g[m] - g["rtn"]).values
         bs = [dd[rng.integers(0, len(dd), len(dd))].mean() for _ in range(2000)]
         print(f"{bp} {m:12} rtn={g['rtn'].mean():+.4f} m={g[m].mean():+.4f} diff={dd.mean():+.4f} "

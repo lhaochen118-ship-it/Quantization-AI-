@@ -126,3 +126,41 @@ W3 gives the same picture: grid257 iid 0.911, balance 1.012.
 - Ratio-of-sums is dominated by a few large layers, so the bootstrap CIs are skewed.
 - Waiting for Qwen3-4B, Qwen2.5 and Llama before concluding G3.
 - Early signal: **the claim narrows to "objective-matched gauge > heuristic smoothing"**, not "exact solver" or "robust objective". The decisive test is E05 (NLL).
+
+## §E02/E04 Qwen3-4B-Base, 3 seeds: **both gates PASS on this model**
+- **E02:** ratio vs identity on iid:
+
+  | Method | iid |
+  |---|---|
+  | grid257 | 0.771 |
+  | ste | 0.846 |
+  | smoothT | 0.907 |
+  | balance | 0.898 |
+
+  - Solver / strongest control = **0.919**, i.e. 8% better. The gate (≥5%) is met.
+- **E04:** worst domain:
+
+  | Method | Worst domain |
+  |---|---|
+  | mix257 | 0.799 |
+  | mm257 | 0.802 |
+  | web257 | 0.843 |
+  | smoothT | 0.932 |
+
+  - mix257 vs strongest control = 0.857, i.e. −14%. The gate (≥10%) is met. Minimax still gains nothing over mean.
+- **Status:** 1/2 Qwen3 models pass; 1.7B fails both. Waiting for Qwen2.5 and Llama.
+
+## §E05 Qwen3-1.7B, 2 seeds: W4A4 down-only **collapses the model**
+Excess NLL vs FP, iid:
+
+| Method | static | dyn |
+|---|---|---|
+| identity | +6.76 | +3.54 |
+| cg_web | +6.89 | — |
+| cg_mix | +7.64 | — |
+| smoothT | +7.79 | — |
+| every gauge method | — | +7.7 to +9.2 (worse than identity) |
+
+- With per-tensor static (or per-token) W4A4, gauge alone cannot save the model. That needs rotation or mixed precision.
+- **G4 at W4A4: FAIL.**
+- Added a W6A6 / W8A8 sweep (e05b) to find the regime where no collapse happens.

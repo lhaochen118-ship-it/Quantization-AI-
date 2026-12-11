@@ -1,0 +1,172 @@
+{
+ "cfg": {
+  "seqlen": 2048,
+  "tile": 64,
+  "n_prefix": 64,
+  "window": 1,
+  "sweeps": 3,
+  "vgroup": 32,
+  "bitpairs": [
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "methods": [
+   "bf16",
+   "rtn",
+   "ckvc_mix"
+  ],
+  "n_docs": 24,
+  "chunk": 0,
+  "dtype": "float32",
+  "device": "cuda",
+  "greedy_docs": 2,
+  "greedy_prefix": 1024,
+  "greedy_new": 64,
+  "check_tokens": 320,
+  "check_chunk": 48,
+  "n_dict": 64,
+  "n_dict_docs": 4,
+  "dict_len": 1024,
+  "dict_per_doc": 64,
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "seed": 2,
+  "time_budget_s": 28800,
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-11T17:37:52Z",
+ "device_used": "cuda",
+ "model": {
+  "model_id": "Qwen/Qwen3-1.7B-Base",
+  "source": "asset",
+  "load_s": 687.6,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "d647ec9be21b1df4"
+ },
+ "doc_source": "c4-validation single documents >= seqlen",
+ "doc_hashes": [
+  "cad70db0166b9a78",
+  "b3ae579ab4ba1f7a",
+  "bb97a36c2545d708",
+  "2dda50ab9889a81e",
+  "09f788b450af2e7a",
+  "d2d3173f0df3c709",
+  "9e2aa79b29eff971",
+  "24f787b71168dbe8",
+  "eb69f41fe1e2a671",
+  "e289073978aa053d",
+  "671f987acf7d9b2f",
+  "a19756f3f39ee4d9",
+  "5c179d763f0a43ff",
+  "7bf2969d60198fd3",
+  "b5ba642c8dce59e5",
+  "0e5bd54e6911828d",
+  "b458aa37c5c47521",
+  "ad876f15940e78d7",
+  "6a37ce416a56c8a7",
+  "0cb5c9602a945a46",
+  "8662512c64b08f6a",
+  "13b6dfa106dbb399",
+  "1945a9ae27ff6306",
+  "d539d252d8120683"
+ ],
+ "dims": {
+  "layers": 28,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "q_heads": 16
+ },
+ "runs": [
+  "bf16/FP",
+  "rtn/K2V2",
+  "rtn/K2V3",
+  "rtn/K3V3",
+  "ckvc_mix/K2V2",
+  "ckvc_mix/K2V3",
+  "ckvc_mix/K3V3"
+ ],
+ "bytes_per_tile_head": {
+  "K2V2": {
+   "k_bytes": 2560,
+   "v_bytes": 3072,
+   "total": 5632,
+   "bf16_bytes": 32768
+  },
+  "K2V3": {
+   "k_bytes": 2560,
+   "v_bytes": 4096,
+   "total": 6656,
+   "bf16_bytes": 32768
+  },
+  "K3V3": {
+   "k_bytes": 3584,
+   "v_bytes": 4096,
+   "total": 7680,
+   "bf16_bytes": 32768
+  }
+ },
+ "dict_hashes": [
+  "ef7168dc0e1198b0",
+  "18c97737f8109aab",
+  "a0f23bea1d13b997",
+  "0423bb6cfc0396e9"
+ ],
+ "checks": {
+  "bf16_stream_vs_sdpa_max_abs_dnll": 4.9591064453125e-05,
+  "onepass_vs_chunked": {
+   "method": "ckvc_mix",
+   "tokens": 320,
+   "chunk": 48,
+   "max_abs_dnll": 1.017120361328125
+  },
+  "pack_roundtrip": true,
+  "packed_code_bytes_match_ledger": true
+ },
+ "doc_wall_s": [
+  164.3,
+  164.6,
+  164.4,
+  166.4,
+  166.5,
+  165.7,
+  166.0,
+  165.9,
+  165.3,
+  165.2,
+  165.3,
+  165.7,
+  165.8,
+  165.9,
+  165.6,
+  165.9,
+  165.7,
+  165.9,
+  165.8,
+  165.5,
+  165.5,
+  165.1,
+  165.1,
+  165.5
+ ],
+ "elapsed_s": 4896.7,
+ "semantics": "append-only KIVI: tile [s,e) FP until token e-1 appended, then quantized; query p reads key j quantized iff j < B*floor(p/B). nll_closed = mean over predictions made at positions >= B. ckvc/vonly encoders use only positions < e (queries of last n_prefix positions, lim=e). bytes: closed tiles = quant.tile_bytes, open tile 2 B/elt; mean = average over cache states after each appended token."
+}

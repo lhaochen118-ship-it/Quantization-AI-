@@ -192,3 +192,19 @@ Ratio vs RTN on the far set:
   - ck_prefix's far-query harm **grows with context length**: 2K ≈ 0.92, 8K 1.04, 16K 1.10.
   - ck_mix stays below 1, but its gain shrinks toward 1.
   - Implication: a long-context claim needs a far-aware proxy. The gain will be small (2–5% MSE).
+
+## §E04-mix (ckvc_mix, 3 seeds × 24 docs per model): **MI-175-4 prediction confirmed**
+ΔNLL_closed vs RTN [95% CI], with gap reduction to BF16:
+
+| Model | K2V2 | K2V3 | K3V3 |
+|---|---|---|---|
+| Llama-3.2-3B-Instruct | **−0.0087 [−0.013, −0.005]** (5%) | −0.0097 [−0.012, −0.007] (7%) | −0.0004 (n.s.) |
+| Qwen3-4B | −0.0157 (30%) | −0.0164 (42%) | −0.0038 (56%) |
+| Qwen3-1.7B | −0.0110 (12%) | −0.0153 (20%) | −0.0017 (15%) |
+
+- **On Llama, the K2V2 harm is gone:** ck_prefix was +0.0238; ckvc_mix is −0.0087.
+- **The method is locked to ckvc_mix.** It never hurts: 9/9 cells improve, 8/9 with CI excluding 0.
+- **G3 (NLL part):**
+  - Qwen3 PASS: ΔNLL ≤ −0.01 or gap reduction ≥ 20%.
+  - Llama is beneficial but **below threshold** (−0.009 / −0.010, gap 5–7%).
+  - So the 2-families condition is **narrowly not met → HOLD** per the plan. The task part (E05: RULER/NIAH/QA) has not run yet.

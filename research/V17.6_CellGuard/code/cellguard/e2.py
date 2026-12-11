@@ -301,11 +301,10 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
     fpw = cfg["fit_per_window"]
     S = {k: capture(model, w[k], layers, fpw, gen, store=torch.float16, to=dev) for k in ("web", "math_fit", "code_fit")
          if w[k]}
-    bits = cfg["bits"][0]
-    L = (1 << (bits - 1)) - 1
-    plan = {}     # method -> layer -> (d, sa, sw)
+    plan = {}     # (method, bits) -> layer -> (d, sa, sw)   [bit sweep: W4A4 collapses the model, D-176-14]
     fitlog = []
-    for l in layers:
+    for l, bits in [(l, b) for l in layers for b in cfg["bits"]]:
+        L = (1 << (bits - 1)) - 1
         W = fold.mlp_of(model, l).down_proj.weight.detach().float().to(dev)
         ones = torch.ones(W.shape[1], device=dev)
         Xw = S["web"][l].to(dev).float()
@@ -317,19 +316,17 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
         dT, stT = smooth_tuned(Xw, W, sa, sw, L)
         dg, _ = G.coord_scan(Xw, W, sa, sw, L, grid_of(cfg["grid"], dev), sweeps=cfg["sweeps"])
         for k, d in {"identity": ones, "smooth05": G.smooth_d(Xw, W, 0.5, LO, HI), "smoothT": dT, "cg_web": dg}.items():
-            plan.setdefault(k, {})[l] = (d.cpu(), sa, sw.cpu())
+            plan.setdefault((k, bits), {})[l] = (d.cpu(), sa, sw.cpu())
         # setting B: calibration = mixture
         sa, sw = G.scales(Xm, W, L)
         dT, stTm = smooth_tuned(Xm, W, sa, sw, L)
         dm, _ = G.coord_scan(Xm, W, sa, sw, L, grid_of(cfg["grid"], dev), sweeps=cfg["sweeps"])
-        dmm, stm = minimax_scan(pools, W, sa, sw, L, grid_of(cfg["grid"], dev), cfg["sweeps"], n, dm, gen,
-                                rounds=cfg["mm_rounds"], eta=cfg["mm_eta"])
-        for k, d in {"identity_mix": ones, "smoothT_mix": dT, "cg_mix": dm, "cg_mm": dmm}.items():
-            plan.setdefault(k, {})[l] = (d.cpu(), sa, sw.cpu())
-        fitlog.append({"layer": l, "alpha_web": stT["alpha"], "alpha_mix": stTm["alpha"], "mm": stm["hist"]})
+        for k, d in {"identity_mix": ones, "smoothT_mix": dT, "cg_mix": dm}.items():      # minimax dropped (E04: no gain)
+            plan.setdefault((k, bits), {})[l] = (d.cpu(), sa, sw.cpu())
+        fitlog.append({"layer": l, "bits": bits, "alpha_web": stT["alpha"], "alpha_mix": stTm["alpha"]})
         del pools, Xw, Xm
         if l % 4 == 0:
-            log(f"E05 fit layer {l} ({time.time() - t0:.0f}s)")
+            log(f"E05 fit layer {l} bits {bits} ({time.time() - t0:.0f}s)")
     del S
     torch.cuda.empty_cache() if dev == "cuda" else None
     json.dump(fitlog, open(os.path.join(out, "e05_fit.json"), "w"))
@@ -338,7 +335,8 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
     for setn, wins in ev.items():
         for i, v in enumerate(nll_windows(model, wins)):
             recs.append({"method": "fp", "mode": "fp", "set": setn, "win": i, "nll": v})
-    for mname, per in plan.items():
+    for (mname, bits), per in plan.items():
+        L = (1 << (bits - 1)) - 1
         for mode in cfg["modes"]:
             if time.time() - t0 > cfg["time_budget_s"]:
                 meta["truncated"] = f"time budget at {mname} {mode}"
@@ -350,11 +348,11 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
             try:
                 for setn, wins in ev.items():
                     for i, v in enumerate(nll_windows(model, wins)):
-                        recs.append({"method": mname, "mode": mode, "set": setn, "win": i, "nll": v})
+                        recs.append({"method": mname, "bits": bits, "mode": mode, "set": setn, "win": i, "nll": v})
             finally:
                 for h in hooks:
                     h.remove()
-            log(f"E05 {mname} {mode} done ({time.time() - t0:.0f}s)")
+            log(f"E05 {mname} W{bits}A{bits} {mode} done ({time.time() - t0:.0f}s)")
             json.dump(recs, open(os.path.join(out, "e05_records.json"), "w"))
     json.dump(recs, open(os.path.join(out, "e05_records.json"), "w"))
 
