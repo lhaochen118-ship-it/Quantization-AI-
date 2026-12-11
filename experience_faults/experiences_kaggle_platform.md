@@ -226,3 +226,7 @@
 - **Chuyện gì xảy ra:** Quy tắc "đẩy hết lên CPU Kaggle" được áp dụng thẳng cho nhóm tài khoản RTX. Không tài khoản nào trong nhóm có phiên khác đang chạy (đã kiểm 16 kernel gần nhất: COMPLETE). 1,5 h slot CPU bị giữ mà không có kết quả.
 - **Nguyên nhân:** Chưa xác định (hàng đợi CPU phía Kaggle với nhóm tài khoản này; không phải metadata vì cùng metadata chạy ở t01). Không đoán thêm.
 - **Quy tắc:** Trước khi đẩy hàng loạt lên một nhóm tài khoản chưa dùng trong phiên, đẩy 1 probe 1 dòng cho mỗi loại máy (CPU/T4/RTX) và chỉ mở làn khi probe RUNNING/COMPLETE trong 10 phút. Launcher `research/ops/kq.py` có `QR_CPU_ALIASES` để chỉ giao CPU cho tài khoản đã chứng minh chạy được. Job CPU kẹt QUEUED > 30 phút trên tài khoản chưa chứng minh → huỷ (chỉ khi status xác nhận QUEUED) và chuyển tài khoản. Tổng quát hoá QL-A54/QL-A59: trạng thái "có slot" theo bộ đếm không có nghĩa là slot chạy được.
+
+### QR-A02 — Tải output Kaggle cần host `www.kaggleusercontent.com`
+- **Nguồn:** V17.5/V17.6 wave 1, 11/12. Launcher báo NO_OUTPUT cho v176-e00-q17b, nhưng thực ra job đã đạt G0 và có đủ output. Nguyên nhân: proxy chặn host lưu file output của Kaggle.
+- **Quy tắc:** môi trường chạy launcher phải cho phép `www.kaggleusercontent.com`. Gặp NO_OUTPUT/INFRA_FAIL thì tải lại thủ công và đọc lỗi proxy trước khi kết luận job hỏng.

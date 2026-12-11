@@ -91,7 +91,10 @@ def ridge_dv(BT, target, gamma_rel):
     G = torch.bmm(BT.transpose(1, 2), BT)
     lam = gamma_rel * (G.diagonal(dim1=1, dim2=2).mean(-1) + 1e-12)
     eye = torch.eye(G.shape[1], dtype=G.dtype, device=G.device)
-    return torch.linalg.solve(G + lam[:, None, None] * eye, torch.bmm(BT.transpose(1, 2), target))
+    rhs = torch.bmm(BT.transpose(1, 2), target)
+    # QR-A02: magma batched getrf crashes (illegal memory access) on T4 / torch 2.11+cu130 -> solve small SPD systems on CPU in fp64
+    out = torch.linalg.solve((G + lam[:, None, None] * eye).cpu().double(), rhs.cpu().double())
+    return out.to(device=G.device, dtype=G.dtype)
 
 
 def round_legal(Vt, dV, step, zero, qmax, window, codes_rtn):

@@ -1,25 +1,30 @@
 {
  "v175-e00-l32i": {
+  "finished_at": 1796988662.1253562,
+  "kaggle_state": "COMPLETE",
   "kind": "cpu",
   "note": "QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted",
   "owner": "t01",
   "pushed_at": 1796986207.7667868,
   "slug": "v175-e00-l32i",
   "started_at": 1796986260.3567176,
-  "status": "RUNNING",
+  "status": "DONE",
   "track": "V17.5",
   "tries": 2
  },
  "v175-e00-q17b": {
+  "finished_at": 1796987061.7177403,
+  "kaggle_state": "ERROR",
   "kind": "gpu",
   "note": "QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted",
   "owner": "t01",
-  "pushed_at": 1796986199.7662294,
+  "pushed_at": 1796988674.0399244,
+  "retries": 1,
   "slug": "v175-e00-q17b",
   "started_at": 1796986255.1486802,
-  "status": "RUNNING",
+  "status": "PUSHED",
   "track": "V17.5",
-  "tries": 2
+  "tries": 3
  },
  "v175-e00-q4": {
   "kind": "cpu",
@@ -31,6 +36,15 @@
   "status": "RUNNING",
   "track": "V17.5",
   "tries": 2
+ },
+ "v175-w1-l32i-s0": {
+  "kind": "cpu",
+  "owner": "t01",
+  "pushed_at": 1796988678.0264919,
+  "slug": "v175-w1-l32i-s0",
+  "status": "PUSHED",
+  "track": "V17.5",
+  "tries": 1
  },
  "v176-e00-l32": {
   "kind": "cpu",
@@ -44,13 +58,15 @@
   "tries": 2
  },
  "v176-e00-q17b": {
+  "finished_at": 1796987161.2618182,
+  "kaggle_state": "COMPLETE",
   "kind": "gpu",
   "note": "QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted",
   "owner": "t01",
   "pushed_at": 1796986211.7940624,
   "slug": "v176-e00-q17b",
   "started_at": 1796986262.9713674,
-  "status": "RUNNING",
+  "status": "DONE",
   "track": "V17.6",
   "tries": 2
  },
@@ -75,5 +91,32 @@
   "status": "RUNNING",
   "track": "V17.6",
   "tries": 2
+ },
+ "v176-w1-q17b-s0": {
+  "kind": "gpu",
+  "owner": "t01",
+  "pushed_at": 1796988681.9695122,
+  "slug": "v176-w1-q17b-s0",
+  "status": "PUSHED",
+  "track": "V17.6",
+  "tries": 1
+ },
+ "v176-w1-q17b-s1": {
+  "kind": "gpu",
+  "owner": "k01",
+  "pushed_at": 1796988686.3323336,
+  "slug": "v176-w1-q17b-s1",
+  "status": "PUSHED",
+  "track": "V17.6",
+  "tries": 1
+ },
+ "v176-w1-q17b-s2": {
+  "kind": "gpu",
+  "owner": "k01",
+  "pushed_at": 1796988690.296018,
+  "slug": "v176-w1-q17b-s2",
+  "status": "PUSHED",
+  "track": "V17.6",
+  "tries": 1
  }
 }

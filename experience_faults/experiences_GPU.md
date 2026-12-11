@@ -128,3 +128,7 @@
 - **Nguồn:** V15, 2026-12-10 19:19 UTC, `v15-mg-q17-s0` trên tài khoản chỉ có T4: `OOM_SUSPECT`, lỗi CUDA OOM (gợi ý expandable_segments).
 - **Quy tắc:** job margin/flip tính logits đầy đủ (vocab 151k × 2048 vị trí) cho nhiều cấu hình. Với vocab 150k trở lên ở ctx 2048, đặt `no_t4` (RTX) ngay trong plan; chỉ cho phép T4 khi đã chia logits theo khối. Mọi job sinh logits toàn chuỗi phải được ước lượng bộ nhớ (vocab × ctx × 4 byte × số bản sao) trước khi gắn `t4_ok`.
 - **Lặp lại lúc 19:34 (cùng ngày):** sau khi requeue với `no_t4`, orchestrator vẫn đẩy job lên T4, vì nhánh `T4-PREFERRED` chỉ xét `t4_ok`, mà `t4_ok` vẫn còn trong state và plan. **Đã sửa:** `no_t4` luôn thắng `t4_ok` trong `orchestrate.py`; `make_plan_v16.py` xoá `t4_ok` của job margin Qwen3-1.7B. **Quy tắc:** khi đổi loại máy cho một job, phải xoá mọi cờ ngược chiều (`t4_ok`/`t4_only`) ở cả plan lẫn state, và đọc nhánh chọn máy trong orchestrator trước khi requeue.
+
+### QR-G01 — `torch.linalg.solve` batched crash trên T4 (torch 2.11+cu130, MAGMA getrf)
+- **Nguồn:** v175-e00-q17b, 11/12: illegal memory access trong `magma_sgetrf_batched` ở `ckvc/solve.py::ridge_dv`. Trên CPU chạy bình thường.
+- **Quy tắc:** hệ tuyến tính nhỏ dạng batch thì giải trên CPU fp64 rồi chuyển lại thiết bị. Trước khi đẩy job lên GPU, chạy thử nhanh mọi phép `torch.linalg` của job trên đúng loại GPU đó.
