@@ -58,3 +58,19 @@
   - Key-side kq ≥ 0.97, thậm chí > 1 ở far.
   - Kết luận: G1 Llama sát ngưỡng (đạt ở K2V3, trượt ở K2V2). Chờ s1/s2 (replication đã đăng ký).
 - **H175-5:** spearman(ybar_disp, rho_fit) = −0.048 (n = 311k). Tương quan có nhưng rất yếu.
+
+## §E04 end-to-end NLL — Qwen3-1.7B s0 (24 docs, streaming thật, RTX)
+ΔNLL trên các vị trí có tile đóng, so với FP, theo nats/token:
+
+| | RTN | CKVC (ck_prefix) | V-only |
+|---|---|---|---|
+| K2V2 | +0.0998 | +0.0986 | +0.1051 |
+| K3V3 | +0.0135 | +0.0126 | +0.0147 |
+
+- **CKVC so với RTN (paired):**
+  - K2V2: −0.0012 [−0.0078, +0.0056], tức chỉ giảm 1.2% khoảng cách tới FP.
+  - K3V3: −0.0008 [−0.0029, +0.0019], tức giảm 6.2%.
+- **G3** (ΔNLL ≤ −0.01 hoặc giảm ≥ 20% khoảng cách) **KHÔNG đạt** trên model này. V-only còn tệ hơn RTN.
+- **Diễn giải:** giảm 27–33% MSE attention-output cho từng tile **không chuyển thành NLL**. Giả thuyết: lỗi K (thay đổi trọng số attention A−B) chiếm ưu thế, cộng thêm tích luỹ qua các layer.
+- **Bất thường:** check `onepass_vs_chunked` trên GPU cho max |ΔNLL| = 0.47 ở 1 token. Trên CPU fp64 kết quả bằng nhau. Đây là non-determinism fp32/CUDA làm lật mã rời rạc. Cần ghi chú về reproducibility.
+- **Trạng thái:** G3 = HOLD với xu hướng âm, chờ Qwen3-4B, Llama và các seed khác.
