@@ -76,3 +76,7 @@
 - **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L67; ISSUES A73; D36; `AGENTS.md` §4
 - **Chuyện gì xảy ra:** Tính nặng trên container cục bộ (A73).
 - **Quy tắc:** Dispatch lên Kaggle; cục bộ chỉ kiểm ≤ 2 ô, mỗi lần một smoke. qlab: ĐÃ CÓ (B5).
+
+### QL-A65 — E06 (job CPU) cache sai số RTN của mọi tier ở fp32 → OOM trên CPU Kaggle với Qwen3-1.7B
+- **Nguồn:** V17, 11/12/2026 09:24 UTC. `v17-e06-q17b-s0`: `Killed` sau 156 s, ERROR_CLASS `OOM_SUSPECT`. `job_estsem` giữ model fp32 (6,8 GB), bản sao `W0` (6,8 GB) và `DEL` cho 3 tier (3 × 6,8 GB) ≈ 34 GB, vượt RAM 30 GB của CPU Kaggle. Bản 0.6B (≈ 12 GB) và chạy thử cục bộ không lộ lỗi.
+- **Quy tắc:** trước khi đẩy job CPU, ước tính RAM đỉnh = Σ các bản sao toàn model (model + clone + cache theo tier) cho model **lớn nhất** trong plan, không chỉ model dùng để thử. Cache theo tier chỉ bật khi tổng < ~20 GB; không thì tính lại theo module (`cache_del`, mặc định bật khi < 0,8B tham số linear). `test_v17.estsem` kiểm tra hai đường cho kết quả trùng khớp.
