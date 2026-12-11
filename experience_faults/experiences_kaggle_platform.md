@@ -238,3 +238,10 @@
   - Môi trường phải cho phép sẵn toàn bộ host HF: huggingface.co, cas-server/cas-bridge/transfer.xethub.hf.co, cdn-lfs*.hf.co, us/eu.aws.cdn.hf.co.
   - Dataset nhiều thư mục phải upload bằng `--dir-mode zip`, vì `skip` bỏ qua các thư mục.
   - Job w1 không chờ E00 mà tự ghi G0 vào `meta.json`.
+
+### QR-A04 — Job T4 trên tài khoản RTX nằm QUEUED 3,5 giờ, chiếm slot GPU
+- **Nguồn:** 11/12. 5 job T4 (q17b w1) đẩy lên k01, k03, k04 lúc 11:31–11:42, đến 15:20 vẫn QUEUED. Chúng chiếm 5/14 slot GPU mà RTX dùng được. Hiện tượng giống QR-A01 (CPU).
+- **Quy tắc:**
+  - Trên tài khoản RTX, chỉ đẩy job RTX. T4 chỉ dùng tài khoản T4-only (t01).
+  - Launcher phải tự huỷ job QUEUED quá 35 phút rồi đổi lane: CPU/T4 → RTX, RTX → tài khoản khác.
+  - Khi báo cáo, luôn kiểm tra thời gian QUEUED của từng job, không chỉ đếm số job.
