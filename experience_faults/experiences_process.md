@@ -119,6 +119,7 @@
   1. Mỗi lượt (check-in, tin nhắn người dùng) việc ĐẦU TIÊN: `pgrep -f "python3 orchestrate.py"`; chết → bật lại ngay bằng `experiments/qlab/ops/start_orch.sh` (state trong `/tmp/qlab_work` vẫn còn nếu chỉ restart tiến trình).
   2. Bật lại cả vòng auto-commit cùng lúc.
   3. Check-in dày hơn (≤ 30 phút) khi còn job đang chạy và slot trống.
+  6. Orchestrator từng khởi động với **0 tài khoản** (10/12 16:14 UTC, quên `QLAB_ACC_ENV`), mất 3 phút mới phát hiện. `ops/start_orch.sh` nay từ chối chạy khi `QLAB_ACC_ENV` rỗng; sau mỗi lần khởi động phải đọc dòng START và kiểm số tài khoản = số mong đợi (25).
   5. Kết quả phân tích, script chẩn đoán và dữ liệu giá trị KHÔNG được chỉ nằm trong scratchpad: đưa vào repo ngay khi có (đã sót `diag/` của Master Plan tới lượt rà thứ 4).
   4. Slot trống phải được lấp ngay (quy tắc lần 4, mục 5 trong `quy_tac_van_hanh/01`): plan đợt kế phải chuẩn bị trước khi đợt hiện tại cạn, không chờ hết đợt mới viết plan.
 
