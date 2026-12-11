@@ -21,10 +21,19 @@ V16_TWIN = {"q4b-w3g128": "v16w3-agg-q4b-w3g128", "l8-w3g128": "v16w3-agg-l8-w3g
             "q25-w2g64": "v16w4-conf-q25-w2g64"}
 
 
+def _find(d, name):
+    """T4 x2 jobs split the variants over two GPUs: files live in d/w0, d/w1 (QL-A64/A67)."""
+    for sub in ("", "w0", "w1"):
+        p = os.path.join(d, sub, name)
+        if os.path.exists(p):
+            return p
+    return os.path.join(d, name)
+
+
 def rows_of(d):
     out = {}
-    p = os.path.join(d, "results.jsonl")
-    if os.path.exists(p):
+    for p in [q for q in (os.path.join(d, "results.jsonl"), os.path.join(d, "w0", "results.jsonl"),
+                          os.path.join(d, "w1", "results.jsonl")) if os.path.exists(q)]:
         for l in open(p):
             r = json.loads(l); t = r["tag"].split("_at_")[0]
             if t.startswith("gptq_w") and "noact" not in t:          # gptq_w3g128 -> gptq
@@ -34,8 +43,9 @@ def rows_of(d):
 
 
 def nll(d, tag):
-    f = (glob.glob(os.path.join(d, f"nll_{tag}_at_*.pt")) if tag != "gptq" else
-         [p for p in glob.glob(os.path.join(d, "nll_gptq_w*.pt")) if "noact" not in p])
+    f = (glob.glob(os.path.join(d, f"nll_{tag}_at_*.pt")) + glob.glob(os.path.join(d, "w[01]", f"nll_{tag}_at_*.pt"))
+         if tag != "gptq" else [p for p in glob.glob(os.path.join(d, "nll_gptq_w*.pt")) +
+                                glob.glob(os.path.join(d, "w[01]", "nll_gptq_w*.pt")) if "noact" not in p])
     if not f:
         return None
     x = torch.load(f[0], map_location="cpu")
@@ -59,7 +69,7 @@ def e01(jobs):
                     out.append({"cell": cid, "tag": t, "metric": m, "v17": r17[t][m], "v16": r16[t][m], "rel": rel,
                                 "pass": abs(rel) <= 0.005})
         for a, b in (("tier_row_fisher_234", "tier_row_fisher_234"), ("tierF__c4_multi__b100", "tierF__c4_seqnorm")):
-            fa, fb = os.path.join(jd, f"alloc_{a}.pt"), os.path.join(td, f"alloc_{b}.pt")
+            fa, fb = _find(jd, f"alloc_{a}.pt"), _find(td, f"alloc_{b}.pt")
             if os.path.exists(fa) and os.path.exists(fb):
                 x, y = torch.load(fa), torch.load(fb)
                 diff = sum(int((x[k] != y[k]).sum()) for k in x); n = sum(x[k].numel() for k in x)
@@ -99,7 +109,7 @@ def e03(jobs):
         jr = {t: r[t].get("pred_fisher_E") for t in EST if t in r}
         if jr.get("tier_row_fisher_234") and jr.get("tierF__c4_multi__b100"):
             o["delta_dec"] = jr["tierF__c4_multi__b100"] / jr["tier_row_fisher_234"]
-        fd = os.path.join(jd, "fisher_sequence_diag.json")
+        fd = _find(jd, "fisher_sequence_diag.json")
         if os.path.exists(fd):
             o["telemetry"] = json.load(open(fd)).get("c4_multi", {}).get("summary")
         res[cid] = o

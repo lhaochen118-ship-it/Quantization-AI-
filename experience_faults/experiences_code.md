@@ -154,3 +154,7 @@
 ### QL-A63 — Tag GPTQ không có hậu tố `_at_`: tách tag theo `_at_` bỏ sót baseline
 - **Nguồn:** V17, `analyze_v17.py` bản đầu (11/12/2026). Tag `gptq_w3g128` không chứa `_at_`, file NLL là `nll_gptq_w3g128.pt`. Kết quả: parity E01 cho GPTQ và anchor GPTQ trong bộ chọn E03 bị bỏ qua lặng lẽ.
 - **Quy tắc:** chuẩn hoá tag baseline (`gptq_w*g*` → `gptq`, loại `noact`) ở một hàm duy nhất. Sau mỗi lần chạy, kiểm tra bảng có đủ mọi phương pháp mong đợi (đếm dòng theo tag).
+
+### QL-A67 — Job T4 ×2 chia biến thể ra `w0/`, `w1/`: script phân tích chỉ đọc thư mục gốc nên bỏ sót cả job
+- **Nguồn:** V17, `analyze_v17.py`, 11/12/2026 11:55 UTC. `v17-t-l32-*` (T4 ×2) có `results.jsonl`, `nll_*`, `alloc_*` nằm trong `w0/` và `w1/`; bảng E03 không có L32 mà không báo gì (cùng kiểu lỗi im lặng với QL-A66).
+- **Quy tắc:** mọi hàm đọc kết quả phải tìm cả `w0/`, `w1/` (một hàm `_find` dùng chung). Sau phân tích, đếm số ô so với số job DONE.
