@@ -1,0 +1,13 @@
+job_id,package,model,seed,kind,accel,deps,status,account,results_dir,question
+v175-e00-q17b,E00,Qwen/Qwen3-1.7B-Base,100,gpu,t4,,RUNNING,t01,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-w1-q17b-s0,E01-E03,Qwen/Qwen3-1.7B-Base,0,gpu,t4,v175-e00-q17b,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-w1-q17b-s1,E01-E03,Qwen/Qwen3-1.7B-Base,1,gpu,t4,v175-e00-q17b,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-w1-q17b-s2,E01-E03,Qwen/Qwen3-1.7B-Base,2,gpu,t4,v175-e00-q17b,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-e00-q4,E00,Qwen/Qwen3-4B,100,cpu,,,RUNNING,t01,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-w1-q4-s0,E01-E03,Qwen/Qwen3-4B,0,cpu,,v175-e00-q4,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-w1-q4-s1,E01-E03,Qwen/Qwen3-4B,1,cpu,,v175-e00-q4,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-w1-q4-s2,E01-E03,Qwen/Qwen3-4B,2,cpu,,v175-e00-q4,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-e00-l32i,E00,unsloth/Llama-3.2-3B-Instruct,100,cpu,,,RUNNING,t01,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-w1-l32i-s0,E01-E03,unsloth/Llama-3.2-3B-Instruct,0,cpu,,v175-e00-l32i,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-w1-l32i-s1,E01-E03,unsloth/Llama-3.2-3B-Instruct,1,cpu,,v175-e00-l32i,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+v175-w1-l32i-s2,E01-E03,unsloth/Llama-3.2-3B-Instruct,2,cpu,,v175-e00-l32i,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
