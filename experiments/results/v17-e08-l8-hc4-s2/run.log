@@ -1,0 +1,31 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-2457aec9-d09b-72e6-5326-52a6245deee0)\n"}
+[   110.0s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128 [maxrss 5.8 GB, cgroup 20.2 GB {'anon': 2.1, 'file': 18.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   113.3s] target W3g128: bpw=3.154147
+[   292.7s] pass1 done in 179.4s
+[   370.9s] fisher done in 78.2s
+[   463.8s] fisher[wikitext2_multi] done in 92.9s
+[   473.3s]   seq-quant layer 0 done
+[   519.1s]   seq-quant layer 7 done
+[   564.9s]   seq-quant layer 14 done
+[   610.6s]   seq-quant layer 21 done
+[   656.2s]   seq-quant layer 28 done
+[   675.8s]   seq-quant layer 31 done
+[   717.2s] RESULT tier_row_fisher_234_at_w3g128: wt2=7.9015 c4=12.1305 {"method": "tier_row_fisher_234", "bpw": 3.1540553180071025}
+[   717.2s]   host mem after tier_row_fisher_234_at_w3g128: [maxrss 18.0 GB, cgroup 35.7 GB {'anon': 17.1, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   726.5s]   seq-quant layer 0 done
+[   772.2s]   seq-quant layer 7 done
+[   817.9s]   seq-quant layer 14 done
+[   863.6s]   seq-quant layer 21 done
+[   909.3s]   seq-quant layer 28 done
+[   928.9s]   seq-quant layer 31 done
+[   970.2s] RESULT tierF__wikitext2_multi__b0_at_w3g128: wt2=7.9781 c4=12.3937 {"method": "tierF__wikitext2_multi__b0", "bpw": 3.1540556137378397}
+[   970.2s]   host mem after tierF__wikitext2_multi__b0_at_w3g128: [maxrss 18.0 GB, cgroup 35.7 GB {'anon': 17.1, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   979.5s]   seq-quant layer 0 done
+[  1025.2s]   seq-quant layer 7 done
+[  1071.0s]   seq-quant layer 14 done
+[  1116.6s]   seq-quant layer 21 done
+[  1162.3s]   seq-quant layer 28 done
+[  1181.9s]   seq-quant layer 31 done
+[  1223.2s] RESULT tierF__wikitext2_multi__b100_at_w3g128: wt2=7.7338 c4=12.1463 {"method": "tierF__wikitext2_multi__b100", "bpw": 3.1540553180071025}
+[  1223.2s]   host mem after tierF__wikitext2_multi__b100_at_w3g128: [maxrss 18.0 GB, cgroup 35.7 GB {'anon': 17.1, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1291.1s] DONE

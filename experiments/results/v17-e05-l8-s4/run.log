@@ -1,0 +1,82 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-d32e525e-403f-9288-d599-bdb7e16cb4eb)\n"}
+[   106.7s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128 [maxrss 5.8 GB, cgroup 20.2 GB {'anon': 2.1, 'file': 18.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   110.2s] target W3g128: bpw=3.154147
+[   291.0s] pass1 done in 180.8s
+[   369.4s] fisher done in 78.4s
+[   395.3s] fisher[c4_multi_n32_s1004] done in 25.9s
+[   489.6s] fisher[c4_multi_n128_s1004] done in 94.3s
+[   858.3s] fisher[c4_multi_n512_s1004] done in 368.7s
+[  2324.4s] fisher[c4_multi_n2048_s1004] done in 1466.1s
+[  2336.4s]   seq-quant layer 0 done
+[  2382.5s]   seq-quant layer 7 done
+[  2428.6s]   seq-quant layer 14 done
+[  2474.8s]   seq-quant layer 21 done
+[  2520.8s]   seq-quant layer 28 done
+[  2540.6s]   seq-quant layer 31 done
+[  2582.3s] RESULT tier_row_fisher_234_at_w3g128: wt2=7.8537 c4=12.1645 {"method": "tier_row_fisher_234", "bpw": 3.1540556137378397}
+[  2582.3s]   host mem after tier_row_fisher_234_at_w3g128: [maxrss 18.5 GB, cgroup 36.8 GB {'anon': 17.7, 'file': 18.8, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2591.7s]   seq-quant layer 0 done
+[  2637.9s]   seq-quant layer 7 done
+[  2684.0s]   seq-quant layer 14 done
+[  2730.1s]   seq-quant layer 21 done
+[  2776.1s]   seq-quant layer 28 done
+[  2795.9s]   seq-quant layer 31 done
+[  2837.6s] RESULT tierF__c4_multi_n32_s1004__b0_at_w3g128: wt2=7.9039 c4=12.2815 {"method": "tierF__c4_multi_n32_s1004__b0", "bpw": 3.1540556137378397}
+[  2837.6s]   host mem after tierF__c4_multi_n32_s1004__b0_at_w3g128: [maxrss 18.5 GB, cgroup 36.8 GB {'anon': 17.7, 'file': 18.8, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2847.1s]   seq-quant layer 0 done
+[  2893.2s]   seq-quant layer 7 done
+[  2939.4s]   seq-quant layer 14 done
+[  2985.5s]   seq-quant layer 21 done
+[  3031.6s]   seq-quant layer 28 done
+[  3051.4s]   seq-quant layer 31 done
+[  3093.1s] RESULT tierF__c4_multi_n32_s1004__b100_at_w3g128: wt2=7.8221 c4=12.1915 {"method": "tierF__c4_multi_n32_s1004__b100", "bpw": 3.1540553180071025}
+[  3093.1s]   host mem after tierF__c4_multi_n32_s1004__b100_at_w3g128: [maxrss 18.5 GB, cgroup 36.8 GB {'anon': 17.7, 'file': 18.8, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  3102.5s]   seq-quant layer 0 done
+[  3148.7s]   seq-quant layer 7 done
+[  3194.8s]   seq-quant layer 14 done
+[  3241.0s]   seq-quant layer 21 done
+[  3287.1s]   seq-quant layer 28 done
+[  3306.8s]   seq-quant layer 31 done
+[  3348.4s] RESULT tierF__c4_multi_n128_s1004__b0_at_w3g128: wt2=7.9528 c4=12.2803 {"method": "tierF__c4_multi_n128_s1004__b0", "bpw": 3.154043876207792}
+[  3348.4s]   host mem after tierF__c4_multi_n128_s1004__b0_at_w3g128: [maxrss 18.5 GB, cgroup 36.8 GB {'anon': 17.7, 'file': 18.8, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  3357.9s]   seq-quant layer 0 done
+[  3404.0s]   seq-quant layer 7 done
+[  3450.1s]   seq-quant layer 14 done
+[  3496.1s]   seq-quant layer 21 done
+[  3542.1s]   seq-quant layer 28 done
+[  3561.8s]   seq-quant layer 31 done
+[  3603.5s] RESULT tierF__c4_multi_n128_s1004__b100_at_w3g128: wt2=7.7986 c4=12.1543 {"method": "tierF__c4_multi_n128_s1004__b100", "bpw": 3.1540556137378397}
+[  3603.5s]   host mem after tierF__c4_multi_n128_s1004__b100_at_w3g128: [maxrss 18.5 GB, cgroup 36.8 GB {'anon': 17.7, 'file': 18.9, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  3612.9s]   seq-quant layer 0 done
+[  3659.1s]   seq-quant layer 7 done
+[  3705.2s]   seq-quant layer 14 done
+[  3751.2s]   seq-quant layer 21 done
+[  3797.3s]   seq-quant layer 28 done
+[  3817.0s]   seq-quant layer 31 done
+[  3858.6s] RESULT tierF__c4_multi_n512_s1004__b0_at_w3g128: wt2=7.8552 c4=12.1691 {"method": "tierF__c4_multi_n512_s1004__b0", "bpw": 3.1540553180071025}
+[  3858.6s]   host mem after tierF__c4_multi_n512_s1004__b0_at_w3g128: [maxrss 18.5 GB, cgroup 36.8 GB {'anon': 17.7, 'file': 18.9, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  3868.1s]   seq-quant layer 0 done
+[  3914.3s]   seq-quant layer 7 done
+[  3960.4s]   seq-quant layer 14 done
+[  4006.5s]   seq-quant layer 21 done
+[  4052.7s]   seq-quant layer 28 done
+[  4072.4s]   seq-quant layer 31 done
+[  4114.1s] RESULT tierF__c4_multi_n512_s1004__b100_at_w3g128: wt2=7.7690 c4=12.1000 {"method": "tierF__c4_multi_n512_s1004__b100", "bpw": 3.1540556137378397}
+[  4114.1s]   host mem after tierF__c4_multi_n512_s1004__b100_at_w3g128: [maxrss 18.5 GB, cgroup 36.8 GB {'anon': 17.7, 'file': 18.9, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  4123.5s]   seq-quant layer 0 done
+[  4169.7s]   seq-quant layer 7 done
+[  4215.8s]   seq-quant layer 14 done
+[  4261.8s]   seq-quant layer 21 done
+[  4307.9s]   seq-quant layer 28 done
+[  4327.6s]   seq-quant layer 31 done
+[  4369.2s] RESULT tierF__c4_multi_n2048_s1004__b0_at_w3g128: wt2=7.9095 c4=12.1471 {"method": "tierF__c4_multi_n2048_s1004__b0", "bpw": 3.1540553180071025}
+[  4369.2s]   host mem after tierF__c4_multi_n2048_s1004__b0_at_w3g128: [maxrss 18.5 GB, cgroup 36.8 GB {'anon': 17.7, 'file': 18.9, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  4378.7s]   seq-quant layer 0 done
+[  4424.8s]   seq-quant layer 7 done
+[  4470.8s]   seq-quant layer 14 done
+[  4516.9s]   seq-quant layer 21 done
+[  4562.9s]   seq-quant layer 28 done
+[  4582.6s]   seq-quant layer 31 done
+[  4624.2s] RESULT tierF__c4_multi_n2048_s1004__b100_at_w3g128: wt2=7.7758 c4=12.1505 {"method": "tierF__c4_multi_n2048_s1004__b100", "bpw": 3.1540556137378397}
+[  4624.2s]   host mem after tierF__c4_multi_n2048_s1004__b100_at_w3g128: [maxrss 18.5 GB, cgroup 36.8 GB {'anon': 17.7, 'file': 18.9, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  4691.0s] DONE
