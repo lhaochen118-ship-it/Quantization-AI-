@@ -150,3 +150,7 @@
 ### QL-A52 — Test mặc định trỏ vào đường dẫn scratchpad của phiên cũ, release thất bại sau khi phiên đổi
 - **Nguồn:** V16, 2026-12-10 khoảng 19:30 UTC. `release.py` → `test_offload.py`: `OSError: Repo id must be in the form ...` với `/tmp/claude-0/s/157881563250/scratchpad/tokt/...`; scratchpad của phiên hiện tại có id khác.
 - **Quy tắc:** test không được hard-code đường dẫn có id phiên. Phải dò bằng glob (`/tmp/claude-0/s/*/scratchpad/...`) hoặc nhận qua biến môi trường. Khi release thất bại, đọc dòng lỗi cuối trước khi nghĩ là lỗi code mới.
+
+### QL-A63 — Tag GPTQ không có hậu tố `_at_`: tách tag theo `_at_` bỏ sót baseline
+- **Nguồn:** V17, `analyze_v17.py` bản đầu (11/12/2026). Tag `gptq_w3g128` không chứa `_at_`, file NLL là `nll_gptq_w3g128.pt`. Kết quả: parity E01 cho GPTQ và anchor GPTQ trong bộ chọn E03 bị bỏ qua lặng lẽ.
+- **Quy tắc:** chuẩn hoá tag baseline (`gptq_w*g*` → `gptq`, loại `noact`) ở một hàm duy nhất. Sau mỗi lần chạy, kiểm tra bảng có đủ mọi phương pháp mong đợi (đếm dòng theo tag).

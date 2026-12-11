@@ -26,12 +26,16 @@ def rows_of(d):
     p = os.path.join(d, "results.jsonl")
     if os.path.exists(p):
         for l in open(p):
-            r = json.loads(l); out[r["tag"].split("_at_")[0]] = r
+            r = json.loads(l); t = r["tag"].split("_at_")[0]
+            if t.startswith("gptq_w") and "noact" not in t:          # gptq_w3g128 -> gptq
+                t = "gptq"
+            out[t] = r
     return out
 
 
 def nll(d, tag):
-    f = glob.glob(os.path.join(d, f"nll_{tag}_at_*.pt")) or glob.glob(os.path.join(d, f"nll_{tag}.pt"))
+    f = (glob.glob(os.path.join(d, f"nll_{tag}_at_*.pt")) if tag != "gptq" else
+         [p for p in glob.glob(os.path.join(d, "nll_gptq_w*.pt")) if "noact" not in p])
     if not f:
         return None
     x = torch.load(f[0], map_location="cpu")
