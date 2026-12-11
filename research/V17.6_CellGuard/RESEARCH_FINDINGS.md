@@ -221,7 +221,7 @@ Qwen3-1.7B, excess NLL vs FP on iid, identity method:
 - Passes on 2/4 models, both in the Qwen family. Under the registered criterion (Qwen3 + Llama), **G3 is not met → HOLD**. The claim may be "Qwen-family + the larger models".
 - Wave 2 (E06–E12) stays closed. E05c (full-model NLL, absmax) decides G4.
 
-## §E05c Qwen3-1.7B s0 (absmax scales, all 28 down_proj): first end-to-end signal
+## §E05c Qwen3-1.7B s0+s1 (absmax scales, all 28 down_proj; s1 confirms: W6 static cg_web +1.08 vs identity +2.67): first end-to-end signal
 Excess NLL vs FP on iid / math / code:
 
 | Cell | identity (best control) | cg_web | cg_mix |
