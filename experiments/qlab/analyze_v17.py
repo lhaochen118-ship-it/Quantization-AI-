@@ -81,7 +81,8 @@ def e01(jobs):
 def e03(jobs):
     res = {}
     for jd in jobs:
-        cid = "-".join(os.path.basename(jd).split("-")[2:])
+        _p = os.path.basename(jd).split("-")
+        cid = "-".join(_p[2:]) if _p[1] in ("t", "w2") else "-".join(_p[1:])   # W3 far/h jobs: keep the prefix
         r = rows_of(jd)
         L = {t: nll(jd, t) for t in EST + ["gptq"]}
         L = {t: v for t, v in L.items() if v is not None and len(v) >= 192}

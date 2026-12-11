@@ -874,6 +874,201 @@ def job_wq(cfg):
             m.weight.data.copy_(Wq[k])
         del Wq
 
+    # ---------------- V17 W3 E12: FAR = Finite-bit Anchor Repair (PDF M3, I22) ----------------------------------
+    # Moves = equal-cost row blocks of one matrix: "up" (+1 bit) or "down" (-1 bit) w.r.t. the anchor plan a0.
+    # Alternatives of every candidate row are GPTQ-quantized with the anchor's Hessians during the anchor pass (rows of a
+    # GPTQ matrix are independent given H), so one query = swap rows in place + mean NLL on an independent C4-train fit
+    # set (never the eval windows). Three procedures with the SAME query budget Q:
+    #   far       : measure every single move of a proxy-guided stratified pool, choose pairs by MEASURED gain/loss,
+    #               verify the combination, back off (keep the top half) on failure; singles + verifications <= Q.
+    #   dswap_prox: direct hill-climb, Q sequential pair queries from the same proxy pool (accept iff fit NLL drops).
+    #   dswap_rand: direct hill-climb, Q pairs of random equal-cost blocks (accept iff fit NLL drops).
+    # Each final plan is re-quantized from scratch (full sequential GPTQ) and evaluated like any other variant.
+    FAR = dict(cfg.get("far") or {})
+    FAR_ON = bool(FAR)
+    far_anchor = FAR.get("anchor", "tier_row_fisher_234")
+    far_st = {}
+
+    def far_prepare(bits):
+        rng = np.random.default_rng(int(FAR.get("seed", 9000 + seed)))
+        blk = float(FAR.get("block_frac", 1e-4)) * budget_bits
+        P, R = int(FAR.get("pool", 64)), int(FAR.get("n_rand", 64))
+        used = {k: np.zeros(shapes[k][0], bool) for k in keys}
+
+        def dcost(k, b, d):
+            c = shapes[k][1]
+            return row_bits_cost(b + d, c, TG) - row_bits_cost(b, c, TG)
+
+        def block(k, rows, d):
+            b = np.asarray(bits[k])[rows]
+            used[k][rows] = True
+            return {"k": k, "rows": np.asarray(rows, np.int64), "d": d,
+                    "cost": float(sum(dcost(k, int(x), d) for x in b))}
+
+        def take(k, order, d):                     # rows in `order` (eligible, unused) until the block cost is reached
+            out, acc = [], 0.0
+            for i in order:
+                if used[k][i]:
+                    continue
+                out.append(int(i)); acc += abs(dcost(k, int(bits[k][i]), d))
+                if acc >= blk:
+                    return out
+            return None
+        eff = {}
+        for k in keys:
+            D = fE(k, [2, 3, 4]); b = np.asarray(bits[k]); j = b - 2; n = np.arange(len(b))
+            up = np.where(b < 4, (D[n, j] - D[n, np.minimum(j + 1, 2)]) / np.maximum(dcost(k, 2, 1), 1), -np.inf)
+            dn = np.where(b > 2, (D[n, np.maximum(j - 1, 0)] - D[n, j]) / np.maximum(dcost(k, 2, 1), 1), np.inf)
+            eff[k] = (up, dn)
+        types = sorted({k[1] for k in keys})
+
+        def pool(d):                                # proxy-best blocks, round-robin over module types (stratified)
+            cand = {t: [] for t in types}
+            for k in keys:
+                e = eff[k][0] if d > 0 else -eff[k][1]
+                order = np.argsort(-e)
+                order = order[np.isfinite(e[order])]
+                if len(order) == 0:
+                    continue
+                cand[k[1]].append((float(np.mean(e[order[:max(1, int(blk // (shapes[k][1] + 1))) ]])), k, order))
+            for t in types:
+                cand[t].sort(key=lambda x: -x[0])
+            out, it = [], {t: iter(cand[t]) for t in types}
+            while len(out) < P and it:
+                for t in list(it):
+                    nx = next(it[t], None)
+                    if nx is None:
+                        it.pop(t); continue
+                    rows = take(nx[1], nx[2], d)
+                    if rows:
+                        out.append(block(nx[1], rows, d))
+                    if len(out) >= P:
+                        break
+            return out
+        ups, dns = pool(+1), pool(-1)
+
+        def rand_blocks(d, n):
+            out, tries = [], 0
+            while len(out) < n and tries < 50 * n:
+                tries += 1
+                k = keys[int(rng.integers(len(keys)))]
+                b = np.asarray(bits[k])
+                elig = np.where((b < 4) if d > 0 else (b > 2))[0]
+                if len(elig) == 0:
+                    continue
+                rows = take(k, rng.permutation(elig), d)
+                if rows:
+                    out.append(block(k, rows, d))
+            return out
+        rups, rdns = rand_blocks(+1, R), rand_blocks(-1, R)
+        need = {}
+        for bl in ups + dns + rups + rdns:
+            need.setdefault(bl["k"], []).append(bl)
+        far_st.update(ups=ups, dns=dns, rups=rups, rdns=rdns, need=need, alt={}, a0={})
+        PROV["far"] = {"cfg": FAR, "block_bits": blk, "n_up": len(ups), "n_dn": len(dns), "n_rup": len(rups),
+                       "n_rdn": len(rdns)}
+        log(f"FAR pools: up={len(ups)} dn={len(dns)} rand up={len(rups)} dn={len(rdns)} block={blk:.3g} bits")
+
+    def far_capture(li, names, mods, H, bits, out):
+        ks = [(li, n) for n in names]
+        if not any(k in far_st["need"] for k in ks):
+            return
+        for d in (+1, -1):
+            bb = [np.clip(np.asarray(bits[k]) + d, 2, 4).tolist() for k in ks]
+            alt = gptq_group(mods, H, bb, group=TG, act_order=TAO)
+            for k, q, q0 in zip(ks, alt, out):
+                for bl in far_st["need"].get(k, []):
+                    if bl["d"] == d:
+                        r = torch.as_tensor(bl["rows"], device=q.device)
+                        far_st["alt"][id(bl)] = q.index_select(0, r).to(mods[0].weight.dtype).cpu()
+                        far_st["a0"][id(bl)] = q0.index_select(0, r).to(mods[0].weight.dtype).cpu()
+
+    def far_run(bits0):
+        fit = calib_c4(tok, int(FAR.get("n_fit", 32)), seqlen, seed=int(FAR.get("fit_seed", 7000 + seed)))
+        PROV["far"]["fit_sha256"] = sha256_tensor(torch.stack(fit))
+        Q = int(FAR.get("queries", 64))
+        mods_ = {(li, n): get_sub(l, n) for li, l in enumerate(layers) for n in LINEAR_NAMES}
+
+        def put(bl, on):
+            m = mods_[bl["k"]]
+            src = far_st["alt" if on else "a0"][id(bl)]
+            m.weight.data[torch.as_tensor(bl["rows"], device=m.weight.device)] = src.to(m.weight.device)
+
+        def nll():
+            return float(np.mean(eval_ppl(model, fit, dev, bs=EBS)[1]))
+        base = nll()
+        slack = budget_bits - fixed_tier_overhead - sum(row_bits_cost(b, shapes[k][1], TG) for k in keys for b in bits0[k])
+        res = {"base_fit_nll": base, "slack_bits": slack}
+
+        def plan_of(acc):
+            b = {k: list(v) for k, v in bits0.items()}
+            for bl in acc:
+                for r in bl["rows"]:
+                    b[bl["k"]][int(r)] += bl["d"]
+            return b
+
+        def hill(pairs, tag):
+            acc, cur, used_q, trace, sl = [], base, 0, [], slack
+            for u, d in pairs:
+                if used_q >= Q:
+                    break
+                if u["cost"] + d["cost"] > sl:
+                    continue
+                put(u, True); put(d, True)
+                v = nll(); used_q += 1
+                ok = v < cur
+                trace.append(v - cur)
+                if ok:
+                    acc += [u, d]; cur = v; sl -= u["cost"] + d["cost"]
+                else:
+                    put(u, False); put(d, False)
+            for bl in acc:
+                put(bl, False)
+            res[tag] = {"queries": used_q, "accepted_pairs": len(acc) // 2, "fit_gain": cur - base, "trace": trace}
+            return plan_of(acc)
+        # far: singles on the first half of each pool, then measured pairing + verification with back-off
+        n1 = min(len(far_st["ups"]), len(far_st["dns"]), (Q - int(FAR.get("verify", 8))) // 2)
+        U, Dn = far_st["ups"][:n1], far_st["dns"][:n1]
+        mu, md = [], []
+        for bl in U:
+            put(bl, True); mu.append(nll() - base); put(bl, False)
+        for bl in Dn:
+            put(bl, True); md.append(nll() - base); put(bl, False)
+        used_q = 2 * n1
+        ou = sorted(range(n1), key=lambda i: mu[i] / max(U[i]["cost"], 1))          # most negative (gain) per bit first
+        od = sorted(range(n1), key=lambda i: md[i] / max(-Dn[i]["cost"], 1))         # cheapest loss per saved bit first
+        chosen, sl = [], slack
+        for iu, idn in zip(ou, od):
+            if mu[iu] + md[idn] >= 0 or mu[iu] >= 0:
+                break
+            if U[iu]["cost"] + Dn[idn]["cost"] > sl:
+                continue
+            chosen.append((iu, idn)); sl -= U[iu]["cost"] + Dn[idn]["cost"]
+        best, best_v, tried = [], base, []
+        cand = chosen
+        while cand and used_q < Q:
+            for iu, idn in cand:
+                put(U[iu], True); put(Dn[idn], True)
+            v = nll(); used_q += 1
+            for iu, idn in cand:
+                put(U[iu], False); put(Dn[idn], False)
+            tried.append({"pairs": len(cand), "fit_delta": v - base,
+                          "pred_additive": float(sum(mu[i] + md[j] for i, j in cand))})
+            if v < best_v:
+                best, best_v = cand, v
+                break
+            cand = cand[: len(cand) // 2]
+        res["far"] = {"queries": used_q, "single_up": mu, "single_dn": md, "chosen_pairs": len(chosen),
+                      "verify": tried, "accepted_pairs": len(best), "fit_gain": best_v - base}
+        plans = {"far": plan_of([x for i, j in best for x in (U[i], Dn[j])])}
+        P2 = list(zip(far_st["ups"], far_st["dns"]))
+        plans["dswap_prox"] = hill(P2, "dswap_prox")
+        plans["dswap_rand"] = hill(list(zip(far_st["rups"], far_st["rdns"])), "dswap_rand")
+        dump_json("far.json", res)
+        log("FAR " + json.dumps({t: {x: res[t][x] for x in ("queries", "accepted_pairs", "fit_gain")}
+                                 for t in ("far", "dswap_prox", "dswap_rand")}))
+        return plans
+
     summary = {"target": [b0, g0], "budget_bpw": budget_bpw, "t_pass1": t_pass1, "t_fisher": t_fisher,
                "pred_uniform_fisher": pred_uniform(True), "pred_uniform_mse": pred_uniform(False), "variants": {}}
     for name, fn in variants:
@@ -904,6 +1099,7 @@ def job_wq(cfg):
             per_mod.setdefault(k[1], []).append(float(np.mean(bits[k])))
         t = time.time()
 
+        cap = False
         if name.endswith("_rtnq"):              # RTN quantizer: no calibration pass needed
             for li, l in enumerate(layers):
                 with resident(l):               # V14
@@ -911,8 +1107,15 @@ def job_wq(cfg):
                         m = get_sub(l, n)
                         m.weight.data.copy_(awq_rtn_rows(m.weight.data, bits[(li, n)], TG).to(m.weight.dtype))
         else:
-            def qfn(li, names, mods, H, bits=bits):
-                return gptq_group(mods, H, [bits[(li, n)] for n in names], group=TG, act_order=TAO)
+            cap = FAR_ON and name == far_anchor
+            if cap:
+                far_prepare(bits)
+
+            def qfn(li, names, mods, H, bits=bits, cap=cap):
+                out = gptq_group(mods, H, [bits[(li, n)] for n in names], group=TG, act_order=TAO)
+                if cap:
+                    far_capture(li, names, mods, H, bits, out)
+                return out
             sequential_quantize(model, calib, qfn, dev)
         qt = time.time() - t
         if name in cfg.get("alpha_variants", []):   # V17 E11 (I21): W(a) = W_fp + a (W_q - W_fp), same plan and E
@@ -922,6 +1125,12 @@ def job_wq(cfg):
                                                       "weight_frac_by_tier": frac,
                                                       "mean_bits_by_module": {m: float(np.mean(v)) for m, v in per_mod.items()},
                                                       "quant_s": qt})
+        if cap:                                 # V17 E12: repair queries on the quantized anchor (fit set only)
+            t = time.time()
+            for t_, b_ in far_run(bits).items():
+                variants.append((t_, lambda b_=b_: (b_, None)))
+            PROV["far"]["far_s"] = time.time() - t
+            far_st.clear()
         restore_weights(model, snap)
         summary["variants"][name] = {"bpw": bpw, "pred": pred, "pred_fisher_E": pred_f, "frac": frac}
         if "gptq" in ref:

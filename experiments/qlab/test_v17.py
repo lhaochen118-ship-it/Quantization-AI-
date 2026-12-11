@@ -180,10 +180,38 @@ def w2_extra():
     print("ok v17 w2 extra:", {k: round(v["ppl_wikitext2"], 3) for k, v in rows.items()})
 
 
+def w3_far():
+    """V17 W3 E12: GPTQ rows are independent given H (the premise of in-place FAR queries); FAR job end to end."""
+    import test_v15
+    with tempfile.TemporaryDirectory() as d:
+        ns = test_v15.build_ns(d)
+        gq = ns["gptq_quantize"]
+    g = torch.Generator().manual_seed(3)
+    W = torch.randn(48, 128, generator=g); X = torch.randn(512, 128, generator=g); H = X.t() @ X
+    b = torch.tensor([2, 3, 4] * 16)
+    q1 = gq(W, H, b, group=32); q2 = gq(W, H, (b + 1).clamp(max=4), group=32)
+    same = b == (b + 1).clamp(max=4)
+    assert torch.equal(q1[same], q2[same]) and not torch.equal(q1[~same], q2[~same])
+    V = ["tier_row_fisher_234", "tierF__c4_multi__b100"]
+    cfg = {"job": "wq", "model": "tiny-llama", "target": [3, 64], "seqlen": 64, "nsamples": 8, "fisher_samples": 8,
+           "seed": 0, "tier_group": 64, "variants": V, "skip_bf16": True, "fisher_srcs": ["c4_multi"],
+           "far": {"block_frac": 0.004, "pool": 8, "n_rand": 8, "queries": 12, "verify": 2, "n_fit": 4}}
+    files, ns = run_all("llama", "job_wq", cfg)
+    rows = {json.loads(l)["tag"].split("_at_")[0]: json.loads(l) for l in files["results.jsonl"].splitlines()}
+    assert {"far", "dswap_prox", "dswap_rand"} <= set(rows), sorted(rows)
+    fr = json.loads(files["far.json"])
+    for k in ("far", "dswap_prox", "dswap_rand"):
+        assert fr[k]["queries"] <= 12 and fr[k]["fit_gain"] <= 1e-12, (k, fr[k])
+        assert rows[k]["bpw"] <= rows[k]["budget_bpw"] + 1e-9
+    print("ok v17 w3 far:", {k: (fr[k]["queries"], fr[k]["accepted_pairs"], round(fr[k]["fit_gain"], 5)) for k in
+                             ("far", "dswap_prox", "dswap_rand")}, {k: round(v["ppl_wikitext2"], 3) for k, v in rows.items()})
+
+
 if __name__ == "__main__":
     estsem()
     analytic()
     multi_parity()
     plan_loader()
     w2_extra()
+    w3_far()
     print("V17 SMOKE OK")

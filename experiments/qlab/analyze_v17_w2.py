@@ -96,7 +96,7 @@ def main():
                    "So mọi ứng viên với tier **của cùng job** trên B = C4-val windows [128, n); âm = tốt hơn tier. "
                    "CI95 bootstrap theo cụm 8 window; p một phía có hiệu chỉnh +1, Holm trong từng job. Protocol: `PROTOCOL_V17_W2.md`.", ""]
     for exp, pat in (("E10/E04 (c-jobs)", "v17-c-*"), ("E11", "v17-e11-*"), ("E09", "v17-e09-*"), ("E08", "v17-e08-*"),
-                     ("E05", "v17-e05-*")):
+                     ("E05", "v17-e05-*"), ("E12 FAR (W3)", "v17-far-*"), ("E18 họ mới (W3)", "v17-h-*")):
         jobs = sorted(d for d in glob.glob(os.path.join(RES, pat)) if os.path.isdir(d))
         if not jobs:
             continue

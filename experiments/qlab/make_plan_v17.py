@@ -110,6 +110,25 @@ for _j in plan:
 for _j in plan:                                 # Llama-3.2-3B is not staged offline (RTX = no internet): T4 x2 only
     if "-l32-" in _j["id"]:
         _j.pop("no_t4", None); _j.pop("rtx_only", None); _j["t4_only"] = True
+
+# ================================ W3 (PROTOCOL_V17_W3.md, owner approval 11/12/2026) ================================
+# E12 / M3 FAR (finite-bit anchor repair) at W2: anchor = tier, 64 fit-set queries per procedure, vs two direct-swap
+# hill-climbs with the same query budget; beta candidates kept so the A-selector (V17-A2) is the in-job comparator.
+VW3 = ["tier_row_fisher_234"] + [f"tierF__c4_multi__{e}" for e in EST]
+for m, h in ((L8, 2.4), (Q4B, 1.5)):
+    for s in (0, 1, 2):
+        job(f"v17-far-{SH[m]}-w2g64-s{s}", wq(m, (2, 64), s, VW3, fisher_srcs=["c4_multi"],
+                                              far={"queries": 64, "pool": 64, "n_rand": 64, "verify": 8, "n_fit": 32,
+                                                   "block_frac": 1e-4}), h, -3 if m == L8 else -2, m)
+# E18 new-family holdout: estimator family and selection rule FROZEN (A-selector over the W1 candidates, DARQ-K2 dump at
+# W3); no tuning on these models. Mistral-7B-v0.3, Qwen2.5-7B, Llama-3.1-8B; W3g128 and W2g64; seeds 0-2.
+M7, Q7, L31 = "unsloth/mistral-7b-v0.3", "Qwen/Qwen2.5-7B", "unsloth/Meta-Llama-3.1-8B"
+SH.update({M7: "m7", Q7: "q7", L31: "l31"})
+for m in (M7, Q7, L31):
+    for s in (0, 1, 2):
+        job(f"v17-h-{SH[m]}-w3g128-s{s}", wq(m, (3, 128), s, V, fisher_srcs=["c4_multi", f"c4_multi_s{1000 + s}"],
+                                             fisher_dump=True), 1.6, -1, m)
+        job(f"v17-h-{SH[m]}-w2g64-s{s}", wq(m, (2, 64), s, V, fisher_srcs=["c4_multi"]), 1.4, -1, m)
 ids = [j["id"] for j in plan]
 assert len(ids) == len(set(ids))
 json.dump(plan, open(os.path.join(HERE, "plan_v17.json"), "w"), indent=1)
