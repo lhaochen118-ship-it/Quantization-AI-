@@ -26,3 +26,15 @@
   - near: ck_prefix **0.71**, ck_mix 0.84, shuf 0.99, wsign 1.18, oracle 0.57.
   - far: ck_mix 0.97, shuf 1.10.
   - Đối chứng tách ở cả near và far. G1 sơ bộ PASS 3/3 model.
+
+## §W1 Qwen3-4B seed 1 (12 docs, RTX): bằng chứng đầy đủ đầu tiên
+- **K2V2 near:**
+  - ck_prefix **0.731** [0.710, 0.758] (tức −27% so với RTN).
+  - vonly 0.968: ck_prefix tốt hơn V-only 24%.
+  - Key-side kq_mix 0.802 [0.781, 0.830]: **ck_prefix thắng key-side, CI không chồng**. Kết hợp kq+ck_mix 0.773.
+  - shuf 0.979, wsign 1.188, oracle 0.579.
+  - oev giống near; sharp 0.825.
+- **K2V2 far:** ck_dict 0.933, ck_mix 0.949, shuf 1.06, kq 1.04. Key-side **làm hại** ở far.
+- **K3V3:** near ck_prefix 0.831, kq 0.910; far ≈ 1 (ck_mix 0.987). Key-side làm hại ở far (1.14).
+- **G1 (Qwen family):** −27% so với RTN (≥15%), −24% so với V-only (≥5%), tách khỏi shuffled/wrong-sign → PASS. Còn chờ Llama (family 2) để chốt G1.
+- **Thời gian:** load model từ dataset mất 1362 s trên tổng 2560 s. Bước load chiếm hơn 50% thời gian job, là chỗ cần tối ưu.
