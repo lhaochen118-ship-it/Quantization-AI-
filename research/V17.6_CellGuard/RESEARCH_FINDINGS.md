@@ -91,7 +91,7 @@ W3 gives the same picture: grid257 iid 0.911, balance 1.012.
 - PopCell kill is confirmed on the third model.
 - Qwen2.5 counts as the same "Qwen" family (R12 registered Qwen3 + Llama-3.2), so **G2 still depends on Llama**, which is running.
 
-## §E02/E04 Qwen3-1.7B, s0+s1 (W4 static, 8 layers; ratio vs identity = sum of MSE)
+## §E02/E04 Qwen3-1.7B, s0–s2 (3 seeds, numbers unchanged to ±0.001; W4 static, 8 layers; ratio vs identity = sum of MSE)
 ### E02: the exact solver barely beats STE
 
 | Method | iid ratio |
