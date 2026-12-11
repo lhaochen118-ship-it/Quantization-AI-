@@ -1,6 +1,6 @@
 # RESULTS V17 — wave 1 (tự sinh bởi `analyze_v17.py`; không sửa tay)
 
-Job có kết quả: 62. Protocol: `PROTOCOL_V17_W1.md`. A = C4-val windows [0,128), B = [128,256); bootstrap cụm 8 window, B=10000, p một phía có +1.
+Job có kết quả: 66. Protocol: `PROTOCOL_V17_W1.md`. A = C4-val windows [0,128), B = [128,256); bootstrap cụm 8 window, B=10000, p một phía có +1.
 
 ## E01 — parity với V16
 
@@ -12,6 +12,9 @@ Job có kết quả: 62. Protocol: `PROTOCOL_V17_W1.md`. A = C4-val windows [0,1
 | l8-w3g128-s0 | tier_row_fisher_234 | ppl_wikitext2 | 7.8008 | 7.8008 | +0.00e+00 | ✓ |
 | l8-w3g128-s0 | tier_row_fisher_234 | ppl_c4 | 12.1643 | 12.1643 | +0.00e+00 | ✓ |
 | l8-w3g128-s0 | plan tier_row_fisher_234 vs V16 tier_row_fisher_234 | rows_differ | 0.0000 | 1376256.0000 | +0.00e+00 | ✓ |
+| q25-w2g64-s0 | tier_row_fisher_234 | ppl_wikitext2 | 38.7479 | 38.7479 | +0.00e+00 | ✓ |
+| q25-w2g64-s0 | tier_row_fisher_234 | ppl_c4 | 44.2857 | 44.2857 | +0.00e+00 | ✓ |
+| q25-w2g64-s0 | plan tier_row_fisher_234 vs V16 tier_row_fisher_234 | rows_differ | 0.0000 | 1032192.0000 | +0.00e+00 | ✓ |
 | q25-w3g128-s0 | tier_row_fisher_234 | ppl_wikitext2 | 9.4398 | 9.4398 | +0.00e+00 | ✓ |
 | q25-w3g128-s0 | tier_row_fisher_234 | ppl_c4 | 14.9054 | 14.9054 | +0.00e+00 | ✓ |
 | q25-w3g128-s0 | plan tier_row_fisher_234 vs V16 tier_row_fisher_234 | rows_differ | 0.0000 | 1032192.0000 | +0.00e+00 | ✓ |
@@ -41,10 +44,22 @@ Job có kết quả: 62. Protocol: `PROTOCOL_V17_W1.md`. A = C4-val windows [0,1
 | l8-w3g128-s0 | tier_row_fisher_234 | ppl_c4 | 12.1643 | 12.1643 | +0.00e+00 | ✓ |
 | l8-w3g128-s0 | plan tier_row_fisher_234 vs V16 tier_row_fisher_234 | rows_differ | 0.0000 | 1376256.0000 | +0.00e+00 | ✓ |
 | l8-w3g128-s0 | plan tierF__c4_multi__b100 vs V16 tierF__c4_seqnorm | rows_differ | 0.0000 | 1376256.0000 | +0.00e+00 | ✓ |
+| q4b-w2g64-s0 | tier_row_fisher_234 | ppl_wikitext2 | 50.0897 | 50.0897 | +0.00e+00 | ✓ |
+| q4b-w2g64-s0 | tier_row_fisher_234 | ppl_c4 | 49.1472 | 49.1472 | +0.00e+00 | ✓ |
+| q4b-w2g64-s0 | plan tier_row_fisher_234 vs V16 tier_row_fisher_234 | rows_differ | 0.0000 | 1105920.0000 | +0.00e+00 | ✓ |
+| q4b-w2g64-s0 | plan tierF__c4_multi__b100 vs V16 tierF__c4_seqnorm | rows_differ | 0.0000 | 1105920.0000 | +0.00e+00 | ✓ |
+| q4b-w2g64-s1 | tier_row_fisher_234 | ppl_wikitext2 | 31.7472 | 31.7472 | +0.00e+00 | ✓ |
+| q4b-w2g64-s1 | tier_row_fisher_234 | ppl_c4 | 37.1291 | 37.1291 | +0.00e+00 | ✓ |
+| q4b-w2g64-s1 | plan tier_row_fisher_234 vs V16 tier_row_fisher_234 | rows_differ | 0.0000 | 1105920.0000 | +0.00e+00 | ✓ |
+| q4b-w2g64-s1 | plan tierF__c4_multi__b100 vs V16 tierF__c4_seqnorm | rows_differ | 0.0000 | 1105920.0000 | +0.00e+00 | ✓ |
 | q4b-w3g128-s0 | tier_row_fisher_234 | ppl_wikitext2 | 11.1327 | 11.1327 | +0.00e+00 | ✓ |
 | q4b-w3g128-s0 | tier_row_fisher_234 | ppl_c4 | 16.3887 | 16.3887 | +0.00e+00 | ✓ |
 | q4b-w3g128-s0 | plan tier_row_fisher_234 vs V16 tier_row_fisher_234 | rows_differ | 0.0000 | 1105920.0000 | +0.00e+00 | ✓ |
 | q4b-w3g128-s0 | plan tierF__c4_multi__b100 vs V16 tierF__c4_seqnorm | rows_differ | 0.0000 | 1105920.0000 | +0.00e+00 | ✓ |
+| q4b-w3g128-s1 | tier_row_fisher_234 | ppl_wikitext2 | 9.5149 | 9.5149 | +0.00e+00 | ✓ |
+| q4b-w3g128-s1 | tier_row_fisher_234 | ppl_c4 | 14.9988 | 14.9988 | +0.00e+00 | ✓ |
+| q4b-w3g128-s1 | plan tier_row_fisher_234 vs V16 tier_row_fisher_234 | rows_differ | 0.0000 | 1105920.0000 | +0.00e+00 | ✓ |
+| q4b-w3g128-s1 | plan tierF__c4_multi__b100 vs V16 tierF__c4_seqnorm | rows_differ | 0.0000 | 1105920.0000 | +0.00e+00 | ✓ |
 | l8-w3g128-s0 | gptq | ppl_wikitext2 | 10.4147 | 10.4147 | +0.00e+00 | ✓ |
 | l8-w3g128-s0 | gptq | ppl_c4 | 13.6434 | 13.6434 | +0.00e+00 | ✓ |
 | l8-w3g128-s0 | tier_row_fisher_234 | ppl_wikitext2 | 7.8008 | 7.8008 | +0.00e+00 | ✓ |
