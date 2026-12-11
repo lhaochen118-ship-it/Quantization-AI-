@@ -59,6 +59,19 @@ def test_cd_monotone_and_legal():
     assert (codes == codes.round()).all()
 
 
+def test_kswap_monotone():
+    torch.manual_seed(1)
+    P, B, d = 3, 8, 6
+    Q = torch.randn(P, 20, d, dtype=torch.float64)
+    H = torch.einsum("pmd,pme->pde", Q, Q)
+    Kt = torch.randn(P, B, d, dtype=torch.float64)
+    c0, s0, z0 = zip(*[quant.quant_k_tile(Kt[p], 2) for p in range(P)])
+    c0, s0, z0 = torch.stack(c0), torch.stack(s0).expand(P, B, d), torch.stack(z0).expand(P, B, d)
+    c = solve.kswap_codes(H, Kt, c0, s0, z0, 3, 1)
+    f = lambda cc: torch.einsum("pbd,pde,pbe->p", cc * s0 + z0 - Kt, H, cc * s0 + z0 - Kt)
+    assert (f(c) <= f(c0) + 1e-9).all() and c.min() >= 0 and c.max() <= 3 and (c - c0).abs().max() <= 1
+
+
 def test_suffix_invariance():
     """the encoder only sees rows built from positions < tile end: changing every suffix token leaves codes intact"""
     K, V, q, lim, s, B, Kh, vc, vs, vz = _setup()

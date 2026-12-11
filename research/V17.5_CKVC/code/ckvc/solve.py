@@ -97,3 +97,36 @@ def ridge_dv(BT, target, gamma_rel):
 def round_legal(Vt, dV, step, zero, qmax, window, codes_rtn):
     c = torch.round((Vt + dV - zero) / step)
     return torch.minimum(torch.maximum(c, codes_rtn - window), codes_rtn + window).clamp(0, qmax)
+
+
+def kswap_codes(H, Kt, codes0, step, zero, qmax, window, sweeps=2):
+    """Zero-byte KEY-side baseline (reviewer objection O2, SQuat-like): per key token choose legal +-1 K codes that
+    minimize the proxy score error e^T H e, e = K_hat_i - K_i, H = sum over proxy queries q q^T (d x d, per problem).
+    Separable across key tokens; coordinate descent over channels, vectorized over (problem, token).
+    Shapes: H [P,d,d]; Kt/codes0/step/zero [P,B,d]. Returns codes."""
+    codes = codes0.clone()
+    e = codes * step + zero - Kt                                  # [P,B,d]
+    He = torch.einsum("pcd,pbd->pbc", H, e)                       # [P,B,d]
+    diag = H.diagonal(dim1=1, dim2=2)                             # [P,d]
+    d = Kt.shape[-1]
+    for _ in range(sweeps):
+        ch = 0
+        for c in range(d):
+            st = step[:, :, c]
+            best = torch.zeros_like(st)
+            bestd = torch.zeros_like(st)
+            for sg in (-1.0, 1.0):
+                nc = codes[:, :, c] + sg
+                ok = (nc >= 0) & (nc <= qmax) & ((nc - codes0[:, :, c]).abs() <= window)
+                dl = 2 * sg * st * He[:, :, c] + st * st * diag[:, c:c + 1]
+                better = ok & (dl < best - 1e-12 * (1 + best.abs()))
+                best = torch.where(better, dl, best)
+                bestd = torch.where(better, torch.full_like(st, sg), bestd)
+            if bool((bestd != 0).any()):
+                delta = bestd * st                                # [P,B]
+                codes[:, :, c] += bestd
+                He += delta[:, :, None] * H[:, :, c][:, None, :]   # H symmetric: column c
+                ch += int((bestd != 0).sum())
+        if ch == 0:
+            break
+    return codes

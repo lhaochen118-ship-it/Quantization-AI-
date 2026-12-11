@@ -19,7 +19,8 @@ from ckvc import quant, solve, capture  # noqa: E402
 import lmio  # noqa: E402
 
 VARIANTS = ["rtn", "ck_prefix", "ck_dict", "ck_key", "ck_mix", "vonly_mix", "shuf_mix", "wsign_mix", "am_mix",
-            "amcd_mix", "ck_gfit", "oracle"]
+            "amcd_mix", "ck_gfit", "oracle", "kq_mix", "kq_ck_mix"]
+KQ_VARIANTS = {"kq_mix", "kq_ck_mix"}   # zero-byte KEY-side baseline (O2): query-aware K codes; evaluated on their own K
 EVSETS = ["near", "far", "sharp", "oev"]
 
 
@@ -131,9 +132,12 @@ def run(cfg):
             for (bk, bv) in bitpairs:
                 qmax = (1 << bv) - 1
                 Kh, step, zero, Vt, crtn = [], [], [], [], []
+                kcs, kss, kzs, kts = [], [], [], []
                 for p in probs:
-                    kc, ks, kz = quant.quant_k_tile(k[p["kvh"], p["s"]:p["s"] + Bt], bk)
+                    kt_ = k[p["kvh"], p["s"]:p["s"] + Bt]
+                    kc, ks, kz = quant.quant_k_tile(kt_, bk)
                     Kh.append(quant.dequant(kc, ks, kz))
+                    kcs.append(kc); kss.append(ks.expand_as(kc)); kzs.append(kz.expand_as(kc)); kts.append(kt_)
                     vt = v[p["kvh"], p["s"]:p["s"] + Bt]
                     vc, vs, vz = quant.quant_v_tile(vt, bv, cfg["vgroup"])
                     step.append(vs); zero.append(vz); Vt.append(vt); crtn.append(vc)
@@ -142,7 +146,22 @@ def run(cfg):
                 for nm in ("prefix", "dict", "key", "near", "far"):
                     bt, r = zip(*[p[nm].quantized(Kh[i]) for i, p in enumerate(probs)])
                     S[nm] = (torch.stack(bt), torch.stack(r))
+                # KEY-side zero-byte baseline: H = sum q q^T over the causal proxy rows (prefix, dict, key-probe)
+                Hk = torch.stack([sum(p[nm].q.T @ p[nm].q for nm in ("prefix", "dict", "key")) for p in probs])
+                kcs, kss, kzs, kts = map(torch.stack, (kcs, kss, kzs, kts))
+                kc2 = solve.kswap_codes(Hk * scaling ** 2, kts, kcs, kss, kzs, (1 << bk) - 1, W)
+                Kh2 = kc2 * kss + kzs
+                S2 = {}
+                for nm in ("prefix", "dict", "key", "near", "far"):
+                    bt, r = zip(*[p[nm].quantized(Kh2[i]) for i, p in enumerate(probs)])
+                    S2[nm] = (torch.stack(bt), torch.stack(r))
                 massA = {nm: torch.stack([p[nm].massA for p in probs]) for nm in ("near", "far")}
+                # H175-5: dispersion of the rest-context mean ybar(q) vs spread of tile values
+                ydisp, vvar = {}, {}
+                for nm in ("near", "far"):
+                    yb = torch.stack([p[nm].ArestV / (1 - p[nm].massA[:, None]).clamp_min(1e-6) for p in probs])
+                    ydisp[nm] = ((yb - yb.mean(1, keepdim=True)) ** 2).sum(-1).mean(1)
+                    vvar[nm] = ((Vt - Vt.mean(1, keepdim=True)) ** 2).sum(-1).mean(1)
                 AT = {nm: torch.stack([p[nm].AT for p in probs]) for nm in ("near", "far")}
                 mix = (torch.cat([S[x][0] for x in ("prefix", "dict", "key")], 1),
                        torch.cat([S[x][1] for x in ("prefix", "dict", "key")], 1))
@@ -161,6 +180,11 @@ def run(cfg):
                                 ("ck_mix", mix), ("ck_gfit", gfit), ("oracle", ofit)):
                     codes[nm], _, moves[nm] = cd(fit, fit[1])
                 codes["vonly_mix"], _, moves["vonly_mix"] = cd(mix, torch.zeros_like(mix[1]))
+                codes["kq_mix"], moves["kq_mix"] = crtn, (kc2 != kcs).float().sum((1, 2))
+                mix2 = (torch.cat([S2[x][0] for x in ("prefix", "dict", "key")], 1),
+                        torch.cat([S2[x][1] for x in ("prefix", "dict", "key")], 1))
+                codes["kq_ck_mix"], _, mv3 = cd(mix2, mix2[1])
+                moves["kq_ck_mix"] = moves["kq_mix"] + mv3
                 sh = torch.stack([torch.randperm(nmix, generator=gen) for _ in range(P)]).to(dev)
                 codes["shuf_mix"], _, moves["shuf_mix"] = cd(mix, torch.gather(mix[1], 1, sh[:, :, None].expand_as(mix[1])))
                 codes["wsign_mix"], _, moves["wsign_mix"] = cd(mix, -mix[1])
@@ -184,7 +208,7 @@ def run(cfg):
                 sharp_n = massA["near"] >= cfg["sharp_mass"]
                 sharp_f = massA["far"] >= cfg["sharp_mass"]
 
-                def ev(dv):
+                def ev(dv, S=S):
                     en = torch.bmm(S["near"][0], dv) - S["near"][1]
                     ef = torch.bmm(S["far"][0], dv) - S["far"][1]
                     sn, sf = (en ** 2).sum(-1), (ef ** 2).sum(-1)
@@ -199,7 +223,7 @@ def run(cfg):
                 nsharp = (sharp_n.sum(1) + sharp_f.sum(1)).tolist()
                 for vn in VARIANTS:
                     dv = codes[vn] * step + zero - Vt
-                    r = ev(dv)
+                    r = ev(dv, S2 if vn in KQ_VARIANTS else S)
                     for es in EVSETS:
                         a, b = r[es]
                         for i, p in enumerate(probs):
@@ -221,7 +245,8 @@ def run(cfg):
                                       "SKV": float(SKV[i]), "cross": float(X[i]), "SI": float(SI[i]),
                                       "S_cont": float(SC[i]), "massA": float(massA[es][i].mean()),
                                       "rho_fit": float(1 - fitres[i] / Rmix[i]), "gv_new": float(gv_new[i]),
-                                      "gv_rtn": float(gv_rtn[i]), "nsharp": nsharp[i]})
+                                      "gv_rtn": float(gv_rtn[i]), "nsharp": nsharp[i],
+                                      "ybar_disp": float(ydisp[es][i]), "vt_var": float(vvar[es][i])})
             del probs
         del cap
         log(f"doc {di + 1}/{len(docs)} {time.time() - td:.0f}s recs={len(recs)}")
