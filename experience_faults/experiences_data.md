@@ -110,3 +110,7 @@
 ### QL-A64 — V17 `fisher_alt.pt` chứa 30 estimator → 53 MB (Q1.7B), vượt 100 MB với 8B: push GitHub sẽ bị chặn
 - **Nguồn:** V17, 11/12/2026, push commit `8d755be` (cảnh báo GH001, file 53,16 MB).
 - **Quy tắc:** file kết quả có kích thước tăng theo (số estimator × số hàng) không vào git. `results/v17-*/fisher_alt.pt` được gitignore; tính lại được từ `fisher_seqZ__*.pt` (cũng gitignore, giữ trên Kaggle output). Trước mỗi commit: `find experiments/results -size +40M -newer <mốc>` phải rỗng hoặc nằm trong gitignore.
+
+### QL-A66 — Llama-3 chỉ cho 252 window C4 (không phải 256): bộ lọc `len >= 256` bỏ lặng lẽ cả 6 ô Llama-8B khỏi E03
+- **Nguồn:** V17, `analyze_v17.py`, 11/12/2026 10:45 UTC. File `nll_*.pt` của `v17-*-l8-*` có 252 phần tử C4 (tokenizer Llama-3 nén tốt hơn nên tập C4-val cố định cho ít window 2048 token hơn). Bảng E03 thiếu L8 mà không có cảnh báo.
+- **Quy tắc:** không hard-code số window; lấy n = min độ dài chung, B = [128, n), ghi n vào kết quả. Sau mỗi lần phân tích, đếm số ô trong bảng so với số job DONE; thiếu ô thì dừng lại tìm lý do. Lệch protocol (B của Llama có 124 window) phải ghi vào kết quả.

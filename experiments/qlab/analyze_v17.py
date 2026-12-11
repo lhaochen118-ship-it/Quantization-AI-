@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "analysis", "v17"))
 from v17lib import paired_cluster_boot, holm  # noqa: E402
 
 CL = 8                                   # bootstrap cluster = 8 contiguous C4-val windows (protocol §3)
-A, B = slice(0, 128), slice(128, 256)
+A, B = slice(0, 128), slice(128, 256)   # Llama-3 tokenizer gives only 252 C4 windows: B = [128, n) (QL-A66)
 EST = ["tier_row_fisher_234", "tierF__c4_multi__b25", "tierF__c4_multi__b50", "tierF__c4_multi__b75",
        "tierF__c4_multi__b100", "tierF__c4_multi__mom8"]
 NAME = {"tier_row_fisher_234": "b0(tier)", "tierF__c4_multi__b25": "b25", "tierF__c4_multi__b50": "b50",
@@ -74,15 +74,17 @@ def e03(jobs):
         cid = "-".join(os.path.basename(jd).split("-")[2:])
         r = rows_of(jd)
         L = {t: nll(jd, t) for t in EST + ["gptq"]}
-        L = {t: v for t, v in L.items() if v is not None and len(v) >= 256}
+        L = {t: v for t, v in L.items() if v is not None and len(v) >= 192}
+        n_w = min((len(v) for v in L.values()), default=0)
+        L = {t: np.asarray(v[:n_w]) for t, v in L.items()}
         if "tier_row_fisher_234" not in L or "tierF__c4_multi__b100" not in L:
             continue
-        cl = np.arange(256) // CL
+        cl = np.arange(n_w) // CL
         meanA = {t: float(v[A].mean()) for t, v in L.items()}
         cand = [t for t in EST if t in L] + (["gptq"] if "gptq" in L else [])
         pick = min(cand, key=lambda t: meanA[t])                     # locked selection on A
         tier, seq = L["tier_row_fisher_234"], L["tierF__c4_multi__b100"]
-        o = {"pick_on_A": NAME.get(pick, pick), "B_nats": {NAME.get(t, t): float(v[B].mean()) for t, v in L.items()},
+        o = {"n_windows": n_w, "pick_on_A": NAME.get(pick, pick), "B_nats": {NAME.get(t, t): float(v[B].mean()) for t, v in L.items()},
              "A_nats": {NAME.get(t, t): meanA[t] for t in L}}
         for t in L:
             m, ci, p = paired_cluster_boot(L[t][B] - tier[B], cl[B])

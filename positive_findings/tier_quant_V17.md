@@ -32,3 +32,9 @@ Kế hoạch: `handoff/V17/`. Protocol: `experiments/qlab_docs/PROTOCOL_V17_W1.m
 - **Số liệu (NLL eval, nats):** proxy 4,272 / 4,263 / 4,282; tokdiag 4,197 / 4,184 / 4,203; seqcoh 4,174 / 4,166 / 4,164; seqcoh_true 4,187 / 4,163 / 4,168; uniform3 4,857 (s0/s1/s2).
 - **Đọc:** cả 3 seed: seqcoh ≤ tokdiag < proxy, khoảng cách proxy − seqcoh ≈ 0,10 nats; nhãn thật hay nhãn lấy mẫu từ model cho cùng kết quả (Spearman lợi ích 2→3 giữa seqcoh và seqcoh_true 0,88). Spearman proxy với các cách tính khác chỉ 0,69–0,73.
 - **Giới hạn:** model nhỏ, RTN (không phải GPTQ), eval 64 window không có CI, cùng một tập eval cho 3 seed. Chưa phải bằng chứng xác nhận; cần Qwen3-1.7B / Llama-1B (đang chạy) và kiểm định theo cụm trước khi đưa vào W2.
+
+### V17-A2 — E03 (W1, 19 ô): bộ chọn β trên A không bao giờ thua tier trên B quá +0,001 nats; seqnorm cố định thua tới +0,19
+- **Nguồn:** `experiments/qlab_docs/RESULTS_V17.md` (E03), `results_v17.json`, 11/12/2026 10:45 UTC. Ô: Q4B W3/W2, Q17B W3, Q25 W3 s0 / W2, L8 W3/W2; Llama B = [128, 252) (QL-A66).
+- **Số liệu:** chọn − tier trên B lớn nhất +0,0006 (q25-w3 s0); nhỏ nhất −0,359 (q4b-w2 s0). Seqnorm − tier: L8 W2 s0 +0,192 [CI +0,150; +0,234] (tái lập V17-N1/V16), q25 W2 s0 +0,043, s1 +0,035, q4b W2 s2 +0,025; bộ chọn ở các ô đó lấy tier hoặc b25 và lấy lại hết.
+- **Đọc:** khớp dự đoán P1–P2 đã đăng ký (`PROTOCOL_V17_W1.md`): không β cố định nào đạt cả hai gate; chọn trên dữ liệu calibration tách riêng thì đạt. Ở W2 lỗi theo β không đơn điệu (L8 W2 s0: b25 +0,07, b50 +0,21, b75 +0,04, b100 +0,19) — đúng kiểu proxy finite-bit không trung thực, không phải hiệu ứng mượt của β.
+- **Giới hạn:** W1 chưa xong (q25 W3 s1/s2, L32 đang chạy); một tập B C4 duy nhất; chưa Holm toàn bộ; tập final (doc ≥ 2000) chưa chạm.
