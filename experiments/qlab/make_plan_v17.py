@@ -88,6 +88,19 @@ for m, h in ((Q4B, 2.2), (L8, 5.0)):
         job(f"v17-e05-{SH[m]}-s{s}", wq(m, (3, 128), s, ["tier_row_fisher_234"] +
             [f"tierF__{sp}__{e}" for sp in specs for e in ("b0", "b100")], fisher_srcs=specs), h, 0 if m == L8 else 1, m)
 
+# W2-CPU (T9: idle Kaggle CPU sessions): E06 replicates + two more families (Qwen2.5 0.5B / 1.5B) to resolve the
+# Qwen3-0.6B vs Llama-3.2-1B sign conflict (V17-A1 counter-example)
+for m, sh, seeds, h in (("Qwen/Qwen3-0.6B-Base", "q06b", (3, 4), 1.5), (Q17B, "q17b", (1, 2), 4.0),
+                        ("unsloth/Llama-3.2-1B", "l1b", (1, 2), 3.0), ("Qwen/Qwen2.5-0.5B", "q05b", (0, 1, 2), 1.5),
+                        ("Qwen/Qwen2.5-1.5B", "q15b", (0, 1), 4.0), ("HuggingFaceTB/SmolLM2-360M", "s360", (0, 1, 2), 1.0)):
+    for s in seeds:
+        plan.append({"id": f"v17-e06-{sh}-s{s}", "kind": "cpu", "est_h": h, "prio": 1, "model": m,
+                     "cfg": {"job": "estsem", "model": m, "seed": s, "seqlen": 128, "n_fit": 64, "n_eval": 64}})
+# T4 (T9): E09 Q4B is a within-job comparison (every plan vs the tier anchor of the same job), so T4 x2 fp16 is valid
+for _j in plan:
+    if _j["id"].startswith("v17-e09-q4b-"):
+        _j.pop("no_t4", None); _j.pop("rtx_only", None); _j["t4_ok"] = True
+
 for _j in plan:                                 # Llama-3.2-3B is not staged offline (RTX = no internet): T4 x2 only
     if "-l32-" in _j["id"]:
         _j.pop("no_t4", None); _j.pop("rtx_only", None); _j["t4_only"] = True

@@ -8,6 +8,7 @@ Repo nghiên cứu Quantization hướng tới NeurIPS, **chỉ giữ các hư�
   - `shenhiye` và `mxuanquy` chỉ có T4 ×2. Job vừa T4 thì ưu tiên giao cho hai tài khoản này.
   - Mỗi tài khoản 2 GPU + 5 CPU. Lấp đầy từng tài khoản trước khi sang tài khoản khác.
 - **Tối ưu token và giờ máy (T1–T7):** [`quy_tac_toi_uu/README.md`](quy_tac_toi_uu/README.md). Trước mỗi lần chạy phải tự kiểm theo [`quy_tac_toi_uu/CHECKLIST.md`](quy_tac_toi_uu/CHECKLIST.md).
+- **Thời gian của chủ dự án là vàng (T8–T10):** tối thiểu hoá thời gian chờ của chủ dự án; chạy CPU Kaggle song song GPU Kaggle, CPU local chỉ cho job không chạy được trên Kaggle; job đợt N đạt gate thì đẩy ngay job đợt N+1 tương ứng, không chờ hết đợt N.
 - **Token Kaggle không bao giờ ghi vào file, repo hay memory.** Repo đang **public**.
 - Hỏi chủ dự án trước khi đổi hướng nghiên cứu, mở PR hoặc xoá dữ liệu.
 
