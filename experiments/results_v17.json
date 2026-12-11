@@ -82,6 +82,60 @@
    "pass": true
   },
   {
+   "cell": "q25-w2g64-s1",
+   "tag": "tier_row_fisher_234",
+   "metric": "ppl_wikitext2",
+   "v17": 37.59138314539399,
+   "v16": 37.59138314539399,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w2g64-s1",
+   "tag": "tier_row_fisher_234",
+   "metric": "ppl_c4",
+   "v17": 43.89494577522217,
+   "v16": 43.89494577522217,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w2g64-s1",
+   "tag": "plan tier_row_fisher_234 vs V16 tier_row_fisher_234",
+   "metric": "rows_differ",
+   "v17": 0,
+   "v16": 1032192,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w2g64-s2",
+   "tag": "tier_row_fisher_234",
+   "metric": "ppl_wikitext2",
+   "v17": 36.738667177084494,
+   "v16": 36.738667177084494,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w2g64-s2",
+   "tag": "tier_row_fisher_234",
+   "metric": "ppl_c4",
+   "v17": 46.22833066133341,
+   "v16": 46.22833066133341,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w2g64-s2",
+   "tag": "plan tier_row_fisher_234 vs V16 tier_row_fisher_234",
+   "metric": "rows_differ",
+   "v17": 0,
+   "v16": 1032192,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
    "cell": "q25-w3g128-s0",
    "tag": "tier_row_fisher_234",
    "metric": "ppl_wikitext2",
@@ -101,6 +155,60 @@
   },
   {
    "cell": "q25-w3g128-s0",
+   "tag": "plan tier_row_fisher_234 vs V16 tier_row_fisher_234",
+   "metric": "rows_differ",
+   "v17": 0,
+   "v16": 1032192,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w3g128-s1",
+   "tag": "tier_row_fisher_234",
+   "metric": "ppl_wikitext2",
+   "v17": 9.450396315468751,
+   "v16": 9.450396315468751,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w3g128-s1",
+   "tag": "tier_row_fisher_234",
+   "metric": "ppl_c4",
+   "v17": 14.95758101581797,
+   "v16": 14.95758101581797,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w3g128-s1",
+   "tag": "plan tier_row_fisher_234 vs V16 tier_row_fisher_234",
+   "metric": "rows_differ",
+   "v17": 0,
+   "v16": 1032192,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w3g128-s2",
+   "tag": "tier_row_fisher_234",
+   "metric": "ppl_wikitext2",
+   "v17": 9.49580304229291,
+   "v16": 9.49580304229291,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w3g128-s2",
+   "tag": "tier_row_fisher_234",
+   "metric": "ppl_c4",
+   "v17": 14.995200719069503,
+   "v16": 14.995200719069503,
+   "rel": 0.0,
+   "pass": true
+  },
+  {
+   "cell": "q25-w3g128-s2",
    "tag": "plan tier_row_fisher_234 vs V16 tier_row_fisher_234",
    "metric": "rows_differ",
    "v17": 0,
@@ -1902,6 +2010,68 @@
     "top4_mass": 0.4330552217666043,
     "top8_mass": 0.5159917567351153,
     "T_max_over_median": 98.67998345168752
+   }
+  },
+  "q4b-w3g128-m035-s0": {
+   "n_windows": 256,
+   "pick_on_A": "b100(seqnorm)",
+   "B_nats": {
+    "b0(tier)": 3.134100129923657,
+    "b25": 2.9139336754299414,
+    "b100(seqnorm)": 2.8012927404225567,
+    "mom8": 2.811669598235042
+   },
+   "A_nats": {
+    "b0(tier)": 3.133487997422111,
+    "b25": 2.913178634009644,
+    "b100(seqnorm)": 2.7938501795987563,
+    "mom8": 2.8028168816711267
+   },
+   "B_vs_tier": {
+    "b0(tier)": {
+     "mean": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "p_le0": 1.0
+    },
+    "b25": {
+     "mean": -0.22016645449371583,
+     "ci": [
+      -0.24126848094712752,
+      -0.20532669184223198
+     ],
+     "p_le0": 1.0
+    },
+    "b100(seqnorm)": {
+     "mean": -0.3328073895011002,
+     "ci": [
+      -0.35630493505539396,
+      -0.31571843724619214
+     ],
+     "p_le0": 1.0
+    },
+    "mom8": {
+     "mean": -0.3224305316886149,
+     "ci": [
+      -0.34472711208516466,
+      -0.3058003638362334
+     ],
+     "p_le0": 1.0
+    }
+   },
+   "seqnorm_minus_tier_B": -0.3328073895011002,
+   "pick_minus_tier_B": -0.3328073895011002,
+   "kept_of_seqnorm_gain": 1.0,
+   "delta_dec": 4.224778433066144,
+   "telemetry": {
+    "S": 128,
+    "ESS": 1.087439477969633,
+    "top1_mass": 0.9584037150864687,
+    "top4_mass": 0.9935097044080253,
+    "top8_mass": 0.9942820168408113,
+    "T_max_over_median": 23480.789687141078
    }
   },
   "l8-w2g64-s0": {
