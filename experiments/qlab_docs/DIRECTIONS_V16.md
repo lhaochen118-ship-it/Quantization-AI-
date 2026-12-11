@@ -84,9 +84,9 @@ Job `v16-fe-*`:
 
 _Kết quả: `RESULTS_V16.md` (sinh bởi `analyze_v16.py`)._
 
-## 7. Trạng thái sau wave 2–4 (22:45 UTC 10/12)
+## 7. Trạng thái sau wave 2–4 (cập nhật 11/12 01:50 UTC)
 
-Chi tiết: `RESULTS_V16.md`, `positive_findings/tier_quant_V16.md` (V16-P1…P6), `negative_findings/tier_quant_V15.md` (V16-N1…N4).
+Chi tiết: `RESULTS_V16.md`, `positive_findings/tier_quant_V16.md` (V16-P1…P7), `negative_findings/tier_quant_V15.md` (V16-N1…N5). Báo cáo tổng: `REPORT_V15_V16.md`.
 
 | # | Kết luận |
 |---|---|
@@ -103,11 +103,15 @@ Chi tiết: `RESULTS_V16.md`, `positive_findings/tier_quant_V16.md` (V16-P1…P6
 | D14 | Quét tốc độ: Llama tier giảm đều theo bpw; Qwen3 không đơn điệu (seed 0) |
 | D15 | Proxy cộng tính gãy trên Qwen3 (ρ −0,53 đến 0,71) |
 | D16–D18 | Rotation trộn lẫn; AWQ base và SliM tốt trên seed xấu của Qwen3 |
-| D19, D20 | Qwen3-1.7B: tier thắng sẵn. Llama-3.2-3B đang chạy trên T4 |
+| D19, D20 | Qwen3-1.7B: tier thắng sẵn. Llama-3.2-3B W3 s0: GPTQ 17,67, tier 11,54, seqnorm 11,28 (MoM 15,07, true_seqnorm 17,03 hỏng). Job `v16-fe-l32-w3g128-s0` còn chạy |
 | D21 | KV: xem RESULTS_V15 E11 |
 | D22 | **70B đạt:** tier thắng ở seed 1 và 2 |
 | **D23** | **HEADLINE: seqnorm Fisher trên C4 (không cần dữ liệu cùng miền) đạt cả 3 tiêu chí.** Qwen3-4B W3: 9,71 → 9,23, tốt hơn oracle |
 | D24 | Công bằng: calib cùng miền thì tier thắng GPTQ ở mọi ô |
+| D25 | (gộp với D12) zero-shot 3 seed: seqnorm/MoM thắng GPTQ và tier |
+| D26 | Khối lượng top-1% Fisher dự báo thất bại: có dấu hiệu (D10), CHƯA kiểm định chính thức |
+| D27 | (gộp với D11) GSM8K instruct: seqnorm 77,0%, mixgsm_seqnorm 77,8%, GPTQ 79,3% |
+| Wave 4 | Llama-3-8B W2 s0: seqnorm 74,3 THUA tier 51,9 (MoM 59,0); Qwen2.5 W2 ≈ tier; Qwen3-1.7B W2 ≈ tier; W4 mọi phương pháp bằng nhau |
 
 **Bài báo đề xuất:** "Sensitivity-based bit allocation is a robust-estimation problem". Ba đóng góp:
 1. Chỉ ra Fisher gộp theo token bị vài chuỗi chi phối, và đây là nguyên nhân thất bại trên Qwen3.

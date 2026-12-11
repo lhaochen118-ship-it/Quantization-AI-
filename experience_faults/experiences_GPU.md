@@ -1,7 +1,7 @@
 # Lỗi đã mắc — GPU: tầng RTX/L4/T4, VRAM, dtype, kernel
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 21 mục.
+> Tổng: 22 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (13 mục)
 

@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Quy trình: bàn giao, tài liệu, giao tiếp, git, vận hành phiên Claude
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 15 mục.
+> Tổng: 16 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (4 mục)
 

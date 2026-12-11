@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Code, test, số học
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 26 mục.
+> Tổng: 27 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (20 mục)
 
