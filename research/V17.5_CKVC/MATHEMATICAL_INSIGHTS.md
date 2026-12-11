@@ -16,3 +16,10 @@ Hệ quả:
 ## MI-175-2 (mới) Tách biến theo kênh value
 `||B_TΔV − R||²_F = Σ_j ||B_T ΔV[:,j] − R[:,j]||²`: bài toán mã V tách rời theo kênh value (mỗi cột là một bài toán box-integer least squares n=B biến, ma trận B_T). Coordinate descent theo token cập nhật đồng thời mọi kênh mà vẫn chính xác (không xấp xỉ Jacobi). Đã dùng trong `solve.cd_search` (batched theo (KV head × tile)).
 Hệ quả cho lattice gap (I03): exact search chỉ cần trên từng cột độc lập (B biến, 3 mức) → kiểm oracle bằng sphere decoding ở B nhỏ là khả thi.
+
+## MI-175-3 (thực nghiệm, 11/12): điều kiện lợi end-to-end
+- Phần bù khả dụng xấp xỉ min(‖R‖, khả năng biểu diễn của lưới V). Lấy err = B_T ΔV − R: có lợi khi ‖R‖ lớn (key thô) và ΔV có đủ hướng hợp lệ để chiếu R lên (step_V nhỏ).
+- **Dự đoán kiểm được:**
+  - Lợi ích ΔNLL tăng khi R lớn so với step_V.
+  - Ở K2V3 có lợi; ở K3V3 và K2V2 không có lợi (đã quan sát trên Qwen3-1.7B).
+  - K2V4 sẽ có lợi lớn hơn K2V3.

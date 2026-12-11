@@ -90,3 +90,16 @@
   - K3V3 (s0): 0.946.
 - **G1 Llama:** chỉ đạt ở K2V3, là cặp bit chưa đăng ký trước. Hai cặp đã đăng ký K2V2/K3V3 đều trượt. Kết luận hiện tại: **G1 family 2 = FAIL sát ngưỡng**, chờ s2. Nếu dùng K2V3 thì phải ghi deviation.
 - Key-side trên Llama yếu (near 0.95–0.98, far > 1.1). CKVC thắng rõ.
+
+## §E04 Qwen3-1.7B s1 (có thêm K2V3) — mẫu hình theo cặp bit
+CKVC−RTN, ΔNLL nats/token, CI theo doc; gộp s0+s1 cho K2V2/K3V3.
+
+| Cặp bit | CKVC − RTN | Phần khoảng cách tới FP còn lại | Kết quả |
+|---|---|---|---|
+| K2V2 | +0.0004 [−0.004, +0.006] | | null |
+| **K2V3** | **−0.0165 [−0.021, −0.013]** | 0.767 (giảm 23%) | G3 PASS; V-only chỉ −0.002 |
+| K3V3 | −0.0007 [−0.002, +0.001] | | null |
+
+- **Mẫu hình:** CKVC có lợi end-to-end khi **khoá thô (K2) và giá trị đủ mịn (V3)**. Lỗi khoá lớn tạo ra R lớn để bù, và lưới V3 đủ mịn để biểu diễn phần bù. Ở V2, bước ±1 quá thô. Ở K3, R nhỏ.
+- **Qwen3-4B lệch khỏi mẫu này:** K2V2 vẫn có lợi ở đó.
+- **Hệ quả cho claim:** CKVC là **phương pháp cho cấu hình bất đối xứng K-thấp/V-cao**. Đây là cấu hình KIVI-style phổ biến, vì K nhạy hơn nhưng V cần nhiều bit hơn. Cần kiểm trên Llama và Qwen3-4B K2V3 (seed 1/2 đã có K2V3).
