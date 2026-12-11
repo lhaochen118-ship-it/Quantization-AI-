@@ -106,3 +106,7 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §4 gap 8 — mức *Vừa*
 - **Chuyện gì xảy ra:** Kết quả Quant chưa có registry chung với code_sha/status, chưa overlay, chưa kiểm hợp nhất, chưa tái lập R0.
 - **Quy tắc:** Bổ sung theo HMM-M-1G-1, HMM-M-1G-2, HMM-M-1G-5, HMM-M-1G-6, HMM-M-1G-7.
+
+### QL-A64 — V17 `fisher_alt.pt` chứa 30 estimator → 53 MB (Q1.7B), vượt 100 MB với 8B: push GitHub sẽ bị chặn
+- **Nguồn:** V17, 11/12/2026, push commit `8d755be` (cảnh báo GH001, file 53,16 MB).
+- **Quy tắc:** file kết quả có kích thước tăng theo (số estimator × số hàng) không vào git. `results/v17-*/fisher_alt.pt` được gitignore; tính lại được từ `fisher_seqZ__*.pt` (cũng gitignore, giữ trên Kaggle output). Trước mỗi commit: `find experiments/results -size +40M -newer <mốc>` phải rỗng hoặc nằm trong gitignore.
