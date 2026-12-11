@@ -63,3 +63,12 @@ for mk in ("l32i", "q4", "q17b"):
                              "methods": ["bf16", "rtn", "ckvc_mix"], "bitpairs": [[2, 2], [2, 3], [3, 3]]}})
 json.dump(plan, open(os.path.join(HERE, "plan_v175.json"), "w"), indent=1)
 print(len(plan), "jobs (with E04-mix)")
+# E05 tasks (D-175-17): NIAH passkey 2K/4K, GSM8K 4-shot, wikitext-2 NLL; bf16 / rtn / ckvc_mix (locked), K2V2+K2V3.
+for mk in ("l32i", "q4", "q17b"):
+    for sd in (0, 1):
+        plan.append({**BASE, "id": f"v175-e05-{mk}-s{sd}", "entry": "research/V17.5_CKVC/code/ckvc/e5.py", "prio": 1,
+                     "est_h": 2, "kind": "gpu", "accel": "rtx",
+                     "datasets": ["@SHARED"] + (["@EXTRA"] if mk == "l32i" else []), "pip": [],
+                     "cfg": {"model": MODELS[mk], "seed": sd, "device": "cuda", "time_budget_s": 8 * 3600}})
+json.dump(plan, open(os.path.join(HERE, "plan_v175.json"), "w"), indent=1)
+print(len(plan), "jobs (with E05)")
