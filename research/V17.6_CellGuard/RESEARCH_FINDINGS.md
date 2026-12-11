@@ -204,3 +204,19 @@ Qwen3-1.7B, excess NLL vs FP on iid, identity method:
 ### Summary across 3 models
 - E02 and E04 PASS only on Qwen3-4B. Qwen2.5 is still running.
 - **"Optimize the real objective" beats heuristics (smoothT/balance) by 4–14% on every model.** The edge of the exact solver over STE (1.5–8%) and of the robust objective are not stable across families.
+
+## §E02/E04 Qwen2.5-3B, s1+s2: **both gates PASS**
+- **E02:** grid257 iid 0.846 vs ste 0.897. Solver vs strongest control **0.944** (−5.6%) → PASS.
+- **E04:** worst domain mix257 0.870 vs smoothT 0.977 → **−11%** → PASS. mm257 0.866 ≈ mix.
+
+### G3 (E02/E04 gates on ≥2 families)
+
+| Model | E02 | E04 |
+|---|---|---|
+| Qwen3-4B | PASS | PASS |
+| Qwen2.5-3B | PASS | PASS |
+| Qwen3-1.7B | FAIL | FAIL |
+| Llama-3.2-3B | FAIL (narrowly) | FAIL |
+
+- Passes on 2/4 models, both in the Qwen family. Under the registered criterion (Qwen3 + Llama), **G3 is not met → HOLD**. The claim may be "Qwen-family + the larger models".
+- Wave 2 (E06–E12) stays closed. E05c (full-model NLL, absmax) decides G4.
