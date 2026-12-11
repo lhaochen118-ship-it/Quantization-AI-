@@ -122,3 +122,8 @@ CKVC−RTN, ΔNLL nats/token, CI theo doc; gộp s0+s1 cho K2V2/K3V3.
   - K2V2 ck_prefix **0.662**; K2V3 **0.586** (−41%); K3V3 0.793. Key-side: 0.76 / 0.78 / 0.96. V-only ≈ 0.95–0.99.
   - Far, K2V3: 0.852.
   - Key-side làm hại ở far (1.11–1.29).
+- **E04 Qwen3-4B, gộp 3 seed (72 docs; K2V3 gồm 48 docs của s1+s2):** CKVC−RTN.
+  - K2V2: **−0.0123 [−0.017, −0.008]**, khoảng cách tới FP còn 0.77.
+  - **K2V3: −0.0175 [−0.021, −0.014]**, khoảng cách còn **0.55**.
+  - K3V3: **−0.0055 [−0.008, −0.003]**, khoảng cách còn **0.19**.
+  - **G3 PASS chắc chắn trên Qwen3-4B ở cả 3 cặp bit.**

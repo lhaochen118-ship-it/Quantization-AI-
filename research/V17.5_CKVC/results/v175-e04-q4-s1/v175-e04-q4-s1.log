@@ -1,0 +1,297 @@
+[{"stream_name":"stdout","time":1.552628424,"data":"KQ_START 2026-12-11T12:31:06Z\n"}
+,{"stream_name":"stdout","time":1.665013381,"data":"Fri Dec 11 12:31:06 2026       \n"}
+,{"stream_name":"stdout","time":1.6650232310000002,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.665024881,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":1.665026041,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.665026991,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":1.665027781,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":1.6650285409999999,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":1.665029431,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":1.665030211,"data":"|   0  NVIDIA RTX PRO 6000 Blac...    Off |   00000000:05:00.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.665030961,"data":"| N/A   31C    P8             32W /  600W |       0MiB /  97887MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.665031801,"data":"|                                         |                        |             Disabled |\n"}
+,{"stream_name":"stdout","time":1.665032571,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.665033421,"data":"\n"}
+,{"stream_name":"stdout","time":1.665034131,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.6650349709999999,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":1.665035721,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":1.665036451,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":1.6650371910000001,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":1.6650379910000002,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":1.665038751,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.665039541,"data":"\n"}
+,{"stream_name":"stderr","time":1.680304309,"data":"/kaggle/src/script.py:17: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.680309749,"data":"  tarfile.open(fileobj=io.BytesIO(base64.b64decode(BUNDLE)), mode=\"r:gz\").extractall(src)\n"}
+,{"stream_name":"stderr","time":1885.609123988,"data":"\rLoading weights:   0%|          | 0/398 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/398 [06:40\u003c44:06:58, 400.05s/it]\rLoading weights:  13%|█▎        | 53/398 [06:45\u003c31:09,  5.42s/it]   \rLoading weights:  14%|█▍        | 55/398 [06:55\u003c30:53,  5.40s/it]\rLoading weights:  15%|█▍        | 58/398 [07:17\u003c31:40,  5.59s/it]\rLoading weights:  15%|█▌        | 60/398 [07:26\u003c31:00,  5.50s/it]\rLoading weights:  16%|█▌        | 64/398 [07:36\u003c27:06,  4.87s/it]\rLoading weights:  17%|█▋        | 66/398 [07:38\u003c24:24,  4.41s/it]\rLoading weights:  17%|█▋        | 69/398 [07:50\u003c23:35,  4.30s/it]\rLoading weights:  18%|█▊        | 70/398 [08:10\u003c31:32,  5.77s/it]\rLoading weights:  18%|█▊        | 71/398 [08:12\u003c29:04,  5.33s/it]\rLoading weights:  19%|█▉        | 77/398 [08:24\u003c19:38,  3.67s/it]\rLoading weights:  20%|██        | 80/398 [08:47\u003c25:07,  4.74s/it]\rLoading weights:  20%|██        | 81/398 [08:51\u003c24:23,  4.62s/it]\rLoading weights:  21%|██        | 82/398 [08:56\u003c24:49,  4.71s/it]\rLoading weights:  22%|██▏       | 86/398 [08:59\u003c15:18,  2.94s/it]\rLoading weights:  22%|██▏       | 88/398 [09:11\u003c19:10,  3.71s/it]\rLoading weights:  23%|██▎       | 91/398 [09:35\u003c26:05,  5.10s/it]\rLoading weights:  23%|██▎       | 92/398 [09:39\u003c25:16,  4.96s/it]\rLoading weights:  23%|██▎       | 93/398 [09:41\u003c23:07,  4.55s/it]\rLoading weights:  24%|██▍       | 97/398 [09:49\u003c16:48,  3.35s/it]\rLoading weights:  25%|██▍       | 99/398 [09:57\u003c17:12,  3.45s/it]\rLoading weights:  26%|██▌       | 102/398 [10:05\u003c15:56,  3.23s/it]\rLoading weights:  26%|██▌       | 103/398 [10:28\u003c29:27,  5.99s/it]\rLoading weights:  27%|██▋       | 108/398 [10:38\u003c19:20,  4.00s/it]\rLoading weights:  28%|██▊       | 113/398 [10:45\u003c13:54,  2.93s/it]\rLoading weights:  29%|██▊       | 114/398 [11:11\u003c25:07,  5.31s/it]\rLoading weights:  29%|██▉       | 115/398 [11:21\u003c28:03,  5.95s/it]\rLoading weights:  31%|███       | 122/398 [11:23\u003c12:43,  2.77s/it]\rLoading weights:  31%|███       | 124/398 [11:50\u003c21:51,  4.79s/it]\rLoading weights:  32%|███▏      | 126/398 [11:59\u003c21:28,  4.74s/it]\rLoading weights:  32%|███▏      | 127/398 [12:00\u003c18:43,  4.14s/it]\rLoading weights:  33%|███▎      | 132/398 [12:09\u003c13:24,  3.02s/it]\rLoading weights:  34%|███▍      | 135/398 [12:37\u003c21:32,  4.91s/it]\rLoading weights:  34%|███▍      | 137/398 [12:48\u003c22:01,  5.06s/it]\rLoading weights:  36%|███▌      | 143/398 [13:01\u003c15:33,  3.66s/it]\rLoading weights:  37%|███▋      | 146/398 [13:24\u003c19:39,  4.68s/it]\rLoading weights:  37%|███▋      | 147/398 [13:34\u003c22:00,  5.26s/it]\rLoading weights:  39%|███▊      | 154/398 [13:47\u003c14:06,  3.47s/it]\rLoading weights:  39%|███▉      | 157/398 [13:57\u003c13:51,  3.45s/it]\rLoading weights:  40%|███▉      | 158/398 [14:20\u003c21:42,  5.43s/it]\rLoading weights:  40%|███▉      | 159/398 [14:23\u003c20:34,  5.17s/it]\rLoading weights:  41%|████▏     | 165/398 [14:29\u003c11:33,  2.97s/it]\rLoading weights:  42%|████▏     | 168/398 [14:34\u003c09:52,  2.58s/it]\rLoading weights:  42%|████▏     | 169/398 [14:57\u003c18:58,  4.97s/it]\rLoading weights:  43%|████▎     | 170/398 [15:07\u003c21:23,  5.63s/it]\rLoading weights:  43%|████▎     | 171/398 [15:09\u003c19:12,  5.08s/it]\rLoading weights:  45%|████▍     | 179/398 [15:40\u003c15:34,  4.27s/it]\rLoading weights:  45%|████▌     | 180/398 [15:48\u003c17:08,  4.72s/it]\rLoading weights:  45%|████▌     | 181/398 [15:49\u003c15:07,  4.18s/it]\rLoading weights:  47%|████▋     | 187/398 [15:55\u003c08:49,  2.51s/it]\rLoading weights:  47%|████▋     | 188/398 [16:04\u003c11:09,  3.19s/it]\rLoading weights:  48%|████▊     | 190/398 [16:30\u003c19:33,  5.64s/it]\rLoading weights:  48%|████▊     | 191/398 [16:37\u003c20:19,  5.89s/it]\rLoading weights:  50%|████▉     | 198/398 [16:40\u003c08:37,  2.59s/it]\rLoading weights:  50%|█████     | 199/398 [16:47\u003c10:17,  3.10s/it]\rLoading weights:  51%|█████     | 201/398 [17:20\u003c20:30,  6.25s/it]\rLoading weights:  53%|█████▎    | 209/398 [17:29\u003c10:25,  3.31s/it]\rLoading weights:  53%|█████▎    | 210/398 [17:34\u003c10:47,  3.45s/it]\rLoading weights:  53%|█████▎    | 212/398 [17:59\u003c16:33,  5.34s/it]\rLoading weights:  54%|█████▍    | 214/398 [18:15\u003c18:25,  6.01s/it]\rLoading weights:  55%|█████▌    | 220/398 [18:23\u003c10:52,  3.67s/it]\rLoading weights:  56%|█████▌    | 223/398 [18:50\u003c14:36,  5.01s/it]\rLoading weights:  57%|█████▋    | 225/398 [18:57\u003c13:50,  4.80s/it]\rLoading weights:  58%|█████▊    | 229/398 [19:06\u003c10:51,  3.85s/it]\rLoading weights:  58%|█████▊    | 231/398 [19:17\u003c11:33,  4.16s/it]\rLoading weights:  59%|█████▉    | 234/398 [19:39\u003c14:08,  5.17s/it]\rLoading weights:  59%|█████▉    | 236/398 [19:50\u003c13:58,  5.17s/it]\rLoading weights:  60%|██████    | 240/398 [19:57\u003c10:11,  3.87s/it]\rLoading weights:  61%|██████    | 242/398 [20:04\u003c09:45,  3.75s/it]\rLoading weights:  62%|██████▏   | 245/398 [20:24\u003c12:05,  4.74s/it]\rLoading weights:  62%|██████▏   | 246/398 [20:39\u003c15:21,  6.06s/it]\rLoading weights:  62%|██████▏   | 247/398 [20:42\u003c13:57,  5.55s/it]\rLoading weights:  64%|██████▎   | 253/398 [20:48\u003c07:11,  2.97s/it]\rLoading weights:  64%|██████▍   | 256/398 [21:21\u003c12:30,  5.28s/it]\rLoading weights:  65%|██████▍   | 258/398 [21:24\u003c10:28,  4.49s/it]\rLoading weights:  66%|██████▋   | 264/398 [21:55\u003c10:41,  4.78s/it]\rLoading weights:  67%|██████▋   | 267/398 [22:05\u003c09:42,  4.44s/it]\rLoading weights:  67%|██████▋   | 268/398 [22:14\u003c10:43,  4.95s/it]\rLoading weights:  69%|██████▊   | 273/398 [22:31\u003c08:51,  4.25s/it]\rLoading weights:  70%|██████▉   | 278/398 [22:53\u003c08:38,  4.32s/it]\rLoading weights:  70%|███████   | 279/398 [22:57\u003c08:29,  4.28s/it]\rLoading weights:  70%|███████   | 280/398 [23:06\u003c09:27,  4.81s/it]\rLoading weights:  72%|███████▏  | 286/398 [23:16\u003c06:00,  3.22s/it]\rLoading weights:  73%|███████▎  | 289/398 [23:40\u003c08:13,  4.53s/it]\rLoading weights:  73%|███████▎  | 290/398 [23:44\u003c08:01,  4.46s/it]\rLoading weights:  73%|███████▎  | 291/398 [23:50\u003c08:21,  4.68s/it]\rLoading weights:  75%|███████▍  | 297/398 [23:56\u003c04:32,  2.70s/it]\rLoading weights:  75%|███████▌  | 300/398 [24:28\u003c08:00,  4.90s/it]\rLoading weights:  76%|███████▌  | 302/398 [24:36\u003c07:29,  4.68s/it]\rLoading weights:  77%|███████▋  | 308/398 [24:48\u003c05:09,  3.44s/it]\rLoading weights:  78%|███████▊  | 311/398 [25:18\u003c07:21,  5.08s/it]\rLoading weights:  78%|███████▊  | 312/398 [25:19\u003c06:36,  4.61s/it]\rLoading weights:  80%|███████▉  | 317/398 [25:23\u003c04:02,  2.99s/it]\rLoading weights:  80%|████████  | 319/398 [25:28\u003c03:44,  2.85s/it]\rLoading weights:  81%|████████  | 322/398 [25:53\u003c05:41,  4.49s/it]\rLoading weights:  81%|████████  | 323/398 [26:00\u003c06:02,  4.83s/it]\rLoading weights:  82%|████████▏ | 328/398 [26:03\u003c03:18,  2.84s/it]\rLoading weights:  83%|████████▎ | 330/398 [26:13\u003c03:40,  3.25s/it]\rLoading weights:  84%|████████▎ | 333/398 [26:36\u003c05:05,  4.70s/it]\rLoading weights:  84%|████████▍ | 334/398 [26:44\u003c05:28,  5.13s/it]\rLoading weights:  85%|████████▌ | 339/398 [26:47\u003c02:53,  2.94s/it]\rLoading weights:  86%|████████▌ | 341/398 [26:57\u003c03:09,  3.32s/it]\rLoading weights:  86%|████████▋ | 344/398 [27:24\u003c04:37,  5.13s/it]\rLoading weights:  87%|████████▋ | 345/398 [27:31\u003c04:44,  5.36s/it]\rLoading weights:  88%|████████▊ | 352/398 [27:39\u003c02:19,  3.03s/it]\rLoading weights:  89%|████████▊ | 353/398 [27:44\u003c02:24,  3.20s/it]\rLoading weights:  89%|████████▉ | 355/398 [28:08\u003c03:43,  5.19s/it]\rLoading weights:  89%|████████▉ | 356/398 [28:12\u003c03:31,  5.04s/it]\rLoading weights:  90%|████████▉ | 357/398 [28:18\u003c03:30,  5.14s/it]\rLoading weights:  91%|█████████ | 361/398 [28:21\u003c01:51,  3.00s/it]\rLoading weights:  91%|█████████ | 363/398 [28:32\u003c02:07,  3.63s/it]\rLoading weights:  92%|█████████▏| 366/398 [29:00\u003c03:03,  5.74s/it]\rLoading weights:  92%|█████████▏| 367/398 [29:09\u003c03:14,  6.27s/it]\rLoading weights:  94%|█████████▍| 374/398 [29:19\u003c01:20,  3.36s/it]\rLoading weights:  94%|█████████▍| 375/398 [29:24\u003c01:21,  3.52s/it]\rLoading weights:  95%|█████████▍| 377/398 [29:49\u003c01:58,  5.65s/it]\rLoading weights:  95%|█████████▍| 378/398 [29:53\u003c01:48,  5.42s/it]\rLoading weights:  95%|█████████▌| 379/398 [29:58\u003c01:42,  5.41s/it]\rLoading weights:  97%|█████████▋| 385/398 [30:10\u003c00:43,  3.31s/it]\rLoading weights:  97%|█████████▋| 388/398 [30:21\u003c00:34,  3.47s/it]\rLoading weights:  99%|█████████▉| 394/398 [30:26\u003c00:08,  2.22s/it]\rLoading weights:  99%|█████████▉| 396/398 [30:26\u003c00:03,  1.89s/it]\rLoading weights: 100%|██████████| 398/398 [30:26\u003c00:00,  4.59s/it]\n"}
+,{"stream_name":"stdout","time":1885.836929002,"data":"13:02:30 model {'model_id': 'Qwen/Qwen3-4B', 'source': 'asset', 'load_s': 1830.1, 'dtype': 'float32', 'device': 'cuda', 'revision': None, 'config_sha': '8360801991ad8e08'}\n"}
+,{"stream_name":"stdout","time":1887.761724485,"data":"13:02:32 docs 24\n"}
+,{"stream_name":"stdout","time":1913.909238572,"data":"13:02:58 checks {'bf16_stream_vs_sdpa_max_abs_dnll': 5.14984130859375e-05, 'onepass_vs_chunked': {'method': 'ckvc_prefix', 'tokens': 320, 'chunk': 48, 'max_abs_dnll': 0.5394277572631836}}\n"}
+,{"stream_name":"stdout","time":1914.338373356,"data":"13:02:59 doc 1/24 bf16/FP nll=3.1315 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":1914.795894743,"data":"13:02:59 doc 1/24 rtn/K2V2 nll=3.2018 dnll_closed=+0.0726 wall=0.5s enc=0.3s\n"}
+,{"stream_name":"stdout","time":1915.25175983,"data":"13:02:59 doc 1/24 rtn/K2V3 nll=3.1668 dnll_closed=+0.0364 wall=0.5s enc=0.3s\n"}
+,{"stream_name":"stdout","time":1915.707718068,"data":"13:03:00 doc 1/24 rtn/K3V3 nll=3.1435 dnll_closed=+0.0124 wall=0.5s enc=0.3s\n"}
+,{"stream_name":"stdout","time":1984.556609192,"data":"13:04:09 doc 1/24 ckvc_prefix/K2V2 nll=3.1683 dnll_closed=+0.0380 wall=68.8s enc=68.7s\n"}
+,{"stream_name":"stdout","time":2053.418140909,"data":"13:05:18 doc 1/24 ckvc_prefix/K2V3 nll=3.1630 dnll_closed=+0.0325 wall=68.9s enc=68.7s\n"}
+,{"stream_name":"stdout","time":2122.408918205,"data":"13:06:27 doc 1/24 ckvc_prefix/K3V3 nll=3.1083 dnll_closed=-0.0239 wall=69.0s enc=68.9s\n"}
+,{"stream_name":"stdout","time":2191.452605601,"data":"13:07:36 doc 1/24 vonly_prefix/K2V2 nll=3.1961 dnll_closed=+0.0667 wall=69.0s enc=68.9s\n"}
+,{"stream_name":"stdout","time":2260.289167483,"data":"13:08:45 doc 1/24 vonly_prefix/K2V3 nll=3.1588 dnll_closed=+0.0282 wall=68.8s enc=68.7s\n"}
+,{"stream_name":"stdout","time":2329.156788297,"data":"13:09:53 doc 1/24 vonly_prefix/K3V3 nll=3.1371 dnll_closed=+0.0058 wall=68.9s enc=68.7s\n"}
+,{"stream_name":"stdout","time":2329.859316984,"data":"13:09:54 doc 2/24 bf16/FP nll=3.6705 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":2330.305108165,"data":"13:09:55 doc 2/24 rtn/K2V2 nll=3.7359 dnll_closed=+0.0675 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":2330.751043175,"data":"13:09:55 doc 2/24 rtn/K2V3 nll=3.7186 dnll_closed=+0.0496 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":2331.196872795,"data":"13:09:55 doc 2/24 rtn/K3V3 nll=3.6649 dnll_closed=-0.0058 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":2399.478186074,"data":"13:11:04 doc 2/24 ckvc_prefix/K2V2 nll=3.6877 dnll_closed=+0.0177 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":2467.79534793,"data":"13:12:12 doc 2/24 ckvc_prefix/K2V3 nll=3.6991 dnll_closed=+0.0295 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":2536.061059941,"data":"13:13:20 doc 2/24 ckvc_prefix/K3V3 nll=3.6699 dnll_closed=-0.0007 wall=68.3s enc=68.1s\n"}
+,{"stream_name":"stdout","time":2604.445251862,"data":"13:14:29 doc 2/24 vonly_prefix/K2V2 nll=3.7393 dnll_closed=+0.0710 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":2672.831003633,"data":"13:15:37 doc 2/24 vonly_prefix/K2V3 nll=3.7199 dnll_closed=+0.0510 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":2741.03163682,"data":"13:16:45 doc 2/24 vonly_prefix/K3V3 nll=3.6635 dnll_closed=-0.0072 wall=68.2s enc=68.1s\n"}
+,{"stream_name":"stdout","time":2741.459767415,"data":"13:16:46 doc 3/24 bf16/FP nll=2.9978 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":2741.905413085,"data":"13:16:46 doc 3/24 rtn/K2V2 nll=3.0325 dnll_closed=+0.0359 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":2742.351059866,"data":"13:16:47 doc 3/24 rtn/K2V3 nll=3.0106 dnll_closed=+0.0133 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":2742.796790526,"data":"13:16:47 doc 3/24 rtn/K3V3 nll=3.0029 dnll_closed=+0.0052 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":2810.966029931,"data":"13:17:55 doc 3/24 ckvc_prefix/K2V2 nll=3.0175 dnll_closed=+0.0203 wall=68.2s enc=68.1s\n"}
+,{"stream_name":"stdout","time":2879.247092667,"data":"13:19:03 doc 3/24 ckvc_prefix/K2V3 nll=3.0091 dnll_closed=+0.0117 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":2947.514416538,"data":"13:20:12 doc 3/24 ckvc_prefix/K3V3 nll=2.9927 dnll_closed=-0.0053 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":3015.887403216,"data":"13:21:20 doc 3/24 vonly_prefix/K2V2 nll=3.0137 dnll_closed=+0.0165 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":3084.199893749,"data":"13:22:28 doc 3/24 vonly_prefix/K2V3 nll=3.0117 dnll_closed=+0.0144 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":3152.576420127,"data":"13:23:37 doc 3/24 vonly_prefix/K3V3 nll=3.0027 dnll_closed=+0.0051 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":3153.007458643,"data":"13:23:37 doc 4/24 bf16/FP nll=3.3225 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":3153.453105665,"data":"13:23:38 doc 4/24 rtn/K2V2 nll=3.4444 dnll_closed=+0.1258 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":3153.898781758,"data":"13:23:38 doc 4/24 rtn/K2V3 nll=3.4054 dnll_closed=+0.0856 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":3154.34447852,"data":"13:23:39 doc 4/24 rtn/K3V3 nll=3.3491 dnll_closed=+0.0275 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":3222.656100563,"data":"13:24:47 doc 4/24 ckvc_prefix/K2V2 nll=3.4027 dnll_closed=+0.0827 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":3291.027363022,"data":"13:25:55 doc 4/24 ckvc_prefix/K2V3 nll=3.4183 dnll_closed=+0.0989 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":3359.399941931,"data":"13:27:04 doc 4/24 ckvc_prefix/K3V3 nll=3.3420 dnll_closed=+0.0201 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":3427.753247245,"data":"13:28:12 doc 4/24 vonly_prefix/K2V2 nll=3.3617 dnll_closed=+0.0404 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":3496.221583334,"data":"13:29:20 doc 4/24 vonly_prefix/K2V3 nll=3.4156 dnll_closed=+0.0961 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":3564.645425149,"data":"13:30:29 doc 4/24 vonly_prefix/K3V3 nll=3.3312 dnll_closed=+0.0090 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":3565.078009672,"data":"13:30:29 doc 5/24 bf16/FP nll=3.7153 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":3565.523689832,"data":"13:30:30 doc 5/24 rtn/K2V2 nll=3.7329 dnll_closed=+0.0182 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":3565.969423072,"data":"13:30:30 doc 5/24 rtn/K2V3 nll=3.7274 dnll_closed=+0.0125 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":3566.415206282,"data":"13:30:31 doc 5/24 rtn/K3V3 nll=3.7060 dnll_closed=-0.0096 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":3634.797902227,"data":"13:31:39 doc 5/24 ckvc_prefix/K2V2 nll=3.7273 dnll_closed=+0.0124 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":3703.058704003,"data":"13:32:47 doc 5/24 ckvc_prefix/K2V3 nll=3.7200 dnll_closed=+0.0048 wall=68.3s enc=68.1s\n"}
+,{"stream_name":"stdout","time":3771.399680718,"data":"13:33:56 doc 5/24 ckvc_prefix/K3V3 nll=3.7117 dnll_closed=-0.0037 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":3839.829486871,"data":"13:35:04 doc 5/24 vonly_prefix/K2V2 nll=3.7299 dnll_closed=+0.0151 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":3908.5238682,"data":"13:36:13 doc 5/24 vonly_prefix/K2V3 nll=3.7288 dnll_closed=+0.0139 wall=68.7s enc=68.6s\n"}
+,{"stream_name":"stdout","time":3977.020924976,"data":"13:37:21 doc 5/24 vonly_prefix/K3V3 nll=3.7087 dnll_closed=-0.0068 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":3977.455650679,"data":"13:37:22 doc 6/24 bf16/FP nll=3.3786 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":3977.901402679,"data":"13:37:22 doc 6/24 rtn/K2V2 nll=3.4569 dnll_closed=+0.0808 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":3978.34708973,"data":"13:37:23 doc 6/24 rtn/K2V3 nll=3.4299 dnll_closed=+0.0529 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":3978.79280613,"data":"13:37:23 doc 6/24 rtn/K3V3 nll=3.3912 dnll_closed=+0.0129 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":4047.186458959,"data":"13:38:31 doc 6/24 ckvc_prefix/K2V2 nll=3.4283 dnll_closed=+0.0513 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":4115.388148639,"data":"13:39:40 doc 6/24 ckvc_prefix/K2V3 nll=3.4075 dnll_closed=+0.0298 wall=68.2s enc=68.1s\n"}
+,{"stream_name":"stdout","time":4183.566439395,"data":"13:40:48 doc 6/24 ckvc_prefix/K3V3 nll=3.3846 dnll_closed=+0.0061 wall=68.2s enc=68.1s\n"}
+,{"stream_name":"stdout","time":4251.846250396,"data":"13:41:56 doc 6/24 vonly_prefix/K2V2 nll=3.4154 dnll_closed=+0.0379 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":4320.207920797,"data":"13:43:04 doc 6/24 vonly_prefix/K2V3 nll=3.3984 dnll_closed=+0.0204 wall=68.4s enc=68.2s\n"}
+,{"stream_name":"stdout","time":4388.628078853,"data":"13:44:13 doc 6/24 vonly_prefix/K3V3 nll=3.3831 dnll_closed=+0.0046 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":4389.063708516,"data":"13:44:13 doc 7/24 bf16/FP nll=2.3057 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":4389.509395306,"data":"13:44:14 doc 7/24 rtn/K2V2 nll=2.3277 dnll_closed=+0.0227 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":4389.955011626,"data":"13:44:14 doc 7/24 rtn/K2V3 nll=2.3169 dnll_closed=+0.0116 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":4390.400751006,"data":"13:44:15 doc 7/24 rtn/K3V3 nll=2.3150 dnll_closed=+0.0095 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":4458.732595974,"data":"13:45:23 doc 7/24 ckvc_prefix/K2V2 nll=2.3209 dnll_closed=+0.0157 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":4526.995537269,"data":"13:46:31 doc 7/24 ckvc_prefix/K2V3 nll=2.3087 dnll_closed=+0.0031 wall=68.3s enc=68.1s\n"}
+,{"stream_name":"stdout","time":4595.326112038,"data":"13:47:40 doc 7/24 ckvc_prefix/K3V3 nll=2.3121 dnll_closed=+0.0066 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":4663.605549959,"data":"13:48:48 doc 7/24 vonly_prefix/K2V2 nll=2.3278 dnll_closed=+0.0228 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":4732.154791673,"data":"13:49:56 doc 7/24 vonly_prefix/K2V3 nll=2.3160 dnll_closed=+0.0107 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":4800.690463451,"data":"13:51:05 doc 7/24 vonly_prefix/K3V3 nll=2.3130 dnll_closed=+0.0075 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":4801.136390471,"data":"13:51:05 doc 8/24 bf16/FP nll=2.6909 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":4801.582094181,"data":"13:51:06 doc 8/24 rtn/K2V2 nll=2.7401 dnll_closed=+0.0509 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":4802.027930581,"data":"13:51:06 doc 8/24 rtn/K2V3 nll=2.7230 dnll_closed=+0.0332 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":4802.473620152,"data":"13:51:07 doc 8/24 rtn/K3V3 nll=2.6996 dnll_closed=+0.0090 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":4870.772953078,"data":"13:52:15 doc 8/24 ckvc_prefix/K2V2 nll=2.7283 dnll_closed=+0.0386 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":4939.099784047,"data":"13:53:23 doc 8/24 ckvc_prefix/K2V3 nll=2.7153 dnll_closed=+0.0253 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":5007.446103541,"data":"13:54:32 doc 8/24 ckvc_prefix/K3V3 nll=2.6952 dnll_closed=+0.0045 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":5075.795693123,"data":"13:55:40 doc 8/24 vonly_prefix/K2V2 nll=2.7428 dnll_closed=+0.0536 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":5144.254346549,"data":"13:56:48 doc 8/24 vonly_prefix/K2V3 nll=2.7258 dnll_closed=+0.0361 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":5212.845000893,"data":"13:57:57 doc 8/24 vonly_prefix/K3V3 nll=2.6971 dnll_closed=+0.0064 wall=68.6s enc=68.5s\n"}
+,{"stream_name":"stdout","time":5213.291643401,"data":"13:57:58 doc 9/24 bf16/FP nll=2.2802 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":5213.73736956,"data":"13:57:58 doc 9/24 rtn/K2V2 nll=2.3179 dnll_closed=+0.0389 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":5214.183179509,"data":"13:57:58 doc 9/24 rtn/K2V3 nll=2.3182 dnll_closed=+0.0392 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":5214.628862968,"data":"13:57:59 doc 9/24 rtn/K3V3 nll=2.2974 dnll_closed=+0.0177 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":5282.941292141,"data":"13:59:07 doc 9/24 ckvc_prefix/K2V2 nll=2.3472 dnll_closed=+0.0691 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":5351.270804219,"data":"14:00:16 doc 9/24 ckvc_prefix/K2V3 nll=2.2999 dnll_closed=+0.0203 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":5419.744354892,"data":"14:01:24 doc 9/24 ckvc_prefix/K3V3 nll=2.2915 dnll_closed=+0.0116 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":5488.164713448,"data":"14:02:32 doc 9/24 vonly_prefix/K2V2 nll=2.3363 dnll_closed=+0.0579 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":5556.623811714,"data":"14:03:41 doc 9/24 vonly_prefix/K2V3 nll=2.3119 dnll_closed=+0.0327 wall=68.5s enc=68.3s\n"}
+,{"stream_name":"stdout","time":5625.167413669,"data":"14:04:49 doc 9/24 vonly_prefix/K3V3 nll=2.2929 dnll_closed=+0.0131 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":5625.615771817,"data":"14:04:50 doc 10/24 bf16/FP nll=2.9635 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":5626.061446976,"data":"14:04:50 doc 10/24 rtn/K2V2 nll=2.9590 dnll_closed=-0.0046 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":5626.507162355,"data":"14:04:51 doc 10/24 rtn/K2V3 nll=2.9819 dnll_closed=+0.0190 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":5626.952894344,"data":"14:04:51 doc 10/24 rtn/K3V3 nll=2.9853 dnll_closed=+0.0225 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":5695.417293868,"data":"14:06:00 doc 10/24 ckvc_prefix/K2V2 nll=2.9813 dnll_closed=+0.0184 wall=68.5s enc=68.3s\n"}
+,{"stream_name":"stdout","time":5763.789723106,"data":"14:07:08 doc 10/24 ckvc_prefix/K2V3 nll=2.9796 dnll_closed=+0.0166 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":5832.186112198,"data":"14:08:16 doc 10/24 ckvc_prefix/K3V3 nll=2.9591 dnll_closed=-0.0045 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":5900.653381962,"data":"14:09:25 doc 10/24 vonly_prefix/K2V2 nll=2.9634 dnll_closed=-0.0001 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":5969.122085776,"data":"14:10:33 doc 10/24 vonly_prefix/K2V3 nll=2.9665 dnll_closed=+0.0031 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":6037.525385156,"data":"14:11:42 doc 10/24 vonly_prefix/K3V3 nll=2.9843 dnll_closed=+0.0215 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":6037.974064215,"data":"14:11:42 doc 11/24 bf16/FP nll=3.2735 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":6038.419787503,"data":"14:11:43 doc 11/24 rtn/K2V2 nll=3.3345 dnll_closed=+0.0629 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":6038.865561842,"data":"14:11:43 doc 11/24 rtn/K2V3 nll=3.3190 dnll_closed=+0.0469 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":6039.311359981,"data":"14:11:44 doc 11/24 rtn/K3V3 nll=3.2816 dnll_closed=+0.0084 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":6107.705148302,"data":"14:12:52 doc 11/24 ckvc_prefix/K2V2 nll=3.3342 dnll_closed=+0.0627 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":6176.221555475,"data":"14:14:00 doc 11/24 ckvc_prefix/K2V3 nll=3.3301 dnll_closed=+0.0584 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":6244.609338542,"data":"14:15:09 doc 11/24 ckvc_prefix/K3V3 nll=3.2789 dnll_closed=+0.0056 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":6312.980425414,"data":"14:16:17 doc 11/24 vonly_prefix/K2V2 nll=3.3471 dnll_closed=+0.0760 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":6381.358673824,"data":"14:17:26 doc 11/24 vonly_prefix/K2V3 nll=3.3304 dnll_closed=+0.0587 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":6449.836072697,"data":"14:18:34 doc 11/24 vonly_prefix/K3V3 nll=3.2792 dnll_closed=+0.0059 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":6450.285538269,"data":"14:18:35 doc 12/24 bf16/FP nll=2.6352 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":6450.731283342,"data":"14:18:35 doc 12/24 rtn/K2V2 nll=2.6769 dnll_closed=+0.0430 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":6451.177068945,"data":"14:18:35 doc 12/24 rtn/K2V3 nll=2.6632 dnll_closed=+0.0289 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":6451.622846388,"data":"14:18:36 doc 12/24 rtn/K3V3 nll=2.6314 dnll_closed=-0.0039 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":6519.855011806,"data":"14:19:44 doc 12/24 ckvc_prefix/K2V2 nll=2.6640 dnll_closed=+0.0297 wall=68.2s enc=68.1s\n"}
+,{"stream_name":"stdout","time":6588.241420694,"data":"14:20:52 doc 12/24 ckvc_prefix/K2V3 nll=2.6456 dnll_closed=+0.0107 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":6656.566241727,"data":"14:22:01 doc 12/24 ckvc_prefix/K3V3 nll=2.6273 dnll_closed=-0.0082 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":6725.034544403,"data":"14:23:09 doc 12/24 vonly_prefix/K2V2 nll=2.6550 dnll_closed=+0.0204 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":6793.419479091,"data":"14:24:18 doc 12/24 vonly_prefix/K2V3 nll=2.6648 dnll_closed=+0.0305 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":6861.862958184,"data":"14:25:26 doc 12/24 vonly_prefix/K3V3 nll=2.6356 dnll_closed=+0.0004 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":6862.314296185,"data":"14:25:27 doc 13/24 bf16/FP nll=2.1934 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":6862.760069768,"data":"14:25:27 doc 13/24 rtn/K2V2 nll=2.2641 dnll_closed=+0.0729 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":6863.205830911,"data":"14:25:27 doc 13/24 rtn/K2V3 nll=2.2521 dnll_closed=+0.0606 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":6863.651538624,"data":"14:25:28 doc 13/24 rtn/K3V3 nll=2.1867 dnll_closed=-0.0070 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":6931.968523935,"data":"14:26:36 doc 13/24 ckvc_prefix/K2V2 nll=2.2628 dnll_closed=+0.0716 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":7000.308466561,"data":"14:27:45 doc 13/24 ckvc_prefix/K2V3 nll=2.2466 dnll_closed=+0.0549 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":7068.845692797,"data":"14:28:53 doc 13/24 ckvc_prefix/K3V3 nll=2.1814 dnll_closed=-0.0124 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":7137.158751833,"data":"14:30:01 doc 13/24 vonly_prefix/K2V2 nll=2.2682 dnll_closed=+0.0771 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":7205.465601838,"data":"14:31:10 doc 13/24 vonly_prefix/K2V3 nll=2.2493 dnll_closed=+0.0577 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":7273.729942254,"data":"14:32:18 doc 13/24 vonly_prefix/K3V3 nll=2.1915 dnll_closed=-0.0020 wall=68.3s enc=68.1s\n"}
+,{"stream_name":"stdout","time":7274.181943259,"data":"14:32:18 doc 14/24 bf16/FP nll=3.5244 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":7274.627631195,"data":"14:32:19 doc 14/24 rtn/K2V2 nll=3.5653 dnll_closed=+0.0422 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":7275.073398201,"data":"14:32:19 doc 14/24 rtn/K2V3 nll=3.5458 dnll_closed=+0.0220 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":7275.519182877,"data":"14:32:20 doc 14/24 rtn/K3V3 nll=3.5295 dnll_closed=+0.0052 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":7343.836578519,"data":"14:33:28 doc 14/24 ckvc_prefix/K2V2 nll=3.5582 dnll_closed=+0.0349 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":7412.100678866,"data":"14:34:36 doc 14/24 ckvc_prefix/K2V3 nll=3.5376 dnll_closed=+0.0136 wall=68.3s enc=68.1s\n"}
+,{"stream_name":"stdout","time":7480.592256404,"data":"14:35:45 doc 14/24 ckvc_prefix/K3V3 nll=3.5248 dnll_closed=+0.0004 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":7548.928220771,"data":"14:36:53 doc 14/24 vonly_prefix/K2V2 nll=3.5577 dnll_closed=+0.0343 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":7617.213392372,"data":"14:38:01 doc 14/24 vonly_prefix/K2V3 nll=3.5526 dnll_closed=+0.0291 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":7685.540972142,"data":"14:39:10 doc 14/24 vonly_prefix/K3V3 nll=3.5310 dnll_closed=+0.0068 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":7685.992911047,"data":"14:39:10 doc 15/24 bf16/FP nll=4.8144 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":7686.438566303,"data":"14:39:11 doc 15/24 rtn/K2V2 nll=4.9312 dnll_closed=+0.1206 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":7686.884239699,"data":"14:39:11 doc 15/24 rtn/K2V3 nll=4.9146 dnll_closed=+0.1035 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":7687.329924275,"data":"14:39:12 doc 15/24 rtn/K3V3 nll=4.8226 dnll_closed=+0.0085 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":7755.534903586,"data":"14:40:20 doc 15/24 ckvc_prefix/K2V2 nll=4.9198 dnll_closed=+0.1088 wall=68.2s enc=68.1s\n"}
+,{"stream_name":"stdout","time":7823.858026747,"data":"14:41:28 doc 15/24 ckvc_prefix/K2V3 nll=4.8791 dnll_closed=+0.0668 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":7892.336577478,"data":"14:42:37 doc 15/24 ckvc_prefix/K3V3 nll=4.8141 dnll_closed=-0.0002 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":7960.847223232,"data":"14:43:45 doc 15/24 vonly_prefix/K2V2 nll=4.9287 dnll_closed=+0.1180 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":8029.405421173,"data":"14:44:54 doc 15/24 vonly_prefix/K2V3 nll=4.9126 dnll_closed=+0.1014 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":8097.868925818,"data":"14:46:02 doc 15/24 vonly_prefix/K3V3 nll=4.8173 dnll_closed=+0.0031 wall=68.5s enc=68.3s\n"}
+,{"stream_name":"stdout","time":8098.322295752,"data":"14:46:03 doc 16/24 bf16/FP nll=3.0263 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":8098.768162348,"data":"14:46:03 doc 16/24 rtn/K2V2 nll=3.0857 dnll_closed=+0.0614 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":8099.213825224,"data":"14:46:03 doc 16/24 rtn/K2V3 nll=3.0797 dnll_closed=+0.0552 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":8099.65962096,"data":"14:46:04 doc 16/24 rtn/K3V3 nll=3.0371 dnll_closed=+0.0112 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":8168.129005104,"data":"14:47:12 doc 16/24 ckvc_prefix/K2V2 nll=3.0693 dnll_closed=+0.0445 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":8236.602929643,"data":"14:48:21 doc 16/24 ckvc_prefix/K2V3 nll=3.0523 dnll_closed=+0.0268 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":8305.118742222,"data":"14:49:29 doc 16/24 ckvc_prefix/K3V3 nll=3.0201 dnll_closed=-0.0064 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":8373.697956874,"data":"14:50:38 doc 16/24 vonly_prefix/K2V2 nll=3.0810 dnll_closed=+0.0566 wall=68.6s enc=68.5s\n"}
+,{"stream_name":"stdout","time":8442.241327936,"data":"14:51:46 doc 16/24 vonly_prefix/K2V3 nll=3.0730 dnll_closed=+0.0482 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":8510.628003567,"data":"14:52:55 doc 16/24 vonly_prefix/K3V3 nll=3.0223 dnll_closed=-0.0041 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":8511.082741081,"data":"14:52:55 doc 17/24 bf16/FP nll=0.7877 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":8511.528439168,"data":"14:52:56 doc 17/24 rtn/K2V2 nll=0.8321 dnll_closed=+0.0459 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":8511.974229745,"data":"14:52:56 doc 17/24 rtn/K2V3 nll=0.8230 dnll_closed=+0.0365 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":8512.419923602,"data":"14:52:57 doc 17/24 rtn/K3V3 nll=0.7910 dnll_closed=+0.0034 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":8580.754937756,"data":"14:54:05 doc 17/24 ckvc_prefix/K2V2 nll=0.8209 dnll_closed=+0.0343 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":8649.139643758,"data":"14:55:13 doc 17/24 ckvc_prefix/K2V3 nll=0.8041 dnll_closed=+0.0170 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":8717.549485623,"data":"14:56:22 doc 17/24 ckvc_prefix/K3V3 nll=0.7863 dnll_closed=-0.0014 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":8786.045191157,"data":"14:57:30 doc 17/24 vonly_prefix/K2V2 nll=0.8334 dnll_closed=+0.0472 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":8854.710213347,"data":"14:58:39 doc 17/24 vonly_prefix/K2V3 nll=0.8249 dnll_closed=+0.0384 wall=68.7s enc=68.5s\n"}
+,{"stream_name":"stdout","time":8923.424942805,"data":"14:59:48 doc 17/24 vonly_prefix/K3V3 nll=0.7883 dnll_closed=+0.0006 wall=68.7s enc=68.6s\n"}
+,{"stream_name":"stdout","time":8923.880826369,"data":"14:59:48 doc 18/24 bf16/FP nll=2.0189 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":8924.326584656,"data":"14:59:49 doc 18/24 rtn/K2V2 nll=2.0876 dnll_closed=+0.0710 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":8924.772342813,"data":"14:59:49 doc 18/24 rtn/K2V3 nll=2.0680 dnll_closed=+0.0508 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":8925.218041229,"data":"14:59:49 doc 18/24 rtn/K3V3 nll=2.0267 dnll_closed=+0.0081 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":8993.692691998,"data":"15:00:58 doc 18/24 ckvc_prefix/K2V2 nll=2.0599 dnll_closed=+0.0424 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":9062.261922833,"data":"15:02:07 doc 18/24 ckvc_prefix/K2V3 nll=2.0354 dnll_closed=+0.0171 wall=68.6s enc=68.5s\n"}
+,{"stream_name":"stdout","time":9130.770155824,"data":"15:03:15 doc 18/24 ckvc_prefix/K3V3 nll=2.0260 dnll_closed=+0.0074 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":9199.311225667,"data":"15:04:24 doc 18/24 vonly_prefix/K2V2 nll=2.0915 dnll_closed=+0.0750 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":9267.925795643,"data":"15:05:32 doc 18/24 vonly_prefix/K2V3 nll=2.0697 dnll_closed=+0.0525 wall=68.6s enc=68.5s\n"}
+,{"stream_name":"stdout","time":9336.404496445,"data":"15:06:41 doc 18/24 vonly_prefix/K3V3 nll=2.0289 dnll_closed=+0.0103 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":9336.859744298,"data":"15:06:41 doc 19/24 bf16/FP nll=2.3885 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":9337.305504743,"data":"15:06:42 doc 19/24 rtn/K2V2 nll=2.5521 dnll_closed=+0.1689 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":9337.751256169,"data":"15:06:42 doc 19/24 rtn/K2V3 nll=2.5103 dnll_closed=+0.1257 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":9338.196980085,"data":"15:06:42 doc 19/24 rtn/K3V3 nll=2.4014 dnll_closed=+0.0133 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":9406.684784863,"data":"15:07:51 doc 19/24 ckvc_prefix/K2V2 nll=2.6243 dnll_closed=+0.2434 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":9475.153147447,"data":"15:08:59 doc 19/24 ckvc_prefix/K2V3 nll=2.5010 dnll_closed=+0.1162 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":9543.653844503,"data":"15:10:08 doc 19/24 ckvc_prefix/K3V3 nll=2.3896 dnll_closed=+0.0012 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":9612.133959204,"data":"15:11:16 doc 19/24 vonly_prefix/K2V2 nll=2.5691 dnll_closed=+0.1865 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":9680.528444267,"data":"15:12:25 doc 19/24 vonly_prefix/K2V3 nll=2.5258 dnll_closed=+0.1418 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":9748.985038934,"data":"15:13:33 doc 19/24 vonly_prefix/K3V3 nll=2.4013 dnll_closed=+0.0133 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":9749.441192827,"data":"15:13:34 doc 20/24 bf16/FP nll=2.6163 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":9749.886894392,"data":"15:13:34 doc 20/24 rtn/K2V2 nll=2.6550 dnll_closed=+0.0400 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":9750.332630228,"data":"15:13:35 doc 20/24 rtn/K2V3 nll=2.6613 dnll_closed=+0.0465 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":9750.778402044,"data":"15:13:35 doc 20/24 rtn/K3V3 nll=2.6271 dnll_closed=+0.0112 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":9819.068465113,"data":"15:14:43 doc 20/24 ckvc_prefix/K2V2 nll=2.6511 dnll_closed=+0.0359 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":9887.360786933,"data":"15:15:52 doc 20/24 ckvc_prefix/K2V3 nll=2.6320 dnll_closed=+0.0163 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":9955.905776567,"data":"15:17:00 doc 20/24 ckvc_prefix/K3V3 nll=2.6180 dnll_closed=+0.0018 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":10024.226000419,"data":"15:18:08 doc 20/24 vonly_prefix/K2V2 nll=2.6594 dnll_closed=+0.0445 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":10092.663112651,"data":"15:19:17 doc 20/24 vonly_prefix/K2V3 nll=2.6616 dnll_closed=+0.0468 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":10161.078868458,"data":"15:20:25 doc 20/24 vonly_prefix/K3V3 nll=2.6283 dnll_closed=+0.0124 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":10161.528226923,"data":"15:20:26 doc 21/24 bf16/FP nll=2.4434 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":10161.973990248,"data":"15:20:26 doc 21/24 rtn/K2V2 nll=2.4895 dnll_closed=+0.0476 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":10162.419861864,"data":"15:20:27 doc 21/24 rtn/K2V3 nll=2.5000 dnll_closed=+0.0584 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":10162.865643129,"data":"15:20:27 doc 21/24 rtn/K3V3 nll=2.4536 dnll_closed=+0.0105 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":10231.462161546,"data":"15:21:36 doc 21/24 ckvc_prefix/K2V2 nll=2.4844 dnll_closed=+0.0423 wall=68.6s enc=68.5s\n"}
+,{"stream_name":"stdout","time":10299.990151687,"data":"15:22:44 doc 21/24 ckvc_prefix/K2V3 nll=2.4699 dnll_closed=+0.0273 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":10368.695930852,"data":"15:23:53 doc 21/24 ckvc_prefix/K3V3 nll=2.4572 dnll_closed=+0.0142 wall=68.7s enc=68.6s\n"}
+,{"stream_name":"stdout","time":10437.290083766,"data":"15:25:02 doc 21/24 vonly_prefix/K2V2 nll=2.4892 dnll_closed=+0.0473 wall=68.6s enc=68.5s\n"}
+,{"stream_name":"stdout","time":10505.758852703,"data":"15:26:10 doc 21/24 vonly_prefix/K2V3 nll=2.4800 dnll_closed=+0.0377 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":10574.298493471,"data":"15:27:19 doc 21/24 vonly_prefix/K3V3 nll=2.4478 dnll_closed=+0.0045 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":10574.748845474,"data":"15:27:19 doc 22/24 bf16/FP nll=3.0273 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":10575.194722958,"data":"15:27:19 doc 22/24 rtn/K2V2 nll=3.0898 dnll_closed=+0.0645 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":10575.640459942,"data":"15:27:20 doc 22/24 rtn/K2V3 nll=3.0476 dnll_closed=+0.0210 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":10576.086321566,"data":"15:27:20 doc 22/24 rtn/K3V3 nll=3.0420 dnll_closed=+0.0152 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":10644.521959941,"data":"15:28:29 doc 22/24 ckvc_prefix/K2V2 nll=3.0340 dnll_closed=+0.0070 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":10713.02161219,"data":"15:29:37 doc 22/24 ckvc_prefix/K2V3 nll=3.0383 dnll_closed=+0.0113 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":10781.490495746,"data":"15:30:46 doc 22/24 ckvc_prefix/K3V3 nll=3.0342 dnll_closed=+0.0072 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":10850.132844348,"data":"15:31:54 doc 22/24 vonly_prefix/K2V2 nll=3.0885 dnll_closed=+0.0632 wall=68.6s enc=68.5s\n"}
+,{"stream_name":"stdout","time":10918.640763054,"data":"15:33:03 doc 22/24 vonly_prefix/K2V3 nll=3.0483 dnll_closed=+0.0217 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":10987.22900836,"data":"15:34:11 doc 22/24 vonly_prefix/K3V3 nll=3.0352 dnll_closed=+0.0082 wall=68.6s enc=68.5s\n"}
+,{"stream_name":"stdout","time":10987.679263923,"data":"15:34:12 doc 23/24 bf16/FP nll=3.1900 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":10988.125038677,"data":"15:34:12 doc 23/24 rtn/K2V2 nll=3.2566 dnll_closed=+0.0687 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":10988.570765601,"data":"15:34:13 doc 23/24 rtn/K2V3 nll=3.2314 dnll_closed=+0.0427 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":10989.016439955,"data":"15:34:13 doc 23/24 rtn/K3V3 nll=3.2157 dnll_closed=+0.0265 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":11057.494994299,"data":"15:35:22 doc 23/24 ckvc_prefix/K2V2 nll=3.2471 dnll_closed=+0.0589 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":11125.796704359,"data":"15:36:30 doc 23/24 ckvc_prefix/K2V3 nll=3.2117 dnll_closed=+0.0223 wall=68.3s enc=68.2s\n"}
+,{"stream_name":"stdout","time":11194.174690969,"data":"15:37:38 doc 23/24 ckvc_prefix/K3V3 nll=3.1987 dnll_closed=+0.0089 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":11262.602136982,"data":"15:38:47 doc 23/24 vonly_prefix/K2V2 nll=3.2473 dnll_closed=+0.0591 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":11330.971805299,"data":"15:39:55 doc 23/24 vonly_prefix/K2V3 nll=3.2187 dnll_closed=+0.0295 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":11399.394788933,"data":"15:41:04 doc 23/24 vonly_prefix/K3V3 nll=3.2013 dnll_closed=+0.0116 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":11399.84563108,"data":"15:41:04 doc 24/24 bf16/FP nll=3.1568 dnll_closed=+0.0000 wall=0.4s enc=0.0s\n"}
+,{"stream_name":"stdout","time":11400.291510309,"data":"15:41:05 doc 24/24 rtn/K2V2 nll=3.1676 dnll_closed=+0.0112 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":11400.737455337,"data":"15:41:05 doc 24/24 rtn/K2V3 nll=3.1592 dnll_closed=+0.0025 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":11401.183395036,"data":"15:41:05 doc 24/24 rtn/K3V3 nll=3.1545 dnll_closed=-0.0024 wall=0.4s enc=0.1s\n"}
+,{"stream_name":"stdout","time":11469.587335294,"data":"15:42:14 doc 24/24 ckvc_prefix/K2V2 nll=3.1403 dnll_closed=-0.0170 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":11538.020224115,"data":"15:43:22 doc 24/24 ckvc_prefix/K2V3 nll=3.1444 dnll_closed=-0.0127 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":11606.411702947,"data":"15:44:31 doc 24/24 ckvc_prefix/K3V3 nll=3.1600 dnll_closed=+0.0033 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":11674.842141248,"data":"15:45:39 doc 24/24 vonly_prefix/K2V2 nll=3.1752 dnll_closed=+0.0191 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":11743.319286476,"data":"15:46:48 doc 24/24 vonly_prefix/K2V3 nll=3.1547 dnll_closed=-0.0022 wall=68.5s enc=68.4s\n"}
+,{"stream_name":"stdout","time":11811.696587312,"data":"15:47:56 doc 24/24 vonly_prefix/K3V3 nll=3.1542 dnll_closed=-0.0026 wall=68.4s enc=68.3s\n"}
+,{"stream_name":"stdout","time":11813.744898555,"data":"15:47:58 greedy doc 0 bf16/FP agree=1.000 first_div=64 nll_cont=0.6691\n"}
+,{"stream_name":"stdout","time":11817.329540999,"data":"15:48:02 greedy doc 0 rtn/K2V2 agree=0.094 first_div=6 nll_cont=0.7421\n"}
+,{"stream_name":"stdout","time":11820.899995038,"data":"15:48:05 greedy doc 0 rtn/K2V3 agree=0.094 first_div=6 nll_cont=0.7268\n"}
+,{"stream_name":"stdout","time":11824.474015835,"data":"15:48:09 greedy doc 0 rtn/K3V3 agree=0.219 first_div=13 nll_cont=0.6660\n"}
+,{"stream_name":"stdout","time":11861.896575483,"data":"15:48:46 greedy doc 0 ckvc_prefix/K2V2 agree=0.234 first_div=5 nll_cont=0.7551\n"}
+,{"stream_name":"stdout","time":11899.43311401,"data":"15:49:24 greedy doc 0 ckvc_prefix/K2V3 agree=0.109 first_div=6 nll_cont=0.7081\n"}
+,{"stream_name":"stdout","time":11936.95836687,"data":"15:50:01 greedy doc 0 ckvc_prefix/K3V3 agree=0.203 first_div=13 nll_cont=0.7028\n"}
+,{"stream_name":"stdout","time":11974.568013907,"data":"15:50:39 greedy doc 0 vonly_prefix/K2V2 agree=0.203 first_div=5 nll_cont=0.8026\n"}
+,{"stream_name":"stdout","time":12012.149414362,"data":"15:51:16 greedy doc 0 vonly_prefix/K2V3 agree=0.125 first_div=6 nll_cont=0.7306\n"}
+,{"stream_name":"stdout","time":12049.724156128,"data":"15:51:54 greedy doc 0 vonly_prefix/K3V3 agree=0.234 first_div=13 nll_cont=0.6688\n"}
+,{"stream_name":"stdout","time":12051.70405282,"data":"15:51:56 greedy doc 1 bf16/FP agree=1.000 first_div=64 nll_cont=0.7996\n"}
+,{"stream_name":"stdout","time":12055.281654056,"data":"15:52:00 greedy doc 1 rtn/K2V2 agree=0.078 first_div=5 nll_cont=0.8981\n"}
+,{"stream_name":"stdout","time":12058.856062304,"data":"15:52:03 greedy doc 1 rtn/K2V3 agree=0.125 first_div=5 nll_cont=0.8514\n"}
+,{"stream_name":"stdout","time":12062.43819302,"data":"15:52:07 greedy doc 1 rtn/K3V3 agree=0.250 first_div=13 nll_cont=0.7935\n"}
+,{"stream_name":"stdout","time":12099.99776753,"data":"15:52:44 greedy doc 1 ckvc_prefix/K2V2 agree=0.094 first_div=5 nll_cont=0.8913\n"}
+,{"stream_name":"stdout","time":12137.550735143,"data":"15:53:22 greedy doc 1 ckvc_prefix/K2V3 agree=0.109 first_div=5 nll_cont=0.8273\n"}
+,{"stream_name":"stdout","time":12175.093887367,"data":"15:53:59 greedy doc 1 ckvc_prefix/K3V3 agree=0.250 first_div=13 nll_cont=0.7903\n"}
+,{"stream_name":"stdout","time":12212.691814828,"data":"15:54:37 greedy doc 1 vonly_prefix/K2V2 agree=0.172 first_div=5 nll_cont=0.8237\n"}
+,{"stream_name":"stdout","time":12250.399405361,"data":"15:55:15 greedy doc 1 vonly_prefix/K2V3 agree=0.188 first_div=5 nll_cont=0.8746\n"}
+,{"stream_name":"stdout","time":12288.15348516,"data":"15:55:52 greedy doc 1 vonly_prefix/K3V3 agree=0.250 first_div=13 nll_cont=0.8027\n"}
+,{"stream_name":"stdout","time":12288.184158039,"data":"15:55:52 DONE 12271.0 s\n"}
+,{"stream_name":"stdout","time":12294.659484637,"data":"KQ_EXIT 0\n"}
+,{"stream_name":"stderr","time":12296.289538739,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":12296.289556219,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":12296.616480254,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":12296.616489294,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":12297.237693974,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":12298.438219489,"data":"[NbConvertApp] Writing 317558 bytes to __results__.html\n"}
+]
