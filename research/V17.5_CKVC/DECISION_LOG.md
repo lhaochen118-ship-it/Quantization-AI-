@@ -17,3 +17,4 @@
 | D-175-12b | 11/12 16:15 | Llama G3 FAIL (s0+s1). End-to-end claim limited to Qwen3. ckvc_mix on Llama only to test the MI-175-4 prediction, run if GPU is free. E07 KILL stays |
 | D-175-13 | 11/12 16:55 | E04 thêm ckvc_mix (proxy prefix+dict+key, như ck_mix E02), test 6/6 xanh. 9 job E04-mix (l32i, q4, q17b × 3 seed, cùng doc với E04). Kiểm dự đoán MI-175-4: Llama không còn hại; Qwen giữ lợi | RESEARCH_FINDINGS §E08 |
 | D-175-14 | 11/12 17:05 | E08 q4-16k-s0 và -s1 CODE_FAIL (OOM, QR-G03): **loại cả hai**, không sửa. Xu hướng far ở 16K đã có từ Qwen3-1.7B; E08 chỉ là thăm dò. Tài khoản đã bàn giao (k08–k10, toàn bộ CPU) bị khoá cứng trong launcher (QR_NO_CPU=1, không nạp token) | events.log |
+| D-175-15 | 11/12 17:25 | **Llama G3 FAIL chốt (3 seed, 72 doc)**: K2V2 +0.0238 [+0.017, +0.032], K2V3 −0.0049 [−0.009, −0.001], K3V3 +0.0026. Claim e2e với ck_prefix chỉ còn Qwen3. E04-mix là phép thử cứu | RESEARCH_FINDINGS |

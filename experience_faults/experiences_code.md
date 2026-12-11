@@ -150,3 +150,7 @@
 ### QL-A52 — Test mặc định trỏ vào đường dẫn scratchpad của phiên cũ, release thất bại sau khi phiên đổi
 - **Nguồn:** V16, 2026-12-10 khoảng 19:30 UTC. `release.py` → `test_offload.py`: `OSError: Repo id must be in the form ...` với `/tmp/claude-0/s/157881563250/scratchpad/tokt/...`; scratchpad của phiên hiện tại có id khác.
 - **Quy tắc:** test không được hard-code đường dẫn có id phiên. Phải dò bằng glob (`/tmp/claude-0/s/*/scratchpad/...`) hoặc nhận qua biến môi trường. Khi release thất bại, đọc dòng lỗi cuối trước khi nghĩ là lỗi code mới.
+
+### QR-C01: Smoke test dùng dữ liệu giả sai hình dạng nên không bắt được lỗi unpack
+- **Nguồn:** V17.6, 11/12 khoảng 17:18 UTC. `v176-e05-q17b-s0` chết sau 25 phút fit, ở `nll_windows`: `for _, ids in wins` gặp lỗi `ValueError: too many values to unpack`. Nguyên nhân: `lmio.concat_docs` trả về `(h, ids, members)`, còn bản giả trong smoke test trả về `(h, ids)`. Ba job E05 khác cùng code phải huỷ và đẩy lại.
+- **Quy tắc:** hàm giả trong smoke test phải trả về **đúng hình dạng** của hàm thật. Kiểm tra bằng một dòng `assert len(real_fn(...)[0]) == len(fake_fn(...)[0])`, hoặc gọi hàm thật trên asset nhỏ. Code tiêu thụ cửa sổ phải dùng `w[1]` thay vì unpack cứng.
