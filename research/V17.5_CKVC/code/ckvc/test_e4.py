@@ -30,9 +30,13 @@ def _tiny(kind, dtype=torch.float64):
     return m
 
 
+_G = torch.Generator().manual_seed(5)
+BANK = {l: torch.randn(4, 40, 16, generator=_G, dtype=torch.float64) * 3 for l in range(2)}   # [hq, Nd, d]
+
+
 def _stream(method, bits=(2, 2), keep_codes=False):
     return e4.Stream(method, None if method == "bf16" else bits, tile=B, vgroup=VG, n_prefix=NPRE, window=1,
-                     sweeps=3, keep_codes=keep_codes)
+                     sweeps=3, keep_codes=keep_codes, bank=BANK if method == "ckvc_mix" else None, n_dict=12)
 
 
 @torch.no_grad()
@@ -126,6 +130,21 @@ def test_fast_equals_slow_reference_and_streaming():
             for chunk in (B, 7, 1):                              # real streaming: aligned, unaligned, per token
                 ch = _logits(m, ids, _stream(method, bits), chunk)
                 assert float((ch - fast).abs().max()) < 1e-9, (kind, method, chunk)
+        # ckvc_mix (no slow reference): streaming invariance + rollback, and it differs from ckvc_prefix
+        for method, bits in (("ckvc_mix", (2, 2)), ("ckvc_mix", (3, 3))):
+            fast = _logits(m, ids, _stream(method, bits))
+            pre = _logits(m, ids, _stream("ckvc_prefix", bits))
+            assert float((fast - pre).abs().max()) > 1e-6, "mix proxies must matter (non-vacuous)"
+            for chunk in (B, 7, 1):
+                ch = _logits(m, ids, _stream(method, bits), chunk)
+                assert float((ch - fast).abs().max()) < 1e-9, (kind, method, chunk)
+            st = _stream(method, bits)
+            _logits(m, ids, st)
+            st.truncate(3 * B + 5)
+            tail = _logits(m, ids[3 * B + 5:], st)
+            assert float((tail - fast[3 * B + 5:]).abs().max()) < 1e-9, (kind, method, "truncate")
+        for method, bits in (("rtn", (2, 2)), ("ckvc_prefix", (2, 2)), ("vonly_prefix", (3, 2)), ("ckvc_prefix", (3, 3))):
+            fast = _logits(m, ids, _stream(method, bits))
             # exact rollback: feed all, truncate mid-tile, refeed the tail
             st = _stream(method, bits)
             _logits(m, ids, st)
@@ -141,7 +160,7 @@ def test_causal_invariance():
     ids1 = torch.randint(0, 97, (6 * B,)).tolist()
     ids2 = ids1[:e_cut] + torch.randint(0, 97, (3 * B,)).tolist()
     assert ids1[e_cut:] != ids2[e_cut:]
-    for method in ("ckvc_prefix", "vonly_prefix", "rtn"):
+    for method in ("ckvc_prefix", "vonly_prefix", "rtn", "ckvc_mix"):
         sts = []
         for ids in (ids1, ids2, ids1[:e_cut]):
             st = _stream(method, keep_codes=True)
@@ -161,7 +180,7 @@ def test_causal_invariance():
 def test_ckvc_never_worse_on_proxy():
     m = _tiny("llama")
     ids = torch.randint(0, 97, (8 * B,)).tolist()
-    for method in ("ckvc_prefix", "vonly_prefix"):
+    for method in ("ckvc_prefix", "vonly_prefix", "ckvc_mix"):
         for bits in ((2, 2), (3, 3)):
             st = _stream(method, bits)
             _logits(m, ids, st)
@@ -183,6 +202,16 @@ def test_byte_ledger():
     q = e4.cache_bytes(100, dims, "rtn", (2, 2), B, VG)
     tb = quant.tile_bytes(B, 16, 2, 2, VG)["total"]
     assert q == 2 * 2 * (6 * tb + 4 * 2 * 2 * 16)
+
+
+
+
+def test_build_bank():
+    m = _tiny("qwen3")
+    docs = [("a", torch.randint(0, 97, (80,)).tolist()), ("b", torch.randint(0, 97, (80,)).tolist())]
+    bank = e4.build_bank(m, docs, 10, 0)
+    assert set(bank) == {0, 1} and bank[0].shape == (4, 20, 16)
+    assert torch.isfinite(bank[0]).all() and float(bank[0].abs().sum()) > 0
 
 
 if __name__ == "__main__":

@@ -52,3 +52,14 @@ for mk in ("q4", "q17b"):
                                  "time_budget_s": 8 * 3600}})
 json.dump(plan, open(os.path.join(HERE, "plan_v175.json"), "w"), indent=1)
 print(len(plan), "jobs (with E08)")
+# E04-mix (D-175-13, MI-175-4): ckvc_mix (prefix + dictionary + key probe) end-to-end; same seeds -> same docs as E04,
+# paired with the E04 ckvc_prefix / rtn runs by doc hash. Llama first (prediction: harm disappears).
+for mk in ("l32i", "q4", "q17b"):
+    for sd in (0, 1, 2):
+        plan.append({**BASE, "id": f"v175-e04m-{mk}-s{sd}", "entry": "research/V17.5_CKVC/code/ckvc/e4.py", "prio": 1,
+                     "est_h": 3, "kind": "gpu", "accel": "rtx",
+                     "datasets": ["@SHARED"] + (["@EXTRA"] if mk == "l32i" else []), "pip": [],
+                     "cfg": {"model": MODELS[mk], "seed": sd, "n_docs": 24, "device": "cuda", "time_budget_s": 8 * 3600,
+                             "methods": ["bf16", "rtn", "ckvc_mix"], "bitpairs": [[2, 2], [2, 3], [3, 3]]}})
+json.dump(plan, open(os.path.join(HERE, "plan_v175.json"), "w"), indent=1)
+print(len(plan), "jobs (with E04-mix)")

@@ -1007,5 +1007,395 @@
    "device": "cuda",
    "time_budget_s": 28800
   }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e4.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e04m-l32i-s0",
+  "prio": 1,
+  "est_h": 3,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "unsloth/Llama-3.2-3B-Instruct",
+   "seed": 0,
+   "n_docs": 24,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e4.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e04m-l32i-s1",
+  "prio": 1,
+  "est_h": 3,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "unsloth/Llama-3.2-3B-Instruct",
+   "seed": 1,
+   "n_docs": 24,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e4.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e04m-l32i-s2",
+  "prio": 1,
+  "est_h": 3,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "unsloth/Llama-3.2-3B-Instruct",
+   "seed": 2,
+   "n_docs": 24,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e4.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e04m-q4-s0",
+  "prio": 1,
+  "est_h": 3,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "Qwen/Qwen3-4B",
+   "seed": 0,
+   "n_docs": 24,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e4.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e04m-q4-s1",
+  "prio": 1,
+  "est_h": 3,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "Qwen/Qwen3-4B",
+   "seed": 1,
+   "n_docs": 24,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e4.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e04m-q4-s2",
+  "prio": 1,
+  "est_h": 3,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "Qwen/Qwen3-4B",
+   "seed": 2,
+   "n_docs": 24,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e4.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e04m-q17b-s0",
+  "prio": 1,
+  "est_h": 3,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "seed": 0,
+   "n_docs": 24,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e4.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e04m-q17b-s1",
+  "prio": 1,
+  "est_h": 3,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "seed": 1,
+   "n_docs": 24,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e4.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e04m-q17b-s2",
+  "prio": 1,
+  "est_h": 3,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "seed": 2,
+   "n_docs": 24,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
  }
 ]

@@ -172,3 +172,19 @@ Tỉ lệ ck_prefix/RTN trên tập far (sse, gộp 3 seed):
 - **K3V3:** +0.0029 [+0.0004, +0.0054], harmful.
 
 This matches MI-175-4 (far ratio > 1). Waiting for s2 to close it out. The end-to-end claim is **limited to Qwen3**.
+
+## §E08 8K (Qwen3-4B, Qwen3-1.7B, 2 seeds): MI-175-4 holds at long context
+Ratio vs RTN on the far set:
+
+| Model | Pair | ck_prefix | ck_mix |
+|---|---|---|---|
+| 1.7B | K2V2 | **1.038** | 0.952 |
+| 1.7B | K2V3 | 0.965 | 0.948 |
+| 4B | K2V2 | **1.026** | 0.987 |
+| 4B | K2V3 | 0.983 | 0.982 |
+
+- On near/oev, ck_prefix is still best (0.62–0.73).
+- **Prediction:**
+  - With ck_prefix, end-to-end K2V2 at 8K will be harmful even on Qwen.
+  - ck_mix is the proxy that is safe on far queries.
+- **Next step:** E04-mix (ckvc_mix) on Llama + Qwen, 9 jobs.

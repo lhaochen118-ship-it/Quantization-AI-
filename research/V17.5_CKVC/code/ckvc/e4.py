@@ -19,6 +19,10 @@ Encoders for closed tiles (cfg["methods"]):
                 read counterfactually against the cache at close time (keys < e; earlier tiles already quantized;
                 this tile's K quantized)
   vonly_prefix  same proxies, target 0 (Value-only error minimisation; control)
+  ckvc_mix      as ckvc_prefix, proxy rows = prefix + dictionary + key-probe (= E02 ck_mix): n_dict query rows per head
+                from a bank of queries captured on C4-train documents before any eval document (deterministic draw
+                per (layer, tile)), and the tile's own FP keys rescaled to the median prefix-query norm per head;
+                all rows read keys < e. MI-175-4: e2e NLL follows the far-query error, which prefix alone overfits.
 Metrics: per document and method NLL (all positions; positions >= B, i.e. queries that read >= 1 closed tile),
 dNLL vs bf16, exact byte ledger (quant.tile_bytes for closed tiles + FP open tile at 2 bytes/elt), encoder stats.
 Greedy check: on greedy_docs documents, prefix greedy_prefix tokens, greedy_new tokens decoded with the streaming
@@ -33,7 +37,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "..", "..", "shared"))
 from ckvc import quant, solve  # noqa: E402
 import lmio  # noqa: E402
 
-METHODS = ("bf16", "rtn", "ckvc_prefix", "vonly_prefix")
+METHODS = ("bf16", "rtn", "ckvc_prefix", "vonly_prefix", "ckvc_mix")
 ATTN_NAME = "ckvc_stream"
 _RUN = {"stream": None, "mode": "stream"}     # mode 'sdpa' -> plain SDPA (parity reference)
 
@@ -55,12 +59,15 @@ class Stream:
     (dequantized for closed tiles, FP for the open tile). FP of a closed tile is read only by queries of that same
     tile, which in true streaming were processed before it closed (one-pass mode computes them in the same call)."""
 
-    def __init__(self, method, bits=None, tile=64, vgroup=32, n_prefix=64, window=1, sweeps=3, keep_codes=False):
+    def __init__(self, method, bits=None, tile=64, vgroup=32, n_prefix=64, window=1, sweeps=3, keep_codes=False,
+                 bank=None, n_dict=64, dict_seed=0, capture_q=False):
         assert method in METHODS, method
         assert method == "bf16" or bits is not None
         self.method, self.B, self.vgroup = method, tile, vgroup
         self.bk, self.bv = (bits if bits is not None else (None, None))
         self.n_prefix, self.window, self.sweeps, self.keep_codes = n_prefix, window, sweeps, keep_codes
+        self.bank, self.n_dict, self.dict_seed, self.capture_q = bank, n_dict, dict_seed, capture_q
+        assert method != "ckvc_mix" or bank is not None, "ckvc_mix needs a query bank"
         self.n = 0
         self.L = {}
         self.tile_log = []      # per (layer, tile): obj_rtn/obj_new/moves per KV head (proxy objective)
@@ -69,7 +76,7 @@ class Stream:
 
     @property
     def needs_q(self):
-        return self.method in ("ckvc_prefix", "vonly_prefix")
+        return self.capture_q or self.method in ("ckvc_prefix", "vonly_prefix", "ckvc_mix")
 
     def truncate(self, n):
         """Roll back to the first n tokens. Exact: a tile closed at e <= n depends only on positions < e."""
@@ -123,8 +130,19 @@ class Stream:
             e = s + B
             pre = torch.arange(max(0, e - self.n_prefix), e, device=st.q.device)
             BT, R = [], []
+            if self.method == "ckvc_mix":
+                g = torch.Generator().manual_seed(self.dict_seed * 1_000_003 + l * 100_003 + s)
+                bk = self.bank[l]
+                gsel = torch.randint(0, bk.shape[1], (self.n_dict,), generator=g).to(bk.device)
             for h in range(hkv):
-                rows = st.q[h * gq:(h + 1) * gq][:, pre].reshape(-1, d)
+                qh = st.q[h * gq:(h + 1) * gq]
+                rows = qh[:, pre].reshape(-1, d)
+                if self.method == "ckvc_mix":
+                    kt = st.kf[h, s:e]
+                    rn = qh[:, pre].norm(dim=-1).median(dim=1).values                         # [gq]
+                    kr = (kt / kt.norm(dim=-1, keepdim=True).clamp_min(1e-6))[None] * rn[:, None, None]
+                    dr = self.bank[l][h * gq:(h + 1) * gq][:, gsel].to(rows)
+                    rows = torch.cat([rows, dr.reshape(-1, d), kr.reshape(-1, d)], 0)
                 Kc = torch.cat([st.km[h, :s], st.kf[h, s:e]], 0)
                 Vc = torch.cat([st.vm[h, :s], st.vf[h, s:e]], 0)
                 lim = torch.full((rows.shape[0],), e, dtype=torch.long, device=rows.device)
@@ -132,7 +150,7 @@ class Stream:
                 bt, r = tr.quantized(khat[h, i])
                 BT.append(bt); R.append(r)
             BT, R = torch.stack(BT), torch.stack(R)
-            target = R if self.method == "ckvc_prefix" else torch.zeros_like(R)
+            target = torch.zeros_like(R) if self.method == "vonly_prefix" else R
             step, zero, Vt, crtn = vs[:, i], vz[:, i], st.vf[:, s:e], vc[:, i]
             codes, _, moves = solve.cd_search(BT, target, crtn, step, zero, Vt, qmax, self.window, crtn,
                                               sweeps=self.sweeps)
@@ -317,9 +335,28 @@ def _model_dims(model):
     return c.num_hidden_layers, c.num_key_value_heads, d
 
 
+_BANK = {}
+
+
 def _mk(cfg, method, bits, keep_codes=False):
     return Stream(method, bits, tile=cfg["tile"], vgroup=cfg["vgroup"], n_prefix=cfg["n_prefix"],
-                  window=cfg["window"], sweeps=cfg["sweeps"], keep_codes=keep_codes)
+                  window=cfg["window"], sweeps=cfg["sweeps"], keep_codes=keep_codes,
+                  bank=_BANK.get("bank") if method == "ckvc_mix" else None, n_dict=cfg.get("n_dict", 64),
+                  dict_seed=cfg["seed"])
+
+
+@torch.no_grad()
+def build_bank(model, docs, per_doc, seed):
+    """query bank per layer [hq, Nd, d]: per_doc random positions (>= 16) of each train document, FP stream"""
+    g = torch.Generator().manual_seed(seed + 11)
+    bank = {}
+    for _, ids in docs:
+        st = Stream("bf16", capture_q=True)
+        hidden(model, torch.tensor(ids), st)
+        for l, ly in st.L.items():
+            pos = (torch.randperm(ly.q.shape[1] - 16, generator=g)[:per_doc] + 16).to(ly.q.device)
+            bank.setdefault(l, []).append(ly.q[:, pos])
+    return {l: torch.cat(v, 1) for l, v in bank.items()}
 
 
 def _tag(method, bits):
@@ -363,6 +400,11 @@ def run(cfg):
                                    for b in bitpairs}
     checks = {}
     recs, toks, grecs, doc_time = [], [], [], []
+    if "ckvc_mix" in methods:     # dictionary frozen before any eval document is seen
+        dd = lmio.concat_docs("train", cfg["n_dict_docs"], cfg["dict_len"], tok, seed + 7)
+        meta["dict_hashes"] = [x[0] for x in dd]
+        _BANK["bank"] = build_bank(model, [(x[0], x[1]) for x in dd], cfg["dict_per_doc"], seed)
+        log("bank", {l: tuple(v.shape) for l, v in list(_BANK["bank"].items())[:1]})
 
     # --- E04.0 checks on doc 0: bf16 stream == SDPA; one-pass == unaligned chunked streaming (most complex method)
     ids0 = torch.tensor(docs[0][1])
@@ -370,7 +412,7 @@ def run(cfg):
     mine = teacher_forced(model, ids0, _mk(cfg, "bf16", None))
     checks["bf16_stream_vs_sdpa_max_abs_dnll"] = float((ref - mine).abs().max())
     nchk = min(T, cfg.get("check_tokens", 5 * Bt))
-    mchk = next((m for m in ("ckvc_prefix", "vonly_prefix", "rtn") if m in methods), None)
+    mchk = next((m for m in ("ckvc_mix", "ckvc_prefix", "vonly_prefix", "rtn") if m in methods), None)
     if mchk:
         a = teacher_forced(model, ids0[:nchk], _mk(cfg, mchk, bitpairs[0]))
         b = teacher_forced(model, ids0[:nchk], _mk(cfg, mchk, bitpairs[0]), chunk=cfg.get("check_chunk", 48))
@@ -485,7 +527,7 @@ def _flush(out, recs, toks, grecs, meta, checks, doc_time, t_start):
 DEFAULT = {"seqlen": 2048, "tile": 64, "n_prefix": 64, "window": 1, "sweeps": 3, "vgroup": 32,
            "bitpairs": [[2, 2], [3, 3]], "methods": list(METHODS), "n_docs": 8, "chunk": 0, "dtype": "float32",
            "device": "cpu", "greedy_docs": 2, "greedy_prefix": 1024, "greedy_new": 64, "check_tokens": 320,
-           "check_chunk": 48}
+           "check_chunk": 48, "n_dict": 64, "n_dict_docs": 4, "dict_len": 1024, "dict_per_doc": 64}
 
 if __name__ == "__main__":
     cfg = dict(DEFAULT)
