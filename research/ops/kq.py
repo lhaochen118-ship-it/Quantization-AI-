@@ -170,6 +170,8 @@ def pick(accs, st, kind, accel=None):
     """CPU: any account in order. GPU t4: T4-only accounts first, then the others. GPU rtx: never T4-only accounts."""
     order = [a for a in accs if a["alias"] not in os.environ.get("QR_RETIRE", "").split()]   # handed back to owner
     cpu_ok = os.environ.get("QR_CPU_ALIASES", "").split()     # QR-A01: CPU only on accounts proven to start CPU
+    if kind == "cpu" and os.environ.get("QR_NO_CPU") == "1":   # owner 11/12: CPU sessions handed back -> never
+        return None
     if kind == "cpu" and cpu_ok:
         order = [a for a in order if a["alias"] in cpu_ok]
     if kind == "gpu" and accel == "t4":

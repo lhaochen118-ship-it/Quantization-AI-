@@ -138,3 +138,4 @@
 - **Quy tắc:**
   - Chỉ cho job chạy dự phòng trên T4 khi đã đánh dấu `t4_ok`: ước tính bộ nhớ đỉnh = model + activation + logits[T, vocab] fp32, phải nhỏ hơn 14 GB.
   - Tính NLL theo từng đoạn, không giữ cả [T, vocab] trong fp32.
+| QR-G03 | 11/12 16:40 | E08 Qwen3-4B 16K (v175-e08-q4-16k-s1): CUDA OOM on doc 2. capture.run runs SDPA in fp32 at 16K, so the attention matrix is about 32 × 16384² × 4 B ≈ 34 GB, and with the leftover from doc 1 it exceeds 95 GB | Before pushing a long-context job, estimate peak memory = model + heads·T²·4 B (fp32) + the previous doc's capture. At T ≥ 16K on 4B fp32: free the capture between docs or compute attention in query chunks. Do not push it hoping it fits | v175-e08-q4-16k-s1 log |
