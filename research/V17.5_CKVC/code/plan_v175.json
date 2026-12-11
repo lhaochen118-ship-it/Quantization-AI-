@@ -9,7 +9,7 @@
   ],
   "results_dir": "research/V17.5_CKVC/results",
   "track": "V17.5",
-  "kind": "cpu",
+  "kind": "gpu",
   "id": "v175-e00-q17b",
   "prio": 0,
   "est_h": 1,
@@ -18,8 +18,10 @@
    "seed": 100,
    "n_docs": 2,
    "n_dict_docs": 2,
-   "time_budget_s": 10800
-  }
+   "time_budget_s": 10800,
+   "device": "cuda"
+  },
+  "accel": "t4"
  },
  {
   "entry": "research/V17.5_CKVC/code/ckvc/e1.py",
@@ -31,7 +33,7 @@
   ],
   "results_dir": "research/V17.5_CKVC/results",
   "track": "V17.5",
-  "kind": "cpu",
+  "kind": "gpu",
   "id": "v175-w1-q17b-s0",
   "prio": 1,
   "est_h": 11,
@@ -43,8 +45,10 @@
    "seed": 0,
    "n_docs": 12,
    "n_dict_docs": 4,
-   "time_budget_s": 37080
-  }
+   "time_budget_s": 37080,
+   "device": "cuda"
+  },
+  "accel": "t4"
  },
  {
   "entry": "research/V17.5_CKVC/code/ckvc/e1.py",
@@ -56,7 +60,7 @@
   ],
   "results_dir": "research/V17.5_CKVC/results",
   "track": "V17.5",
-  "kind": "cpu",
+  "kind": "gpu",
   "id": "v175-w1-q17b-s1",
   "prio": 1,
   "est_h": 11,
@@ -68,8 +72,10 @@
    "seed": 1,
    "n_docs": 12,
    "n_dict_docs": 4,
-   "time_budget_s": 37080
-  }
+   "time_budget_s": 37080,
+   "device": "cuda"
+  },
+  "accel": "t4"
  },
  {
   "entry": "research/V17.5_CKVC/code/ckvc/e1.py",
@@ -81,7 +87,7 @@
   ],
   "results_dir": "research/V17.5_CKVC/results",
   "track": "V17.5",
-  "kind": "cpu",
+  "kind": "gpu",
   "id": "v175-w1-q17b-s2",
   "prio": 1,
   "est_h": 11,
@@ -93,8 +99,10 @@
    "seed": 2,
    "n_docs": 12,
    "n_dict_docs": 4,
-   "time_budget_s": 37080
-  }
+   "time_budget_s": 37080,
+   "device": "cuda"
+  },
+  "accel": "t4"
  },
  {
   "entry": "research/V17.5_CKVC/code/ckvc/e1.py",

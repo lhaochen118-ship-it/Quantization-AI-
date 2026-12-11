@@ -6,13 +6,19 @@ MODELS = {"q17b": "Qwen/Qwen3-1.7B-Base", "q4b": "Qwen/Qwen3-4B-Base", "q25": "Q
 BASE = {"entry": "research/V17.6_CellGuard/code/cellguard/e1.py", "code_dirs": ["research/V17.6_CellGuard/code"],
         "datasets": ["@SHARED"], "results_dir": "research/V17.6_CellGuard/results", "track": "V17.6", "kind": "cpu",
         "pip": ["datasets"]}
+T4 = {"q17b"}          # QR-A01/T4 rule: 1.7B fp32 fits one T4 (16 GB); runs on the T4-only account, CUDA
+def lane(mk, job):
+    if mk in T4:
+        job.update(kind="gpu", accel="t4")
+        job["cfg"]["device"] = "cuda"
+    return job
 plan = []
 for mk, mid in MODELS.items():
-    plan.append({**BASE, "id": f"v176-e00-{mk}", "prio": 0, "est_h": 1,
+    plan.append(lane(mk, {**BASE, "id": f"v176-e00-{mk}", "prio": 0, "est_h": 1,
                  "cfg": {"model": mid, "seed": 100, "n_layers": 2, "fit_sizes": [512, 2048], "n_fit_windows": 4,
-                         "n_eval_windows": 2, "time_budget_s": 3 * 3600}})
+                         "n_eval_windows": 2, "time_budget_s": 3 * 3600}}))
     for sd in (0, 1, 2):
-        plan.append({**BASE, "id": f"v176-w1-{mk}-s{sd}", "prio": 1, "est_h": 6, "deps": [f"v176-e00-{mk}"],
-                     "cfg": {"model": mid, "seed": sd, "time_budget_s": int(10.3 * 3600)}})
+        plan.append(lane(mk, {**BASE, "id": f"v176-w1-{mk}-s{sd}", "prio": 1, "est_h": 6, "deps": [f"v176-e00-{mk}"],
+                     "cfg": {"model": mid, "seed": sd, "time_budget_s": int(10.3 * 3600)}}))
 json.dump(plan, open(os.path.join(HERE, "plan_v176.json"), "w"), indent=1)
 print(len(plan), "jobs")

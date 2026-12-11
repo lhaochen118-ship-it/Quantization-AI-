@@ -168,6 +168,9 @@ def build(job, owner, shape):
 def pick(accs, st, kind, accel=None):
     """CPU: any account in order. GPU t4: T4-only accounts first, then the others. GPU rtx: never T4-only accounts."""
     order = accs
+    cpu_ok = os.environ.get("QR_CPU_ALIASES", "").split()     # QR-A01: CPU only on accounts proven to start CPU
+    if kind == "cpu" and cpu_ok:
+        order = [a for a in accs if a["alias"] in cpu_ok]
     if kind == "gpu" and accel == "t4":
         order = [a for a in accs if a.get("t4_only")] + [a for a in accs if not a.get("t4_only")]
     elif kind == "gpu":

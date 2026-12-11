@@ -220,3 +220,9 @@
   1. (CHƯA tự động hoá — việc cần làm.) Lúc khởi động và sau mỗi PUSHFAIL vì slot: đồng bộ `gpu_active` bằng `kernels list --mine` (đếm RUNNING/QUEUED thật, giữ ≥ 1,5 s giữa các lần gọi API, QL-A49).
   2. Không chạy probe tay trên tài khoản đang nằm trong vòng quay.
   3. PUSHFAIL vì slot không tính là một lần thử của job.
+
+### QR-A01 — Đẩy hàng loạt job CPU lên 10 tài khoản RTX mà không probe trước: kẹt QUEUED > 1,5 h
+- **Nguồn:** research V17.5/V17.6, 11/12/2026 09:15–10:45 UTC; `research/ops/state_anon.json` (7 job E00 trên k01/k02); probe `qr-probe-cpu` (script 1 dòng, không dataset) cũng QUEUED > 1 h trên k03, trong khi cùng metadata chạy ngay (< 1 phút) trên tài khoản T4-only t01. Probe RTX trên k03 cũng QUEUED.
+- **Chuyện gì xảy ra:** Quy tắc "đẩy hết lên CPU Kaggle" được áp dụng thẳng cho nhóm tài khoản RTX. Không tài khoản nào trong nhóm có phiên khác đang chạy (đã kiểm 16 kernel gần nhất: COMPLETE). 1,5 h slot CPU bị giữ mà không có kết quả.
+- **Nguyên nhân:** Chưa xác định (hàng đợi CPU phía Kaggle với nhóm tài khoản này; không phải metadata vì cùng metadata chạy ở t01). Không đoán thêm.
+- **Quy tắc:** Trước khi đẩy hàng loạt lên một nhóm tài khoản chưa dùng trong phiên, đẩy 1 probe 1 dòng cho mỗi loại máy (CPU/T4/RTX) và chỉ mở làn khi probe RUNNING/COMPLETE trong 10 phút. Launcher `research/ops/kq.py` có `QR_CPU_ALIASES` để chỉ giao CPU cho tài khoản đã chứng minh chạy được. Job CPU kẹt QUEUED > 30 phút trên tài khoản chưa chứng minh → huỷ (chỉ khi status xác nhận QUEUED) và chuyển tài khoản. Tổng quát hoá QL-A54/QL-A59: trạng thái "có slot" theo bộ đếm không có nghĩa là slot chạy được.

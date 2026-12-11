@@ -59,7 +59,7 @@ def coord_scan(X, W, sa, sw, L, grid, sweeps=2, d0=None, order=None, block=64):
     channels already changed inside the block (R = R_bs + Up Vp^T); the block update is applied once by GEMM.
     Mathematically identical to the per-channel rank-one residual update (tests: test_cellguard.py)."""
     n, m = X.shape
-    d = torch.ones(m, dtype=X.dtype) if d0 is None else d0.clone()
+    d = torch.ones(m, dtype=X.dtype, device=X.device) if d0 is None else d0.clone()
     U = qsym(X * d[None, :], sa, L)                     # [n,m]
     V = qsym(W / d[None, :], sw, L)                     # [d_out,m]
     R = X @ W.T - U @ V.T
@@ -71,7 +71,7 @@ def coord_scan(X, W, sa, sw, L, grid, sweeps=2, d0=None, order=None, block=64):
         for b0 in range(0, m, block):
             Up, Vp = [], []
             for j in idx[b0:b0 + block]:
-                z = torch.unique(torch.cat([grid, d[j:j + 1]]))
+                z = torch.unique(torch.cat([grid.to(d), d[j:j + 1]]))
                 Uz = qsym(X[:, j][None, :] * z[:, None], sa, L)                  # [K,n]
                 uR = Uz @ R                                                       # [K,d_out]
                 if Up:

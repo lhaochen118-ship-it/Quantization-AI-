@@ -80,7 +80,8 @@ def run(cfg):
     torch.manual_seed(seed); random.seed(seed)
     torch.set_num_threads(cfg.get("threads", os.cpu_count() or 4))
     meta = {"cfg": cfg, "env": lmio.env_info(), "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    model, tok, prov = lmio.load_model(cfg["model"], dtype="float32", device="cpu")
+    dev = "cuda" if (cfg.get("device") == "cuda" and torch.cuda.is_available()) else "cpu"
+    model, tok, prov = lmio.load_model(cfg["model"], dtype="float32", device=dev)
     meta["model"] = prov
     L_ = model.config.num_hidden_layers
     layers = cfg.get("layers") or sorted(set([int(round(x)) for x in torch.linspace(1, L_ - 1, cfg["n_layers"]).tolist()]))
@@ -104,9 +105,10 @@ def run(cfg):
     log("captured", {k: v[layers[0]].shape for k, v in sets.items()})
     recs = []
     for li, l in enumerate(layers):
-        W = fold.mlp_of(model, l).down_proj.weight.detach().float().cpu()
+        W = fold.mlp_of(model, l).down_proj.weight.detach().float().to(dev)
         perm = torch.randperm(sets["fit"][l].shape[0], generator=gen)
-        Xpool = sets["fit"][l][perm]
+        Xpool = sets["fit"][l][perm].to(dev)
+        ev_sets = {k: v[l].to(dev) for k, v in sets.items() if k != "fit"}
         for bits in cfg["bits"]:
             Lq = (1 << (bits - 1)) - 1
             for n in cfg["fit_sizes"]:
@@ -115,20 +117,20 @@ def run(cfg):
                     break
                 X = Xpool[:n].contiguous()
                 sa, sw = G.scales(X, W, Lq)
-                ones = torch.ones(X.shape[1])
+                ones = torch.ones(X.shape[1], device=dev)
                 ds = {"identity": (ones, {}), "balance": (G.balance_d(X, W), {}), "smooth05": (G.smooth_d(X, W, 0.5), {})}
                 for K in cfg["grids"]:
                     if n > cfg.get("max_n_grid", {}).get(str(K), 1 << 30):
                         continue
                     tg = time.time()
-                    grid = torch.exp(torch.linspace(math.log(0.25), math.log(4.0), K))
+                    grid = torch.exp(torch.linspace(math.log(0.25), math.log(4.0), K, device=dev))
                     d, st = G.coord_scan(X, W, sa, sw, Lq, grid, sweeps=cfg["sweeps"])
                     st["time_s"] = round(time.time() - tg, 1)
                     ds[f"grid{K}"] = (d, st)
                 base = {}
                 for mname, (d, st) in ds.items():
                     for setn in ["fit"] + [s for s in sets if s != "fit"]:
-                        Xe = X if setn == "fit" else sets[setn][l]
+                        Xe = X if setn == "fit" else ev_sets[setn]
                         for mode in ("static", "dyn"):
                             loss = G.out_loss(Xe, W, d, sa, sw, Lq, mode) / Xe.shape[0]
                             if mname == "identity":
