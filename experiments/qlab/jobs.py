@@ -1617,6 +1617,129 @@ def _cu(fn):
     return getattr(torch.cuda, fn)() if torch.cuda.is_available() else 0
 
 
+# ==============================================================================================
+# V17 E06 (I11/I12) — estimator semantics, CPU job (Kaggle CPU sessions). Small model, short context.
+# For every decoder linear and every output row r, with delta_r = RTN-b error of the row and P = X delta^T:
+#   proxy   : f_r * E_r            f_r = sum_t g_tr^2 (the qlab output Fisher), E_r = sum_t P_tr^2 / ntok
+#   tokdiag : sum_t g_tr^2 P_tr^2  (token-diagonal, no factorisation between gradient and activation)
+#   seqcoh  : sum_s (sum_t g_tr P_tr)^2   (sequence-coherent: keeps the cross-token terms of the first-order change)
+#   seqcoh_true: same with targets sampled from the model (true Fisher)
+#   lin     : sum_s sum_t g_tr P_tr   (signed first-order loss change, the linear term the proxy drops)
+# Then the row plans each score induces at a W3 budget (tiers 2/3/4, RTN), and their actual held-out NLL.
+# ==============================================================================================
+def job_estsem(cfg):
+    dev = "cpu"
+    torch.set_num_threads(os.cpu_count())
+    set_seed(int(cfg.get("seed", 0)))
+    model, tok = load_model(cfg["model"], dtype=torch.float32, device="cpu", attn="sdpa")
+    L, n_fit, n_ev = cfg.get("seqlen", 128), cfg.get("n_fit", 64), cfg.get("n_eval", 64)
+    fit = calib_c4(tok, n_fit, L, seed=int(cfg.get("seed", 0)))
+    ev = [w[:L] for w in eval_windows_c4(tok, L, nsamples=n_ev)][:n_ev]
+    layers = decoder_layers(model)
+    mods = {(li, n): get_sub(l, n) for li, l in enumerate(layers) for n in LINEAR_NAMES}
+    keys = sorted(mods)
+    TB = list(cfg.get("tiers", [2, 3, 4])); G = int(cfg.get("group", 128))
+    W0 = {k: m.weight.data.clone() for k, m in mods.items()}
+    DEL = {k: {b: (rtn_quantize_weight(W0[k], [b] * W0[k].shape[0], G).to(W0[k].dtype) - W0[k]) for b in TB} for k in keys}
+    for p in model.parameters():
+        p.requires_grad_(False)
+    acts, grads = {}, {}
+    hs_ = []
+    for k, m in mods.items():
+        hs_.append(m.register_forward_hook(lambda mod, i, o, k=k: acts.__setitem__(k, i[0].detach()[0])))
+        hs_.append(m.register_full_backward_hook(lambda mod, gi, go, k=k: grads.__setitem__(k, go[0].detach()[0])))
+    emb = model.get_input_embeddings()
+    eh = emb.register_forward_hook(lambda mod, i, o: o.requires_grad_(True))
+    S = {name: {k: {b: torch.zeros(W0[k].shape[0], dtype=torch.float64) for b in TB} for k in keys}
+         for name in ("tokdiag", "seqcoh", "seqcoh_true", "lin", "E")}
+    f = {k: torch.zeros(W0[k].shape[0], dtype=torch.float64) for k in keys}
+    ntok = 0
+    gen = torch.Generator().manual_seed(17)
+    for si, s in enumerate(fit):
+        ids = s.view(1, -1)
+        for mode in ("emp", "true"):
+            out = model(ids)
+            logits = out.logits[0, :-1].float()
+            tgt = ids[0, 1:]
+            if mode == "true":
+                with torch.no_grad():
+                    tgt = torch.multinomial(torch.softmax(logits, -1), 1, generator=gen).view(-1)
+            loss = F.cross_entropy(logits, tgt, reduction="sum")
+            model.zero_grad(set_to_none=True)
+            loss.backward()
+            for k in keys:
+                g = grads[k][:-1].double() if grads[k].shape[0] == ids.shape[1] else grads[k].double()
+                x = acts[k][: g.shape[0]].double()
+                for b in TB:
+                    P = x @ DEL[k][b].double().T            # [T, rows]
+                    gp = (g * P).sum(0)                      # first-order change of the sequence loss, per row
+                    if mode == "emp":
+                        if b == TB[0]:
+                            f[k] += (g * g).sum(0)
+                        S["tokdiag"][k][b] += (g * g * P * P).sum(0)
+                        S["seqcoh"][k][b] += gp * gp
+                        S["lin"][k][b] += gp
+                        S["E"][k][b] += (P * P).sum(0)
+                    else:
+                        S["seqcoh_true"][k][b] += gp * gp
+            if mode == "emp":
+                ntok += int(tgt.numel())
+        if si % 8 == 0:
+            log(f"estsem fit seq {si + 1}/{len(fit)}")
+    eh.remove()
+    for h in hs_:
+        h.remove()
+    score = {"proxy": {k: {b: f[k] * S["E"][k][b] / ntok for b in TB} for k in keys}}
+    for name in ("tokdiag", "seqcoh", "seqcoh_true"):
+        score[name] = {k: S[name][k] for k in keys}
+    # agreement of the row scores (2->3 marginal benefit, all rows pooled)
+    def gain(sc):
+        return np.concatenate([(sc[k][TB[0]] - sc[k][TB[1]]).numpy() for k in keys])
+    names = list(score)
+    agree = {f"{a}~{b}": _spearman(gain(score[a]), gain(score[b])) for i, a in enumerate(names) for b in names[i + 1:]}
+    lin_share = float(sum(S["lin"][k][TB[1]].abs().sum() for k in keys) /
+                      max(float(sum(score["seqcoh"][k][TB[1]].sqrt().sum() for k in keys)), 1e-300))
+    # plans at the W3 budget for each score, actual held-out NLL (RTN tiers)
+    shapes = {k: tuple(W0[k].shape) for k in keys}
+    total_w = sum(r * c for r, c in shapes.values())
+    budget = 3 * total_w
+
+    @torch.no_grad()
+    def mean_nll():
+        tot = 0.0
+        for w in ev:
+            x = w.view(1, -1)
+            lg = model(x).logits[0, :-1].float()
+            tot += float(F.cross_entropy(lg, x[0, 1:]))
+        return tot / len(ev)
+    res = {"ntok_fit": ntok, "agree_spearman_gain23": agree, "lin_over_rms_first_order": lin_share, "plans": {}}
+    base = mean_nll(); res["nll_fp"] = base
+    for name in names:
+        D = np.concatenate([np.stack([score[name][k][b].numpy() for b in TB], 1) for k in keys])
+        C = np.concatenate([np.tile(np.array([b * shapes[k][1] for b in TB], dtype=np.float64), (shapes[k][0], 1)) for k in keys])
+        ch = lagrangian_alloc(D, C, budget)
+        o = 0
+        for k in keys:
+            r = shapes[k][0]
+            bits = [TB[j] for j in ch[o:o + r]]; o += r
+            mods[k].weight.data.copy_(rtn_quantize_weight(W0[k], bits, G).to(W0[k].dtype))
+        nl = mean_nll()
+        res["plans"][name] = {"nll": nl, "dnll": nl - base,
+                              "frac": {str(b): float((np.array([TB[j] for j in ch]) == b).mean()) for b in TB}}
+        for k in keys:
+            mods[k].weight.data.copy_(W0[k])
+        log(f"estsem plan {name}: nll={nl:.4f} (fp {base:.4f})")
+    for b in (3,):
+        for k in keys:
+            mods[k].weight.data.copy_(rtn_quantize_weight(W0[k], [b] * W0[k].shape[0], G).to(W0[k].dtype))
+        res["plans"][f"uniform{b}"] = {"nll": mean_nll()}
+        for k in keys:
+            mods[k].weight.data.copy_(W0[k])
+    res["plans"]["uniform3"]["dnll"] = res["plans"]["uniform3"]["nll"] - base
+    dump_json("estsem.json", res)
+    finish({"job": "estsem", "cfg": cfg})
+
+
 def job_gate_v14(cfg):
     dev = DEV
     R = {"mode": cfg["mode"]}
@@ -1778,4 +1901,4 @@ def main():
      "speed": lambda c: globals()["job_speed"](c), "speed_v14": lambda c: globals()["job_speed_v14"](c),
      "gate_v14": job_gate_v14, "multi": job_multi,
      "kdiag": lambda c: globals()["job_kdiag"](c), "kvq": lambda c: globals()["job_kvq"](c),
-     "margin": lambda c: globals()["job_margin"](c)}[CFG["job"]](CFG)
+     "margin": lambda c: globals()["job_margin"](c), "estsem": job_estsem}[CFG["job"]](CFG)

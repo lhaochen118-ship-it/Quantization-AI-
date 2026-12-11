@@ -49,3 +49,7 @@
 - **Nguồn:** phiên 10–11/12/2026; `experiments/results/v15-*`, `v16*` (metadata, log), các file quy tắc vận hành.
 - **Chuyện gì xảy ra:** orchestrator tải output/log kernel về repo nguyên trạng; slug `user/kernel` và log chứa tên thật → vi phạm QL-A31 trên repo public. Phát hiện bằng `git grep` trước commit báo cáo.
 - **Quy tắc:** (1) Trước MỌI commit kết quả: `git grep -iE "<danh sách tên>"` phải rỗng (danh sách chỉ ở scratchpad). (2) Đã ẩn danh thành acc41–acc66; hook pre-commit cục bộ tự ẩn danh + chặn token (hook không theo clone → container mới phải kiểm tay). (3) Lịch sử git cũ vẫn còn tên: xoá cần rewrite history, PHẢI hỏi chủ dự án. (4) CLAUDE.md (file của chủ) còn tên, chưa sửa — hỏi chủ.
+
+### QL-A62 — Tài khoản mới chưa chấp nhận luật cuộc thi cấp RTX → PUSHFAIL, chỉ còn T4
+- **Nguồn:** V17, 11/12/2026 08:29 UTC. 4/12 tài khoản được giữ lại báo `You must accept this competition's rules before you'll be able to add it as a datasource: generalist-gaming-agent`. Orchestrator tự loại chúng khỏi RTX (EXCLUDE) và giao cho T4.
+- **Quy tắc:** khi nhận tài khoản mới, kiểm tra quyền RTX **trước** khi chọn tài khoản giữ lại: đẩy một kernel rỗng gắn competition source, hoặc hỏi chủ dự án. Chọn tài khoản theo (có RTX, quota), không chỉ theo quota. Báo chủ dự án danh sách tài khoản cần bấm accept.

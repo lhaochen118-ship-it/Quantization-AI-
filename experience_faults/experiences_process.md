@@ -128,3 +128,8 @@
 - **Nguồn:** transcript phiên 10–11/12/2026 (4 lần `Blocked: sleep 60/100 followed by …`).
 - **Chuyện gì xảy ra:** muốn chờ kernel hoặc log rồi đọc tiếp nên gõ `sleep N; tail …`. Môi trường chặn lệnh sleep tiền cảnh nên mất lượt và phải viết lại lệnh.
 - **Quy tắc:** không bao giờ sleep hoặc poll trong turn. Chờ bằng tiến trình nền (`run_in_background`, vòng `until` trong Monitor), lịch hẹn (`send_later`), hoặc check-in hằng giờ. Kết thúc turn và để sự kiện đánh thức.
+
+### QL-A61 — Thêm job vào plan trong lúc orchestrator đang chạy với release cũ → job loại mới lỗi CODE ngay
+- **Nguồn:** V17, 11/12/2026 08:39 UTC. Năm job `v17-e06-*` (job CPU loại `estsem` mới) được đưa vào `plan_v17.json` rồi orchestrator khởi động lại (sau khi worker restart, QL-A57), trước khi release có `job_estsem` xong. Cả 5 job lỗi `KeyError: 'estsem'`, chuyển NEEDS_FIX.
+- **Thiệt hại:** chỉ vài phút CPU Kaggle miễn phí. NEEDS_FIX tự đẩy lại khi release_sha đổi. Nhưng với job GPU, lỗi này sẽ đốt slot và hàng đợi RTX.
+- **Quy tắc:** chỉ ghi job dùng loại job / tính năng mới vào plan **sau khi** release chứa code đó đã xanh, hoặc đánh dấu `after` theo một job mốc. Trước khi khởi động lại orchestrator, kiểm tra mọi `cfg.job` trong plan đều có trong release (`grep "\"<job>\":" release/jobs.py`).

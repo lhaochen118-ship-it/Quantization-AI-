@@ -39,6 +39,13 @@ for m, seeds, h in ((Q4B, (0, 1, 2), 1.5), (L8, (0, 1, 2), 3.0), (Q25, (0, 1, 2)
     for s in seeds:
         job(f"v17-w2-{SH[m]}-w2g64-s{s}", wq(m, (2, 64), s, V, fisher_srcs=["c4_multi"]), h, 0, m)
 
+# E06 (I11/I12) estimator semantics — CPU Kaggle sessions (free; owner rule: everything CPU-able goes to Kaggle CPU)
+for m, sh, seeds, h in (("Qwen/Qwen3-0.6B-Base", "q06b", (0, 1, 2), 1.5), (Q17B, "q17b", (0,), 4.0),
+                        ("unsloth/Llama-3.2-1B", "l1b", (0,), 3.0)):
+    for s in seeds:
+        plan.append({"id": f"v17-e06-{sh}-s{s}", "kind": "cpu", "est_h": h, "prio": 0, "model": m,
+                     "cfg": {"job": "estsem", "model": m, "seed": s, "seqlen": 128, "n_fit": 64, "n_eval": 64}})
+
 for _j in plan:                                 # Llama-3.2-3B is not staged offline (RTX = no internet): T4 x2 only
     if "-l32-" in _j["id"]:
         _j.pop("no_t4", None); _j.pop("rtx_only", None); _j["t4_only"] = True

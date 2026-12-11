@@ -116,7 +116,28 @@ def plan_loader():
     print("ok v17 plan loader")
 
 
+def estsem():
+    import test_v15
+    with tempfile.TemporaryDirectory() as d:
+        ns = test_v15.build_ns(d)
+        model = test_v15.tiny("qwen3")
+
+        def fake_load(name, dtype=None, device=None, attn="sdpa"):
+            ns["configure_arch"](model); ns["PROV"]["model"] = {"name": name}
+            return model.float(), None
+        g = torch.Generator().manual_seed(1)
+        ns["load_model"] = fake_load
+        ns["eval_windows_c4"] = lambda tok, L, nsamples=256: [torch.randint(0, 300, (L,), generator=g) for _ in range(nsamples)]
+        ns["calib_c4"] = lambda tok, n, L, seed=0: [torch.randint(0, 300, (L,), generator=g) for _ in range(n)]
+        ns["job_estsem"]({"job": "estsem", "model": "tiny", "seqlen": 32, "n_fit": 4, "n_eval": 4, "group": 32})
+        r = json.load(open(os.path.join(d, "estsem.json")))
+        assert set(r["plans"]) == {"proxy", "tokdiag", "seqcoh", "seqcoh_true", "uniform3"}, r["plans"].keys()
+        assert all(np.isfinite(v["nll"]) for v in r["plans"].values()) and len(r["agree_spearman_gain23"]) == 6
+    print("ok v17 estsem")
+
+
 if __name__ == "__main__":
+    estsem()
     analytic()
     multi_parity()
     plan_loader()
