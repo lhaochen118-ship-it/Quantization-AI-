@@ -1,0 +1,44 @@
+[     1.1s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-92765949-a88d-cc0d-1e8a-3b99e4ffd412)\n"}
+[  2326.3s] model=Qwen/Qwen3-4B-Base wt=146 c4=256 calib=128
+[  2357.8s] RESULT bf16: wt2=7.8953 c4=13.3025 {"method": "bf16", "bpw": 16.0}
+[  2357.9s] target W2g128: bpw=2.149067
+[  2389.0s] RESULT rtn_w2g128: wt2=463419.8136 c4=541330.4387 {"method": "rtn", "bpw": 2.1490665584415583}
+[  2393.5s]   seq-quant layer 0 done
+[  2419.0s]   seq-quant layer 7 done
+[  2444.6s]   seq-quant layer 14 done
+[  2470.2s]   seq-quant layer 21 done
+[  2495.7s]   seq-quant layer 28 done
+[  2521.3s]   seq-quant layer 35 done
+[  2551.0s] RESULT gptq_w2g128: wt2=104.4759 c4=104.3406 {"method": "gptq", "bpw": 2.1490665584415583}
+[  2656.3s] pass1 done in 105.0s
+[  2683.1s] output_fisher: non-finite grads at ctx=2048, scale=256.0 -> restarting at scale=16.0
+[  2712.8s] fisher done in 56.5s
+[  2718.9s]   seq-quant layer 0 done
+[  2744.6s]   seq-quant layer 7 done
+[  2770.3s]   seq-quant layer 14 done
+[  2796.0s]   seq-quant layer 21 done
+[  2821.6s]   seq-quant layer 28 done
+[  2847.2s]   seq-quant layer 35 done
+[  2877.0s] RESULT tier_row_fisher_at_w2g128: wt2=104.0345 c4=109.8995 {"method": "tier_row_fisher", "bpw": 2.149066428532676}
+[  2881.9s]   seq-quant layer 0 done
+[  2907.5s]   seq-quant layer 7 done
+[  2933.2s]   seq-quant layer 14 done
+[  2958.9s]   seq-quant layer 21 done
+[  2984.5s]   seq-quant layer 28 done
+[  3010.3s]   seq-quant layer 35 done
+[  3039.9s] RESULT tier_layer_fisher_at_w2g128: wt2=235.7112 c4=224.9446 {"method": "tier_layer_fisher", "bpw": 2.1489960993867245}
+[  3040.3s] skip tier_row_fisher_234: ValueError('infeasible budget 7755448319.999999 < min cost 7777566720.0')
+Traceback (most recent call last):
+  File "/kaggle/src/script.py", line 1004, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/kaggle/src/script.py", line 994, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/kaggle/src/script.py", line 952, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/kaggle/src/script.py", line 724, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 7755448319.999999 < min cost 7777566720.0
+
+[  3095.9s] DONE

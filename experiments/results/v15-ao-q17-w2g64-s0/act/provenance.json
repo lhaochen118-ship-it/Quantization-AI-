@@ -1,0 +1,106 @@
+{
+ "start_utc": "2026-12-10T18:06:48Z",
+ "calib_seed": 0,
+ "tier_group": 64,
+ "tier_act_order": true,
+ "arch": {
+  "model_type": "qwen3",
+  "linear_groups": [
+   [
+    "self_attn.q_proj",
+    "self_attn.k_proj",
+    "self_attn.v_proj"
+   ],
+   [
+    "self_attn.o_proj"
+   ],
+   [
+    "mlp.gate_proj",
+    "mlp.up_proj"
+   ],
+   [
+    "mlp.down_proj"
+   ]
+  ]
+ },
+ "model": {
+  "name": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "dtype": "torch.float16"
+ },
+ "data_files": [
+  {
+   "repo": "Salesforce/wikitext",
+   "file": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+   "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+   "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-validation.00000-of-00008.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "1f25b6af12da84115301d4ee93ea5246c8fea5bb4a2008472794d95b917cc97f"
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-train.00000-of-01024.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9"
+  }
+ ],
+ "calib_source": "c4",
+ "fisher_det": true,
+ "calib_sha256": "916b5909b4e5803ff32eaf6f2260783d6adddfbde509bff58ebe3467b0a8017a",
+ "eval_sha256": {
+  "wikitext2": "9a590bbe468c4971af409387aaac3a7e917bcf6503ef5a8588b501128c84483b",
+  "c4": "b2ad730dfeb0bc0e7981ab5a29ae28af1768a64af1c58ef8503dc584bae49325"
+ },
+ "base": null,
+ "layer_cache_device": "cuda",
+ "fisher_ctx": 512,
+ "fisher_loss_scale": 256.0,
+ "fisher_retries": [
+  [
+   2048,
+   256.0,
+   "oom"
+  ]
+ ],
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 4,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "Tesla T4"
+  ],
+  "gpu_mem_gb": [
+   14.6
+  ],
+  "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-b00965e7-5884-b6b4-92bd-fd12add93909)\nGPU 1: Tesla T4 (UUID: GPU-086a5f8b-fed9-93d8-fbcc-7d251fd26454)\n"
+ },
+ "wall_seconds": 3978.465989112854,
+ "job": "wq",
+ "cfg": {
+  "job": "wq",
+  "seqlen": 2048,
+  "nsamples": 128,
+  "fisher_samples": 128,
+  "fisher_det": true,
+  "model": "Qwen/Qwen3-1.7B",
+  "target": [
+   2,
+   64
+  ],
+  "seed": 0,
+  "variants": [
+   "gptq",
+   "gptq_noact",
+   "tier_row_fisher_234"
+  ],
+  "dtype": "fp16",
+  "tier_group": 64
+ }
+}

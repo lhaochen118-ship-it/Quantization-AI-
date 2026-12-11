@@ -1,0 +1,26 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:  30%|███       | 93/310 [00:00<00:00, 921.25it/s]Loading weights:  61%|██████    | 188/310 [00:00<00:00, 929.38it/s]Loading weights:  91%|█████████ | 281/310 [00:00<00:00, 923.15it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 930.20it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (460424 > 131072). Running this sequence through the model will result in indexing errors
+seq 0 loss 2.820 t=7s
+seq 1 loss 3.217 t=14s
+seq 2 loss 3.535 t=20s
+seq 3 loss 3.360 t=26s
+seq 4 loss 2.767 t=32s
+seq 5 loss 2.542 t=38s
+seq 6 loss 2.589 t=44s
+seq 7 loss 3.246 t=50s
+r2_additive_log                median 0.965  min 0.840  max 0.993
+r2_kfac_log                    median 0.904  min -0.458  max 0.990
+var_log_row                    median 0.734  min 0.025  max 3.649
+var_log_col                    median 0.885  min 0.305  max 2.745
+var_log_total                  median 1.786  min 0.492  max 4.529
+damage_ratio_sep_over_exact    median 1.005  min 0.774  max 27.341
+top12_jaccard                  median 0.660  min 0.102  max 0.931
+q_proj r2_add 0.981 var_row 2.13 var_col 0.74 dmg_ratio 0.990
+k_proj r2_add 0.965 var_row 0.78 var_col 0.83 dmg_ratio 3.875
+v_proj r2_add 0.968 var_row 0.64 var_col 0.84 dmg_ratio 6.986
+o_proj r2_add 0.975 var_row 0.05 var_col 1.07 dmg_ratio 1.066
+gate_proj r2_add 0.946 var_row 0.99 var_col 1.10 dmg_ratio 0.987
+up_proj r2_add 0.961 var_row 0.97 var_col 1.11 dmg_ratio 0.979
+down_proj r2_add 0.940 var_row 0.05 var_col 0.95 dmg_ratio 0.971

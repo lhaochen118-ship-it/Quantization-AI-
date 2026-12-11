@@ -1,0 +1,41 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-d3f769f0-5b7a-e528-b351-51434ef99c98)\n"}
+[   175.6s] kvq fp NLL 2.0742 (24 windows, t=4s)
+[   179.2s] RESULT kvq k2 tok: dNLL +8.8080 tv=0.6732 kl=4.11956 t=4s
+[   182.6s] RESULT kvq k2 chan: dNLL +0.3279 tv=0.2419 kl=0.25903 t=3s
+[   185.9s] RESULT kvq k2 chanclip0.9: dNLL +0.2852 tv=0.2546 kl=0.26103 t=3s
+[   189.3s] RESULT kvq k2 chanclip0.8: dNLL +0.2703 tv=0.2676 kl=0.27835 t=3s
+[   207.2s] RESULT kvq k2 chanqm: dNLL +0.1583 tv=0.1962 kl=0.16664 t=18s
+[   210.6s] RESULT kvq k2 had_tok: dNLL +7.6415 tv=0.5658 kl=3.81879 t=3s
+[   214.2s] RESULT kvq k2 turbo: dNLL +6.8762 tv=0.5171 kl=3.06390 t=4s
+[   484.9s] RESULT kvq k2 sd: dNLL +8.4011 tv=0.9026 kl=19.18341 t=271s
+[   832.4s] RESULT kvq k2 sdc: dNLL +8.9261 tv=0.8918 kl=18.69322 t=347s
+[   835.8s] RESULT kvq k3 tok: dNLL +9.0168 tv=0.4593 kl=2.50815 t=3s
+[   839.1s] RESULT kvq k3 chan: dNLL +0.0280 tv=0.1116 kl=0.04935 t=3s
+[   842.5s] RESULT kvq k3 chanclip0.9: dNLL +0.0333 tv=0.1209 kl=0.05710 t=3s
+[   845.9s] RESULT kvq k3 chanclip0.8: dNLL +0.0598 tv=0.1967 kl=0.15164 t=3s
+[   863.5s] RESULT kvq k3 chanqm: dNLL +0.0187 tv=0.0925 kl=0.03522 t=18s
+[   866.9s] RESULT kvq k3 had_tok: dNLL +4.8293 tv=0.3439 kl=1.41571 t=3s
+[   870.5s] RESULT kvq k3 turbo: dNLL +5.4011 tv=0.3353 kl=1.18690 t=4s
+[  1140.5s] RESULT kvq k3 sd: dNLL +7.1717 tv=0.6456 kl=7.89256 t=270s
+[  1486.0s] RESULT kvq k3 sdc: dNLL +7.0329 tv=0.6326 kl=7.75712 t=346s
+[  1489.3s] RESULT kvq v2 tok: dNLL +0.2698 tv=0.0000 kl=0.00000 t=3s
+[  1492.6s] RESULT kvq v2 chan: dNLL +0.0887 tv=0.0000 kl=0.00000 t=3s
+[  1495.9s] RESULT kvq v2 chanclip0.9: dNLL +0.0831 tv=0.0000 kl=0.00000 t=3s
+[  1499.2s] RESULT kvq v2 chanclip0.8: dNLL +0.0785 tv=0.0000 kl=0.00000 t=3s
+[  1502.5s] RESULT kvq v2 had_tok: dNLL +0.0940 tv=0.0000 kl=0.00000 t=3s
+[  1505.9s] RESULT kvq v2 turbo: dNLL +0.0722 tv=0.0000 kl=0.00000 t=3s
+[  1775.1s] RESULT kvq v2 sd: dNLL +0.6347 tv=0.0000 kl=0.00000 t=269s
+[  2121.5s] RESULT kvq v2 sdc: dNLL +0.5538 tv=0.0000 kl=0.00000 t=346s
+[  2301.6s] RESULT kvq v2 vns0.5: dNLL +0.2853 tv=0.0000 kl=0.00000 t=180s
+[  2481.4s] RESULT kvq v2 vns1.0: dNLL +0.6390 tv=0.0000 kl=0.00000 t=180s
+[  2484.7s] RESULT kvq v3 tok: dNLL +0.0200 tv=0.0000 kl=0.00000 t=3s
+[  2488.0s] RESULT kvq v3 chan: dNLL +0.0169 tv=0.0000 kl=0.00000 t=3s
+[  2491.3s] RESULT kvq v3 chanclip0.9: dNLL +0.0160 tv=0.0000 kl=0.00000 t=3s
+[  2494.5s] RESULT kvq v3 chanclip0.8: dNLL +0.0267 tv=0.0000 kl=0.00000 t=3s
+[  2497.9s] RESULT kvq v3 had_tok: dNLL +0.0109 tv=0.0000 kl=0.00000 t=3s
+[  2501.3s] RESULT kvq v3 turbo: dNLL +0.0149 tv=0.0000 kl=0.00000 t=3s
+[  2770.1s] RESULT kvq v3 sd: dNLL +0.0473 tv=0.0000 kl=0.00000 t=269s
+[  3114.8s] RESULT kvq v3 sdc: dNLL +0.0398 tv=0.0000 kl=0.00000 t=345s
+[  3295.0s] RESULT kvq v3 vns0.5: dNLL +0.0258 tv=0.0000 kl=0.00000 t=180s
+[  3475.4s] RESULT kvq v3 vns1.0: dNLL +0.0449 tv=0.0000 kl=0.00000 t=180s
+[  3475.4s] DONE

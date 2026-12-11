@@ -1,0 +1,2 @@
+{"tag": "bf16", "model": "HuggingFaceTB/SmolLM2-1.7B", "ppl_wikitext2": 8.111364013862335, "ppl_c4": 12.348467490582332, "eval_s": 857.2124831676483, "method": "bf16", "bpw": 16.0}
+{"tag": "gptq_w3g128_fp32", "model": "HuggingFaceTB/SmolLM2-1.7B", "ppl_wikitext2": 23.048557693850228, "ppl_c4": 30.685073840343545, "eval_s": 867.0190587043762, "method": "gptq", "bits": 3, "group": 128, "bpw": 3.158203125, "quant_s": 1666.7990629673004, "act_order": true, "percdamp": 0.01, "dtype": "torch.float32"}

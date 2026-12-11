@@ -1,0 +1,37 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-4b7f92f8-326c-4d91-8872-d3cbd89ca5c8)\n"}
+[    20.5s] layered load unsloth/llama-3-8b: 16.1 GB in 14s (1.157 GB/s), 32/32 layers on cuda [maxrss 14.5 GB, cgroup 1.9 GB {'anon': 0.9, 'file': 0.9, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[    30.4s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128 [maxrss 14.5 GB, cgroup 4.4 GB {'anon': 2.4, 'file': 1.9, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[    30.4s] snapshot: source files (no disk copy)
+[    72.0s] RESULT bf16: wt2=6.1383 c4=9.4473 {"method": "bf16", "bpw": 16.0}
+[    72.0s]   host mem after bf16: [maxrss 14.5 GB, cgroup 4.8 GB {'anon': 2.6, 'file': 2.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   102.5s]   awq layer 0 ratios [0.5, 0.1, 0.25]
+[   314.6s]   awq layer 7 ratios [0.15, 0.25, 0.2]
+[   526.7s]   awq layer 14 ratios [0.25, 0.3, 0.25]
+[   739.1s]   awq layer 21 ratios [0.05, 0.25, 0.35]
+[   951.0s]   awq layer 28 ratios [0.0, 0.2, 0.3]
+[  1041.8s]   awq layer 31 ratios [0.05, 0.35, 0.35]
+[  1042.0s] awq transform done in 970s
+[  1042.0s] snapshot: source files + AWQ replay (no disk copy)
+[  1069.8s] fisher probe: {'n': 16, 'max_rel_diff': 0.0, 'identical': True}
+[  1070.0s] target W3g128: bpw=3.154147
+[  1076.8s]   seq-quant layer 0 done
+[  1122.8s]   seq-quant layer 7 done
+[  1168.8s]   seq-quant layer 14 done
+[  1214.8s]   seq-quant layer 21 done
+[  1260.8s]   seq-quant layer 28 done
+[  1280.6s]   seq-quant layer 31 done
+[  1321.9s] RESULT gptq_w3g128_awq: wt2=8.2511 c4=12.8992 {"method": "gptq", "bpw": 3.1541466346153846}
+[  1321.9s]   host mem after gptq_w3g128_awq: [maxrss 16.8 GB, cgroup 5.3 GB {'anon': 3.1, 'file': 2.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1332.9s] restore from source files: 11s [maxrss 16.8 GB, cgroup 5.7 GB {'anon': 3.5, 'file': 2.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1511.9s] pass1 done in 179.1s
+[  1622.4s] fisher done in 110.5s
+[  1631.4s]   seq-quant layer 0 done
+[  1677.5s]   seq-quant layer 7 done
+[  1723.5s]   seq-quant layer 14 done
+[  1769.6s]   seq-quant layer 21 done
+[  1815.6s]   seq-quant layer 28 done
+[  1835.4s]   seq-quant layer 31 done
+[  1876.6s] RESULT tier_row_fisher_234_at_w3g128_awq: wt2=8.0376 c4=12.4291 {"method": "tier_row_fisher_234", "bpw": 3.1540556137378397}
+[  1876.6s]   host mem after tier_row_fisher_234_at_w3g128_awq: [maxrss 16.8 GB, cgroup 5.9 GB {'anon': 3.5, 'file': 2.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1887.9s] restore from source files: 11s [maxrss 17.3 GB, cgroup 6.0 GB {'anon': 3.7, 'file': 2.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1955.3s] DONE

@@ -1,0 +1,15 @@
+[     0.4s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-8f6d5adf-063d-ad41-7310-86ae10c5eb16)\n"}
+[   377.4s] model=Qwen/Qwen3-1.7B wt=146 c4=256 calib=128 [maxrss 8.8 GB, cgroup 13.2 GB {'anon': 6.9, 'file': 6.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   412.1s] RESULT bf16: wt2=16.6705 c4=22.3577 {"method": "bf16", "bpw": 16.0}
+[   412.1s]   host mem after bf16: [maxrss 8.8 GB, cgroup 18.4 GB {'anon': 12.2, 'file': 6.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   412.2s] target W3g64: bpw=3.308594
+[   486.0s] pass1 done in 73.9s
+[   551.7s] fisher done in 65.6s
+[   556.4s]   seq-quant layer 0 done
+[   581.1s]   seq-quant layer 7 done
+[   605.8s]   seq-quant layer 14 done
+[   630.5s]   seq-quant layer 21 done
+[   651.6s]   seq-quant layer 27 done
+[   684.7s] RESULT tier_row_fisher_234_at_w3g64_tnoact: wt2=25.4803 c4=29.9830 {"method": "tier_row_fisher_234", "bpw": 3.308288347153437}
+[   684.7s]   host mem after tier_row_fisher_234_at_w3g64_tnoact: [maxrss 8.8 GB, cgroup 19.5 GB {'anon': 13.1, 'file': 6.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   711.3s] DONE

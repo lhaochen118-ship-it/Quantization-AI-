@@ -1,0 +1,25 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-592f0a8d-6e50-c5a4-11ea-6004e57ce7b4)\n"}
+[   122.2s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128 [maxrss 5.8 GB, cgroup 20.2 GB {'anon': 2.0, 'file': 18.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   167.2s] RESULT bf16: wt2=6.1383 c4=9.4473 {"method": "bf16", "bpw": 16.0}
+[   167.2s]   host mem after bf16: [maxrss 16.4 GB, cgroup 34.6 GB {'anon': 16.3, 'file': 18.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   187.0s] fisher probe: {'n': 16, 'max_rel_diff': 0.0, 'identical': True}
+[   187.2s] target W3g128: bpw=3.154147
+[   194.5s]   seq-quant layer 0 done
+[   242.5s]   seq-quant layer 7 done
+[   290.6s]   seq-quant layer 14 done
+[   338.6s]   seq-quant layer 21 done
+[   386.7s]   seq-quant layer 28 done
+[   407.3s]   seq-quant layer 31 done
+[   448.7s] RESULT gptq_w3g128_rot: wt2=7.9549 c4=12.2749 {"method": "gptq", "bpw": 3.1541466346153846}
+[   448.7s]   host mem after gptq_w3g128_rot: [maxrss 19.3 GB, cgroup 35.1 GB {'anon': 16.8, 'file': 18.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   646.2s] pass1 done in 196.9s
+[   724.2s] fisher done in 78.0s
+[   733.5s]   seq-quant layer 0 done
+[   781.6s]   seq-quant layer 7 done
+[   829.6s]   seq-quant layer 14 done
+[   877.7s]   seq-quant layer 21 done
+[   925.7s]   seq-quant layer 28 done
+[   946.3s]   seq-quant layer 31 done
+[   987.6s] RESULT tier_row_fisher_234_at_w3g128_rot: wt2=7.6699 c4=11.8238 {"method": "tier_row_fisher_234", "bpw": 3.1540553180071025}
+[   987.6s]   host mem after tier_row_fisher_234_at_w3g128_rot: [maxrss 19.3 GB, cgroup 35.3 GB {'anon': 16.8, 'file': 18.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1054.7s] DONE

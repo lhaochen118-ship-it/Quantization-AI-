@@ -1,0 +1,5 @@
+[     1.5s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4", "Tesla T4"], "gpu_mem_gb": [14.6, 14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-48225758-106c-e12e-3ab1-ac9c11398df2)\nGPU 1: Tesla T4 (UUID: GPU-2307d556-9172-5f0d-c34a-cb60c8532a52)\n"}
+[     1.5s] spawned worker 0/2 for ['rtn', 'tier_row_fisher', 'tier_layer_fisher', 'tier_row_kcal']
+[     1.5s] spawned worker 1/2 for ['gptq', 'tier_row_mse', 'tier_row_fisher_234', 'tier_layer_kcal']
+[  6419.7s] workers finished rc=[0, 0]
+[  6419.7s] DONE

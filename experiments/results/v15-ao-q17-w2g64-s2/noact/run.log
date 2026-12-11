@@ -1,0 +1,23 @@
+[     0.4s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-c4e40dd0-5531-a5d0-391a-15cf09cc3417)\n"}
+[   373.6s] model=Qwen/Qwen3-1.7B wt=146 c4=256 calib=128 [maxrss 8.8 GB, cgroup 13.2 GB {'anon': 6.9, 'file': 6.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   408.2s] RESULT bf16: wt2=16.6705 c4=22.3577 {"method": "bf16", "bpw": 16.0}
+[   408.2s]   host mem after bf16: [maxrss 8.8 GB, cgroup 18.5 GB {'anon': 12.2, 'file': 6.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   408.2s] target W2g64: bpw=2.292969
+[   482.6s] pass1 done in 74.4s
+[   539.5s] output_fisher: non-finite grads at ctx=2048, scale=256.0 -> restarting at scale=16.0
+[   604.3s] fisher done in 121.7s
+[   604.4s] skip tier_row_fisher_234: ValueError('infeasible budget 3203465216.0 < min cost 3214934016.0')
+Traceback (most recent call last):
+  File "/tmp/qlab_job_self.py", line 4709, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/tmp/qlab_job_self.py", line 4685, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/qlab_job_self.py", line 4562, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/tmp/qlab_job_self.py", line 4063, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 3203465216.0 < min cost 3214934016.0
+
+[   630.4s] DONE

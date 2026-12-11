@@ -1,0 +1,36 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-b70211c4-f526-5755-439e-0149b1f06b8a)\n"}
+[   122.2s] model=Qwen/Qwen2.5-3B wt=146 c4=256 calib=128
+[   146.1s] RESULT bf16: wt2=8.0312 c4=13.3604 {"method": "bf16", "bpw": 16.0}
+[   146.3s] target W3g64: bpw=3.306548
+[   170.0s] RESULT rtn_w3g64: wt2=464.9647 c4=460.3440 {"method": "rtn", "bpw": 3.306547619047619}
+[   173.6s]   seq-quant layer 0 done
+[   196.3s]   seq-quant layer 7 done
+[   218.9s]   seq-quant layer 14 done
+[   241.6s]   seq-quant layer 21 done
+[   264.3s]   seq-quant layer 28 done
+[   286.9s]   seq-quant layer 35 done
+[   308.6s] RESULT gptq_w3g64: wt2=9.5573 c4=15.1675 {"method": "gptq", "bpw": 3.306547619047619}
+[   312.0s]   seq-quant layer 0 done
+[   334.7s]   seq-quant layer 7 done
+[   357.5s]   seq-quant layer 14 done
+[   380.3s]   seq-quant layer 21 done
+[   403.1s]   seq-quant layer 28 done
+[   425.9s]   seq-quant layer 35 done
+[   447.6s] RESULT gptq_w3g64_noact: wt2=9.8878 c4=15.4786 {"method": "gptq", "bpw": 3.306547619047619}
+[   545.9s] pass1 done in 98.1s
+[   569.2s] fisher done in 23.2s
+[   574.7s]   seq-quant layer 0 done
+[   597.3s]   seq-quant layer 7 done
+[   619.9s]   seq-quant layer 14 done
+[   642.7s]   seq-quant layer 21 done
+[   665.3s]   seq-quant layer 28 done
+[   688.0s]   seq-quant layer 35 done
+[   709.7s] RESULT tier_row_fisher_at_w3g64: wt2=9.1285 c4=14.7522 {"method": "tier_row_fisher", "bpw": 3.30651397157238}
+[   714.8s]   seq-quant layer 0 done
+[   737.4s]   seq-quant layer 7 done
+[   760.0s]   seq-quant layer 14 done
+[   782.6s]   seq-quant layer 21 done
+[   805.2s]   seq-quant layer 28 done
+[   827.9s]   seq-quant layer 35 done
+[   849.5s] RESULT tier_row_fisher_234_at_w3g64: wt2=9.1273 c4=14.6241 {"method": "tier_row_fisher_234", "bpw": 3.3064442747754756}
+[   900.4s] DONE

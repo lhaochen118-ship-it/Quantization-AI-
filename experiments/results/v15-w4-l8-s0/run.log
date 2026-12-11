@@ -1,0 +1,56 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-87faf974-bdda-115d-a7ab-1d6a3ea12c31)\n"}
+[   280.9s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128 [maxrss 5.8 GB, cgroup 20.2 GB {'anon': 2.1, 'file': 18.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   326.4s] RESULT bf16: wt2=6.1383 c4=9.4473 {"method": "bf16", "bpw": 16.0}
+[   326.4s]   host mem after bf16: [maxrss 16.4 GB, cgroup 34.6 GB {'anon': 16.3, 'file': 18.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   326.5s] target W4g128: bpw=4.161959
+[   333.6s]   seq-quant layer 0 done
+[   379.6s]   seq-quant layer 7 done
+[   425.7s]   seq-quant layer 14 done
+[   471.9s]   seq-quant layer 21 done
+[   518.0s]   seq-quant layer 28 done
+[   537.8s]   seq-quant layer 31 done
+[   579.3s] RESULT gptq_w4g128: wt2=6.5478 c4=10.1323 {"method": "gptq", "bpw": 4.161959134615385}
+[   579.3s]   host mem after gptq_w4g128: [maxrss 16.9 GB, cgroup 35.1 GB {'anon': 16.8, 'file': 18.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   586.4s]   seq-quant layer 0 done
+[   632.6s]   seq-quant layer 7 done
+[   678.8s]   seq-quant layer 14 done
+[   724.9s]   seq-quant layer 21 done
+[   771.1s]   seq-quant layer 28 done
+[   790.9s]   seq-quant layer 31 done
+[   832.4s] RESULT gptq_w4g128_noact: wt2=9.1484 c4=10.9667 {"method": "gptq", "bpw": 4.161959134615385}
+[   832.4s]   host mem after gptq_w4g128_noact: [maxrss 16.9 GB, cgroup 35.1 GB {'anon': 16.8, 'file': 18.1, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1028.7s] pass1 done in 195.8s
+[  1106.9s] fisher done in 78.2s
+[  1114.7s]   seq-quant layer 0 done
+[  1160.9s]   seq-quant layer 7 done
+[  1207.0s]   seq-quant layer 14 done
+[  1253.2s]   seq-quant layer 21 done
+[  1299.3s]   seq-quant layer 28 done
+[  1319.1s]   seq-quant layer 31 done
+[  1360.6s] RESULT tier_row_fisher_234_at_w4g128: wt2=6.5484 c4=10.1151 {"method": "tier_row_fisher_234", "bpw": 4.158569867794331}
+[  1360.6s]   host mem after tier_row_fisher_234_at_w4g128: [maxrss 17.1 GB, cgroup 35.3 GB {'anon': 16.8, 'file': 18.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1370.3s]   seq-quant layer 0 done
+[  1416.4s]   seq-quant layer 7 done
+[  1462.6s]   seq-quant layer 14 done
+[  1508.6s]   seq-quant layer 21 done
+[  1554.8s]   seq-quant layer 28 done
+[  1574.5s]   seq-quant layer 31 done
+[  1615.8s] RESULT tier_row_fisher_2345_at_w4g128: wt2=6.4604 c4=9.9645 {"method": "tier_row_fisher_2345", "bpw": 4.161867818007102}
+[  1615.8s]   host mem after tier_row_fisher_2345_at_w4g128: [maxrss 17.2 GB, cgroup 35.3 GB {'anon': 16.8, 'file': 18.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1625.4s]   seq-quant layer 0 done
+[  1671.6s]   seq-quant layer 7 done
+[  1717.8s]   seq-quant layer 14 done
+[  1764.0s]   seq-quant layer 21 done
+[  1810.2s]   seq-quant layer 28 done
+[  1830.0s]   seq-quant layer 31 done
+[  1871.4s] RESULT tier_row_fisher_345_at_w4g128: wt2=6.4690 c4=9.9795 {"method": "tier_row_fisher_345", "bpw": 4.161867818007102}
+[  1871.4s]   host mem after tier_row_fisher_345_at_w4g128: [maxrss 17.2 GB, cgroup 35.3 GB {'anon': 16.8, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1881.1s]   seq-quant layer 0 done
+[  1927.3s]   seq-quant layer 7 done
+[  1973.4s]   seq-quant layer 14 done
+[  2019.6s]   seq-quant layer 21 done
+[  2065.8s]   seq-quant layer 28 done
+[  2085.5s]   seq-quant layer 31 done
+[  2126.9s] RESULT tier_row_fisher_3456_at_w4g128: wt2=6.4572 c4=9.9602 {"method": "tier_row_fisher_3456", "bpw": 4.161900391945472}
+[  2126.9s]   host mem after tier_row_fisher_3456_at_w4g128: [maxrss 17.2 GB, cgroup 35.3 GB {'anon': 16.8, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2203.1s] DONE

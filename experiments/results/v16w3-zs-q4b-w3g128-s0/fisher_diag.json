@@ -1,0 +1,62 @@
+{
+ "main": {
+  "top1_mass": 0.7041401838777506,
+  "mass_by_type": {
+   "mlp.down_proj": 0.18475303652438274,
+   "mlp.gate_proj": 0.00611296135815541,
+   "mlp.up_proj": 0.009837408689096524,
+   "self_attn.k_proj": 0.09008655361523962,
+   "self_attn.o_proj": 0.31667849818594995,
+   "self_attn.q_proj": 0.11928183954512857,
+   "self_attn.v_proj": 0.2732497020820474
+  }
+ },
+ "wikitext2": {
+  "spearman_rows": 0.8857459679193577,
+  "spearman_gain23": 0.6690083038135067,
+  "median_spearman_within": 0.7562564107468306,
+  "top1_mass": 0.4976605180927402,
+  "mass_by_type": {
+   "mlp.down_proj": 0.1836106897222443,
+   "mlp.gate_proj": 0.014087588603540606,
+   "mlp.up_proj": 0.022481606111198957,
+   "self_attn.k_proj": 0.11288122749732937,
+   "self_attn.o_proj": 0.27063403646207707,
+   "self_attn.q_proj": 0.10285518233008355,
+   "self_attn.v_proj": 0.29344966927352584
+  },
+  "total_ratio": 0.017255064413614712
+ },
+ "c4_seqnorm": {
+  "spearman_rows": 0.8621296003830793,
+  "spearman_gain23": 0.5852694768290573,
+  "median_spearman_within": 0.9830138221932285,
+  "top1_mass": 0.4861316141914364,
+  "mass_by_type": {
+   "mlp.down_proj": 0.16702939246956333,
+   "mlp.gate_proj": 0.019581494211916628,
+   "mlp.up_proj": 0.03247581266898015,
+   "self_attn.k_proj": 0.11512867514777161,
+   "self_attn.o_proj": 0.26545324470028364,
+   "self_attn.q_proj": 0.09424167578883322,
+   "self_attn.v_proj": 0.3060897050126513
+  },
+  "total_ratio": 1.7050832846642833e-08
+ },
+ "c4_mom": {
+  "spearman_rows": 0.8839953121013704,
+  "spearman_gain23": 0.6457718458998057,
+  "median_spearman_within": 0.9421435076734914,
+  "top1_mass": 0.5282592889892466,
+  "mass_by_type": {
+   "mlp.down_proj": 0.16185126249554016,
+   "mlp.gate_proj": 0.015537156030879334,
+   "mlp.up_proj": 0.025955668904089572,
+   "self_attn.k_proj": 0.11568675243446341,
+   "self_attn.o_proj": 0.27215149264741484,
+   "self_attn.q_proj": 0.09103671873948685,
+   "self_attn.v_proj": 0.3177809487481259
+  },
+  "total_ratio": 0.0008735871472066336
+ }
+}

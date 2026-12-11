@@ -1,0 +1,14 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-f8e0ca9f-1fe7-788b-6b9f-23666c225b0d)\nGPU 1: Tesla T4 (UUID: GPU-039504dc-70da-dce7-8155-835b0eb72471)\n"}
+[    76.0s] model=HuggingFaceTB/SmolLM2-1.7B wt=148 c4=256 calib=128
+[   248.8s] RESULT bf16: wt2=8.1113 c4=12.3484 {"method": "bf16", "bpw": 16.0}
+[   249.0s] target W4g128: bpw=4.166016
+[   682.9s] pass1 done in 433.8s
+[   836.4s] fisher done in 153.5s
+[  2587.1s] kappa calibration done in 1750.6s (168 matrices x 3 tiers)
+[  2612.8s]   seq-quant layer 0 done
+[  2784.0s]   seq-quant layer 7 done
+[  2954.7s]   seq-quant layer 14 done
+[  3126.1s]   seq-quant layer 21 done
+[  3175.1s]   seq-quant layer 23 done
+[  3352.2s] RESULT tier_layer_kcal_at_w4g128: wt2=9.1917 c4=13.5979 {"method": "tier_layer_kcal", "bpw": 4.166015625}
+[  3420.2s] DONE

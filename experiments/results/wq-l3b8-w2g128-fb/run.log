@@ -1,0 +1,14 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-a8a13964-0f6c-11ae-a754-8d42fccf554b)\n"}
+[   125.7s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128
+[   170.5s] RESULT bf16: wt2=6.1383 c4=9.4473 {"method": "bf16", "bpw": 16.0}
+[   170.6s] target W2g128: bpw=2.146334
+[   336.0s] pass1 done in 165.4s
+[   375.0s] fisher done in 39.0s
+[   383.9s]   seq-quant layer 0 done
+[   426.1s]   seq-quant layer 7 done
+[   468.1s]   seq-quant layer 14 done
+[   510.3s]   seq-quant layer 21 done
+[   552.4s]   seq-quant layer 28 done
+[   570.2s]   seq-quant layer 31 done
+[   610.8s] RESULT tier_row_fisher_at_w2g128: wt2=710.6374 c4=805.9909 {"method": "tier_row_fisher", "bpw": 2.146330693593392}
+[   678.8s] DONE

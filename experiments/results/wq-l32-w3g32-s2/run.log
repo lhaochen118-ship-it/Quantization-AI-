@@ -1,0 +1,32 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-e5b1c6da-4a86-8864-a520-049bc03bef15)\n"}
+[    99.0s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128
+[   122.7s] RESULT bf16: wt2=7.8171 c4=11.3381 {"method": "bf16", "bpw": 16.0}
+[   122.8s] target W3g32: bpw=3.602214
+[   147.7s] RESULT rtn_w3g32: wt2=10.4745 c4=15.5899 {"method": "rtn", "bpw": 3.6022135416666665}
+[   151.4s]   seq-quant layer 0 done
+[   174.5s]   seq-quant layer 7 done
+[   197.6s]   seq-quant layer 14 done
+[   220.7s]   seq-quant layer 21 done
+[   240.5s]   seq-quant layer 27 done
+[   261.8s] RESULT gptq_w3g32: wt2=12.4572 c4=13.6050 {"method": "gptq", "bpw": 3.6022135416666665}
+[   265.3s]   seq-quant layer 0 done
+[   288.4s]   seq-quant layer 7 done
+[   311.5s]   seq-quant layer 14 done
+[   334.6s]   seq-quant layer 21 done
+[   354.4s]   seq-quant layer 27 done
+[   375.7s] RESULT gptq_w3g32_noact: wt2=2767.0404 c4=372.3772 {"method": "gptq", "bpw": 3.6022135416666665}
+[   447.9s] pass1 done in 71.9s
+[   469.4s] fisher done in 21.6s
+[   474.3s]   seq-quant layer 0 done
+[   497.1s]   seq-quant layer 7 done
+[   520.0s]   seq-quant layer 14 done
+[   542.7s]   seq-quant layer 21 done
+[   562.3s]   seq-quant layer 27 done
+[   583.7s] RESULT tier_row_fisher_at_w3g32: wt2=9.5298 c4=13.0169 {"method": "tier_row_fisher", "bpw": 3.6021407274972823}
+[   588.2s]   seq-quant layer 0 done
+[   611.0s]   seq-quant layer 7 done
+[   633.7s]   seq-quant layer 14 done
+[   656.5s]   seq-quant layer 21 done
+[   676.0s]   seq-quant layer 27 done
+[   697.4s] RESULT tier_row_fisher_234_at_w3g32: wt2=10.2579 c4=13.0385 {"method": "tier_row_fisher_234", "bpw": 3.6018638752755665}
+[   733.5s] DONE

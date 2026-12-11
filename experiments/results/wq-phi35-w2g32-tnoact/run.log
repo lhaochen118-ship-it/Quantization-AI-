@@ -1,0 +1,14 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-ee9d4c8f-db3c-b39d-a82d-2d395143719f)\n"}
+[    63.9s] model=microsoft/Phi-3.5-mini-instruct wt=166 c4=256 calib=128
+[    93.2s] RESULT bf16: wt2=6.1985 c4=10.3030 {"method": "bf16", "bpw": 16.0}
+[    93.3s] target W2g32: bpw=2.567419
+[   176.8s] pass1 done in 83.5s
+[   202.1s] fisher done in 25.2s
+[   207.1s]   seq-quant layer 0 done
+[   230.9s]   seq-quant layer 7 done
+[   254.8s]   seq-quant layer 14 done
+[   278.5s]   seq-quant layer 21 done
+[   302.4s]   seq-quant layer 28 done
+[   312.6s]   seq-quant layer 31 done
+[   339.3s] RESULT tier_row_fisher_234_at_w2g32_tnoact: wt2=17.3060 c4=19.6635 {"method": "tier_row_fisher_234", "bpw": 2.567418919669257}
+[   388.2s] DONE

@@ -1,0 +1,256 @@
+{
+ "start_utc": "2026-12-09T12:41:54Z",
+ "calib_seed": 2,
+ "tier_group": 128,
+ "tier_act_order": true,
+ "model_source": {
+  "repo": "unsloth/llama-3-8b",
+  "offline_dir": "/kaggle/input/notebooks/acc04/qlab-m-llama3-8b/unsloth__llama-3-8b/",
+  "revision": "b0c09b815d8a74b70622c740f108c995c5041a14"
+ },
+ "arch": {
+  "model_type": "llama",
+  "linear_groups": [
+   [
+    "self_attn.q_proj",
+    "self_attn.k_proj",
+    "self_attn.v_proj"
+   ],
+   [
+    "self_attn.o_proj"
+   ],
+   [
+    "mlp.gate_proj",
+    "mlp.up_proj"
+   ],
+   [
+    "mlp.down_proj"
+   ]
+  ]
+ },
+ "model": {
+  "name": "unsloth/llama-3-8b",
+  "revision": "unknown:OfflineModeIsEnabled('Cannot reach https://huggingface.co/api/models/unsloth/llama-3-8b: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.')",
+  "dtype": "torch.bfloat16"
+ },
+ "data_files": [
+  {
+   "repo": "Salesforce/wikitext",
+   "file": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+   "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+   "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+   "staged_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+   "offline": true
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-validation.00000-of-00008.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "7838bd5f9bdaf2ae9bb06307242fadd66679b995cd4320deb344e3a4a4871f9a",
+   "staged_sha256": "1f25b6af12da84115301d4ee93ea5246c8fea5bb4a2008472794d95b917cc97f",
+   "offline": true,
+   "decompressed": true,
+   "content_sha256_expected": "7838bd5f9bdaf2ae9bb06307242fadd66679b995cd4320deb344e3a4a4871f9a"
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-train.00000-of-01024.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16",
+   "staged_sha256": "8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9",
+   "offline": true,
+   "decompressed": true,
+   "content_sha256_expected": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16"
+  }
+ ],
+ "calib_source": "c4",
+ "fisher_det": true,
+ "calib_sha256": "30f3f92489f1d57320fede7690abc20b887107df3d3af056c5d8a7b90a1d592d",
+ "eval_sha256": {
+  "wikitext2": "bc5ccd976f85204f80e02bdcf165fdea20a8bc718219733c49c4b7ab45e9085c",
+  "c4": "36b5162f68638ea73b66404be72d25374ac670f09893a266b584583bd48894ae"
+ },
+ "base": null,
+ "layer_cache_device": "cuda",
+ "tier_slim": {
+  "tgs": [
+   64,
+   128
+  ],
+  "tol_bpw": 0.0005,
+  "variants": {
+   "tier_slim_tg64": {
+    "bpw": 3.148333966015623,
+    "budget_bpw": 3.1484402876633863,
+    "over_budget": false,
+    "pred": 0.3867072434338666,
+    "frac": {
+     "2": 0.2075204115647536,
+     "3": 0.7424865135779748,
+     "4": 0.049993074857271634
+    },
+    "planned_bpw": 3.148439860401245,
+    "gates": {
+     "forced_b3_g128_reference": true,
+     "forced_b2_g64_fast": true,
+     "forced_b3_g64_fast": true,
+     "forced_b4_g64_fast": true
+    },
+    "tracker_moves": {
+     "down": 756,
+     "up": 446
+    },
+    "quant_s": 4527.15918803215,
+    "vs_gptq_wt2": {
+     "mean_diff": -0.06368222560523536,
+     "ci95": [
+      -0.06873729445864998,
+      -0.059009311911247246
+     ],
+     "p_le0": 1.0
+    },
+    "vs_gptq_c4": {
+     "mean_diff": -0.0954970600225528,
+     "ci95": [
+      -0.12616772110138735,
+      -0.07303580904573531
+     ],
+     "p_le0": 1.0
+    },
+    "vs_slim_wt2": {
+     "mean_diff": -0.08649217176729809,
+     "ci95": [
+      -0.12419959649905218,
+      -0.05592423303726701
+     ],
+     "p_le0": 1.0
+    },
+    "vs_slim_c4": {
+     "mean_diff": -0.056687632244699984,
+     "ci95": [
+      -0.06708973904037799,
+      -0.047504850554237435
+     ],
+     "p_le0": 1.0
+    }
+   },
+   "tier_slim_tg128": {
+    "bpw": 3.148335611017851,
+    "budget_bpw": 3.1484402876633863,
+    "over_budget": false,
+    "pred": 0.40466645459239725,
+    "frac": {
+     "2": 0.12633132934570312,
+     "3": 0.7544080294095553,
+     "4": 0.11926064124474159
+    },
+    "planned_bpw": 3.148440146102355,
+    "gates": {
+     "forced_b2_g128_fast": true,
+     "forced_b3_g128_fast": true,
+     "forced_b4_g128_fast": true
+    },
+    "tracker_moves": {
+     "down": 143,
+     "up": 60
+    },
+    "quant_s": 2569.540535211563,
+    "vs_gptq_wt2": {
+     "mean_diff": -0.06747913858729775,
+     "ci95": [
+      -0.07263821677915892,
+      -0.06258407762414288
+     ],
+     "p_le0": 1.0
+    },
+    "vs_gptq_c4": {
+     "mean_diff": -0.09845301790466349,
+     "ci95": [
+      -0.1291358372111884,
+      -0.07594847194140193
+     ],
+     "p_le0": 1.0
+    },
+    "vs_slim_wt2": {
+     "mean_diff": -0.09028908474936051,
+     "ci95": [
+      -0.12797851025470583,
+      -0.059471530775686426
+     ],
+     "p_le0": 1.0
+    },
+    "vs_slim_c4": {
+     "mean_diff": -0.059643590126810676,
+     "ci95": [
+      -0.0698976029012904,
+      -0.05035571652451231
+     ],
+     "p_le0": 1.0
+    }
+   }
+  },
+  "t_slim_fast": 893.241504907608,
+  "gate_fast_vs_ref": {
+   "ok": true,
+   "n": 224,
+   "mismatch": [],
+   "missing": []
+  },
+  "search": "fast",
+  "slim_bpw": 3.1484402876633863,
+  "slim_fast_bpw": 3.1484402876633863,
+  "t_pass1": 6504.796628236771,
+  "t_fisher": 78.14998364448547,
+  "fast_stats": {
+   "searches": 3003,
+   "rechecks": 207,
+   "recheck_cands": 508,
+   "min_rel_gap": 1.475329391284705e-06
+  }
+ },
+ "fisher_ctx": 2048,
+ "fisher_loss_scale": 1.0,
+ "fisher_retries": [],
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 48,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  ],
+  "gpu_mem_gb": [
+   95.0
+  ],
+  "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-87faf974-bdda-115d-a7ab-1d6a3ea12c31)\n"
+ },
+ "wall_seconds": 16870.277390241623,
+ "job": "wq",
+ "cfg": {
+  "job": "wq",
+  "seqlen": 2048,
+  "nsamples": 128,
+  "fisher_samples": 128,
+  "fisher_det": true,
+  "model": "unsloth/llama-3-8b",
+  "target": [
+   3,
+   128
+  ],
+  "seed": 2,
+  "skip_bf16": true,
+  "tier_slim_groups": [
+   64,
+   128
+  ],
+  "tier_slim_tol_bpw": 0.0005,
+  "variants": [
+   "slim",
+   "gptq",
+   "tier_row_fisher_234",
+   "tier_slim"
+  ]
+ }
+}

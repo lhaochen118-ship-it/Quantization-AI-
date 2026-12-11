@@ -1,0 +1,76 @@
+[{"stream_name":"stdout","time":0.931664679,"data":"BOOT 2026-12-07T16:52:12Z\n"}
+,{"stream_name":"stdout","time":0.97716491,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":0.977211702,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":0.977216742,"data":"\n"}
+,{"stream_name":"stdout","time":19.402906971,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":19.402955992,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":19.402961332,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":19.402965052,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":19.402968625,"data":"\n"}
+,{"stream_name":"stdout","time":27.070623672,"data":"[     1.5s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\", \"Tesla T4\"], \"gpu_mem_gb\": [14.6, 14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-7c7bbbf9-0170-9aab-587a-0778149d0383)\\nGPU 1: Tesla T4 (UUID: GPU-9544aab6-ebdf-4072-9070-fe5ffade4f34)\\n\"}\n"}
+,{"stream_name":"stdout","time":27.071641194,"data":"[     1.5s] spawned worker 0/2 for [['tok', 'tok', 2], ['tok', 'tok', 4], ['chan', 'tok', 3], ['fp', 'sd', 2], ['fp', 'dct', 2]]\n"}
+,{"stream_name":"stdout","time":27.072287499,"data":"[     1.5s] spawned worker 1/2 for [['tok', 'tok', 3], ['chan', 'tok', 2], ['chan', 'sd', 2], ['fp', 'tok', 2], ['chan', 'dct', 2]]\n"}
+,{"stream_name":"stdout","time":27.196031849,"data":"BOOT 2026-12-07T16:52:39Z\n"}
+,{"stream_name":"stdout","time":27.196945608,"data":"BOOT 2026-12-07T16:52:39Z\n"}
+,{"stream_name":"stdout","time":27.233305868,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":27.233372533,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":27.23338092,"data":"\n"}
+,{"stream_name":"stdout","time":27.235596485,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":27.235619117,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":27.235624399,"data":"\n"}
+,{"stream_name":"stdout","time":29.026714091,"data":"pip rc 0  \n"}
+,{"stream_name":"stdout","time":29.031419798,"data":"pip rc 0  \n"}
+,{"stream_name":"stdout","time":31.589446813,"data":"[     0.9s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\"], \"gpu_mem_gb\": [14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-7c7bbbf9-0170-9aab-587a-0778149d0383)\\nGPU 1: Tesla T4 (UUID: GPU-9544aab6-ebdf-4072-9070-fe5ffade4f34)\\n\"}\n"}
+,{"stream_name":"stdout","time":31.607925981,"data":"[     0.9s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"Tesla T4\"], \"gpu_mem_gb\": [14.6], \"nvidia_smi\": \"GPU 0: Tesla T4 (UUID: GPU-7c7bbbf9-0170-9aab-587a-0778149d0383)\\nGPU 1: Tesla T4 (UUID: GPU-9544aab6-ebdf-4072-9070-fe5ffade4f34)\\n\"}\n"}
+,{"stream_name":"stderr","time":41.112937817,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":41.117214159,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":68.323439857,"data":"\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 0/310 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/310 [00:02\u003c11:02,  2.14s/it]\rLoading weights:   0%|          | 1/310 [00:02\u003c11:18,  2.20s/it]\rLoading weights:  62%|██████▏   | 192/310 [00:02\u003c00:00, 119.61it/s]\rLoading weights:  65%|██████▍   | 201/310 [00:02\u003c00:00, 118.50it/s]\rLoading weights:  89%|████████▉ | 277/310 [00:02\u003c00:00, 119.01it/s]\rLoading weights:  97%|█████████▋| 302/310 [00:03\u003c00:00, 119.98it/s]\rLoading weights: 100%|██████████| 310/310 [00:03\u003c00:00, 98.09it/s] \n"}
+,{"stream_name":"stderr","time":68.392917426,"data":"\rLoading weights: 100%|██████████| 310/310 [00:03\u003c00:00, 96.46it/s] \n"}
+,{"stream_name":"stderr","time":73.378367496,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stderr","time":73.420923731,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":73.523334953,"data":"[    42.8s] kv job: 36 windows x 8192, bs=1, head_dim=128\n"}
+,{"stream_name":"stdout","time":73.562833319,"data":"[    42.9s] kv job: 36 windows x 8192, bs=1, head_dim=128\n"}
+,{"stream_name":"stderr","time":112.160059556,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":112.160923466,"data":"  File \"/tmp/qlab_job_self.py\", line 1411, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":112.160938486,"data":"    main()\n"}
+,{"stream_name":"stderr","time":112.16094312,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":112.160947296,"data":"  File \"/tmp/qlab_job_self.py\", line 1347, in main\n"}
+,{"stream_name":"stderr","time":112.160951794,"data":"    {\"wq\": job_wq, \"forq\": job_forq, \"kv\": job_kv, \"cnrg\": job_cnrg}[CFG[\"job\"]](CFG)\n"}
+,{"stream_name":"stderr","time":112.160956756,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^\n"}
+,{"stream_name":"stderr","time":112.160961106,"data":"  File \"/tmp/qlab_job_self.py\", line 1228, in job_kv\n"}
+,{"stream_name":"stderr","time":112.160976064,"data":"    nll_w, pos = eval_nll_positions(model, wins, dev, bs)\n"}
+,{"stream_name":"stderr","time":112.160980544,"data":"                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":112.160984718,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n"}
+,{"stream_name":"stderr","time":112.160989214,"data":"    return func(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":112.160993397,"data":"  File \"/tmp/qlab_job_self.py\", line 1202, in eval_nll_positions\n"}
+,{"stream_name":"stderr","time":112.160997696,"data":"    lp = F.log_softmax(lm(hs[r, :-1]).float(), -1)\n"}
+,{"stream_name":"stderr","time":112.161001901,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py\", line 2267, in log_softmax\n"}
+,{"stream_name":"stderr","time":112.161006558,"data":"    ret = input.log_softmax(dim)\n"}
+,{"stream_name":"stderr","time":112.161186726,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 4.64 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.92 GiB is free. Including non-PyTorch memory, this process has 12.63 GiB memory in use. Of the allocated memory 7.88 GiB is allocated by PyTorch, and 4.63 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stderr","time":113.701274254,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":113.702227617,"data":"  File \"/tmp/qlab_job_self.py\", line 1411, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":113.70225338,"data":"    main()\n"}
+,{"stream_name":"stderr","time":113.702258384,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":113.702262416,"data":"  File \"/tmp/qlab_job_self.py\", line 1347, in main\n"}
+,{"stream_name":"stderr","time":113.702266652,"data":"    {\"wq\": job_wq, \"forq\": job_forq, \"kv\": job_kv, \"cnrg\": job_cnrg}[CFG[\"job\"]](CFG)\n"}
+,{"stream_name":"stderr","time":113.702271382,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^\n"}
+,{"stream_name":"stderr","time":113.702275418,"data":"  File \"/tmp/qlab_job_self.py\", line 1228, in job_kv\n"}
+,{"stream_name":"stderr","time":113.702279414,"data":"    nll_w, pos = eval_nll_positions(model, wins, dev, bs)\n"}
+,{"stream_name":"stderr","time":113.702283424,"data":"                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":113.702287431,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n"}
+,{"stream_name":"stderr","time":113.702298184,"data":"    return func(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":113.70230226,"data":"  File \"/tmp/qlab_job_self.py\", line 1202, in eval_nll_positions\n"}
+,{"stream_name":"stderr","time":113.702322154,"data":"    lp = F.log_softmax(lm(hs[r, :-1]).float(), -1)\n"}
+,{"stream_name":"stderr","time":113.702327068,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py\", line 2267, in log_softmax\n"}
+,{"stream_name":"stderr","time":113.702332136,"data":"    ret = input.log_softmax(dim)\n"}
+,{"stream_name":"stderr","time":113.702336639,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 4.64 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.92 GiB is free. Including non-PyTorch memory, this process has 12.63 GiB memory in use. Of the allocated memory 7.88 GiB is allocated by PyTorch, and 4.63 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stdout","time":115.68043873,"data":"[    90.1s] workers finished rc=[1, 1]\n"}
+,{"stream_name":"stdout","time":115.716493882,"data":"[    90.1s] DONE\n"}
+,{"stream_name":"stderr","time":115.717118769,"data":"worker failure rc=[1, 1]\n"}
+,{"stream_name":"stderr","time":118.425702094,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":118.425734617,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":118.652049617,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":118.652095382,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":119.487805417,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":120.87305398,"data":"[NbConvertApp] Writing 761021 bytes to __results__.html\n"}
+]

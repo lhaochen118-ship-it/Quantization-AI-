@@ -1,0 +1,33 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-71bcb58e-ead3-c881-1d97-e8c16f05661b)\nGPU 1: Tesla T4 (UUID: GPU-876c9e8c-1c04-a226-3526-24d89e852a55)\n"}
+[    76.5s] model=Qwen/Qwen3-1.7B-Base wt=146 c4=256 calib=128
+[   500.4s] RESULT bf16: wt2=9.3879 c4=15.4081 {"method": "bf16", "bpw": 16.0}
+[   500.6s] target W4g128: bpw=4.167969
+[   532.7s]   seq-quant layer 0 done
+[   756.2s]   seq-quant layer 7 done
+[   979.3s]   seq-quant layer 14 done
+[  1203.6s]   seq-quant layer 21 done
+[  1396.4s]   seq-quant layer 27 done
+[  1826.5s] RESULT gptq_w4g128: wt2=9.9398 c4=16.2299 {"method": "gptq", "bpw": 4.16796875}
+[  2260.2s] pass1 done in 433.0s
+[  2261.3s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  2476.3s] fisher done in 216.1s
+[  7486.3s] kappa calibration done in 5010.0s (196 matrices x 3 tiers)
+[  7519.4s]   seq-quant layer 0 done
+[  7738.7s]   seq-quant layer 7 done
+[  7959.3s]   seq-quant layer 14 done
+[  8180.4s]   seq-quant layer 21 done
+[  8369.7s]   seq-quant layer 27 done
+[  8787.0s] RESULT tier_row_mse_at_w4g128: wt2=9909.4531 c4=6381.8642 {"method": "tier_row_mse", "bpw": 4.167678015572684}
+[  8820.6s]   seq-quant layer 0 done
+[  9043.6s]   seq-quant layer 7 done
+[  9266.8s]   seq-quant layer 14 done
+[  9491.2s]   seq-quant layer 21 done
+[  9683.7s]   seq-quant layer 27 done
+[ 10113.2s] RESULT tier_row_fisher_234_at_w4g128: wt2=9.9786 c4=16.2501 {"method": "tier_row_fisher_234", "bpw": 4.163201593217396}
+[ 10146.9s]   seq-quant layer 0 done
+[ 10369.9s]   seq-quant layer 7 done
+[ 10592.7s]   seq-quant layer 14 done
+[ 10816.7s]   seq-quant layer 21 done
+[ 11009.1s]   seq-quant layer 27 done
+[ 11438.3s] RESULT tier_layer_kcal_at_w4g128: wt2=9.9768 c4=16.2069 {"method": "tier_layer_kcal", "bpw": 4.16796875}
+[ 11498.2s] DONE

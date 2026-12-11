@@ -1,0 +1,45 @@
+{
+ "start_utc": "2026-12-08T09:39:24Z",
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 4,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "gpu_mem_gb": [
+   14.6,
+   14.6
+  ],
+  "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-3e42968e-b97c-e32b-d973-b953bb632b9c)\nGPU 1: Tesla T4 (UUID: GPU-906183ff-ac96-4b6d-3b5a-587fe7ca9b57)\n"
+ },
+ "wall_seconds": 4427.58628153801,
+ "job": "wq",
+ "cfg": {
+  "job": "wq",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "target": [
+   3,
+   128
+  ],
+  "variants": [
+   "rtn",
+   "gptq",
+   "gptq_noact",
+   "tier_row_fisher",
+   "tier_row_fisher_234"
+  ],
+  "seed": 2,
+  "seqlen": 2048,
+  "nsamples": 128
+ },
+ "workers": 2,
+ "worker_rc": [
+  0,
+  0
+ ]
+}

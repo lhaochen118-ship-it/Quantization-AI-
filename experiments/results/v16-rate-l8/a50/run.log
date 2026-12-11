@@ -1,0 +1,25 @@
+[     0.4s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-9c23c957-b46a-f28e-2068-e272824c31c1)\n"}
+[   803.8s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128 [maxrss 5.8 GB, cgroup 25.0 GB {'anon': 6.9, 'file': 18.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   807.3s] target W2g64: bpw=2.786959
+[  1266.3s] pass1 done in 459.0s
+[  1266.9s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  1440.6s] fisher done in 174.3s
+[  1447.3s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  1617.5s] fisher[c4_skip1] done in 176.9s
+[  1642.8s]   seq-quant layer 0 done
+[  1749.5s]   seq-quant layer 7 done
+[  1859.4s]   seq-quant layer 14 done
+[  1970.9s]   seq-quant layer 21 done
+[  2082.2s]   seq-quant layer 28 done
+[  2129.9s]   seq-quant layer 31 done
+[  2264.0s] RESULT tier_row_fisher_234_at_w2g64: wt2=10.6600 c4=15.8434 {"method": "tier_row_fisher_234", "bpw": 2.7868680495482225}
+[  2264.0s]   host mem after tier_row_fisher_234_at_w2g64: [maxrss 17.7 GB, cgroup 72.0 GB {'anon': 53.0, 'file': 18.7, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2284.6s]   seq-quant layer 0 done
+[  2392.6s]   seq-quant layer 7 done
+[  2504.2s]   seq-quant layer 14 done
+[  2615.9s]   seq-quant layer 21 done
+[  2727.6s]   seq-quant layer 28 done
+[  2775.4s]   seq-quant layer 31 done
+[  2909.4s] RESULT tierF__c4_skip1_at_w2g64: wt2=11.4793 c4=16.7446 {"method": "tierF__c4_skip1", "bpw": 2.7869557852928457}
+[  2909.4s]   host mem after tierF__c4_skip1_at_w2g64: [maxrss 17.7 GB, cgroup 71.9 GB {'anon': 53.0, 'file': 18.7, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2978.0s] DONE

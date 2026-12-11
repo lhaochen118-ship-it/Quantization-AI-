@@ -1,0 +1,46 @@
+{
+ "main": {
+  "top1_mass": 0.4030291144222784,
+  "mass_by_type": {
+   "mlp.down_proj": 0.16092289715329655,
+   "mlp.gate_proj": 0.03583852011741628,
+   "mlp.up_proj": 0.06938512088574286,
+   "self_attn.k_proj": 0.1502466833929465,
+   "self_attn.o_proj": 0.23851358835656916,
+   "self_attn.q_proj": 0.05904559837093927,
+   "self_attn.v_proj": 0.28604759172308936
+  }
+ },
+ "c4_seqnorm": {
+  "spearman_rows": 0.9943486519915162,
+  "spearman_gain23": 0.976700710208408,
+  "median_spearman_within": 0.9767134698235829,
+  "top1_mass": 0.3880884985164045,
+  "mass_by_type": {
+   "mlp.down_proj": 0.1639221934290447,
+   "mlp.gate_proj": 0.03721807806919957,
+   "mlp.up_proj": 0.07332368436659882,
+   "self_attn.k_proj": 0.14798812608736422,
+   "self_attn.o_proj": 0.2352831681398161,
+   "self_attn.q_proj": 0.05800385698956024,
+   "self_attn.v_proj": 0.28426089291841644
+  },
+  "total_ratio": 8.241321993889327e-06
+ },
+ "c4_mom": {
+  "spearman_rows": 0.991639893959828,
+  "spearman_gain23": 0.9650656792090462,
+  "median_spearman_within": 0.9579879993890039,
+  "top1_mass": 0.4119401621851462,
+  "mass_by_type": {
+   "mlp.down_proj": 0.16694786154482155,
+   "mlp.gate_proj": 0.032600938827408873,
+   "mlp.up_proj": 0.06543177307356952,
+   "self_attn.k_proj": 0.13550182701504793,
+   "self_attn.o_proj": 0.2517348401291463,
+   "self_attn.q_proj": 0.05580419646208577,
+   "self_attn.v_proj": 0.29197856294792
+  },
+  "total_ratio": 0.11214916065688345
+ }
+}

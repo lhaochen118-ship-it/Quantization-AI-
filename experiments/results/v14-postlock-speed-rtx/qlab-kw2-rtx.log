@@ -1,0 +1,27 @@
+[{"stream_name":"stdout","time":0.675804931,"data":"BOOT 2026-12-09T17:37:59Z\n"}
+,{"stream_name":"stdout","time":0.695827956,"data":"NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB\n"}
+,{"stream_name":"stdout","time":0.695842466,"data":"\n"}
+,{"stream_name":"stdout","time":2.848896815,"data":"offline assets: ['/kaggle/input/datasets/acc21/qlab-assets', '/kaggle/input/datasets/acc21/qlab-shared-v14']\n"}
+,{"stream_name":"stdout","time":11.908996985,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":11.909023415,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":11.909025715,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":11.909027365,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":11.909028625,"data":"\n"}
+,{"stream_name":"stdout","time":17.330650466,"data":"[     0.8s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 48, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"NVIDIA RTX PRO 6000 Blackwell Server Edition\"], \"gpu_mem_gb\": [95.0], \"nvidia_smi\": \"GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-3f580a5c-2c1c-a864-2737-0b1b6edad0a3)\\n\"}\n"}
+,{"stream_name":"stdout","time":17.908770467,"data":"[     1.3s] bench_v14: gpu=NVIDIA RTX PRO 6000 Blackwell Server Edition sms=188 peak=1792 GB/s triton=3.6.0 Ms=[1] iters=300 budget=1300s tasks=['core_8b']\n"}
+,{"stream_name":"stdout","time":29.033570537,"data":"[    12.5s] bench_v14: probes ok, unpack=1 (12s)\n"}
+,{"stream_name":"stdout","time":29.054947872,"data":"[    12.5s] bench_v14: === core_8b (llama3_8b) start at 12s\n"}
+,{"stream_name":"stdout","time":29.979856586,"data":"[    13.4s] bench_v14: core_8b: built 7 modules x 4 versions in 0.9s\n"}
+,{"stream_name":"stdout","time":51.059474391,"data":"[    34.5s] bench_v14: core_8b M=1 linears done (34s)\n"}
+,{"stream_name":"stdout","time":53.953589409,"data":"[    37.4s] bench_v14: core_8b M=1 layer ratios vs uniform: uniform_dispatch/w3g128=0.896, tier_dispatch/w3g128=0.908, uniform_dispatch/w2g64=1.011, tier_dispatch/w2g64=1.005\n"}
+,{"stream_name":"stdout","time":53.957575569,"data":"[    37.4s] bench_v14: === core_8b done in 25s (total 37s)\n"}
+,{"stream_name":"stdout","time":53.960542489,"data":"[    37.4s] bench_v14: H-SPEED {\"w3g128\": {\"tier_ms\": 0.13689599931240082, \"uniform_ms\": 0.15084800124168396, \"uniform_dispatch_ms\": 0.13516800105571747, \"uniform_best_ms\": 0.13516800105571747, \"ratio\": 1.0127840779118356, \"ratio_vs_uniform_v13\": 0.9075095340048313, \"pass\": true}, \"w2g64\": {\"tier_ms\": 0.12012799829244614, \"uniform_ms\": 0.11948800086975098, \"uniform_dispatch_ms\": 0.12083200365304947, \"uniform_best_ms\": 0.11948800086975098, \"ratio\": 1.0053561647867286, \"ratio_vs_uniform_v13\": 1.0053561647867286, \"pass\": true}}\n"}
+,{"stream_name":"stdout","time":53.960547809,"data":"[    37.4s] bench_v14: done in 37s -\u003e /kaggle/working/bench_v14.json\n"}
+,{"stream_name":"stdout","time":53.97431711,"data":"[    37.4s] DONE\n"}
+,{"stream_name":"stderr","time":57.257908656,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":57.257926836,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":57.428066874,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":57.428074474,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":57.820838253,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":59.027707411,"data":"[NbConvertApp] Writing 2524230 bytes to __results__.html\n"}
+]

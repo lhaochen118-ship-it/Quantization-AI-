@@ -1,0 +1,42 @@
+[{"stream_name":"stdout","time":0.710940889,"data":"BOOT 2026-12-10T02:29:54Z\n"}
+,{"stream_name":"stdout","time":0.727626942,"data":"NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB\n"}
+,{"stream_name":"stdout","time":0.727645652,"data":"\n"}
+,{"stream_name":"stdout","time":5.111417722,"data":"offline assets: ['/kaggle/input/datasets/acc21/qlab-assets', '/kaggle/input/datasets/acc21/qlab-shared-v14', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p0', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p1', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p2', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p3', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p4', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p5', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p6', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p7', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p8', '/kaggle/input/notebooks/acc27/qlab-m-llama3-70b-p9']\n"}
+,{"stream_name":"stdout","time":14.029145039,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":14.029171309,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":14.029173809,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":14.029175469,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":14.029176729,"data":"\n"}
+,{"stream_name":"stdout","time":19.244896937,"data":"[     0.7s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 48, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"NVIDIA RTX PRO 6000 Blackwell Server Edition\"], \"gpu_mem_gb\": [95.0], \"nvidia_smi\": \"GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-66b29bba-d0b9-4f49-3a06-fd49f6519939)\\n\"}\n"}
+,{"stream_name":"stdout","time":146.58399686,"data":"[   128.1s] layered load NousResearch/Meta-Llama-3-70B: 141.1 GB in 122s (1.159 GB/s), 25/80 layers on cuda [maxrss 106.1 GB, cgroup 108.0 GB {'anon': 1.4, 'file': 106.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":156.976684157,"data":"[   138.5s] model=NousResearch/Meta-Llama-3-70B wt=141 c4=252 calib=128 [maxrss 106.1 GB, cgroup 110.5 GB {'anon': 2.8, 'file': 107.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":156.976708107,"data":"[   138.5s] snapshot: source files (no disk copy)\n"}
+,{"stream_name":"stdout","time":251.220793937,"data":"[   232.7s]   awq layer 0 ratios [0.75, 0.4, 0.4]\n"}
+,{"stream_name":"stdout","time":897.231510131,"data":"[   878.7s]   awq layer 7 ratios [0.25, 0.45, 0.2]\n"}
+,{"stream_name":"stdout","time":1543.41811979,"data":"[  1524.9s]   awq layer 14 ratios [0.15, 0.25, 0.2]\n"}
+,{"stream_name":"stdout","time":2189.640666536,"data":"[  2171.1s]   awq layer 21 ratios [0.2, 0.25, 0.25]\n"}
+,{"stream_name":"stdout","time":2835.974489748,"data":"[  2817.5s]   awq layer 28 ratios [0.2, 0.2, 0.25]\n"}
+,{"stream_name":"stdout","time":3482.00724231,"data":"[  3463.5s]   awq layer 35 ratios [0.35, 0.25, 0.25]\n"}
+,{"stream_name":"stdout","time":4128.124225677,"data":"[  4109.6s]   awq layer 42 ratios [0.1, 0.2, 0.35]\n"}
+,{"stream_name":"stdout","time":4774.09286872,"data":"[  4755.6s]   awq layer 49 ratios [0.1, 0.0, 0.35]\n"}
+,{"stream_name":"stdout","time":5420.031720838,"data":"[  5401.5s]   awq layer 56 ratios [0.15, 0.0, 0.35]\n"}
+,{"stream_name":"stdout","time":6066.093494544,"data":"[  6047.6s]   awq layer 63 ratios [0.2, 0.15, 0.35]\n"}
+,{"stream_name":"stdout","time":6712.385995182,"data":"[  6693.9s]   awq layer 70 ratios [0.1, 0.25, 0.3]\n"}
+,{"stream_name":"stdout","time":7358.8945871,"data":"[  7340.4s]   awq layer 77 ratios [0.25, 0.3, 0.3]\n"}
+,{"stream_name":"stdout","time":7543.552790852,"data":"[  7525.0s]   awq layer 79 ratios [0.0, 0.25, 0.3]\n"}
+,{"stream_name":"stdout","time":7543.885393355,"data":"[  7525.4s] awq transform done in 7387s\n"}
+,{"stream_name":"stdout","time":7543.885799575,"data":"[  7525.4s] snapshot: source files + AWQ replay (no disk copy)\n"}
+,{"stream_name":"stdout","time":7544.604810943,"data":"[  7526.1s] target W3g128: bpw=3.151348\n"}
+,{"stream_name":"stdout","time":9332.327337099,"data":"[  9313.8s] pass1 done in 1787.7s\n"}
+,{"stream_name":"stdout","time":10103.427654966,"data":"[ 10084.9s] fisher done in 771.1s\n"}
+,{"stream_name":"stdout","time":10468.519224869,"data":"[ 10450.0s] RESULT tier_row_fisher_234_rtnq_at_w3g128_awq: wt2=4.6217 c4=8.7388 {\"method\": \"tier_row_fisher_234_rtnq\", \"bpw\": 3.148390810162413}\n"}
+,{"stream_name":"stdout","time":10468.519355799,"data":"[ 10450.0s]   host mem after tier_row_fisher_234_rtnq_at_w3g128_awq: [maxrss 139.6 GB, cgroup 114.4 GB {'anon': 5.8, 'file': 108.0, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":10582.849969548,"data":"[ 10564.3s] restore from source files: 114s [maxrss 147.6 GB, cgroup 115.3 GB {'anon': 6.7, 'file': 108.0, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":10918.49711885,"data":"[ 10900.0s] DONE\n"}
+,{"stream_name":"stderr","time":10928.859393392,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":10928.859413992,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":10929.007369962,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":10929.007380192,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":10929.421732457,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":10930.640750257,"data":"[NbConvertApp] Writing 2525974 bytes to __results__.html\n"}
+]

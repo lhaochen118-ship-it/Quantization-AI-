@@ -1,0 +1,12 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 > 131072). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:05<26:06,  5.07s/it]Loading weights:  65%|██████▌   | 202/310 [00:05<00:02, 53.73it/s]Loading weights:  84%|████████▍ | 260/310 [00:06<00:00, 53.55it/s]Loading weights:  95%|█████████▍| 294/310 [00:07<00:00, 53.55it/s]Loading weights: 100%|██████████| 310/310 [00:07<00:00, 43.13it/s]
+B=32 fp NLL 2.6133  mean attention temporal-TV (per row, pos>256) 1.158
+V2 tok  alpha=0.0 dNLL +0.3257 per-seq [0.325, 0.2998, 0.3523] t=106s
+V2 tok  alpha=0.5 dNLL +0.3406 per-seq [0.3646, 0.2922, 0.3649] t=155s
+V2 tok  alpha=1.0 dNLL +0.7030 per-seq [0.7305, 0.6408, 0.7377] t=207s
+V2 chan alpha=0.0 dNLL +0.3784 per-seq [0.4916, 0.3102, 0.3334] t=249s
+V3 tok  alpha=0.0 dNLL +0.0339 per-seq [0.0271, 0.0317, 0.0429] t=300s
+V3 tok  alpha=0.5 dNLL +0.0431 per-seq [0.0433, 0.0366, 0.0495] t=349s
+V3 tok  alpha=1.0 dNLL +0.0690 per-seq [0.0648, 0.0721, 0.0701] t=401s
+V3 chan alpha=0.0 dNLL +0.0284 per-seq [0.0197, 0.0343, 0.0313] t=453s

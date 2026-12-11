@@ -1,0 +1,233 @@
+{
+ "start_utc": "2026-12-10T17:56:45Z",
+ "calib_seed": 1,
+ "tier_group": 128,
+ "tier_act_order": true,
+ "arch": {
+  "model_type": "llama",
+  "linear_groups": [
+   [
+    "self_attn.q_proj",
+    "self_attn.k_proj",
+    "self_attn.v_proj"
+   ],
+   [
+    "self_attn.o_proj"
+   ],
+   [
+    "mlp.gate_proj",
+    "mlp.up_proj"
+   ],
+   [
+    "mlp.down_proj"
+   ]
+  ]
+ },
+ "model": {
+  "name": "NousResearch/Meta-Llama-3-70B",
+  "revision": "fdbf133d993d2b8157e518bfc8bc4570b2d31c45",
+  "dtype": "torch.bfloat16",
+  "format": "qlab-per-layer-v14",
+  "parts": [
+   "/kaggle/input/notebooks/acc41/qlab-m-llama3-70b-p0/NousResearch__Meta-Llama-3-70B",
+   "/kaggle/input/notebooks/acc41/qlab-m-llama3-70b-p1/NousResearch__Meta-Llama-3-70B",
+   "/kaggle/input/notebooks/acc41/qlab-m-llama3-70b-p2/NousResearch__Meta-Llama-3-70B",
+   "/kaggle/input/notebooks/acc41/qlab-m-llama3-70b-p3/NousResearch__Meta-Llama-3-70B",
+   "/kaggle/input/notebooks/acc41/qlab-m-llama3-70b-p4/NousResearch__Meta-Llama-3-70B",
+   "/kaggle/input/notebooks/acc41/qlab-m-llama3-70b-p5/NousResearch__Meta-Llama-3-70B",
+   "/kaggle/input/notebooks/acc41/qlab-m-llama3-70b-p6/NousResearch__Meta-Llama-3-70B",
+   "/kaggle/input/notebooks/acc41/qlab-m-llama3-70b-p7/NousResearch__Meta-Llama-3-70B",
+   "/kaggle/input/notebooks/acc41/qlab-m-llama3-70b-p8/NousResearch__Meta-Llama-3-70B",
+   "/kaggle/input/notebooks/acc41/qlab-m-llama3-70b-p9/NousResearch__Meta-Llama-3-70B"
+  ]
+ },
+ "offload": {
+  "n_layers": 80,
+  "n_resident": 25,
+  "read_gb": 141.11,
+  "read_s": 121.8,
+  "read_gbps": 1.158,
+  "host_gb": 94.12,
+  "threads": 16,
+  "truncated": null
+ },
+ "data_files": [
+  {
+   "repo": "Salesforce/wikitext",
+   "file": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+   "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+   "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+   "staged_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+   "offline": true
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-validation.00000-of-00008.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "7838bd5f9bdaf2ae9bb06307242fadd66679b995cd4320deb344e3a4a4871f9a",
+   "staged_sha256": "1f25b6af12da84115301d4ee93ea5246c8fea5bb4a2008472794d95b917cc97f",
+   "offline": true,
+   "decompressed": true,
+   "content_sha256_expected": "7838bd5f9bdaf2ae9bb06307242fadd66679b995cd4320deb344e3a4a4871f9a"
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-train.00000-of-01024.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16",
+   "staged_sha256": "8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9",
+   "offline": true,
+   "decompressed": true,
+   "content_sha256_expected": "de0723fdb55d5b9a5e4e3f1cd7683bac68f8f235314ae423adb1f87ab5926d16"
+  },
+  {
+   "repo": "allenai/ai2_arc",
+   "file": "ARC-Easy/test-00000-of-00001.parquet",
+   "revision": "210d026faf9955653af8916fad021475a3f00453",
+   "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+   "staged_sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+   "offline": true
+  },
+  {
+   "repo": "allenai/ai2_arc",
+   "file": "ARC-Challenge/test-00000-of-00001.parquet",
+   "revision": "210d026faf9955653af8916fad021475a3f00453",
+   "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+   "staged_sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+   "offline": true
+  },
+  {
+   "repo": "Rowan/hellaswag",
+   "file": "data/validation-00000-of-00001.parquet",
+   "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+   "sha256": "899813071e1e95efafec90f856e1987d2150fa4d020fc005df6962c259f660cd",
+   "staged_sha256": "899813071e1e95efafec90f856e1987d2150fa4d020fc005df6962c259f660cd",
+   "offline": true
+  },
+  {
+   "repo": "baber/piqa",
+   "file": "piqa_validation.parquet",
+   "revision": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+   "sha256": "2b17ee1215b1ceb2ddabf4c90a05c5a8b833bef9d207960f57d111c43a2080f3",
+   "staged_sha256": "2b17ee1215b1ceb2ddabf4c90a05c5a8b833bef9d207960f57d111c43a2080f3",
+   "offline": true
+  },
+  {
+   "repo": "allenai/winogrande",
+   "file": "winogrande_xl/validation-00000-of-00001.parquet",
+   "revision": "01e74176c63542e6b0bcb004dcdea22d94fb67b5",
+   "sha256": "f9d914d1818c0aba98cabdf8af2bc4bd943c462b9c5e7062647e05c2ce3315d1",
+   "staged_sha256": "f9d914d1818c0aba98cabdf8af2bc4bd943c462b9c5e7062647e05c2ce3315d1",
+   "offline": true
+  },
+  {
+   "repo": "EleutherAI/lambada_openai",
+   "file": "default/test/default.parquet",
+   "revision": "900124bf3b8235c6daf21033af9948b3f07346c4",
+   "sha256": "99d8a9e54cda761c6340ddd4fa6feda7f846ffb0e716afa52968dea75495eea7",
+   "staged_sha256": "99d8a9e54cda761c6340ddd4fa6feda7f846ffb0e716afa52968dea75495eea7",
+   "offline": true
+  },
+  {
+   "repo": "allenai/ai2_arc",
+   "file": "ARC-Easy/test-00000-of-00001.parquet",
+   "revision": "210d026faf9955653af8916fad021475a3f00453",
+   "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+   "staged_sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+   "offline": true
+  },
+  {
+   "repo": "allenai/ai2_arc",
+   "file": "ARC-Challenge/test-00000-of-00001.parquet",
+   "revision": "210d026faf9955653af8916fad021475a3f00453",
+   "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+   "staged_sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+   "offline": true
+  },
+  {
+   "repo": "Rowan/hellaswag",
+   "file": "data/validation-00000-of-00001.parquet",
+   "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+   "sha256": "899813071e1e95efafec90f856e1987d2150fa4d020fc005df6962c259f660cd",
+   "staged_sha256": "899813071e1e95efafec90f856e1987d2150fa4d020fc005df6962c259f660cd",
+   "offline": true
+  },
+  {
+   "repo": "baber/piqa",
+   "file": "piqa_validation.parquet",
+   "revision": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+   "sha256": "2b17ee1215b1ceb2ddabf4c90a05c5a8b833bef9d207960f57d111c43a2080f3",
+   "staged_sha256": "2b17ee1215b1ceb2ddabf4c90a05c5a8b833bef9d207960f57d111c43a2080f3",
+   "offline": true
+  },
+  {
+   "repo": "allenai/winogrande",
+   "file": "winogrande_xl/validation-00000-of-00001.parquet",
+   "revision": "01e74176c63542e6b0bcb004dcdea22d94fb67b5",
+   "sha256": "f9d914d1818c0aba98cabdf8af2bc4bd943c462b9c5e7062647e05c2ce3315d1",
+   "staged_sha256": "f9d914d1818c0aba98cabdf8af2bc4bd943c462b9c5e7062647e05c2ce3315d1",
+   "offline": true
+  },
+  {
+   "repo": "EleutherAI/lambada_openai",
+   "file": "default/test/default.parquet",
+   "revision": "900124bf3b8235c6daf21033af9948b3f07346c4",
+   "sha256": "99d8a9e54cda761c6340ddd4fa6feda7f846ffb0e716afa52968dea75495eea7",
+   "staged_sha256": "99d8a9e54cda761c6340ddd4fa6feda7f846ffb0e716afa52968dea75495eea7",
+   "offline": true
+  }
+ ],
+ "calib_source": "c4",
+ "fisher_det": true,
+ "calib_sha256": "4ba340ca9926d181a414e5e60b11e41e470552254f7615d964fd86739d210c26",
+ "eval_sha256": {
+  "wikitext2": "bc5ccd976f85204f80e02bdcf165fdea20a8bc718219733c49c4b7ab45e9085c",
+  "c4": "36b5162f68638ea73b66404be72d25374ac670f09893a266b584583bd48894ae"
+ },
+ "base": null,
+ "layer_cache_device": "cpu",
+ "fisher_ctx": 2048,
+ "fisher_loss_scale": 1.0,
+ "fisher_retries": [],
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 48,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  ],
+  "gpu_mem_gb": [
+   95.0
+  ],
+  "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-9629f0cb-d069-9a18-a2be-ad0dc4cce351)\n"
+ },
+ "wall_seconds": 11884.803620576859,
+ "job": "wq",
+ "cfg": {
+  "job": "wq",
+  "seqlen": 2048,
+  "nsamples": 128,
+  "fisher_samples": 128,
+  "fisher_det": true,
+  "model": "NousResearch/Meta-Llama-3-70B",
+  "target": [
+   3,
+   128
+  ],
+  "seed": 1,
+  "layered": true,
+  "eval_bs": 16,
+  "zs_tok_budget": 65536,
+  "reserve_gb": 50.0,
+  "threads": 16,
+  "zeroshot": true,
+  "skip_bf16": true,
+  "variants": [
+   "gptq",
+   "tier_row_fisher_234"
+  ]
+ }
+}

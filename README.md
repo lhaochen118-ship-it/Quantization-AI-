@@ -1,79 +1,63 @@
 # Quantization-AI — Chương trình nghiên cứu Quantization hướng tới NeurIPS
 
-Repo này gom **toàn bộ** công việc nghiên cứu Quantization đã có, gồm ba nguồn:
+> **AI agent:** đọc [`CLAUDE.md`](CLAUDE.md) trước. File đó có các quy tắc bắt buộc và bảng tra cứu nhanh.
+> **Người mới:** đọc [`docs/08_nhap_mon_quantization.md`](docs/08_nhap_mon_quantization.md) ([PDF](docs/08_nhap_mon_quantization.pdf)).
 
-| Nguồn | Nội dung | Vị trí |
-|---|---|---|
-| **Handoff V9.0** (zip, trạng thái V8.6) | Lộ trình 12 bước, Bước 1–5 đã thực hiện: 127 paper sàng lọc, 30 paper và 12 repo review sâu, 20 gaps, 34 ý tưởng, 7 methods, 3 pilot designs, CPU diagnostics, 6 vòng mở rộng giả thuyết (317 records) | [`handoff/`](handoff/) |
-| **Nhánh `loving-galileo`** | Kế hoạch NeurIPS 2027 (23 tuần), bản đồ lĩnh vực 2026, hướng đề xuất **FORQ** (Fisher-weighted On-policy calibration cho reasoning LLM) | [`docs/RESEARCH_PLAN.md`](docs/RESEARCH_PLAN.md) · [PDF](docs/RESEARCH_PLAN.pdf) |
-| **Nhánh `wonderful-volta`** | Khảo sát 5 lăng kính, Qualcomm/ex-VinAI, 10 đề tài, 3 deep dives (**Tiered Waterfilling**, Trajectory Anatomy, NPU one-step), idea bank 24 ý tưởng, protocol, templates, state | [`docs/00_overview.md`](docs/00_overview.md) … [`docs/07_idea_bank.md`](docs/07_idea_bank.md), [`state/`](state/), [`templates/`](templates/) |
+## Trạng thái (10/12/2026)
 
-👉 **Đọc trước:** [`integration/INTEGRATED_MASTER_PLAN.md`](integration/INTEGRATED_MASTER_PLAN.md) — bản đồ 12 bước × 3 nguồn, crosswalk landscape/gaps/ý tưởng, mâu thuẫn giữa các nguồn và cách giải quyết, trạng thái hợp nhất, hành động tiếp theo.
+| Dòng nghiên cứu | Trạng thái | Kết luận chính | Đọc |
+|---|---|---|---|
+| **qlab V10–V14 — PTQ LLM phân bổ bit theo tier** (GPU) | Đã chạy xong V14 | Xem findings | `experiments/qlab_docs/HANDOFF.md` |
+| **Lộ trình 12 bước (handoff V9.0)** | Bước 1–5 | Nền tảng khảo sát, ý tưởng, pilot CPU | `integration/INTEGRATED_MASTER_PLAN.md` |
 
-## Trạng thái hiện tại (07/12/2026)
+> **Chỉ giữ hướng chạy GPU.** Các hướng chạy hoàn toàn bằng CPU (vector search query-aware, Tiered Waterfilling → c_Q, GPTQ = Babai) đã gỡ khỏi repo này từ 10/12/2026; một khung chat khác xử lý riêng (code còn trong lịch sử git, nhánh `claude/clever-gauss-lbmp49`).
+> Tên hướng A/B/C trong `docs/03_deep_dives/` và `state/STATUS.md`: A = Tiered Waterfilling (= tier, dòng qlab), B = Trajectory Anatomy, C = NPU one-step.
 
-| Hạng mục | Trạng thái |
-|---|---|
-| Bước 1 Research Landscape · 2 Deep Technical Review · 3 Gaps · 4 Ideas | CONDITIONAL |
-| Bước 5 Exploratory Experiments | **BLOCKED cho LLM/GPU** (chỉ có CPU/synthetic diagnostics) |
-| Bước 6–12 | NOT_STARTED |
-| GPU-hours đã dùng | 0 (quota 900h/tuần do người dùng báo, chưa xác minh) |
-| Main / backup | Chưa chọn. FORQ (loving-galileo) và Tiered Waterfilling (wonderful-volta) là **đề xuất chưa qua gate** |
-| Pilot gốc được giữ | M04-03 SEA-PTQ → M04-02 PGRE → M04-01 CNRG, caps 12→36→72h |
-
-Trạng thái gate theo handoff V8.6 là thẩm quyền; ứng viên mới từ hai nhánh cần scope amendment trước khi cấp GPU (xem `INTEGRATED_MASTER_PLAN.md` §1, §7, §9).
-
-## Lộ trình 12 bước
-
-1. Research Landscape → 2. Deep Technical Review → 3. Gap Discovery → 4. Idea Generation → **5. Exploratory Experiments (đang ở đây)** → 6. Direction Selection → 7. Scientific Discovery → 8. Method Development → 9. Iterative Optimization → 10. Validation → 11. Internal Review → 12. Paper & Deliverables.
-
-## Kết luận chiến lược hợp nhất (các điểm cả ba nguồn đồng thuận)
-
-1. Weight-only 4-bit gần bão hoà; đừng làm "rounding/transform tốt hơn" cho W4. Phần còn mở nằm ở mục tiêu tối ưu, chế độ ≤ 3 bit, activation/KV và ràng buộc định dạng phần cứng.
-2. Generic rotation, cross-layer interaction, critical-token weighting và on-policy/counterfactual calibration **không đủ novelty tự thân** (CASA, OnPTQ, RSQ…).
-3. Mọi claim triển khai phải dựa trên actual serialized bytes, legal packing và real kernel; báo task success, tokens/success và latency, không chỉ PPL.
-4. Câu hỏi "khi nào rotation giúp/hại cho MXFP4 vs NVFP4" có rủi ro scoop cao.
-5. Causal sequence transform cho KV cache (mở rộng STaMP của Qualcomm) được cả hai nhánh đề xuất độc lập → ứng viên chung X-01.
+Kết quả rút gọn của mọi dòng nằm ở [`positive_findings/`](positive_findings/README.md) và [`negative_findings/`](negative_findings/README.md).
 
 ## Cấu trúc repo
 
 ```
-README.md                          ← file này (hợp nhất)
-integration/
-  INTEGRATED_MASTER_PLAN.md        ← tài liệu tích hợp chính
-  idea_crosswalk.csv               ← 41 ý tưởng/đề tài từ hai nhánh ↔ registry handoff
-  FILE_INVENTORY.csv               ← mọi file trong repo + SHA-256 + nguồn
+CLAUDE.md                 ← điểm vào cho AI: quy tắc bắt buộc + tra cứu nhanh
+README.md                 ← file này
+quy_tac_van_hanh/         ← quy tắc vận hành Kaggle: vòng RTX/L4, tài khoản T4, slot GPU/CPU, dataset
+quy_tac_toi_uu/           ← 7 quy tắc tối ưu (token Claude, code, giờ GPU/CPU, dataset public, lấp slot) + checklist
+experience_faults/        ← lỗi đã mắc, theo chủ đề: code, GPU, CPU, accounts, threads, kaggle_platform, data, research_method, process
+experience_good/          ← cách làm hay đã chứng minh, cùng các chủ đề
+positive_findings/        ← kết quả dương, mỗi file một dòng nghiên cứu
+negative_findings/        ← kết quả âm / null, mỗi file một dòng nghiên cứu
 handoff/
-  Quantization_AI_Full_Handoff_Phases_1-5_V9.0/   ← zip V9.0 đã giải nén, nguyên byte (304 file khớp manifest)
-    MASTER_HANDOFF_PHASES_1_TO_5_V9.0.md/.pdf/.docx
-    AUDIT_REPORT_COMPLETENESS_V9.0.md, MANIFEST_SHA256_V9.0.txt
-    MASTER_HYPOTHESIS_INDEX.csv, SOURCE_FILE_INVENTORY.csv, PROMPT_TIEP_TUC_CHAT_MOI.md
-    Quantization_AI_Handoff_Step05_V8.6_original.zip
-    COMPLETE_SOURCE_ARCHIVE_V8.6/  (01_PLAN, 02_RESEARCH_SEEDS, 03_EXECUTION, 04_TEMPLATES, 05_STATE,
-                                    outputs/step_01…step_05, archive/V3…V8.5)
-  original_upload/                 ← file zip gốc người dùng tải lên (nguyên byte)
-docs/
-  RESEARCH_PLAN.md/.pdf            ← nhánh loving-galileo
-  00_overview.md … 07_idea_bank.md, 03_deep_dives/   ← nhánh wonderful-volta
-state/                             ← trạng thái sống của nhánh wonderful-volta (+ D-003 ghép)
-templates/                         ← templates của nhánh wonderful-volta
-sources/branch_readmes/            ← README gốc của hai nhánh (nguyên văn)
+  Quantization_AI_Full_Handoff_Phases_1-5_V9.0/   ← handoff V9.0 gốc (nguyên byte, chỉ đọc)
+experiments/              ← code + tài liệu + kết quả (chỉ mục: experiments/README.md)
+  qlab/ qlab_docs/ analysis/ results/              ← dòng V10–V14 (GPU)
+docs/                     ← khảo sát, chọn đề tài, deep dives, protocol, idea bank, kế hoạch NeurIPS, nhập môn
+integration/              ← kế hoạch hợp nhất 12 bước × 3 nguồn, crosswalk ý tưởng, kiểm kê file
+state/, templates/        ← trạng thái sống (STATUS, decision_log, gaps…) và template thẻ giả thuyết/thí nghiệm
+sources/
+  branch_readmes/         ← README gốc của hai nhánh ban đầu
+  hmm_develop/            ← kinh nghiệm gốc từ dự án HMM-Develop (experience/, hmm_ref/), chỉ đọc
 ```
 
-## Thứ tự đọc
+## Tra cứu theo câu hỏi
 
-1. [`integration/INTEGRATED_MASTER_PLAN.md`](integration/INTEGRATED_MASTER_PLAN.md)
-2. [`handoff/…/MASTER_HANDOFF_PHASES_1_TO_5_V9.0.md`](handoff/Quantization_AI_Full_Handoff_Phases_1-5_V9.0/MASTER_HANDOFF_PHASES_1_TO_5_V9.0.md) và [`AUDIT_REPORT_COMPLETENESS_V9.0.md`](handoff/Quantization_AI_Full_Handoff_Phases_1-5_V9.0/AUDIT_REPORT_COMPLETENESS_V9.0.md)
-3. `handoff/…/COMPLETE_SOURCE_ARCHIVE_V8.6/README_CHUYEN_GIAO.md`, `PROMPT_TIEP_TUC.md`, `HO_SO_CHUYEN_GIAO.md`, `05_STATE/RESEARCH_STATUS.json`, `05_STATE/decision_log.md`
-4. [`docs/RESEARCH_PLAN.md`](docs/RESEARCH_PLAN.md)
-5. [`docs/00_overview.md`](docs/00_overview.md) → [`06_agent_operating_manual.md`](docs/06_agent_operating_manual.md) → [`state/STATUS.md`](state/STATUS.md)
+| Câu hỏi | Mở |
+|---|---|
+| Chạy job Kaggle thế nào, GPU nào, tài khoản nào? | `quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md` |
+| Trước khi chạy cần kiểm tra gì để tiết kiệm? | `quy_tac_toi_uu/CHECKLIST.md` |
+| Lỗi này đã từng gặp chưa? | `grep -rni "<từ khoá>" experience_faults/` |
+| Có cách làm sẵn cho việc X không? | `grep -rni "<từ khoá>" experience_good/` |
+| Giả thuyết H đã được kiểm chưa, kết quả ra sao? | `grep -rn "<H-ID>" positive_findings negative_findings` |
+| Đang chạy gì, làm gì tiếp? | `experiments/qlab_docs/HANDOFF_V16.md` (V15–V16, mới nhất), `REPORT_V15_V16.md`; lịch sử `HANDOFF.md` |
+| Bối cảnh khảo sát, gaps, ý tưởng | `integration/INTEGRATED_MASTER_PLAN.md`, `docs/01_survey.md`, `docs/07_idea_bank.md` |
 
-## Nguyên tắc làm việc (giữ từ handoff)
+## Nguyên tắc nghiên cứu
 
-- Phân biệt literature findings, hypotheses, CPU diagnostics và LLM-validated findings; không claim novelty đã được chứng nhận.
-- Mọi thực nghiệm: preregistered hypothesis, prediction, strong baseline, controls, primary metrics, kill criteria, hashes, raw logs, GPU accounting, reproducibility check; ghi cả null/negative results.
-- Không ghi đè dữ liệu lịch sử; mọi thay đổi tạo version mới và nối thêm vào decision log.
-- Không chuyển Bước 6 cho tới khi người dùng yêu cầu và gate đạt.
-
-## Kinh nghiệm kế thừa từ HMM-Develop
-[`hmm_experience/`](hmm_experience/README.md): quy trình chạy, điều phối CPU/GPU trên Kaggle, chia luồng/chia việc, kinh nghiệm code, phương pháp nghiên cứu (protocol, thống kê, baseline, handoff) chọn lọc từ HMM-Develop (nhánh `hmm-core-localization`), kèm mức áp dụng cho dự án này.
+- Phân biệt literature findings, hypotheses, CPU diagnostics và LLM-validated findings. Không claim novelty khi chưa được chứng nhận.
+- Mọi thực nghiệm phải có:
+  - giả thuyết đăng ký trước và dự đoán;
+  - baseline mạnh và nhóm đối chứng;
+  - metric chính và tiêu chí dừng;
+  - hash, log thô, sổ GPU, kiểm tra tái lập.
+  Ghi cả kết quả null và kết quả âm.
+- Không ghi đè dữ liệu lịch sử. Mọi thay đổi tạo version mới và nối thêm vào decision log.
+- Mọi kinh nghiệm hoặc finding mới phải ghi ngay vào đúng thư mục (xem `CLAUDE.md` §3).

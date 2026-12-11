@@ -1,0 +1,46 @@
+BOOT 2026-12-10T18:07:02Z
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+
+pip rc 0  
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-60c45b20-9f21-e5ed-a036-550d8bf491e2)\nGPU 1: Tesla T4 (UUID: GPU-0170aa90-614a-0c1e-48e9-6162d658a573)\n"}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:11<00:11, 11.76s/it]Fetching 2 files: 100%|██████████| 2/2 [00:33<00:00, 17.73s/it]Fetching 2 files: 100%|██████████| 2/2 [00:33<00:00, 16.84s/it]
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights:   0%|          | 1/254 [00:02<11:29,  2.72s/it]Loading weights:  43%|████▎     | 108/254 [00:02<00:02, 53.41it/s]Loading weights:  65%|██████▌   | 166/254 [00:04<00:01, 50.75it/s]Loading weights:  79%|███████▊  | 200/254 [00:04<00:01, 50.86it/s]Loading weights:  88%|████████▊ | 223/254 [00:05<00:00, 47.09it/s]Loading weights:  94%|█████████▍| 239/254 [00:05<00:00, 46.64it/s]Loading weights:  99%|█████████▉| 251/254 [00:05<00:00, 47.60it/s]Loading weights: 100%|██████████| 254/254 [00:05<00:00, 42.86it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (289077 > 131072). Running this sequence through the model will result in indexing errors
+[    96.1s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128 [maxrss 13.6 GB, cgroup 20.5 GB {'anon': 6.6, 'file': 13.5, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   687.9s] RESULT bf16: wt2=7.8137 c4=11.3335 {"method": "bf16", "bpw": 16.0}
+[   687.9s]   host mem after bf16: [maxrss 13.6 GB, cgroup 29.1 GB {'anon': 17.8, 'file': 10.9, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   688.2s] target W2g64: bpw=2.289714
+[   743.8s]   seq-quant layer 0 done
+[  1106.8s]   seq-quant layer 7 done
+[  1471.1s]   seq-quant layer 14 done
+[  1834.8s]   seq-quant layer 21 done
+[  2146.8s]   seq-quant layer 27 done
+[  2733.0s] RESULT gptq_w2g64: wt2=319.2436 c4=102.3223 {"method": "gptq", "bpw": 2.2897135416666665}
+[  2733.0s]   host mem after gptq_w2g64: [maxrss 13.6 GB, cgroup 18.9 GB {'anon': 13.2, 'file': 5.5, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2787.8s]   seq-quant layer 0 done
+[  3150.0s]   seq-quant layer 7 done
+[  3511.6s]   seq-quant layer 14 done
+[  3873.2s]   seq-quant layer 21 done
+[  4183.5s]   seq-quant layer 27 done
+[  4766.6s] RESULT gptq_w2g64_noact: wt2=3855.7065 c4=417.4807 {"method": "gptq", "bpw": 2.2897135416666665}
+[  4766.6s]   host mem after gptq_w2g64_noact: [maxrss 14.4 GB, cgroup 20.6 GB {'anon': 14.9, 'file': 5.5, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  5562.4s] pass1 done in 794.5s
+[  5642.5s] output_fisher: non-finite grads at ctx=512, scale=256.0 -> restarting at scale=16.0
+[  5960.9s] fisher done in 398.5s
+[  5961.1s] skip tier_row_fisher_234: ValueError('infeasible budget 6414385152.0 < min cost 6429868032.0')
+Traceback (most recent call last):
+  File "/tmp/qlab_job_self.py", line 4709, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/tmp/qlab_job_self.py", line 4685, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/qlab_job_self.py", line 4562, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/tmp/qlab_job_self.py", line 4063, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 6414385152.0 < min cost 6429868032.0
+
+[  6043.3s] DONE

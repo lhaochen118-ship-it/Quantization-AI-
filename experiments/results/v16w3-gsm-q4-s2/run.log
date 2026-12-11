@@ -1,0 +1,28 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-68799fd4-2cdf-bc97-4afe-7824ba6ae454)\n"}
+[    93.0s] model=Qwen/Qwen3-4B wt=146 c4=256 calib=128 [maxrss 4.9 GB, cgroup 12.2 GB {'anon': 2.1, 'file': 10.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[    94.7s] target W3g128: bpw=3.156879
+[   215.4s] pass1 done in 120.7s
+[   289.2s] fisher done in 73.8s
+[   370.4s] fisher[c4_seqnorm] done in 81.1s
+[   450.1s] fisher[mixgsm_seqnorm] done in 79.7s
+[   456.3s]   seq-quant layer 0 done
+[   484.9s]   seq-quant layer 7 done
+[   513.4s]   seq-quant layer 14 done
+[   542.0s]   seq-quant layer 21 done
+[   570.6s]   seq-quant layer 28 done
+[   599.2s]   seq-quant layer 35 done
+[   629.2s] generate: bs=126 (kv/seq=318 MiB)
+[  1862.8s] GSM8K tierF__c4_seqnorm_at_w3g128: acc=0.7619 n=1319 (1234s)
+[  1862.8s] RESULT tierF__c4_seqnorm_at_w3g128: wt2=15.7028 c4=22.0614 {"method": "tierF__c4_seqnorm", "bpw": 3.156689534593282}
+[  1862.8s]   host mem after tierF__c4_seqnorm_at_w3g128: [maxrss 11.9 GB, cgroup 21.3 GB {'anon': 10.9, 'file': 10.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1868.9s]   seq-quant layer 0 done
+[  1897.4s]   seq-quant layer 7 done
+[  1926.0s]   seq-quant layer 14 done
+[  1954.6s]   seq-quant layer 21 done
+[  1983.1s]   seq-quant layer 28 done
+[  2011.7s]   seq-quant layer 35 done
+[  2041.7s] generate: bs=126 (kv/seq=318 MiB)
+[  2863.1s] GSM8K tierF__mixgsm_seqnorm_at_w3g128: acc=0.7619 n=1319 (822s)
+[  2863.1s] RESULT tierF__mixgsm_seqnorm_at_w3g128: wt2=16.9537 c4=22.8230 {"method": "tierF__mixgsm_seqnorm", "bpw": 3.1567037684232813}
+[  2863.1s]   host mem after tierF__mixgsm_seqnorm_at_w3g128: [maxrss 11.9 GB, cgroup 21.3 GB {'anon': 10.9, 'file': 10.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2918.7s] DONE

@@ -1,0 +1,105 @@
+[     0.4s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-fe4664dd-9efd-3dbf-0832-4652c2913a17)\n"}
+[   606.8s] model=Qwen/Qwen3-4B-Base wt=146 c4=256 calib=128 [maxrss 4.9 GB, cgroup 16.9 GB {'anon': 6.7, 'file': 10.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   705.7s] RESULT bf16: wt2=7.8993 c4=13.3120 {"method": "bf16", "bpw": 16.0}
+[   705.7s]   host mem after bf16: [maxrss 9.9 GB, cgroup 39.5 GB {'anon': 29.2, 'file': 10.1, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   705.8s] target W3g128: bpw=3.156879
+[   715.3s]   seq-quant layer 0 done
+[   779.5s]   seq-quant layer 7 done
+[   843.7s]   seq-quant layer 14 done
+[   907.9s]   seq-quant layer 21 done
+[   972.1s]   seq-quant layer 28 done
+[  1036.4s]   seq-quant layer 35 done
+[  1133.2s] RESULT gptq_w3g128: wt2=9.9143 c4=15.3753 {"method": "gptq", "bpw": 3.1568790584415583}
+[  1133.2s]   host mem after gptq_w3g128: [maxrss 10.3 GB, cgroup 40.9 GB {'anon': 30.5, 'file': 10.2, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1143.8s]   seq-quant layer 0 done
+[  1208.1s]   seq-quant layer 7 done
+[  1272.4s]   seq-quant layer 14 done
+[  1336.8s]   seq-quant layer 21 done
+[  1401.1s]   seq-quant layer 28 done
+[  1465.2s]   seq-quant layer 35 done
+[  1560.0s] RESULT gptq_w3g128_noact: wt2=9.6303 c4=15.2166 {"method": "gptq", "bpw": 3.1568790584415583}
+[  1560.0s]   host mem after gptq_w3g128_noact: [maxrss 10.3 GB, cgroup 40.9 GB {'anon': 30.5, 'file': 10.2, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1827.0s] pass1 done in 265.9s
+[  1827.4s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  1986.8s] fisher done in 159.8s
+[  2002.2s]   seq-quant layer 0 done
+[  2062.9s]   seq-quant layer 7 done
+[  2127.2s]   seq-quant layer 14 done
+[  2191.4s]   seq-quant layer 21 done
+[  2255.6s]   seq-quant layer 28 done
+[  2319.8s]   seq-quant layer 35 done
+[  2418.5s] RESULT tier_row_fisher_234_at_w3g128: wt2=9.2837 c4=14.8110 {"method": "tier_row_fisher_234", "bpw": 3.1567041944803784}
+[  2418.5s]   host mem after tier_row_fisher_234_at_w3g128: [maxrss 10.6 GB, cgroup 41.3 GB {'anon': 30.6, 'file': 10.5, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2430.9s]   seq-quant layer 0 done
+[  2491.6s]   seq-quant layer 7 done
+[  2555.9s]   seq-quant layer 14 done
+[  2620.2s]   seq-quant layer 21 done
+[  2684.4s]   seq-quant layer 28 done
+[  2748.7s]   seq-quant layer 35 done
+[  2847.8s] RESULT ctl_random_234_at_w3g128: wt2=9.9271 c4=15.5566 {"method": "ctl_random_234", "bpw": 3.1567041944803784}
+[  2847.8s]   host mem after ctl_random_234_at_w3g128: [maxrss 10.6 GB, cgroup 41.5 GB {'anon': 30.7, 'file': 10.5, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2862.7s]   seq-quant layer 0 done
+[  2921.6s]   seq-quant layer 7 done
+[  2985.7s]   seq-quant layer 14 done
+[  3049.9s]   seq-quant layer 21 done
+[  3114.1s]   seq-quant layer 28 done
+[  3178.3s]   seq-quant layer 35 done
+[  3276.7s] RESULT ctl_shuffled_234_at_w3g128: wt2=9.9439 c4=15.5892 {"method": "ctl_shuffled_234", "bpw": 3.156715467929152}
+[  3276.7s]   host mem after ctl_shuffled_234_at_w3g128: [maxrss 10.6 GB, cgroup 41.4 GB {'anon': 30.6, 'file': 10.5, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  3292.6s]   seq-quant layer 0 done
+[  3352.1s]   seq-quant layer 7 done
+[  3416.3s]   seq-quant layer 14 done
+[  3480.5s]   seq-quant layer 21 done
+[  3544.7s]   seq-quant layer 28 done
+[  3609.0s]   seq-quant layer 35 done
+[  3706.9s] RESULT ctl_module_234_at_w3g128: wt2=9.8182 c4=15.3607 {"method": "ctl_module_234", "bpw": 3.104525162337662}
+[  3706.9s]   host mem after ctl_module_234_at_w3g128: [maxrss 10.6 GB, cgroup 41.5 GB {'anon': 30.7, 'file': 10.6, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  3956.7s]   seq-quant layer 0 done
+[  4019.0s]   seq-quant layer 7 done
+[  4083.3s]   seq-quant layer 14 done
+[  4147.6s]   seq-quant layer 21 done
+[  4211.9s]   seq-quant layer 28 done
+[  4276.0s]   seq-quant layer 35 done
+[  4372.4s] RESULT ctl_oracle_234_at_w3g128: wt2=9.3275 c4=15.0746 {"method": "ctl_oracle_234", "bpw": 3.156701376118185}
+[  4372.4s]   host mem after ctl_oracle_234_at_w3g128: [maxrss 10.6 GB, cgroup 41.4 GB {'anon': 30.6, 'file': 10.6, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  4385.8s]   seq-quant layer 0 done
+[  4447.8s]   seq-quant layer 7 done
+[  4512.2s]   seq-quant layer 14 done
+[  4576.4s]   seq-quant layer 21 done
+[  4640.7s]   seq-quant layer 28 done
+[  4704.8s]   seq-quant layer 35 done
+[  4800.9s] RESULT tier_layer_fisher_234_at_w3g128: wt2=9.3737 c4=14.9552 {"method": "tier_layer_fisher_234", "bpw": 3.1568790584415583}
+[  4800.9s]   host mem after tier_layer_fisher_234_at_w3g128: [maxrss 10.6 GB, cgroup 41.5 GB {'anon': 30.7, 'file': 10.6, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  4814.5s]   seq-quant layer 0 done
+[  4876.5s]   seq-quant layer 7 done
+[  4940.8s]   seq-quant layer 14 done
+[  5005.0s]   seq-quant layer 21 done
+[  5069.4s]   seq-quant layer 28 done
+[  5133.5s]   seq-quant layer 35 done
+[  5227.7s] RESULT rule_hmse_234_at_w3g128: wt2=12.4637 c4=18.4800 {"method": "rule_hmse_234", "bpw": 3.1562249308884747}
+[  5227.7s]   host mem after rule_hmse_234_at_w3g128: [maxrss 10.6 GB, cgroup 41.4 GB {'anon': 30.6, 'file': 10.6, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  5242.4s]   seq-quant layer 0 done
+[  5304.0s]   seq-quant layer 7 done
+[  5368.3s]   seq-quant layer 14 done
+[  5432.6s]   seq-quant layer 21 done
+[  5497.0s]   seq-quant layer 28 done
+[  5561.0s]   seq-quant layer 35 done
+[  5656.3s] RESULT rule_closedform_234_at_w3g128: wt2=9.4147 c4=14.8867 {"method": "rule_closedform_234", "bpw": 3.156698273717927}
+[  5656.3s]   host mem after rule_closedform_234_at_w3g128: [maxrss 10.6 GB, cgroup 41.4 GB {'anon': 30.6, 'file': 10.6, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  5669.8s]   seq-quant layer 0 done
+[  5731.9s]   seq-quant layer 7 done
+[  5796.1s]   seq-quant layer 14 done
+[  5860.2s]   seq-quant layer 21 done
+[  5924.5s]   seq-quant layer 28 done
+[  5988.4s]   seq-quant layer 35 done
+[  6082.9s] RESULT rule_salience_234_at_w3g128: wt2=13.9735 c4=19.4330 {"method": "rule_salience_234", "bpw": 3.155846844297467}
+[  6082.9s]   host mem after rule_salience_234_at_w3g128: [maxrss 10.6 GB, cgroup 41.4 GB {'anon': 30.6, 'file': 10.6, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  6096.8s]   seq-quant layer 0 done
+[  6158.7s]   seq-quant layer 7 done
+[  6223.0s]   seq-quant layer 14 done
+[  6287.2s]   seq-quant layer 21 done
+[  6351.5s]   seq-quant layer 28 done
+[  6415.5s]   seq-quant layer 35 done
+[  6506.1s] RESULT rule_outlier_234_at_w3g128: wt2=9.7697 c4=15.5916 {"method": "rule_outlier_234", "bpw": 3.15687850687927}
+[  6506.1s]   host mem after rule_outlier_234_at_w3g128: [maxrss 10.6 GB, cgroup 41.6 GB {'anon': 30.7, 'file': 10.6, 'shmem': 0.1, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  6562.5s] DONE

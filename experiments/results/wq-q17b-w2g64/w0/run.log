@@ -1,0 +1,28 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-7bc38dce-6dde-d7a3-1cf3-88ea23a2b8a9)\nGPU 1: Tesla T4 (UUID: GPU-70313255-97e5-43e1-e120-412ca9203c98)\n"}
+[    75.4s] model=Qwen/Qwen3-1.7B-Base wt=146 c4=256 calib=128
+[   470.7s] RESULT bf16: wt2=9.3879 c4=15.4081 {"method": "bf16", "bpw": 16.0}
+[   470.9s] target W2g64: bpw=2.292969
+[   869.8s] RESULT rtn_w2g64: wt2=121070.1338 c4=90999.3161 {"method": "rtn", "bpw": 2.29296875}
+[  1298.1s] pass1 done in 427.7s
+[  1299.3s] output_fisher: OOM at ctx=2048 -> restarting at ctx=512
+[  1502.3s] fisher done in 204.2s
+[  6147.5s] kappa calibration done in 4645.2s (196 matrices x 3 tiers)
+[  6180.9s]   seq-quant layer 0 done
+[  6394.4s]   seq-quant layer 7 done
+[  6606.2s]   seq-quant layer 14 done
+[  6817.8s]   seq-quant layer 21 done
+[  6999.3s]   seq-quant layer 27 done
+[  7391.8s] RESULT tier_row_fisher_at_w2g64: wt2=59.7598 c4=75.5571 {"method": "tier_row_fisher", "bpw": 2.2929684207552956}
+[  7423.9s]   seq-quant layer 0 done
+[  7637.1s]   seq-quant layer 7 done
+[  7851.2s]   seq-quant layer 14 done
+[  8065.0s]   seq-quant layer 21 done
+[  8248.4s]   seq-quant layer 27 done
+[  8642.2s] RESULT tier_layer_fisher_at_w2g64: wt2=64.0440 c4=69.9766 {"method": "tier_layer_fisher", "bpw": 2.2925502232142856}
+[  8675.8s]   seq-quant layer 0 done
+[  8888.9s]   seq-quant layer 7 done
+[  9102.8s]   seq-quant layer 14 done
+[  9315.6s]   seq-quant layer 21 done
+[  9497.2s]   seq-quant layer 27 done
+[  9889.8s] RESULT tier_row_kcal_at_w2g64: wt2=84.9996 c4=103.0764 {"method": "tier_row_kcal", "bpw": 2.292968432108561}
+[  9954.4s] DONE

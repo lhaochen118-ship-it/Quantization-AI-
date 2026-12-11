@@ -1,0 +1,32 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-425a1282-69f4-1cdf-8f52-732312b76481)\n"}
+[    90.2s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128
+[   113.9s] RESULT bf16: wt2=7.8171 c4=11.3381 {"method": "bf16", "bpw": 16.0}
+[   114.0s] target W3g32: bpw=3.602214
+[   138.7s] RESULT rtn_w3g32: wt2=10.4745 c4=15.5899 {"method": "rtn", "bpw": 3.6022135416666665}
+[   142.4s]   seq-quant layer 0 done
+[   165.1s]   seq-quant layer 7 done
+[   187.8s]   seq-quant layer 14 done
+[   210.5s]   seq-quant layer 21 done
+[   229.9s]   seq-quant layer 27 done
+[   251.2s] RESULT gptq_w3g32: wt2=11.1066 c4=13.5299 {"method": "gptq", "bpw": 3.6022135416666665}
+[   254.6s]   seq-quant layer 0 done
+[   277.4s]   seq-quant layer 7 done
+[   300.1s]   seq-quant layer 14 done
+[   322.7s]   seq-quant layer 21 done
+[   342.2s]   seq-quant layer 27 done
+[   363.5s] RESULT gptq_w3g32_noact: wt2=1918.9903 c4=231.7286 {"method": "gptq", "bpw": 3.6022135416666665}
+[   434.1s] pass1 done in 70.4s
+[   455.6s] fisher done in 21.5s
+[   460.5s]   seq-quant layer 0 done
+[   482.9s]   seq-quant layer 7 done
+[   505.3s]   seq-quant layer 14 done
+[   527.7s]   seq-quant layer 21 done
+[   547.0s]   seq-quant layer 27 done
+[   568.3s] RESULT tier_row_fisher_at_w3g32: wt2=9.6941 c4=12.9250 {"method": "tier_row_fisher", "bpw": 3.602147542295002}
+[   572.8s]   seq-quant layer 0 done
+[   595.2s]   seq-quant layer 7 done
+[   617.5s]   seq-quant layer 14 done
+[   639.9s]   seq-quant layer 21 done
+[   659.1s]   seq-quant layer 27 done
+[   680.4s] RESULT tier_row_fisher_234_at_w3g32: wt2=10.0904 c4=12.8717 {"method": "tier_row_fisher_234", "bpw": 3.601842443148295}
+[   716.6s] DONE

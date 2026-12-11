@@ -1,0 +1,21 @@
+[     1.3s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4", "Tesla T4"], "gpu_mem_gb": [14.6, 14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-a213157f-36d8-5f69-ef1b-f2171cbb60ec)\nGPU 1: Tesla T4 (UUID: GPU-48a14206-3959-e86d-3e45-d6ec1a49cc66)\n"}
+[    77.2s] model=HuggingFaceTB/SmolLM2-1.7B wt=148 c4=256 calib=128
+[   279.9s] RESULT bf16: wt2=8.1113 c4=12.3484 {"method": "bf16", "bpw": 16.0}
+[   280.1s] target W2g128: bpw=2.150391
+[   727.1s] pass1 done in 447.0s
+[   900.6s] fisher done in 173.5s
+[   900.7s] skip tier_row_fisher_234: ValueError('infeasible budget 3434938368.0 < min cost 3447717888.0')
+Traceback (most recent call last):
+  File "/kaggle/src/script.py", line 1091, in job_wq
+    bits, pred = fn()
+                 ~~^^
+  File "/kaggle/src/script.py", line 1081, in <lambda>
+    ("tier_row_fisher_234", lambda: alloc_rows(True, [2, 3, 4])),
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/kaggle/src/script.py", line 1039, in alloc_rows
+    ch = lagrangian_alloc(D, C, budget_bits - fixed_tier_overhead)
+  File "/kaggle/src/script.py", line 798, in lagrangian_alloc
+    raise ValueError(f"infeasible budget {budget} < min cost {cmin}")
+ValueError: infeasible budget 3434938368.0 < min cost 3447717888.0
+
+[   966.4s] DONE

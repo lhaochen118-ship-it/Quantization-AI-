@@ -1,0 +1,126 @@
+{
+ "main": {
+  "top1_mass": 0.7041401838777506,
+  "mass_by_type": {
+   "mlp.down_proj": 0.18475303652438274,
+   "mlp.gate_proj": 0.00611296135815541,
+   "mlp.up_proj": 0.009837408689096524,
+   "self_attn.k_proj": 0.09008655361523962,
+   "self_attn.o_proj": 0.31667849818594995,
+   "self_attn.q_proj": 0.11928183954512857,
+   "self_attn.v_proj": 0.2732497020820474
+  }
+ },
+ "c4_true": {
+  "spearman_rows": 0.9935303750777308,
+  "spearman_gain23": 0.9857046181999236,
+  "median_spearman_within": 0.9602729185846013,
+  "top1_mass": 0.6598390254408157,
+  "mass_by_type": {
+   "mlp.down_proj": 0.1999504545071517,
+   "mlp.gate_proj": 0.0054699830658241876,
+   "mlp.up_proj": 0.00833264390855373,
+   "self_attn.k_proj": 0.10200405566190283,
+   "self_attn.o_proj": 0.3093006951172314,
+   "self_attn.q_proj": 0.1373734025647889,
+   "self_attn.v_proj": 0.23756876517454717
+  },
+  "total_ratio": 0.6477749192808514
+ },
+ "c4_skip1": {
+  "spearman_rows": 0.9845617605525425,
+  "spearman_gain23": 0.9818697594951472,
+  "median_spearman_within": 0.9999862447803793,
+  "top1_mass": 0.7187964075776264,
+  "mass_by_type": {
+   "mlp.down_proj": 0.19143783425502056,
+   "mlp.gate_proj": 0.006333185165745505,
+   "mlp.up_proj": 0.010185594308753383,
+   "self_attn.k_proj": 0.07653548433254106,
+   "self_attn.o_proj": 0.32816898015828183,
+   "self_attn.q_proj": 0.12372454598764832,
+   "self_attn.v_proj": 0.2636143757920092
+  },
+  "total_ratio": 0.9645631604568312
+ },
+ "c4_skip4": {
+  "spearman_rows": 0.9845334073193038,
+  "spearman_gain23": 0.9818050443521916,
+  "median_spearman_within": 0.9999385398532546,
+  "top1_mass": 0.7188681271719127,
+  "mass_by_type": {
+   "mlp.down_proj": 0.19149658244121398,
+   "mlp.gate_proj": 0.006332613500607863,
+   "mlp.up_proj": 0.010185022074178833,
+   "self_attn.k_proj": 0.07649442835484672,
+   "self_attn.o_proj": 0.3282357380534259,
+   "self_attn.q_proj": 0.12376742722488784,
+   "self_attn.v_proj": 0.26348818835083904
+  },
+  "total_ratio": 0.9653646953767993
+ },
+ "wikitext2": {
+  "spearman_rows": 0.8857459679193577,
+  "spearman_gain23": 0.6690083038135067,
+  "median_spearman_within": 0.7562564107468306,
+  "top1_mass": 0.4976605180927402,
+  "mass_by_type": {
+   "mlp.down_proj": 0.1836106897222443,
+   "mlp.gate_proj": 0.014087588603540606,
+   "mlp.up_proj": 0.022481606111198957,
+   "self_attn.k_proj": 0.11288122749732937,
+   "self_attn.o_proj": 0.27063403646207707,
+   "self_attn.q_proj": 0.10285518233008355,
+   "self_attn.v_proj": 0.29344966927352584
+  },
+  "total_ratio": 0.017255064413614712
+ },
+ "mixwt": {
+  "spearman_rows": 0.9921460879193816,
+  "spearman_gain23": 0.983201630407303,
+  "median_spearman_within": 0.9756207498329283,
+  "top1_mass": 0.7103026956105298,
+  "mass_by_type": {
+   "mlp.down_proj": 0.1835469799001169,
+   "mlp.gate_proj": 0.006196315118048296,
+   "mlp.up_proj": 0.010003746033462893,
+   "self_attn.k_proj": 0.08930905525349879,
+   "self_attn.o_proj": 0.3170372116793353,
+   "self_attn.q_proj": 0.11777036213715585,
+   "self_attn.v_proj": 0.2761363298783821
+  },
+  "total_ratio": 0.9688939214263235
+ },
+ "c4_n512": {
+  "spearman_rows": 0.9875201961339205,
+  "spearman_gain23": 0.970701194749463,
+  "median_spearman_within": 0.9903142297381171,
+  "top1_mass": 0.6991910032105165,
+  "mass_by_type": {
+   "mlp.down_proj": 0.1843886868252268,
+   "mlp.gate_proj": 0.0063344337508802915,
+   "mlp.up_proj": 0.010202681325946747,
+   "self_attn.k_proj": 0.09057089291175625,
+   "self_attn.o_proj": 0.3157520907219316,
+   "self_attn.q_proj": 0.1189141582819028,
+   "self_attn.v_proj": 0.27383705618235554
+  },
+  "total_ratio": 0.25464783357832743
+ },
+ "oracle": {
+  "spearman_rows": 0.8891882696528667,
+  "spearman_gain23": 0.6857358081683564,
+  "median_spearman_within": 0.7439634514418053,
+  "top1_mass": 0.4875197831324269,
+  "mass_by_type": {
+   "mlp.down_proj": 0.19100385548951862,
+   "mlp.gate_proj": 0.014010581307504006,
+   "mlp.up_proj": 0.022210392859411992,
+   "self_attn.k_proj": 0.11101249429968696,
+   "self_attn.o_proj": 0.2754055447627216,
+   "self_attn.q_proj": 0.10013503099995907,
+   "self_attn.v_proj": 0.28622210028119766
+  },
+  "total_ratio": 0.019676836005186462
+ }
+}

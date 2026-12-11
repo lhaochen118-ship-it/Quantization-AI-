@@ -1,0 +1,59 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-fd60abd4-0378-00da-aedf-4442dd0a1cf3)\n"}
+[   127.6s] margin: FP pass 8 windows in 3s; FP NLL 1.7199
+[   130.6s] RESULT margin rtn2: kl=11.3004 tv=0.9901 flip=0.9962 dnll=+11.3190
+[   133.8s] RESULT margin rtn2.5: kl=5.9887 tv=0.8943 flip=0.9209 dnll=+6.0139
+[   137.0s] RESULT margin rtn3: kl=0.7315 tv=0.3849 flip=0.3616 dnll=+0.7369
+[   140.3s] RESULT margin rtn3.5: kl=0.3021 tv=0.2319 flip=0.2353 dnll=+0.3056
+[   143.5s] RESULT margin rtn4: kl=0.0974 tv=0.1179 flip=0.1331 dnll=+0.0987
+[   146.7s] RESULT margin rtn5: kl=0.0278 tv=0.0605 flip=0.0763 dnll=+0.0287
+[   149.9s] RESULT margin rtn6: kl=0.0090 tv=0.0329 flip=0.0459 dnll=+0.0058
+[   164.5s]   seq-quant layer 0 done
+[   210.2s]   seq-quant layer 7 done
+[   255.9s]   seq-quant layer 14 done
+[   301.6s]   seq-quant layer 21 done
+[   347.4s]   seq-quant layer 28 done
+[   367.0s]   seq-quant layer 31 done
+[   368.2s] RESULT margin gptq2: kl=4.7546 tv=0.8467 flip=0.8174 dnll=+4.7724
+[   375.3s]   seq-quant layer 0 done
+[   421.1s]   seq-quant layer 7 done
+[   466.9s]   seq-quant layer 14 done
+[   512.7s]   seq-quant layer 21 done
+[   558.5s]   seq-quant layer 28 done
+[   578.1s]   seq-quant layer 31 done
+[   579.3s] RESULT margin gptq2.5: kl=2.7232 tv=0.6666 flip=0.6186 dnll=+2.7348
+[   586.4s]   seq-quant layer 0 done
+[   632.2s]   seq-quant layer 7 done
+[   678.1s]   seq-quant layer 14 done
+[   723.9s]   seq-quant layer 21 done
+[   769.7s]   seq-quant layer 28 done
+[   789.4s]   seq-quant layer 31 done
+[   790.6s] RESULT margin gptq3: kl=1.2149 tv=0.3145 flip=0.3194 dnll=+1.2271
+[   797.7s]   seq-quant layer 0 done
+[   843.6s]   seq-quant layer 7 done
+[   889.4s]   seq-quant layer 14 done
+[   935.2s]   seq-quant layer 21 done
+[   981.1s]   seq-quant layer 28 done
+[  1000.8s]   seq-quant layer 31 done
+[  1002.0s] RESULT margin gptq3.5: kl=0.1979 tv=0.1654 flip=0.1800 dnll=+0.1953
+[  1009.0s]   seq-quant layer 0 done
+[  1054.9s]   seq-quant layer 7 done
+[  1100.8s]   seq-quant layer 14 done
+[  1146.7s]   seq-quant layer 21 done
+[  1192.5s]   seq-quant layer 28 done
+[  1212.2s]   seq-quant layer 31 done
+[  1213.4s] RESULT margin gptq4: kl=0.0715 tv=0.0963 flip=0.1135 dnll=+0.0693
+[  1220.5s]   seq-quant layer 0 done
+[  1266.3s]   seq-quant layer 7 done
+[  1312.2s]   seq-quant layer 14 done
+[  1358.1s]   seq-quant layer 21 done
+[  1404.1s]   seq-quant layer 28 done
+[  1423.7s]   seq-quant layer 31 done
+[  1424.9s] RESULT margin gptq5: kl=0.0176 tv=0.0468 flip=0.0616 dnll=+0.0180
+[  1432.0s]   seq-quant layer 0 done
+[  1477.9s]   seq-quant layer 7 done
+[  1523.8s]   seq-quant layer 14 done
+[  1569.7s]   seq-quant layer 21 done
+[  1615.6s]   seq-quant layer 28 done
+[  1635.3s]   seq-quant layer 31 done
+[  1636.5s] RESULT margin gptq6: kl=0.0048 tv=0.0254 flip=0.0413 dnll=+0.0044
+[  1637.0s] DONE

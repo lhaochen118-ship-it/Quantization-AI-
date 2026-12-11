@@ -1,0 +1,15 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-da3990a1-8b27-3a16-a7de-9998c7ce53b5)\nGPU 1: Tesla T4 (UUID: GPU-3b536505-9dab-18e7-e818-8d76337550aa)\n"}
+[    89.2s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128 [maxrss 13.6 GB, cgroup 20.6 GB {'anon': 6.6, 'file': 13.5, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   859.8s] RESULT bf16: wt2=7.8137 c4=11.3335 {"method": "bf16", "bpw": 16.0}
+[   859.8s]   host mem after bf16: [maxrss 13.6 GB, cgroup 30.3 GB {'anon': 21.2, 'file': 8.8, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   860.0s] target W3g64: bpw=3.305339
+[  1754.8s] pass1 done in 894.9s
+[  2164.5s] fisher done in 409.7s
+[  2231.5s]   seq-quant layer 0 done
+[  2657.9s]   seq-quant layer 7 done
+[  3085.5s]   seq-quant layer 14 done
+[  3514.0s]   seq-quant layer 21 done
+[  3881.4s]   seq-quant layer 27 done
+[  4636.8s] RESULT tier_row_fisher_234_at_w3g64_tnoact: wt2=39.1454 c4=31.5493 {"method": "tier_row_fisher_234", "bpw": 3.305148658298311}
+[  4636.8s]   host mem after tier_row_fisher_234_at_w3g64_tnoact: [maxrss 13.6 GB, cgroup 31.0 GB {'anon': 27.5, 'file': 3.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  4721.2s] DONE

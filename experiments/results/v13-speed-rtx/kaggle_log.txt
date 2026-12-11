@@ -1,0 +1,51 @@
+[{"stream_name":"stdout","time":0.723367738,"data":"BOOT 2026-12-09T05:03:20Z\n"}
+,{"stream_name":"stdout","time":0.741531994,"data":"NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB\n"}
+,{"stream_name":"stdout","time":0.741544784,"data":"\n"}
+,{"stream_name":"stdout","time":1.743863847,"data":"offline assets: ['/kaggle/input/datasets/acc21/qlab-assets']\n"}
+,{"stream_name":"stdout","time":11.262168918,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":11.262196078,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":11.262198608,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":11.262200308,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":11.262201548,"data":"\n"}
+,{"stream_name":"stdout","time":17.313524008999998,"data":"[     0.8s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 48, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"NVIDIA RTX PRO 6000 Blackwell Server Edition\"], \"gpu_mem_gb\": [95.0], \"nvidia_smi\": \"GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-0a557c5c-8d4b-d710-0a68-2c6fd1158ad4)\\n\"}\n"}
+,{"stream_name":"stdout","time":17.313729609,"data":"[     0.8s] speed: gpu=NVIDIA RTX PRO 6000 Blackwell Server Edition sms=188 M=[1, 8, 32] iters=200 modules=['q', 'k', 'v', 'o', 'gate', 'up', 'down']\n"}
+,{"stream_name":"stdout","time":27.878401554,"data":"[    11.3s] speed: built 7 modules x 5 packed versions in 1.0s\n"}
+,{"stream_name":"stdout","time":28.565024849,"data":"[    12.0s] speed: backend=triton unpack=1 (0=gather,1=reshape)\n"}
+,{"stream_name":"stdout","time":36.794401728,"data":"[    20.3s] speed: M=1 q done\n"}
+,{"stream_name":"stdout","time":39.105998725,"data":"[    22.6s] speed: M=1 k done\n"}
+,{"stream_name":"stdout","time":42.382334962,"data":"[    25.8s] speed: M=1 v done\n"}
+,{"stream_name":"stdout","time":44.452145249,"data":"[    27.9s] speed: M=1 o done\n"}
+,{"stream_name":"stdout","time":50.492410248,"data":"[    34.0s] speed: M=1 gate done\n"}
+,{"stream_name":"stdout","time":51.954636076,"data":"[    35.4s] speed: M=1 up done\n"}
+,{"stream_name":"stdout","time":55.656253963,"data":"[    39.1s] speed: M=1 down done\n"}
+,{"stream_name":"stdout","time":56.967473516,"data":"[    40.4s] speed: M=1 layer timings done\n"}
+,{"stream_name":"stdout","time":67.941423338,"data":"[    51.4s] speed: M=8 q done\n"}
+,{"stream_name":"stdout","time":70.876494402,"data":"[    54.3s] speed: M=8 k done\n"}
+,{"stream_name":"stdout","time":75.222167372,"data":"[    58.7s] speed: M=8 v done\n"}
+,{"stream_name":"stdout","time":77.860158095,"data":"[    61.3s] speed: M=8 o done\n"}
+,{"stream_name":"stdout","time":86.451374092,"data":"[    69.9s] speed: M=8 gate done\n"}
+,{"stream_name":"stdout","time":88.049260447,"data":"[    71.5s] speed: M=8 up done\n"}
+,{"stream_name":"stdout","time":92.923901699,"data":"[    76.4s] speed: M=8 down done\n"}
+,{"stream_name":"stdout","time":94.25051984,"data":"[    77.7s] speed: M=8 layer timings done\n"}
+,{"stream_name":"stdout","time":106.042198798,"data":"[    89.5s] speed: M=32 q done\n"}
+,{"stream_name":"stdout","time":108.719832766,"data":"[    92.2s] speed: M=32 k done\n"}
+,{"stream_name":"stdout","time":113.416101741,"data":"[    96.9s] speed: M=32 v done\n"}
+,{"stream_name":"stdout","time":116.280044285,"data":"[    99.7s] speed: M=32 o done\n"}
+,{"stream_name":"stdout","time":125.463700682,"data":"[   108.9s] speed: M=32 gate done\n"}
+,{"stream_name":"stdout","time":127.191544861,"data":"[   110.6s] speed: M=32 up done\n"}
+,{"stream_name":"stdout","time":132.488657128,"data":"[   115.9s] speed: M=32 down done\n"}
+,{"stream_name":"stdout","time":133.97906821,"data":"[   117.4s] speed: M=32 layer timings done\n"}
+,{"stream_name":"stdout","time":134.000937016,"data":"[   117.5s] speed summary M=1: fp16=0.3714ms, uniform_w2g64=0.1464ms, uniform_w3g128=0.1850ms, uniform_w4g128=0.1966ms, tier_w3g128_fused=0.2184ms, tier_w3g128_fused_perm=0.2225ms, tier_w3g128_seg=0.2342ms, tier_w3g128_seg_scatter=0.2629ms, tier_w2g64_fused=0.2097ms, tier_w2g64_fused_perm=0.2184ms, tier_w2g64_seg=0.1794ms, tier_w2g64_seg_scatter=0.2082ms\n"}
+,{"stream_name":"stdout","time":134.000942876,"data":"[   117.5s] speed ratios M=1: fp16/uniform_w2g64=2.536, fp16/uniform_w3g128=2.007, fp16/uniform_w4g128=1.889, tier_w3g128_fused/uniform_w3g128=1.180, fp16/tier_w3g128_fused=1.700, tier_w3g128_fused_perm/uniform_w3g128=1.203, fp16/tier_w3g128_fused_perm=1.669, tier_w3g128_seg/uniform_w3g128=1.266, fp16/tier_w3g128_seg=1.586, tier_w3g128_seg_scatter/uniform_w3g128=1.421, fp16/tier_w3g128_seg_scatter=1.413, tier_w2g64_fused/uniform_w2g64=1.432, fp16/tier_w2g64_fused=1.771, tier_w2g64_fused_perm/uniform_w2g64=1.492, fp16/tier_w2g64_fused_perm=1.700, tier_w2g64_seg/uniform_w2g64=1.225, fp16/tier_w2g64_seg=2.070, tier_w2g64_seg_scatter/uniform_w2g64=1.422, fp16/tier_w2g64_seg_scatter=1.784\n"}
+,{"stream_name":"stdout","time":134.000957506,"data":"[   117.5s] speed summary M=8: fp16=0.3734ms, uniform_w2g64=0.1413ms, uniform_w3g128=0.1625ms, uniform_w4g128=0.1727ms, tier_w3g128_fused=0.2109ms, tier_w3g128_fused_perm=0.2109ms, tier_w3g128_seg=0.2471ms, tier_w3g128_seg_scatter=0.2765ms, tier_w2g64_fused=0.2035ms, tier_w2g64_fused_perm=0.2056ms, tier_w2g64_seg=0.2184ms, tier_w2g64_seg_scatter=0.2478ms\n"}
+,{"stream_name":"stdout","time":134.000958996,"data":"[   117.5s] speed ratios M=8: fp16/uniform_w2g64=2.643, fp16/uniform_w3g128=2.298, fp16/uniform_w4g128=2.162, tier_w3g128_fused/uniform_w3g128=1.298, fp16/tier_w3g128_fused=1.770, tier_w3g128_fused_perm/uniform_w3g128=1.298, fp16/tier_w3g128_fused_perm=1.770, tier_w3g128_seg/uniform_w3g128=1.521, fp16/tier_w3g128_seg=1.511, tier_w3g128_seg_scatter/uniform_w3g128=1.701, fp16/tier_w3g128_seg_scatter=1.351, tier_w2g64_fused/uniform_w2g64=1.440, fp16/tier_w2g64_fused=1.835, tier_w2g64_fused_perm/uniform_w2g64=1.455, fp16/tier_w2g64_fused_perm=1.817, tier_w2g64_seg/uniform_w2g64=1.546, fp16/tier_w2g64_seg=1.710, tier_w2g64_seg_scatter/uniform_w2g64=1.754, fp16/tier_w2g64_seg_scatter=1.507\n"}
+,{"stream_name":"stdout","time":134.000975276,"data":"[   117.5s] speed summary M=32: fp16=0.3905ms, uniform_w2g64=0.1761ms, uniform_w3g128=0.2048ms, uniform_w4g128=0.2135ms, tier_w3g128_fused=0.2191ms, tier_w3g128_fused_perm=0.2553ms, tier_w3g128_seg=0.3379ms, tier_w3g128_seg_scatter=0.3741ms, tier_w2g64_fused=0.2164ms, tier_w2g64_fused_perm=0.2526ms, tier_w2g64_seg=0.3147ms, tier_w2g64_seg_scatter=0.3480ms\n"}
+,{"stream_name":"stdout","time":134.000987306,"data":"[   117.5s] speed ratios M=32: fp16/uniform_w2g64=2.217, fp16/uniform_w3g128=1.907, fp16/uniform_w4g128=1.829, tier_w3g128_fused/uniform_w3g128=1.070, fp16/tier_w3g128_fused=1.782, tier_w3g128_fused_perm/uniform_w3g128=1.247, fp16/tier_w3g128_fused_perm=1.529, tier_w3g128_seg/uniform_w3g128=1.650, fp16/tier_w3g128_seg=1.155, tier_w3g128_seg_scatter/uniform_w3g128=1.827, fp16/tier_w3g128_seg_scatter=1.044, tier_w2g64_fused/uniform_w2g64=1.228, fp16/tier_w2g64_fused=1.805, tier_w2g64_fused_perm/uniform_w2g64=1.434, fp16/tier_w2g64_fused_perm=1.546, tier_w2g64_seg/uniform_w2g64=1.787, fp16/tier_w2g64_seg=1.241, tier_w2g64_seg_scatter/uniform_w2g64=1.976, fp16/tier_w2g64_seg_scatter=1.122\n"}
+,{"stream_name":"stdout","time":134.015711763,"data":"[   117.5s] DONE\n"}
+,{"stream_name":"stderr","time":137.691042162,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":137.691057502,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":137.871651899,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":137.871659359,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":138.259696209,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":139.209629778,"data":"[NbConvertApp] Writing 1402469 bytes to __results__.html\n"}
+]

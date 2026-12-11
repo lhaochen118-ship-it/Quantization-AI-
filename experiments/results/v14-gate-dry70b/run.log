@@ -1,0 +1,61 @@
+[     0.7s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-586b5d21-1b5a-ef96-72db-3972bf3c4a30)\n"}
+[     1.4s] bench_v14: gpu=NVIDIA RTX PRO 6000 Blackwell Server Edition sms=188 peak=1792 GB/s triton=3.6.0 Ms=[1, 8, 32] iters=200 budget=1380s tasks=['core_8b', 'e2e', 'extra_8b', 'all_70b', 'all_13b']
+[    12.8s] bench_v14: probes ok, unpack=1 (12s)
+[    12.8s] bench_v14: === core_8b (llama3_8b) start at 12s
+[    13.8s] bench_v14: core_8b: built 7 modules x 4 versions in 0.9s
+[    19.9s] bench_v14: core_8b M=1 linears done (19s)
+[    20.4s] bench_v14: core_8b M=1 layer ratios vs uniform: tier_dispatch/w3g128=0.981, tier_dispatch/w2g64=1.169
+[    27.9s] bench_v14: core_8b M=8 linears done (27s)
+[    28.4s] bench_v14: core_8b M=8 layer ratios vs uniform: tier_dispatch/w3g128=1.200, tier_dispatch/w2g64=1.324
+[    36.0s] bench_v14: core_8b M=32 linears done (35s)
+[    36.5s] bench_v14: core_8b M=32 layer ratios vs uniform: tier_dispatch/w3g128=1.316, tier_dispatch/w2g64=1.517
+[    36.5s] bench_v14: === core_8b done in 24s (total 36s)
+[    36.5s] bench_v14: === e2e (llama3_8b) start at 36s
+[    39.9s] bench_v14: e2e fp16 None M=1: 13.069 ms/step = 76.5 tok/s (39s)
+[    40.8s] bench_v14: e2e fp16 None M=8: 14.086 ms/step = 567.9 tok/s (40s)
+[    41.8s] bench_v14: e2e fp16 None M=32: 17.545 ms/step = 1823.9 tok/s (41s)
+[    42.4s] bench_v14: e2e uniform w3g128 M=1: 7.940 ms/step = 126.0 tok/s (42s)
+[    42.9s] bench_v14: e2e uniform w3g128 M=8: 8.470 ms/step = 944.5 tok/s (42s)
+[    43.7s] bench_v14: e2e uniform w3g128 M=32: 12.629 ms/step = 2533.9 tok/s (43s)
+[    44.3s] bench_v14: e2e tier_dispatch w3g128 M=1: 7.927 ms/step = 126.1 tok/s (44s)
+[    44.9s] bench_v14: e2e tier_dispatch w3g128 M=8: 9.654 ms/step = 828.7 tok/s (44s)
+[    45.8s] bench_v14: e2e tier_dispatch w3g128 M=32: 14.260 ms/step = 2244.1 tok/s (45s)
+[    46.2s] bench_v14: e2e uniform w2g64 M=1: 6.695 ms/step = 149.4 tok/s (46s)
+[    46.7s] bench_v14: e2e uniform w2g64 M=8: 7.635 ms/step = 1047.8 tok/s (46s)
+[    47.4s] bench_v14: e2e uniform w2g64 M=32: 11.352 ms/step = 2819.0 tok/s (47s)
+[    48.0s] bench_v14: e2e tier_dispatch w2g64 M=1: 7.627 ms/step = 131.1 tok/s (47s)
+[    48.6s] bench_v14: e2e tier_dispatch w2g64 M=8: 9.339 ms/step = 856.6 tok/s (48s)
+[    49.5s] bench_v14: e2e tier_dispatch w2g64 M=32: 13.919 ms/step = 2299.0 tok/s (49s)
+[    49.5s] bench_v14: === e2e done in 13s (total 49s)
+[    49.5s] bench_v14: === extra_8b (llama3_8b) start at 49s
+[    50.5s] bench_v14: extra_8b: built 7 modules x 6 versions in 1.0s
+[    75.1s] bench_v14: extra_8b M=1 linears done (74s)
+[    76.0s] bench_v14: extra_8b M=1 layer ratios vs uniform: uniform_dispatch/w3g128=0.981, tier_aligned/w3g128=0.967, v13_fused/w3g128=1.167, v13_fused_perm/w3g128=1.171, v13_seg/w3g128=1.372, uniform_dispatch/w2g64=0.962, tier_aligned/w2g64=1.154, v13_fused/w2g64=1.364, v13_fused_perm/w2g64=1.379, v13_seg/w2g64=1.215
+[   108.4s] bench_v14: extra_8b M=8 linears done (108s)
+[   109.3s] bench_v14: extra_8b M=8 layer ratios vs uniform: uniform_dispatch/w3g128=1.062, tier_aligned/w3g128=1.145, v13_fused/w3g128=1.268, v13_fused_perm/w3g128=1.255, v13_seg/w3g128=1.522, uniform_dispatch/w2g64=1.196, tier_aligned/w2g64=1.280, v13_fused/w2g64=1.412, v13_fused_perm/w2g64=1.417, v13_seg/w2g64=1.529
+[   143.8s] bench_v14: extra_8b M=32 linears done (143s)
+[   144.9s] bench_v14: extra_8b M=32 layer ratios vs uniform: uniform_dispatch/w3g128=1.165, tier_aligned/w3g128=1.273, v13_fused/w3g128=1.062, v13_fused_perm/w3g128=1.227, v13_seg/w3g128=1.624, uniform_dispatch/w2g64=1.213, tier_aligned/w2g64=1.478, v13_fused/w2g64=1.256, v13_fused_perm/w2g64=1.464, v13_seg/w2g64=1.826
+[   144.9s] bench_v14: === extra_8b done in 95s (total 144s)
+[   144.9s] bench_v14: === all_70b (llama3_70b) start at 144s
+[   148.8s] bench_v14: all_70b: built 7 modules x 6 versions in 3.8s
+[   157.1s] bench_v14: all_70b M=1 linears done (156s)
+[   158.7s] bench_v14: all_70b M=1 layer ratios vs uniform: tier_dispatch/w3g128=0.861, uniform_dispatch/w3g128=0.853, tier_aligned/w3g128=0.862, tier_dispatch/w2g64=1.235, uniform_dispatch/w2g64=0.941, tier_aligned/w2g64=1.237
+[   167.8s] bench_v14: all_70b M=8 linears done (167s)
+[   169.4s] bench_v14: all_70b M=8 layer ratios vs uniform: tier_dispatch/w3g128=1.078, uniform_dispatch/w3g128=1.035, tier_aligned/w3g128=1.066, tier_dispatch/w2g64=1.228, uniform_dispatch/w2g64=1.183, tier_aligned/w2g64=1.240
+[   178.8s] bench_v14: all_70b M=32 linears done (178s)
+[   180.6s] bench_v14: all_70b M=32 layer ratios vs uniform: tier_dispatch/w3g128=1.189, uniform_dispatch/w3g128=1.131, tier_aligned/w3g128=1.186, tier_dispatch/w2g64=1.302, uniform_dispatch/w2g64=1.187, tier_aligned/w2g64=1.298
+[   180.6s] bench_v14: === all_70b done in 36s (total 180s)
+[   180.6s] bench_v14: === all_13b (llama2_13b) start at 180s
+[   182.1s] bench_v14: all_13b: built 7 modules x 6 versions in 1.4s
+[   187.1s] bench_v14: all_13b M=1 linears done (186s)
+[   188.0s] bench_v14: all_13b M=1 layer ratios vs uniform: tier_dispatch/w3g128=0.898, uniform_dispatch/w3g128=0.893, tier_aligned/w3g128=0.903, tier_dispatch/w2g64=1.202, uniform_dispatch/w2g64=0.962, tier_aligned/w2g64=0.944
+[   193.0s] bench_v14: all_13b M=8 linears done (192s)
+[   193.9s] bench_v14: all_13b M=8 layer ratios vs uniform: tier_dispatch/w3g128=1.142, uniform_dispatch/w3g128=1.077, tier_aligned/w3g128=1.132, tier_dispatch/w2g64=1.239, uniform_dispatch/w2g64=1.220, tier_aligned/w2g64=1.148
+[   199.0s] bench_v14: all_13b M=32 linears done (198s)
+[   200.1s] bench_v14: all_13b M=32 layer ratios vs uniform: tier_dispatch/w3g128=1.410, uniform_dispatch/w3g128=1.190, tier_aligned/w3g128=1.366, tier_dispatch/w2g64=1.542, uniform_dispatch/w2g64=1.262, tier_aligned/w2g64=1.362
+[   200.1s] bench_v14: === all_13b done in 19s (total 199s)
+[   200.1s] bench_v14: H-SPEED {"w3g128": {"tier_ms": 0.18089599907398224, "uniform_ms": 0.18432000279426575, "uniform_dispatch_ms": 0.1807360053062439, "uniform_best_ms": 0.1807360053062439, "ratio": 1.0008852346131434, "ratio_vs_uniform_v13": 0.9814235912088971, "pass": true, "tier_aligned_ratio": 0.9858356690599414, "v13_fused_ratio": 1.189978751730977, "v13_fused_perm_ratio": 1.1938738829653388, "v13_seg_ratio": 1.399521872723429, "speedup_vs_fp16_tier": 2.06456752521165, "speedup_vs_fp16_uniform": 2.066395151846139}, "w2g64": {"tier_ms": 0.17084799706935883, "uniform_ms": 0.14611199498176575, "uniform_dispatch_ms": 0.14054399728775024, "uniform_best_ms": 0.14054399728775024, "ratio": 1.2156193104395918, "ratio_vs_uniform_v13": 1.1692948076623007, "pass": false, "tier_aligned_ratio": 1.200136602462237, "v13_fused_ratio": 1.418488174196342, "v13_fused_perm_ratio": 1.433287869862511, "v13_seg_ratio": 1.2627504466828419, "speedup_vs_fp16_tier": 2.185989953263794, "speedup_vs_fp16_uniform": 2.657331599614409}}
+[   200.1s] bench_v14: done in 199s -> /kaggle/working/bench_v14.json
+[   334.0s] layered load NousResearch/Meta-Llama-3-70B: 141.1 GB in 128s (1.103 GB/s), 34/80 layers on cuda
+[   334.0s] 70B loaded {"n_layers": 80, "n_resident": 34, "read_gb": 141.11, "read_s": 127.9, "read_gbps": 1.103, "host_gb": 78.72, "threads": 16, "truncated": null, "s": 133.9100284576416}
+[   490.1s]   seq-quant layer 0 done

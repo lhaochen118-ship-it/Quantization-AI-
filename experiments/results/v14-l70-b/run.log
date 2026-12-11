@@ -1,0 +1,14 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-81f51c7e-a89a-2629-2342-d6810d33e90a)\n"}
+[   129.9s] layered load NousResearch/Meta-Llama-3-70B: 141.1 GB in 123s (1.146 GB/s), 25/80 layers on cuda [maxrss 107.3 GB, cgroup 108.1 GB {'anon': 1.4, 'file': 106.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   140.2s] model=NousResearch/Meta-Llama-3-70B wt=141 c4=252 calib=128 [maxrss 107.3 GB, cgroup 110.5 GB {'anon': 2.8, 'file': 107.1, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   140.2s] snapshot: source files (no disk copy)
+[   652.0s]   zeroshot arc_easy: acc=0.8695 acc_norm=0.8594 n=2376 (167s)
+[   758.2s]   zeroshot arc_challenge: acc=0.6024 acc_norm=0.6399 n=1172 (106s)
+[  2138.5s]   zeroshot hellaswag: acc=0.6637 acc_norm=0.8493 n=10042 (1380s)
+[  2230.9s]   zeroshot piqa: acc=0.8237 acc_norm=0.8439 n=1838 (92s)
+[  2267.7s]   zeroshot winogrande: acc=0.8066 n=1267 (37s)
+[  2457.0s]   zeroshot lambada_openai: acc=0.7945 ppl=2.581 n=5153 (189s)
+[  2457.0s] RESULT bf16: wt2=2.8556 c4=7.1696 {"method": "bf16", "bpw": 16.0}
+[  2457.0s]   host mem after bf16: [maxrss 107.3 GB, cgroup 111.1 GB {'anon': 3.3, 'file': 107.3, 'shmem': 105.2, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2457.8s] target W3g128: bpw=3.151348
+[  2457.8s] DONE
