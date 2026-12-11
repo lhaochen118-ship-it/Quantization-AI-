@@ -10,3 +10,4 @@
 | D-176-06 | 11/12 10:50 | Như D-175-05: chuyển sang t01 (T4 cho 1.7B, CPU cho phần còn lại) | QR-A01 |
 | D-176-07 | 11/12 11:00 | Sau audit G1: **CellSweep không được claim là thuật toán mới** (≈ PiSO chuyển sang hệ số SmoothQuant/OS+; rank-one HAL chưa đọc được). Trọng tâm novelty dồn vào PopCell (khoảng cách tổng quát hoá của gauge search + objective population) và bản đồ thất bại | NOVELTY_ANALYSIS §0 |
 | D-176-08 | 11/12 11:10 | Toy PopCell âm tính (RESEARCH_FINDINGS §4) → PopCell HOLD; trọng tâm phân tích E01 chuyển sang hại dưới shift | RESEARCH_FINDINGS §4 |
+| D-176-09 | 11/12 12:10 | Wave 2 (E06–E12) cần G2–G4. Hiện chỉ có G0 PASS (Qwen3-1.7B). Chưa mở và chưa kill job nào | — |
