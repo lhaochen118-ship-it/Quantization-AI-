@@ -30,8 +30,10 @@ json.dump(plan, open(os.path.join(HERE, "plan_v175.json"), "w"), indent=1)
 print(len(plan), "jobs")
 # E04 streaming end-to-end NLL (G1 signal on Llama E00 near-set, D-175-07); RTX, offline
 for mk, mid in MODELS.items():
-    plan.append({**BASE, "id": f"v175-e04-{mk}", "entry": "research/V17.5_CKVC/code/ckvc/e4.py", "prio": 1, "est_h": 4,
+  for sd in (0, 1, 2):      # wave-2 early start (owner rule: launch matching wave-2 once wave-1 passes)
+    plan.append({**BASE, "id": f"v175-e04-{mk}" + ("" if sd == 0 else f"-s{sd}"), "entry": "research/V17.5_CKVC/code/ckvc/e4.py", "prio": 1, "est_h": 4,
                  "kind": "gpu", "accel": "rtx", "datasets": ["@SHARED"] + (["@EXTRA"] if mk == "l32i" else []), "pip": [],
-                 "cfg": {"model": mid, "seed": 0, "n_docs": 24, "device": "cuda", "time_budget_s": 8 * 3600}})
+                 "cfg": {"model": mid, "seed": sd, "n_docs": 24, "device": "cuda", "time_budget_s": 8 * 3600,
+                         "bitpairs": [[2, 2], [2, 3], [3, 3]]}})
 json.dump(plan, open(os.path.join(HERE, "plan_v175.json"), "w"), indent=1)
 print(len(plan), "jobs (with E04)")

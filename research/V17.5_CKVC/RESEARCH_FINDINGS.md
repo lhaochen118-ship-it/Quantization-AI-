@@ -11,3 +11,14 @@
 - Lõi CKVC (mã V hợp lệ, cùng bytes, proxy causal) chưa thấy công bố; **objective trùng Attention Matching §3.2** (LS value refit). SQuat là gần nhất về "legal-grid + causal-proxy" nhưng phía Key. ⇒ Claim phải là: hiện thực rời rạc zero-rate + đo trần/chuyển giao + guard + bản đồ thất bại.
 
 ## §3 LLM (chờ E00/E01–E03)
+
+## §E00 sơ bộ (11/12, 2 docs/model, K2V2; tỉ lệ SSE so với RTN, CI bootstrap theo doc)
+- **Llama-3.2-3B-I:**
+  - near: ck_prefix 0.88, ck_mix 0.91, shuf 0.96, wsign 1.11, oracle 0.69.
+  - far: ck_mix 0.986, gần như không cải thiện.
+- **Qwen3-1.7B-Base:**
+  - near: ck_prefix **0.67**, ck_mix 0.71, key-side kq_mix 0.74, kq+ck 0.71, shuf 0.95, wsign 1.41, oracle 0.50.
+  - far: ck_mix **0.87**, shuf 1.05, wsign 1.19, oracle 0.81.
+- **Đối chứng:** ck_mix tách khỏi shuf/wsign/vonly (CI không chồng) ở cả near và far trên Qwen, nên tín hiệu là nhân quả thật.
+- **Rủi ro O2:** baseline key-side (không tốn byte) đạt 0.74 ở near, sát CKVC. Ghép kq+ck không thêm lợi, nên bài phải so trực diện với key-side.
+- Gate G1 sơ bộ: PASS trên 2/2 model, nên đã đẩy sớm E04 (NLL end-to-end, 3 seed × 3 model).

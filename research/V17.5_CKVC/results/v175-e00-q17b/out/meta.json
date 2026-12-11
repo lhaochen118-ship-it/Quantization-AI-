@@ -1,0 +1,147 @@
+{
+ "cfg": {
+  "seqlen": 2048,
+  "tile": 64,
+  "tiles": [
+   0,
+   256,
+   640,
+   1024,
+   1408
+  ],
+  "n_prefix": 64,
+  "n_dict": 64,
+  "n_near": 256,
+  "n_far": 64,
+  "far_off": 512,
+  "bitpairs": [
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "vgroup": 32,
+  "window": 1,
+  "sweeps": 3,
+  "ridge_rel": 0.001,
+  "sharp_mass": 0.2,
+  "n_docs": 2,
+  "n_dict_docs": 2,
+  "dict_len": 1024,
+  "dict_per_doc": 64,
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "seed": 100,
+  "time_budget_s": 10800,
+  "device": "cuda",
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 4,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "Tesla T4"
+ },
+ "started": "2026-12-11T11:31:42Z",
+ "model": {
+  "model_id": "Qwen/Qwen3-1.7B-Base",
+  "source": "asset",
+  "load_s": 595.1,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "d647ec9be21b1df4"
+ },
+ "doc_source": "c4-validation single documents >= seqlen",
+ "doc_hashes": [
+  "085ca295821cfd15",
+  "bba9faa623dacb9b"
+ ],
+ "dict_hashes": [
+  "1532c306e7426bc6",
+  "e3b0c44298fc1c14"
+ ],
+ "tiles": [
+  0,
+  256,
+  640,
+  1024,
+  1408
+ ],
+ "checks": {
+  "parity": [
+   1.0172246902584448e-06,
+   1.3122786413077847e-06,
+   9.78099592430226e-07,
+   1.92662173503777e-06,
+   2.350571548959124e-06,
+   3.2685522910469444e-06,
+   1.5230957615131047e-06,
+   6.302775545918848e-07,
+   8.291183348774211e-07,
+   1.2184759725641925e-06,
+   1.0466202411407721e-06,
+   1.9867188711941708e-06,
+   2.9124278171366313e-06,
+   7.175210612331284e-07,
+   1.989855945794261e-06,
+   2.4438118089165073e-06,
+   6.524768650706392e-06,
+   2.7717881039279746e-06,
+   1.437607124898932e-06,
+   1.1348132602506666e-06,
+   1.1194896387678455e-06,
+   2.806827524182154e-06,
+   1.8238871462017414e-06,
+   2.1679206838598475e-06,
+   2.1166606529732235e-06,
+   3.908860890078358e-06,
+   1.3492499419953674e-06,
+   1.2678618759309757e-06
+  ],
+  "nan": 0,
+  "roundtrip": true,
+  "suffix_invariance": "by construction: proxy rows use positions < tile end and train-dictionary only; unit test test_ckvc.test_suffix_invariance",
+  "parity_max": 6.524768650706392e-06
+ },
+ "bytes_per_tile_head": {
+  "K2V2": {
+   "k_bytes": 2560,
+   "v_bytes": 3072,
+   "total": 5632,
+   "bf16_bytes": 32768
+  },
+  "K2V3": {
+   "k_bytes": 2560,
+   "v_bytes": 4096,
+   "total": 6656,
+   "bf16_bytes": 32768
+  },
+  "K3V3": {
+   "k_bytes": 3584,
+   "v_bytes": 4096,
+   "total": 7680,
+   "bf16_bytes": 32768
+  }
+ },
+ "nll_fp": [
+  {
+   "doc": "085ca295821cfd15",
+   "nll_fp": 2.5165598392486572
+  },
+  {
+   "doc": "bba9faa623dacb9b",
+   "nll_fp": 2.803091049194336
+  }
+ ],
+ "elapsed_s": 1105.2
+}
