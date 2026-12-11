@@ -48,7 +48,7 @@ VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-devel
 
 ## 3. T4 ×2 và hai tài khoản chỉ có T4
 
-- **Chỉ có 2 tài khoản `shenhiye` và `mxuanquy` là chỉ có T4 ×2.** Không đẩy job RTX/L4 lên hai tài khoản này.
+- **Chỉ có 2 tài khoản `shenhiye` và `acc60` là chỉ có T4 ×2.** Không đẩy job RTX/L4 lên hai tài khoản này.
 - Job chạy được trên T4 ×2 và không cần GPU lớn thì **ưu tiên giao cho hai tài khoản này trước**, để các tài khoản có RTX/L4 rảnh cho job lớn. Trong `plan.json`, đánh dấu job đó `t4_ok: true`. Orchestrator sẽ đẩy nó lên T4 của tài khoản T4-only nếu còn slot, nếu không thì cho vào vòng RTX/L4 như bình thường.
 - **Tiêu chí `t4_ok`** (phải thoả cả 4):
   - mỗi GPU ≤ 16 GB VRAM, có tính cả đỉnh của pha tốn bộ nhớ nhất (QL-A2, QL-A10, QL-A11);
@@ -56,7 +56,7 @@ VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-devel
   - ước lượng thời gian dưới 12 giờ, đã tính pha đắt nhất nhân số worker (QL-A20);
   - không cần so sánh cùng dtype với ô đã chạy trên RTX/L4 (QL-A28).
 - Job cần internet (model chưa có trong tài sản offline) chỉ chạy được trên T4, nên cũng đi vào các tài khoản T4-only trước.
-- Danh sách tài khoản T4-only nằm trong `$QLAB_WORK/account_rules.json` (`{"t4_only": ["shenhiye", "mxuanquy"], "no_l4": [...]}`), file này để **ngoài repo** (QL-A31). Thiếu file thì orchestrator dừng.
+- Danh sách tài khoản T4-only nằm trong `$QLAB_WORK/account_rules.json` (`{"t4_only": ["shenhiye", "acc60"], "no_l4": [...]}`), file này để **ngoài repo** (QL-A31). Thiếu file thì orchestrator dừng.
 
 ## 4. Slot mỗi tài khoản và thứ tự lấp đầy
 
@@ -72,7 +72,7 @@ VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-devel
 
 ## 6. Dữ liệu và kết quả dùng chung
 
-- Mọi dataset và kết quả có thể tái sử dụng (vector đã encode, GT, token đã tokenize, model offline, wheel, kết quả trung gian) phải lưu thành **Kaggle dataset public trên `nhatlong1103`**. Nếu tài khoản này bận thì lưu sang **`yuan1103`**. Các tài khoản khác chỉ việc gắn dataset vào (`dataset_sources`), không tải hay tính lại.
+- Mọi dataset và kết quả có thể tái sử dụng (vector đã encode, GT, token đã tokenize, model offline, wheel, kết quả trung gian) phải lưu thành **Kaggle dataset public trên `acc66`**. Nếu tài khoản này bận thì lưu sang **`yuan1103`**. Các tài khoản khác chỉ việc gắn dataset vào (`dataset_sources`), không tải hay tính lại.
 - Model có giấy phép hạn chế (Llama, Qwen2.5…) không đăng public được: giữ trong kernel tài sản private của từng tài khoản (QL-A21).
 - Danh sách dataset hiện có: ghi ở `experiments/qlab_docs/HANDOFF.md`.
 

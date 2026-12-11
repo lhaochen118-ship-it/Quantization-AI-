@@ -1,7 +1,7 @@
 [{"stream_name":"stdout","time":0.814077761,"data":"BOOT 2026-12-10T17:47:12Z\n"}
 ,{"stream_name":"stdout","time":0.832965126,"data":"NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB\n"}
 ,{"stream_name":"stdout","time":0.832983836,"data":"\n"}
-,{"stream_name":"stdout","time":3.032416865,"data":"offline assets: ['/kaggle/input/datasets/nhatlong1103/qlab-assets', '/kaggle/input/datasets/nhatlong1103/qlab-shared-v14', '/kaggle/input/notebooks/domanh704/qlab-m-llama3-8b']\n"}
+,{"stream_name":"stdout","time":3.032416865,"data":"offline assets: ['/kaggle/input/datasets/acc66/qlab-assets', '/kaggle/input/datasets/acc66/qlab-shared-v14', '/kaggle/input/notebooks/acc46/qlab-m-llama3-8b']\n"}
 ,{"stream_name":"stdout","time":12.841352063,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
 ,{"stream_name":"stdout","time":12.841381933,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
 ,{"stream_name":"stdout","time":12.841384363,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
@@ -27,7 +27,7 @@
 ,{"stream_name":"stderr","time":19.638679474,"data":"                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
 ,{"stream_name":"stderr","time":19.638685294,"data":"  File \"/kaggle/src/script.py\", line 1436, in load_model_layered\n"}
 ,{"stream_name":"stderr","time":19.638686384,"data":"    raise FileNotFoundError(f\"no qlab-per-layer-v14 parts of {name} under {_asset_roots()}\")\n"}
-,{"stream_name":"stderr","time":19.638687304,"data":"FileNotFoundError: no qlab-per-layer-v14 parts of unsloth/llama-3-8b under ['/kaggle/input/datasets/nhatlong1103/qlab-assets', '/kaggle/input/datasets/nhatlong1103/qlab-shared-v14', '/kaggle/input/notebooks/domanh704/qlab-m-llama3-8b']\n"}
+,{"stream_name":"stderr","time":19.638687304,"data":"FileNotFoundError: no qlab-per-layer-v14 parts of unsloth/llama-3-8b under ['/kaggle/input/datasets/acc66/qlab-assets', '/kaggle/input/datasets/acc66/qlab-shared-v14', '/kaggle/input/notebooks/acc46/qlab-m-llama3-8b']\n"}
 ,{"stream_name":"stderr","time":23.375708133,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
 ,{"stream_name":"stderr","time":23.375726753,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
 ,{"stream_name":"stderr","time":23.558293461,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}

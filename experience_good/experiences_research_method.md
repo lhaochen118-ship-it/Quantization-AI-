@@ -290,3 +290,13 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §2, §3
 - **Cách làm:** §2 có template dán trực tiếp: 2.1 Protocol/pre-registration (addendum), 2.2 Decision log entry, 2.3 Issue entry, 2.4 Hypothesis card, 2.5 Claim–evidence matrix, 2.6 Failure analysis, 2.7 Handoff doc (5 phần), 2.8 Plan wave. §3 có công thức: 3.1 paired cluster bootstrap (B=2000, seed 0, NI một phía, McNemar cho gsm8k), 3.2 DerSimonian–Laird (sàn se 1e-3 / ~1e-4 nats, τ², I², PI), 3.3 Holm từ CI, 3.4 W/T/L theo CI, 3.5 GO/NI (δ=0.005 nats; 1.0 điểm EM gsm8k), 3.6 ICC seed, normalised gain, hồi quy chế độ H2, LODO H27, Phi/Spearman, proxy validity R² (GO ≥0.5, STOP <0.3).
 - **Quy tắc:** Lấy template/công thức từ §2, §3 của file nguồn thay vì viết lại; không chép vào kho kinh nghiệm.
+
+### QL-G-V16-1 — Thiết kế giai thừa tách nguồn Fisher khỏi nguồn Hessian/E trong cùng job
+- **Nguồn:** V16 (`fis_alt`, `fisher_alt.pt`, DIRECTIONS_V16 D1/D23).
+- **Cách làm:** giữ Hessian + đường D-R E cố định (C4), tính nhiều bộ ước lượng Fisher trên cùng mô hình/calib → so sánh ghép cặp sạch, chi phí GPU gần như một job. Cách này khoanh được "lỗi Qwen3 = lệch ước lượng Fisher", dẫn tới seqnorm.
+- **Quy tắc:** Khi một thành phần nghi lỗi, thay đúng thành phần đó trong cùng job, kèm oracle trần và đối chứng (n×4 để tách lệch/phương sai).
+
+### QL-G-V16-2 — Gating wave theo kết quả wave trước
+- **Nguồn:** V16 wave 2→3→4.
+- **Cách làm:** wave 3 chỉ mở hướng đã có tín hiệu (agg/seqnorm, công bằng calib); wave 4 xác nhận ở ô khó (W2, W4, seed khác). Tiết kiệm quota, mỗi wave trả lời câu hỏi do wave trước sinh ra.
+- **Quy tắc:** Mỗi wave ≤ ~30 job, có tiêu chí headline viết trước; chỉ nhân seed/mô hình cho biến thể đã qua tiêu chí.

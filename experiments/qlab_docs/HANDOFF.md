@@ -1,5 +1,7 @@
 # HANDOFF — Quantization-AI, vòng thực nghiệm V10 → V14 (07–10/12/2026)
 
+> **Mới nhất (V15–V16, 11/12/2026):** xem `HANDOFF_V16.md` và `REPORT_V15_V16.md` (seqnorm Fisher — hướng hiện tại).
+
 Tài liệu chuyển giao đầy đủ cho người, hoặc phiên, làm tiếp. Nội dung gồm:
 - bối cảnh và phương pháp;
 - mọi giả thuyết đã đăng ký và kết quả của chúng;

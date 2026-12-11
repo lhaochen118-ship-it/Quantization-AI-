@@ -16,7 +16,7 @@
 - **Nguồn:** phát hiện khi sắp xếp repo, 10/12/2026 (`handoff/HANDOFF_WORK.md` §3, `experiments/direction_c/jobs_w*.json`, `experiments/vector_search/kaggle/pushed/`)
 - **Chuyện gì xảy ra:** Nhánh `research/query-aware-vector-quant` được gộp vào repo **public** với tên thật các tài khoản teammate. Quy tắc QL-A31 (ẩn danh `accNN`) chỉ được áp dụng ở dòng qlab, chưa áp dụng ở dòng B/C.
 - **Nguyên nhân:** mỗi khung chat tự đặt quy ước riêng, không có quy tắc chung đọc ở đầu phiên (nay là `CLAUDE.md`).
-- **Quy tắc:** Trước khi commit, `grep` tên tài khoản thật trong file stage. Nếu repo public thì ẩn danh, trừ khi chủ dự án yêu cầu ghi tên (như quy tắc T4 cho `shenhiye`/`mxuanquy` và chủ dataset `nhatlong1103`/`yuan1103`). Xem thêm: QL-A31, QL-A32.
+- **Quy tắc:** Trước khi commit, `grep` tên tài khoản thật trong file stage. Nếu repo public thì ẩn danh, trừ khi chủ dự án yêu cầu ghi tên (như quy tắc T4 cho `shenhiye`/`acc60` và chủ dataset `acc66`/`yuan1103`). Xem thêm: QL-A31, QL-A32.
 
 ## Kế thừa từ HMM-Develop — vận hành (5 mục)
 
@@ -44,3 +44,8 @@
 - **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L46; ISSUES A91a, A94a, A96 (`T4_ONLY`)
 - **Chuyện gì xảy ra:** Một số tài khoản luôn nhận máy không GPU.
 - **Quy tắc:** Theo dõi sức khoẻ GPU theo tài khoản và cấm tài khoản hỏng. qlab: ĐÃ CÓ (`T4_ONLY`, `nogpu_strikes.json`, 2 strike thì cấm).
+
+### QL-A55 — Tên tài khoản Kaggle thật lọt vào ~512 file public (kết quả/log V15–V16)
+- **Nguồn:** phiên 10–11/12/2026; `experiments/results/v15-*`, `v16*` (metadata, log), các file quy tắc vận hành.
+- **Chuyện gì xảy ra:** orchestrator tải output/log kernel về repo nguyên trạng; slug `user/kernel` và log chứa tên thật → vi phạm QL-A31 trên repo public. Phát hiện bằng `git grep` trước commit báo cáo.
+- **Quy tắc:** (1) Trước MỌI commit kết quả: `git grep -iE "<danh sách tên>"` phải rỗng (danh sách chỉ ở scratchpad). (2) Đã ẩn danh thành acc41–acc66; hook pre-commit cục bộ tự ẩn danh + chặn token (hook không theo clone → container mới phải kiểm tay). (3) Lịch sử git cũ vẫn còn tên: xoá cần rewrite history, PHẢI hỏi chủ dự án. (4) CLAUDE.md (file của chủ) còn tên, chưa sửa — hỏi chủ.

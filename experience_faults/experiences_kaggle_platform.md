@@ -201,6 +201,6 @@
 - **Quy tắc:** Không gỡ token khi tài khoản còn kernel. Đưa tài khoản vào `account_rules.json` `"retired"`: vẫn được poll đến khi kernel xong, nhưng không bao giờ nhận job mới. Chỉ bỏ token khi state không còn job `PUSHED/RUNNING` của nó.
 
 ### QL-A51 — Một tài khoản xin RTX luôn nhận máy không GPU, nhưng job cứ bị đẩy lại vào chính tài khoản đó
-- **Nguồn:** V15, 2026-12-10 16:21–16:32 UTC; `nhatnammai/v15-wq-l8-w3g128-s1-2` log: `no nvidia-smi` → `QLAB_NO_GPU` sau 1,3 s. Tài khoản có thi đấu `generalist-gaming-agent` và còn 30h quota.
+- **Nguồn:** V15, 2026-12-10 16:21–16:32 UTC; `acc42/v15-wq-l8-w3g128-s1-2` log: `no nvidia-smi` → `QLAB_NO_GPU` sau 1,3 s. Tài khoản có thi đấu `generalist-gaming-agent` và còn 30h quota.
 - **Chuyện gì xảy ra:** Các tài khoản RTX khác vẫn xếp hàng (QUEUED), riêng tài khoản này nhận máy CPU 4 lần liên tiếp. Quy tắc lấp đầy chọn tài khoản theo thứ tự nên job quay lại đúng tài khoản hỏng, mất khoảng 4 phút mỗi vòng.
 - **Quy tắc:** NO_GPU trên RTX/L4 là lỗi của cặp (tài khoản, loại máy), không chỉ của lần thử. Gặp 2 lần thì `TIER-COOL`: tài khoản đó tạm không nhận loại máy này trong 2 giờ (`QLAB_TIER_COOL_S`), job được chuyển sang tài khoản khác; tài khoản vẫn nhận T4 và CPU bình thường. Quy tắc chung: mọi lỗi lặp lại trên cùng một tài khoản phải làm thay đổi lựa chọn tài khoản, không chỉ đếm lần thử.
