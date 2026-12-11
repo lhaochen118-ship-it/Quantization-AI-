@@ -133,3 +133,7 @@
 - **Nguồn:** V17, 11/12/2026 08:39 UTC. Năm job `v17-e06-*` (job CPU loại `estsem` mới) được đưa vào `plan_v17.json` rồi orchestrator khởi động lại (sau khi worker restart, QL-A57), trước khi release có `job_estsem` xong. Cả 5 job lỗi `KeyError: 'estsem'`, chuyển NEEDS_FIX.
 - **Thiệt hại:** chỉ vài phút CPU Kaggle miễn phí. NEEDS_FIX tự đẩy lại khi release_sha đổi. Nhưng với job GPU, lỗi này sẽ đốt slot và hàng đợi RTX.
 - **Quy tắc:** chỉ ghi job dùng loại job / tính năng mới vào plan **sau khi** release chứa code đó đã xanh, hoặc đánh dấu `after` theo một job mốc. Trước khi khởi động lại orchestrator, kiểm tra mọi `cfg.job` trong plan đều có trong release (`grep "\"<job>\":" release/jobs.py`).
+
+### QL-A69 — Commit lúc orchestrator đang tải kết quả: file `.kaggle-partial` và thư mục job dở dang lọt vào commit
+- **Nguồn:** V17, 11/12/2026 13:47 UTC, `v17-e11-l8-w2g64-s0/dr_curves.pt.kaggle-partial` (đã gỡ, thêm `*.kaggle-partial` vào gitignore).
+- **Quy tắc:** chỉ `git add` thư mục kết quả đã có `orchestrator_meta.json` (orchestrator ghi file này cuối cùng); không dùng `git add -A experiments/results` mù. Cùng gốc với QL-A68.
