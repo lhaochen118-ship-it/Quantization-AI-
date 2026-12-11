@@ -27,10 +27,14 @@ def run(model, ids, keep_o=False):
     _STORE.update(on=True, layers={}, keep_o=keep_o)
     dev = next(model.parameters()).device
     x = torch.tensor([ids], device=dev)
-    out = model(x, use_cache=False)
+    out = model(x, use_cache=False, logits_to_keep=0)
     _STORE["on"] = False
-    logp = torch.log_softmax(out.logits[0, :-1].float(), -1)
-    nll = -logp.gather(1, x[0, 1:, None])[:, 0]
+    lg = out.logits[0, :-1]
+    del out
+    # QR-G02: chunked NLL, avoid a full [T, vocab] fp32 log_softmax copy (OOM on 16 GB with 128k vocab)
+    nll = torch.cat([torch.nn.functional.cross_entropy(lg[i:i + 256].float(), x[0, 1 + i:1 + i + 256], reduction="none")
+                     for i in range(0, lg.shape[0], 256)])
+    del lg
     return _STORE["layers"], _STORE["scaling"], nll.cpu()
 
 

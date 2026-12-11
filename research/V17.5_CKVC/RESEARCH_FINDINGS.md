@@ -108,3 +108,8 @@ CKVC−RTN, ΔNLL nats/token, CI theo doc; gộp s0+s1 cho K2V2/K3V3.
   - K2V2: +0.0010 [−0.0025, +0.0049], null.
   - K3V3: −0.0003, null.
   - Mẫu hình MI-175-3 đứng vững qua 3 seed.
+- **Llama 3 seed (36 docs), near:**
+  - K2V2: 0.889 (−11%).
+  - K2V3: **0.831 (−17%; so với V-only −16%)**.
+  - K3V3: 0.929 (−7%).
+  - → **G1 family 2 FAIL ở các cặp bit đã đăng ký**, chỉ PASS ở K2V3 (deviation).

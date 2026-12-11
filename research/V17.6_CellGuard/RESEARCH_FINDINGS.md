@@ -53,3 +53,7 @@ Tỉ lệ MSE so với identity, CI bootstrap theo layer.
   - **FP32 gate trượt sát ngưỡng:** fold 1.3e-5, unfold (d rồi 1/d) 2.7e-5, ngưỡng 1e-5.
   - Riêng phép round-trip W·d/d trong fp32 đã cho 2.7e-5, vì vậy đây là sai số làm tròn fp32 bị khuếch đại qua 36 layer (model base có massive activations), không phải lỗi fold. bf16 4.2e-3 PASS.
   - grid257 iid 0.853, math 0.861, code 0.873; balance 0.94–0.96. Tín hiệu mạnh nhất trong 4 model.
+- **W1 Qwen3-4B-Base s0** (8 layer, W4 static, n=8192):
+  - grid257: iid **0.902**, math 0.942, code 0.971. balance: 0.959 / 0.979 / 0.991. smooth05 trên code là 1.03 (làm hại).
+  - Optimism iid 0.115 → 0.013 (n 512 → 8192), tức gap đóng lại. Lệch miền vẫn còn: code 0.08, math 0.05.
+  - Lặp lại mẫu của Qwen3-1.7B. **PopCell: 2/2 Qwen cho optimism iid gần như đóng → KILL** (D-176-12).
