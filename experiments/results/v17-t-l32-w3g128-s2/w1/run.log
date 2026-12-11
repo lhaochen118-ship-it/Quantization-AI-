@@ -1,0 +1,30 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-4a7e441b-125c-9527-a2bd-17b8531696a7)\nGPU 1: Tesla T4 (UUID: GPU-fe0163eb-5fc5-0d25-d38e-3af6ff385f3d)\n"}
+[    88.4s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128 [maxrss 13.5 GB, cgroup 21.1 GB {'anon': 7.1, 'file': 13.5, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[    93.5s] target W3g128: bpw=3.156901
+[   887.5s] pass1 done in 794.0s
+[  1211.6s] fisher done in 324.2s
+[  1591.1s] fisher[c4_multi] done in 379.5s
+[  1681.9s] output_fisher: non-finite grads at ctx=512, scale=256.0 -> restarting at scale=16.0
+[  2040.5s] fisher[c4_multi_s1002] done in 449.4s
+[  2099.7s]   seq-quant layer 0 done
+[  2463.6s]   seq-quant layer 7 done
+[  2827.9s]   seq-quant layer 14 done
+[  3192.7s]   seq-quant layer 21 done
+[  3504.5s]   seq-quant layer 27 done
+[  4098.8s] RESULT tier_row_fisher_234_at_w3g128: wt2=11.1261 c4=14.7610 {"method": "tier_row_fisher_234", "bpw": 3.156711680548532}
+[  4098.8s]   host mem after tier_row_fisher_234_at_w3g128: [maxrss 13.5 GB, cgroup 31.0 GB {'anon': 29.6, 'file': 1.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  4156.8s]   seq-quant layer 0 done
+[  4522.9s]   seq-quant layer 7 done
+[  4888.6s]   seq-quant layer 14 done
+[  5254.1s]   seq-quant layer 21 done
+[  5568.1s]   seq-quant layer 27 done
+[  6162.2s] RESULT tierF__c4_multi__b50_at_w3g128: wt2=11.1453 c4=14.6663 {"method": "tierF__c4_multi__b50", "bpw": 3.1567120466913496}
+[  6162.2s]   host mem after tierF__c4_multi__b50_at_w3g128: [maxrss 13.5 GB, cgroup 31.4 GB {'anon': 30.5, 'file': 0.7, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  6219.4s]   seq-quant layer 0 done
+[  6584.0s]   seq-quant layer 7 done
+[  6949.5s]   seq-quant layer 14 done
+[  7314.7s]   seq-quant layer 21 done
+[  7628.3s]   seq-quant layer 27 done
+[  8222.4s] RESULT tierF__c4_multi__b100_at_w3g128: wt2=10.7415 c4=14.5881 {"method": "tierF__c4_multi__b100", "bpw": 3.156704048315684}
+[  8222.4s]   host mem after tierF__c4_multi__b100_at_w3g128: [maxrss 13.5 GB, cgroup 31.4 GB {'anon': 30.5, 'file': 0.7, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  8320.5s] DONE
