@@ -267,6 +267,56 @@
   "track": "V17.5",
   "tries": 1
  },
+ "v175-e05-l32i-s1": {
+  "kind": "gpu",
+  "owner": "k01",
+  "pushed_at": 1797029102.6434515,
+  "slug": "v175-e05-l32i-s1",
+  "started_at": 1797029176.3622832,
+  "status": "RUNNING",
+  "track": "V17.5",
+  "tries": 1
+ },
+ "v175-e05-q17b-s0": {
+  "kind": "gpu",
+  "owner": "k04",
+  "pushed_at": 1797029115.1347656,
+  "slug": "v175-e05-q17b-s0",
+  "started_at": 1797029184.1932034,
+  "status": "RUNNING",
+  "track": "V17.5",
+  "tries": 1
+ },
+ "v175-e05-q17b-s1": {
+  "kind": "gpu",
+  "owner": "k06",
+  "pushed_at": 1797029119.2144175,
+  "slug": "v175-e05-q17b-s1",
+  "started_at": 1797029186.8474972,
+  "status": "RUNNING",
+  "track": "V17.5",
+  "tries": 1
+ },
+ "v175-e05-q4-s0": {
+  "kind": "gpu",
+  "owner": "k01",
+  "pushed_at": 1797029106.7212944,
+  "slug": "v175-e05-q4-s0",
+  "started_at": 1797029178.9745922,
+  "status": "RUNNING",
+  "track": "V17.5",
+  "tries": 1
+ },
+ "v175-e05-q4-s1": {
+  "kind": "gpu",
+  "owner": "k03",
+  "pushed_at": 1797029110.7089949,
+  "slug": "v175-e05-q4-s1",
+  "started_at": 1797029181.594282,
+  "status": "RUNNING",
+  "track": "V17.5",
+  "tries": 1
+ },
  "v175-e08-q17b-16k-s0": {
   "finished_at": 1797007091.1653035,
   "kaggle_state": "COMPLETE",
@@ -531,7 +581,7 @@
   "pushed_at": 1797027223.469899,
   "slug": "v176-e05-l32-s0",
   "started_at": 1797027289.6996748,
-  "status": "RUNNING",
+  "status": "KILLED",
   "track": "V17.6",
   "tries": 1
  },
@@ -541,7 +591,7 @@
   "pushed_at": 1797027227.6387296,
   "slug": "v176-e05-l32-s1",
   "started_at": 1797027292.3468406,
-  "status": "RUNNING",
+  "status": "KILLED",
   "track": "V17.6",
   "tries": 1
  },
@@ -575,7 +625,7 @@
   "pushed_at": 1797027202.652623,
   "slug": "v176-e05-q25-s0",
   "started_at": 1797027276.3843942,
-  "status": "RUNNING",
+  "status": "KILLED",
   "track": "V17.6",
   "tries": 1
  },
@@ -585,7 +635,7 @@
   "pushed_at": 1797027206.9025412,
   "slug": "v176-e05-q25-s1",
   "started_at": 1797027279.2389004,
-  "status": "RUNNING",
+  "status": "KILLED",
   "track": "V17.6",
   "tries": 1
  },
@@ -595,7 +645,7 @@
   "pushed_at": 1797027181.8512418,
   "slug": "v176-e05-q4b-s0",
   "started_at": 1797027259.393455,
-  "status": "RUNNING",
+  "status": "KILLED",
   "track": "V17.6",
   "tries": 1
  },
@@ -605,7 +655,7 @@
   "pushed_at": 1797027185.9881928,
   "slug": "v176-e05-q4b-s1",
   "started_at": 1797027262.6782405,
-  "status": "RUNNING",
+  "status": "KILLED",
   "track": "V17.6",
   "tries": 1
  },
@@ -627,7 +677,45 @@
   "pushed_at": 1797027385.8966124,
   "slug": "v176-e05b-q4b-s0",
   "started_at": 1797027496.5402184,
+  "status": "KILLED",
+  "track": "V17.6",
+  "tries": 1
+ },
+ "v176-e05c-q17b-s0": {
+  "kind": "gpu",
+  "owner": "k06",
+  "pushed_at": 1797029123.493261,
+  "slug": "v176-e05c-q17b-s0",
+  "started_at": 1797029189.494101,
   "status": "RUNNING",
+  "track": "V17.6",
+  "tries": 1
+ },
+ "v176-e05c-q17b-s1": {
+  "kind": "gpu",
+  "owner": "k07",
+  "pushed_at": 1797029127.6982746,
+  "slug": "v176-e05c-q17b-s1",
+  "started_at": 1797029192.1128097,
+  "status": "RUNNING",
+  "track": "V17.6",
+  "tries": 1
+ },
+ "v176-e05c-q4b-s0": {
+  "kind": "gpu",
+  "owner": "k05",
+  "pushed_at": 1797030386.507296,
+  "slug": "v176-e05c-q4b-s0",
+  "status": "PUSHED",
+  "track": "V17.6",
+  "tries": 1
+ },
+ "v176-e05c-q4b-s1": {
+  "kind": "gpu",
+  "owner": "k05",
+  "pushed_at": 1797030390.7751672,
+  "slug": "v176-e05c-q4b-s1",
+  "status": "PUSHED",
   "track": "V17.6",
   "tries": 1
  },
@@ -642,22 +730,26 @@
   "tries": 1
  },
  "v176-e24-l32-s1": {
+  "finished_at": 1797030348.558592,
+  "kaggle_state": "COMPLETE",
   "kind": "gpu",
   "owner": "k05",
   "pushed_at": 1797027215.2092109,
   "slug": "v176-e24-l32-s1",
   "started_at": 1797027284.4829247,
-  "status": "RUNNING",
+  "status": "DONE",
   "track": "V17.6",
   "tries": 1
  },
  "v176-e24-l32-s2": {
+  "finished_at": 1797030361.2089274,
+  "kaggle_state": "COMPLETE",
   "kind": "gpu",
   "owner": "k05",
   "pushed_at": 1797027219.29242,
   "slug": "v176-e24-l32-s2",
   "started_at": 1797027287.097233,
-  "status": "RUNNING",
+  "status": "DONE",
   "track": "V17.6",
   "tries": 1
  },

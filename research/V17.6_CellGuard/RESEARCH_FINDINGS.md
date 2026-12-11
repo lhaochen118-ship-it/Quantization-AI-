@@ -180,3 +180,27 @@ Qwen3-1.7B, excess NLL vs FP on iid, identity method:
   - The W4A4 E05 (§E05) result is **invalid as a test of the method**. It only records that a clipped quantizer collapses the model.
   - The E01–E04 layer-level MSE results are still valid as defined (a clipped quantizer), but the claim must state that regime.
 - **Fix:** E05c uses absmax scales (pa = pw = 1), W4/W6/W8, 4 models × 2 seeds. Killed the E05 W4 jobs and E05b jobs still running under the old protocol.
+
+## §E02/E04 Llama-3.2-3B, s1+s2
+### E02
+| Method | iid |
+|---|---|
+| grid257 | 0.892 |
+| ste | 0.921 |
+| smoothT | 0.956 |
+
+- grid257 vs STE: **0.968** (3.2% better). The gate needs 5%, so **FAIL**.
+
+### E04
+| Method | Worst domain | Code |
+|---|---|---|
+| mix257 | 0.905 | 0.868 |
+| web257 | 0.924 | 0.924 |
+| smoothT_mix | 0.962 | — |
+
+- Worst domain vs strongest control: −5.8%. The gate needs 10%, so **FAIL**.
+- A mixed calibration set clearly helps on code: 0.868 vs 0.924 for web.
+
+### Summary across 3 models
+- E02 and E04 PASS only on Qwen3-4B. Qwen2.5 is still running.
+- **"Optimize the real objective" beats heuristics (smoothT/balance) by 4–14% on every model.** The edge of the exact solver over STE (1.5–8%) and of the robust objective are not stable across families.
