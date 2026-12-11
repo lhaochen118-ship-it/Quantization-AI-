@@ -52,15 +52,17 @@ def smooth_d(X, W, alpha=0.5, lo=0.25, hi=4.0):
     return d.clamp(lo, hi)
 
 
-def coord_scan(X, W, sa, sw, L, grid, sweeps=2, d0=None, order=None, block=64):
+def coord_scan(X, W, sa, sw, L, grid, sweeps=2, d0=None, order=None, block=64, La=None):
     """Exact (over the candidate set) coordinate descent on d; grid: candidate multipliers (e.g. geomspace(0.25,4,K));
     the current d_j is always a candidate, so the fit loss is monotone non-increasing. Implementation: u(z)^T R for all
     candidates by one GEMM against the residual at the start of a channel block plus a low-rank correction for the
     channels already changed inside the block (R = R_bs + Up Vp^T); the block update is applied once by GEMM.
-    Mathematically identical to the per-channel rank-one residual update (tests: test_cellguard.py)."""
+    Mathematically identical to the per-channel rank-one residual update (tests: test_cellguard.py).
+    La: activation clip level (default L); a huge La with a tiny sa gives the weight-only objective (AWQ/PiSO-W control)."""
+    La = L if La is None else La
     n, m = X.shape
     d = torch.ones(m, dtype=X.dtype, device=X.device) if d0 is None else d0.clone()
-    U = qsym(X * d[None, :], sa, L)                     # [n,m]
+    U = qsym(X * d[None, :], sa, La)                    # [n,m]
     V = qsym(W / d[None, :], sw, L)                     # [d_out,m]
     R = X @ W.T - U @ V.T
     evals, hist = 0, []
@@ -72,7 +74,7 @@ def coord_scan(X, W, sa, sw, L, grid, sweeps=2, d0=None, order=None, block=64):
             Up, Vp = [], []
             for j in idx[b0:b0 + block]:
                 z = torch.unique(torch.cat([grid.to(d), d[j:j + 1]]))
-                Uz = qsym(X[:, j][None, :] * z[:, None], sa, L)                  # [K,n]
+                Uz = qsym(X[:, j][None, :] * z[:, None], sa, La)                 # [K,n]
                 uR = Uz @ R                                                       # [K,d_out]
                 if Up:
                     uR += (Uz @ torch.stack(Up, 1)) @ torch.stack(Vp, 1).T

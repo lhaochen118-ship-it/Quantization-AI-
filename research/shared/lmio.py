@@ -103,11 +103,16 @@ def concat_docs(split, n, seqlen, tok, seed, max_scan=20000, exclude=()):
     return out
 
 
-def gsm8k_windows(n, seqlen, tok, seed):
+def _part(rows, part):
+    """disjoint halves by text hash (part 0 = fit, 1 = eval); None keeps all rows"""
+    return rows if part is None else [r for r in rows if int(sha16(r), 16) % 2 == part]
+
+
+def gsm8k_windows(n, seqlen, tok, seed, part=None):
     p = find_asset("openai__gsm8k/main/train-00000-of-00001.parquet")
     import pandas as pd
     df = pd.read_parquet(p)
-    rows = [q + "\n" + a for q, a in zip(df["question"], df["answer"])]
+    rows = _part([q + "\n" + a for q, a in zip(df["question"], df["answer"])], part)
     random.Random(seed).shuffle(rows)
     eos = tok.eos_token_id or 0
     out, buf = [], []
@@ -121,11 +126,11 @@ def gsm8k_windows(n, seqlen, tok, seed):
     return out
 
 
-def code_windows(n, seqlen, tok, seed):
+def code_windows(n, seqlen, tok, seed, part=None):
     """Code-domain shift set: offline asset code__codeparrot-clean-valid.jsonl first, else internet; [] if unavailable."""
     ap = find_asset("code__codeparrot-clean-valid.jsonl")
     if ap:
-        rows = list(_iter_jsonl(ap, 4000))
+        rows = _part(list(_iter_jsonl(ap, 4000)), part)
         random.Random(seed).shuffle(rows)
         eos = tok.eos_token_id or 0
         out, buf = [], []
@@ -144,7 +149,7 @@ def code_windows(n, seqlen, tok, seed):
             from datasets import load_dataset
             kw = {"data_dir": cfg} if cfg else {}
             ds = load_dataset(name, split="train", streaming=True, **kw).take(4000)
-            rows = [r[field] for r in ds]
+            rows = _part([r[field] for r in ds], part)
             random.Random(seed).shuffle(rows)
             eos = tok.eos_token_id or 0
             out, buf = [], []

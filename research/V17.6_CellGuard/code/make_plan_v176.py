@@ -30,5 +30,17 @@ for mk, mid in MODELS.items():
     for sd in (0, 1, 2):
         plan.append(lane(mk, {**BASE, "id": f"v176-w1-{mk}-s{sd}", "prio": 1, "est_h": 6, "deps": [f"v176-e00-{mk}"],
                      "cfg": {"model": mid, "seed": sd, "time_budget_s": int(10.3 * 3600)}}))
+# wave-1 rest (D-176-13, G2 PASS 11/12): E02+E04 layer level (e24) x 3 seeds, E05 down-only full-model pilot x 2 seeds.
+# RTX only (no t4_ok: fp32 captures on GPU do not fit a T4, QR-G02); offline assets; prio 2 < pending w1.
+E2 = {**BASE, "entry": "research/V17.6_CellGuard/code/cellguard/e2.py", "kind": "gpu", "accel": "rtx", "pip": [],
+      "datasets": ["@SHARED", "@EXTRA"], "deps": []}
+for mk, mid in MODELS.items():
+    for sd in (0, 1, 2):
+        plan.append({**E2, "id": f"v176-e24-{mk}-s{sd}", "prio": 2, "est_h": 1.2,
+                     "cfg": {"package": "e24", "model": mid, "seed": sd, "device": "cuda", "time_budget_s": 8 * 3600}})
+    for sd in (0, 1):
+        plan.append({**E2, "id": f"v176-e05-{mk}-s{sd}", "prio": 2, "est_h": 1.5,
+                     "cfg": {"package": "e05", "model": mid, "seed": sd, "device": "cuda", "bits": [4],
+                             "n_fit_windows": 8, "n_eval_windows": 12, "time_budget_s": 8 * 3600}})
 json.dump(plan, open(os.path.join(HERE, "plan_v176.json"), "w"), indent=1)
 print(len(plan), "jobs")

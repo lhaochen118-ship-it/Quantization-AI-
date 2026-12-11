@@ -423,5 +423,565 @@
    "device": "cuda"
   },
   "accel": "rtx"
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-q17b-s0",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "seed": 0,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-q17b-s1",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "seed": 1,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-q17b-s2",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "seed": 2,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05-q17b-s0",
+  "prio": 2,
+  "est_h": 1.5,
+  "cfg": {
+   "package": "e05",
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "seed": 0,
+   "device": "cuda",
+   "bits": [
+    4
+   ],
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05-q17b-s1",
+  "prio": 2,
+  "est_h": 1.5,
+  "cfg": {
+   "package": "e05",
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "seed": 1,
+   "device": "cuda",
+   "bits": [
+    4
+   ],
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-q4b-s0",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "Qwen/Qwen3-4B-Base",
+   "seed": 0,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-q4b-s1",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "Qwen/Qwen3-4B-Base",
+   "seed": 1,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-q4b-s2",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "Qwen/Qwen3-4B-Base",
+   "seed": 2,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05-q4b-s0",
+  "prio": 2,
+  "est_h": 1.5,
+  "cfg": {
+   "package": "e05",
+   "model": "Qwen/Qwen3-4B-Base",
+   "seed": 0,
+   "device": "cuda",
+   "bits": [
+    4
+   ],
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05-q4b-s1",
+  "prio": 2,
+  "est_h": 1.5,
+  "cfg": {
+   "package": "e05",
+   "model": "Qwen/Qwen3-4B-Base",
+   "seed": 1,
+   "device": "cuda",
+   "bits": [
+    4
+   ],
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-q25-s0",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "Qwen/Qwen2.5-3B",
+   "seed": 0,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-q25-s1",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "Qwen/Qwen2.5-3B",
+   "seed": 1,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-q25-s2",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "Qwen/Qwen2.5-3B",
+   "seed": 2,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05-q25-s0",
+  "prio": 2,
+  "est_h": 1.5,
+  "cfg": {
+   "package": "e05",
+   "model": "Qwen/Qwen2.5-3B",
+   "seed": 0,
+   "device": "cuda",
+   "bits": [
+    4
+   ],
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05-q25-s1",
+  "prio": 2,
+  "est_h": 1.5,
+  "cfg": {
+   "package": "e05",
+   "model": "Qwen/Qwen2.5-3B",
+   "seed": 1,
+   "device": "cuda",
+   "bits": [
+    4
+   ],
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-l32-s0",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "unsloth/Llama-3.2-3B",
+   "seed": 0,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-l32-s1",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "unsloth/Llama-3.2-3B",
+   "seed": 1,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e24-l32-s2",
+  "prio": 2,
+  "est_h": 1.2,
+  "cfg": {
+   "package": "e24",
+   "model": "unsloth/Llama-3.2-3B",
+   "seed": 2,
+   "device": "cuda",
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05-l32-s0",
+  "prio": 2,
+  "est_h": 1.5,
+  "cfg": {
+   "package": "e05",
+   "model": "unsloth/Llama-3.2-3B",
+   "seed": 0,
+   "device": "cuda",
+   "bits": [
+    4
+   ],
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05-l32-s1",
+  "prio": 2,
+  "est_h": 1.5,
+  "cfg": {
+   "package": "e05",
+   "model": "unsloth/Llama-3.2-3B",
+   "seed": 1,
+   "device": "cuda",
+   "bits": [
+    4
+   ],
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
  }
 ]
