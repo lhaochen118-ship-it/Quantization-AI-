@@ -29,3 +29,16 @@
 - **Nguồn:** `experiments/qlab_docs/RESULTS_V17_W2.md`, `results_v17_w2.json` (11/12/2026 15:00 UTC); tier trong job trùng bit-exact W1 ở 18/18 ô. Holm trong từng job.
 - **Số liệu (số ô tốt hơn / tệ hơn có ý nghĩa; tệ nhất):** clipT4med 5/1 (+0,249 L8 W2 s0); trimT90 3/2 (+0,187); drop4 5/2 (+0,176); drop1 6/3 (+0,232); dirmed 3/6 (+0,122); coordmed 5/9; trimmean10 5/7; dup1 3/5; droprand4 3/1 (+0,022). So với bộ chọn β trên A (V17-A2): không ô nào thua tier quá +0,0006.
 - **Đọc:** mọi estimator cố định đều có ít nhất một ô thua tier có ý nghĩa, tệ nhất 0,12–0,25 nats, luôn ở L8 W2 s0 (ô finite-bit, V17-A4). Gate E10 của PDF ("phải thắng β đơn giản/bộ chọn với cùng chi phí") **không đạt** → không đưa estimator cố định (CIR/directional median/clipping) vào W3. Giữ lại: cơ chế E04 (V17-A3) như giải thích, và các estimator này như ứng viên trong pool của bộ chọn/DARQ.
+
+### V17-N5 — E12 FAR (đo thật, khối hàng ±1 bit) **không** đạt gate ở W2g64 (L8, Q4B × 3 seed) → kill FAR
+- **Nguồn:** `experiments/results/v17-far-*`, `results_v17_e12.json`, script `qlab/analyze_v17_e12.py`, gate đóng băng trong `PROTOCOL_V17_W3.md`.
+- **Kết quả:** lợi trung bình trên B so với a0 = tier (dương = tốt):
+  - far −0,0041; dswap_prox −0,0225; dswap_rand −0,0407 nats;
+  - FAR tốt hơn a0 có ý nghĩa chỉ 1/6 ô (q4b s2, +0,028, p_Holm = 0,001). Gate cần ≥ 3/6 ô và trung bình ≥ 1,15 × max(dswap) với lợi dương → **FAIL**.
+- **Đối chứng trong job:** bộ chọn trên A (min A-NLL trong tier, b25…b100, mom8) đạt +0,112 nats trung bình trên B (L8 s1 +0,26, Q4B s0 +0,36). Nó vượt xa cả ba thủ tục tìm kiếm cục bộ.
+- **Cơ chế quan sát được:**
+  - Trên 32 window fit, cả ba thủ tục đều giảm NLL thật: far −0,005…−0,036, dswap −0,012…−0,089 nats.
+  - Sau khi GPTQ lại toàn bộ plan, lợi đó biến mất hoặc đảo dấu trên B. Nguyên nhân có thể là swap hàng tại chỗ với H của lượt neo không tính đến việc bù lỗi lan sang các lớp sau, cộng với overfit vào 32 window.
+- **Quy tắc rút ra:**
+  - Tìm kiếm cục bộ bằng NLL đo thật ở mức khối hàng, với ~64 query, không cạnh tranh được với việc chọn β trên A.
+  - Không dùng cải thiện trên tập fit của các swap tại chỗ làm bằng chứng. Phải đánh giá sau khi GPTQ lại toàn bộ trên split held-out.
