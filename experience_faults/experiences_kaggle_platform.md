@@ -222,3 +222,15 @@
   1. (CHƯA tự động hoá — việc cần làm.) Lúc khởi động và sau mỗi PUSHFAIL vì slot: đồng bộ `gpu_active` bằng `kernels list --mine` (đếm RUNNING/QUEUED thật, giữ ≥ 1,5 s giữa các lần gọi API, QL-A49).
   2. Không chạy probe tay trên tài khoản đang nằm trong vòng quay.
   3. PUSHFAIL vì slot không tính là một lần thử của job.
+
+### QL-A70 — Hàng đợi T4 và CPU của Kaggle kẹt QUEUED hàng giờ trên mọi tài khoản, trong khi RTX vẫn chạy
+- **Nguồn:** V17 W3, ngày 2026-12-11, trên 4 tài khoản acc của V17. Có 14 job CPU E06 và 5 kernel staging model E18. Staging cần internet nên chạy trên T4/CPU.
+- **Triệu chứng:**
+  - 14 job CPU E06 đẩy lúc 15:45 UTC vẫn QUEUED sau hơn 3 giờ.
+  - Staging trên T4 vẫn QUEUED sau hơn 2 giờ. Chuyển sang T4 của tài khoản khác cũng không giúp.
+  - Cùng lúc đó, job RTX (offline) chạy bình thường.
+  - Có thêm 429 khi gọi `kernels status`, vì watcher và orchestrator cùng gọi API.
+- **Quy tắc:**
+  - Stage model cho đợt sau **ngay từ đợt trước**, khi hàng đợi T4/CPU còn thông. Đừng để staging nằm trên đường găng.
+  - Nếu kernel QUEUED > 45 phút thì báo chủ dự án ngay.
+  - Watcher kiểm trạng thái kernel ≥ 5 phút một lần để khỏi cộng thêm 429.
