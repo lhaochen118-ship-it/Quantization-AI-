@@ -74,3 +74,13 @@
 - **Diễn giải:** giảm 27–33% MSE attention-output cho từng tile **không chuyển thành NLL**. Giả thuyết: lỗi K (thay đổi trọng số attention A−B) chiếm ưu thế, cộng thêm tích luỹ qua các layer.
 - **Bất thường:** check `onepass_vs_chunked` trên GPU cho max |ΔNLL| = 0.47 ở 1 token. Trên CPU fp64 kết quả bằng nhau. Đây là non-determinism fp32/CUDA làm lật mã rời rạc. Cần ghi chú về reproducibility.
 - **Trạng thái:** G3 = HOLD với xu hướng âm, chờ Qwen3-4B, Llama và các seed khác.
+
+## §E04 Qwen3-4B s0 (24 docs): **G3 PASS trên model này**
+| | RTN | CKVC | CKVC−RTN (paired, CI doc) | phần khoảng cách tới FP còn lại |
+|---|---|---|---|---|
+| K2V2 | +0.0553 | +0.0382 | **−0.0171 [−0.0251, −0.0098]** | 0.69 (giảm 31%) |
+| K3V3 | +0.0069 | −0.0002 | **−0.0071 [−0.0105, −0.0034]** | ≈0 (đóng ~100%) |
+
+- V-only K2V2: −0.0004, không có lợi. Vậy lợi ích đến từ phần **bù nhân quả**, không phải từ việc sửa V.
+- **Khác biệt theo model:** Qwen3-4B PASS, Qwen3-1.7B không. Giả thuyết cần kiểm: ở 1.7B lỗi K chiếm ưu thế. Chờ thêm seed của cả hai model và Llama.
+- **Vấn đề mở (reproducibility):** onepass_vs_chunked max |ΔNLL| = 1.30 trên GPU (1.7B: 0.47). CPU fp32 trên tiny model khớp tới 4e-7, nên nghi do kernel GPU phụ thuộc shape (TF32/SDPA) làm lật mã rời rạc rồi khuếch đại qua 36 layer. Cần chạy check này bằng fp64 trên GPU cho 1 doc (NEXT_ACTIONS). Không ảnh hưởng số liệu chính, vì số liệu chính dùng one-pass, xác định cho cùng một input.
