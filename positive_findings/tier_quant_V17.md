@@ -66,8 +66,8 @@ Kế hoạch: `handoff/V17/`. Protocol: `experiments/qlab_docs/PROTOCOL_V17_W1.m
 - **Giới hạn:** chỉ W3; 2 họ; với W2 xem V17-A4 (finite-bit lấn át).
 
 ### V17-A7 — E08 (giai thừa calib × eval): khớp miền calibration quan trọng hơn β; trong cùng miền, β = 1 thường không thua
-- **Nguồn:** `RESULTS_V17_W2.md` (E08), 17/18 job `v17-e08-{q4b,l8,q25}-{hc4,hwt}-s*` (q25-hwt-s2 còn chạy). hc4: tier calib C4, ứng viên calib WikiText-2; hwt: tier calib WikiText-2, ứng viên calib C4 và WikiText-2 β = 1. Eval luôn trên C4 B.
-- **Số liệu (B − tier, trung bình seed):** hc4 → WikiText: L8 b0 +0,011 / b100 +0,004, Q25 +0,008 / +0,007 (3/3 seed tệ hơn có ý nghĩa), Q4B −0,021 / −0,033 (ngoại lệ). hwt → C4: L8 b0 −0,012 / b100 −0,017, Q25 −0,009 / −0,010, Q4B b0 +0,026 (một seed +0,109) / b100 **−0,022 (3/3 tốt hơn)**. Cùng miền WikiText, b100 − tier: L8 −0,011, Q4B −0,011, Q25 +0,0007 (ns).
+- **Nguồn:** `RESULTS_V17_W2.md` (E08), 18/18 job `v17-e08-{q4b,l8,q25}-{hc4,hwt}-s*`. hc4: tier calib C4, ứng viên calib WikiText-2; hwt: tier calib WikiText-2, ứng viên calib C4 và WikiText-2 β = 1. Eval luôn trên C4 B.
+- **Số liệu (B − tier, trung bình seed):** hc4 → WikiText: L8 b0 +0,011 / b100 +0,004, Q25 +0,008 / +0,007 (3/3 seed tệ hơn có ý nghĩa), Q4B −0,021 / −0,033 (ngoại lệ). hwt → C4: L8 b0 −0,012 / b100 −0,017, Q25 −0,010 / −0,011, Q4B b0 +0,026 (một seed +0,109) / b100 **−0,022 (3/3 tốt hơn)**. Cùng miền WikiText, b100 − tier: L8 −0,011, Q4B −0,011, Q25 −0,001 (ns).
 - **Đọc:** đổi miền calibration về đúng miền eval lấy được 0,01–0,02 nats, cỡ bằng hoặc lớn hơn lợi ích của β. β = 1 không tệ hơn tier trong cùng miền ở cả 3 họ và sửa được ô pooled hỏng của Q4B (+0,109 → −0,013). Q4B tốt lên cả khi calib WikiText: lỗi của tier C4 trên Q4B là lỗi estimator (V17-A3), không phải lỗi miền.
 
 ### V17-A8 — E09 (ngân sách bit ±): lợi ích/thiệt hại của β lớn nhất ở ngân sách chật và co về 0 khi ngân sách rộng
