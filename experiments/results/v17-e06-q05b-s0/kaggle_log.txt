@@ -1,0 +1,32 @@
+[{"stream_name":"stdout","time":1.772585246,"data":"BOOT 2026-12-11T19:17:17Z\n"}
+,{"stream_name":"stdout","time":1.783859541,"data":"no nvidia-smi [Errno 2] No such file or directory: 'nvidia-smi'\n"}
+,{"stream_name":"stdout","time":30.525946157,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":30.525986098,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":30.525992847,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":30.525997207,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":30.526001855,"data":"\n"}
+,{"stream_name":"stdout","time":36.72184635,"data":"[     1.5s] device: {\"python\": \"3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]\", \"torch\": \"2.11.0+cpu\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 4, \"transformers\": \"5.26.0\", \"nvidia_smi\": \"\"}\n"}
+,{"stream_name":"stderr","time":37.787112825,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":61.42277779,"data":"\rLoading weights:   0%|          | 0/290 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/290 [00:00\u003c00:35,  8.14it/s]\rLoading weights:  39%|███▊      | 112/290 [00:00\u003c00:00, 594.04it/s]\rLoading weights:  61%|██████    | 177/290 [00:00\u003c00:00, 544.39it/s]\rLoading weights:  81%|████████  | 235/290 [00:00\u003c00:00, 482.74it/s]\rLoading weights:  99%|█████████▊| 286/290 [00:00\u003c00:00, 490.26it/s]\rLoading weights: 100%|██████████| 290/290 [00:00\u003c00:00, 481.49it/s]\n"}
+,{"stream_name":"stderr","time":87.668702586,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (528225 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":105.055951195,"data":"[    69.8s] estsem: linear params 358M, cache_del=True\n"}
+,{"stream_name":"stdout","time":129.040848914,"data":"[    93.8s] estsem fit seq 1/64\n"}
+,{"stream_name":"stdout","time":322.813469376,"data":"[   287.6s] estsem fit seq 9/64\n"}
+,{"stream_name":"stdout","time":519.263351849,"data":"[   484.0s] estsem fit seq 17/64\n"}
+,{"stream_name":"stdout","time":715.280265874,"data":"[   680.0s] estsem fit seq 25/64\n"}
+,{"stream_name":"stdout","time":908.559398169,"data":"[   873.3s] estsem fit seq 33/64\n"}
+,{"stream_name":"stdout","time":1101.62697441,"data":"[  1066.4s] estsem fit seq 41/64\n"}
+,{"stream_name":"stdout","time":1296.314987605,"data":"[  1261.1s] estsem fit seq 49/64\n"}
+,{"stream_name":"stdout","time":1492.302147003,"data":"[  1457.0s] estsem fit seq 57/64\n"}
+,{"stream_name":"stdout","time":1840.313493755,"data":"[  1805.1s] estsem plan proxy: nll=4.0641 (fp 3.5171)\n"}
+,{"stream_name":"stdout","time":1930.770475179,"data":"[  1895.5s] estsem plan tokdiag: nll=4.0597 (fp 3.5171)\n"}
+,{"stream_name":"stdout","time":2022.545767511,"data":"[  1987.3s] estsem plan seqcoh: nll=4.0805 (fp 3.5171)\n"}
+,{"stream_name":"stdout","time":2113.665342335,"data":"[  2078.4s] estsem plan seqcoh_true: nll=4.0750 (fp 3.5171)\n"}
+,{"stream_name":"stdout","time":2203.996710153,"data":"[  2168.7s] DONE\n"}
+,{"stream_name":"stderr","time":2210.615501266,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2210.615580596,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2211.002148661,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2211.002184111,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2212.270719304,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2216.193169941,"data":"[NbConvertApp] Writing 3014426 bytes to __results__.html\n"}
+]

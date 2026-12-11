@@ -1,0 +1,60 @@
+{
+ "start_utc": "2026-12-11T19:18:14Z",
+ "arch": {
+  "model_type": "qwen2",
+  "linear_groups": [
+   [
+    "self_attn.q_proj",
+    "self_attn.k_proj",
+    "self_attn.v_proj"
+   ],
+   [
+    "self_attn.o_proj"
+   ],
+   [
+    "mlp.gate_proj",
+    "mlp.up_proj"
+   ],
+   [
+    "mlp.down_proj"
+   ]
+  ]
+ },
+ "model": {
+  "name": "Qwen/Qwen2.5-0.5B",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "dtype": "torch.float32"
+ },
+ "data_files": [
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-train.00000-of-01024.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9"
+  },
+  {
+   "repo": "allenai/c4",
+   "file": "en/c4-validation.00000-of-00008.json.gz",
+   "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+   "sha256": "1f25b6af12da84115301d4ee93ea5246c8fea5bb4a2008472794d95b917cc97f"
+  }
+ ],
+ "device": {
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "torch": "2.11.0+cpu",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 4,
+  "transformers": "5.26.0",
+  "nvidia_smi": ""
+ },
+ "wall_seconds": 2093.4727907180786,
+ "job": "estsem",
+ "cfg": {
+  "job": "estsem",
+  "model": "Qwen/Qwen2.5-0.5B",
+  "seed": 1,
+  "seqlen": 128,
+  "n_fit": 64,
+  "n_eval": 64
+ }
+}
