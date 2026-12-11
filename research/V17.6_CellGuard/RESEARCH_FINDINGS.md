@@ -220,3 +220,22 @@ Qwen3-1.7B, excess NLL vs FP on iid, identity method:
 
 - Passes on 2/4 models, both in the Qwen family. Under the registered criterion (Qwen3 + Llama), **G3 is not met → HOLD**. The claim may be "Qwen-family + the larger models".
 - Wave 2 (E06–E12) stays closed. E05c (full-model NLL, absmax) decides G4.
+
+## §E05c Qwen3-1.7B s0 (absmax scales, all 28 down_proj): first end-to-end signal
+Excess NLL vs FP on iid / math / code:
+
+| Cell | identity (best control) | cg_web | cg_mix |
+|---|---|---|---|
+| **W6A6 static** | +2.68 / +3.30 / +3.30 | **+1.12 / +1.06 / +0.80** | +1.16 / +1.04 / +0.77 |
+| W4A4 static | +9.3 | +6.9 | — |
+| W8A8 static | ≈ +0.95 | ≈ +0.95 | ≈ +0.95 |
+| W8A8 dyn | +0.019 | +0.09 | +0.09 |
+| W6A6 dyn | +0.22 | +0.18 | +0.19 |
+
+- **W6A6 static:** CellGuard cuts 58–76% of the excess NLL vs the strongest control. smooth05 / smoothT are worse than identity.
+  - → **G4 PASS on this model** in the static regime: ≥ 0.02 nats and ≥ 10% excess reduction.
+- **W4A4 static:** still collapsed, even with CellGuard.
+- **W8A8 static:** no difference between methods. The static absmax activation scale is the bottleneck.
+- **dyn mode:** the gauge was fitted for static, so it hurts at W8 dyn (+0.09 vs +0.019). It must not be used with a dynamic quantizer. This is a boundary of the claim.
+- **Sanity cell:** W8A8 dyn identity is +0.019 / +0.050 (math), slightly above the 0.01 QR-R01 threshold. Down_proj has massive activations, so per-token 8-bit is not quite lossless here. Recorded, not blocking.
+- Waiting for s1 and the 3 other models.
