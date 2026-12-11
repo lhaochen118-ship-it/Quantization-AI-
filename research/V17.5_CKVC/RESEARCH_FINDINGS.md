@@ -22,3 +22,7 @@
 - **Đối chứng:** ck_mix tách khỏi shuf/wsign/vonly (CI không chồng) ở cả near và far trên Qwen, nên tín hiệu là nhân quả thật.
 - **Rủi ro O2:** baseline key-side (không tốn byte) đạt 0.74 ở near, sát CKVC. Ghép kq+ck không thêm lợi, nên bài phải so trực diện với key-side.
 - Gate G1 sơ bộ: PASS trên 2/2 model, nên đã đẩy sớm E04 (NLL end-to-end, 3 seed × 3 model).
+- **Qwen3-4B (E00, 2 docs, K2V2):**
+  - near: ck_prefix **0.71**, ck_mix 0.84, shuf 0.99, wsign 1.18, oracle 0.57.
+  - far: ck_mix 0.97, shuf 1.10.
+  - Đối chứng tách ở cả near và far. G1 sơ bộ PASS 3/3 model.
