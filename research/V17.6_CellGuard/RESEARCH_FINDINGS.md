@@ -57,3 +57,15 @@ Tỉ lệ MSE so với identity, CI bootstrap theo layer.
   - grid257: iid **0.902**, math 0.942, code 0.971. balance: 0.959 / 0.979 / 0.991. smooth05 trên code là 1.03 (làm hại).
   - Optimism iid 0.115 → 0.013 (n 512 → 8192), tức gap đóng lại. Lệch miền vẫn còn: code 0.08, math 0.05.
   - Lặp lại mẫu của Qwen3-1.7B. **PopCell: 2/2 Qwen cho optimism iid gần như đóng → KILL** (D-176-12).
+
+## §E01 Qwen3-4B-Base, 3 seeds (n=8192, W4 static)
+Ratio vs baseline, by set:
+
+| Method | iid | math | code |
+|---|---|---|---|
+| grid257 | 0.905 [0.873, 0.936] | 0.944 | 0.976 [0.946, 1.003] |
+| smooth05 (balance) | 0.976 | 1.009 | 1.031 (harmful) |
+
+- grid257 iid optimism is 0.019.
+- **CellGuard is clearly better than balance on Qwen3** (2/2 models). The code-domain gain disappears.
+- G-family still needs a second family (Qwen2.5 / Llama, running).

@@ -165,3 +165,10 @@ Tỉ lệ ck_prefix/RTN trên tập far (sse, gộp 3 seed):
   - Proxy phải đại diện cho cả query xa. ck_mix / ck_dict trên Llama far là 0.989 / 0.983, không hại.
   - Đề xuất: E04 thêm phương pháp **ckvc_mix** (proxy = prefix + dictionary) và kiểm trên Llama + Qwen.
   - Tiêu chí chọn phương pháp nên là MSE trên far, không phải near.
+
+## §G3 Llama (s0+s1, 48 docs): **FAIL**
+- **K2V2:** ckvc_prefix − RTN = **+0.0247 [+0.0147, +0.0353]**, gap_ratio 1.14. vonly is also harmful (+0.0097).
+- **K2V3:** −0.0049 [−0.0097, +0.0007], null.
+- **K3V3:** +0.0029 [+0.0004, +0.0054], harmful.
+
+This matches MI-175-4 (far ratio > 1). Waiting for s2 to close it out. The end-to-end claim is **limited to Qwen3**.
