@@ -1,0 +1,55 @@
+{
+ "start_utc": "2026-12-11T08:30:22Z",
+ "device": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "torch": "2.11.0+cu130",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "cpu_count": 4,
+  "transformers": "5.26.0",
+  "cuda": "13.0",
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "gpu_mem_gb": [
+   14.6,
+   14.6
+  ],
+  "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-72ed1c93-797c-9381-22fa-dd93c2136735)\nGPU 1: Tesla T4 (UUID: GPU-6c64e7fd-08e4-d717-dd9f-bdc9cf3419f7)\n"
+ },
+ "wall_seconds": 11096.369233131409,
+ "job": "wq",
+ "cfg": {
+  "job": "wq",
+  "seqlen": 2048,
+  "nsamples": 128,
+  "fisher_samples": 128,
+  "fisher_det": true,
+  "skip_bf16": true,
+  "model": "unsloth/Llama-3.2-3B",
+  "target": [
+   3,
+   128
+  ],
+  "seed": 0,
+  "variants": [
+   "gptq",
+   "tier_row_fisher_234",
+   "tierF__c4_multi__b25",
+   "tierF__c4_multi__b50",
+   "tierF__c4_multi__b75",
+   "tierF__c4_multi__b100",
+   "tierF__c4_multi__mom8"
+  ],
+  "fisher_srcs": [
+   "c4_multi",
+   "c4_multi_s1000"
+  ],
+  "fisher_dump": true
+ },
+ "workers": 2,
+ "worker_rc": [
+  0,
+  0
+ ]
+}
