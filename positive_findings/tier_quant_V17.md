@@ -38,3 +38,10 @@ Kế hoạch: `handoff/V17/`. Protocol: `experiments/qlab_docs/PROTOCOL_V17_W1.m
 - **Số liệu:** chọn − tier trên B lớn nhất +0,0006 (q25-w3 s0); nhỏ nhất −0,359 (q4b-w2 s0). Seqnorm − tier: L8 W2 s0 +0,192 [CI +0,150; +0,234] (tái lập V17-N1/V16), q25 W2 s0 +0,043, s1 +0,035, q4b W2 s2 +0,025; bộ chọn ở các ô đó lấy tier hoặc b25 và lấy lại hết.
 - **Đọc:** khớp dự đoán P1–P2 đã đăng ký (`PROTOCOL_V17_W1.md`): không β cố định nào đạt cả hai gate; chọn trên dữ liệu calibration tách riêng thì đạt. Ở W2 lỗi theo β không đơn điệu (L8 W2 s0: b25 +0,07, b50 +0,21, b75 +0,04, b100 +0,19) — đúng kiểu proxy finite-bit không trung thực, không phải hiệu ứng mượt của β.
 - **Giới hạn:** W1 chưa xong (q25 W3 s1/s2, L32 đang chạy); một tập B C4 duy nhất; chưa Holm toàn bộ; tập final (doc ≥ 2000) chưa chạm.
+
+### V17-A3 — E04 can thiệp xác nhận cơ chế "một vài chuỗi năng lượng lớn" (sơ bộ, 6/18 job c)
+- **Nguồn:** `experiments/qlab_docs/RESULTS_V17_W2.md`, `results_v17_w2.json` (11/12/2026 13:00 UTC). Mọi so sánh với tier của cùng job (tier trùng bit-exact với tier W1), B = C4-val [128,256), Holm trong job.
+- **Số liệu (B − tier, nats):** Q4B W3 s0 (Δ_dec 2,85): drop1 −0,083, drop4 −0,102 [−0,115; −0,093], droprand4 −0,0003 [−0,003; +0,002], dup1 +0,018 [+0,016; +0,020] (seqnorm W1: −0,104). Q4B W3 s1: drop1 −0,018, drop4 −0,015, droprand4 +0,002, dup1 +0,010. Q4B W2 s0: drop4 −0,321, droprand4 −0,009 (ns), dup1 +0,041.
+- **Đọc:** bỏ 1–4 chuỗi T lớn nhất lấy lại gần hết lợi ích của seqnorm; bỏ 4 chuỗi ngẫu nhiên không làm gì; nhân đôi chuỗi lớn nhất làm tệ đi. Đúng dấu dự báo của H-E04 (Prop 1). Cơ chế: lỗi pooled ở các ô này do vài chuỗi năng lượng lớn kéo hướng Fisher, không phải nhiễu đều.
+- **Ứng viên E10 sơ bộ:** cắt năng lượng (trimT90, clipT4med) đạt keep ở Q25 W3 s0 (+0,0014 / 0,0000, ns) và regain ở Q4B W3 s0/s1, W2 s0; Q4B W2 s2 hơi tệ (+0,010 / +0,012, ns). coordmed và trimmean10 thua rõ ở Q25 (+0,023 / +0,010). dirmed thua ở Q4B W2 s1/s2.
+- **Giới hạn:** mới 6 job (Q4B ×5, Q25 ×1); chưa có L8 và Q25 W2; chưa so với bộ chọn β trên A cùng ô. Kết luận E10 chờ đủ 18 job.
