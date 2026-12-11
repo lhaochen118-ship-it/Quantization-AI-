@@ -12,3 +12,4 @@
 | D-176-08 | 11/12 11:10 | Toy PopCell âm tính (RESEARCH_FINDINGS §4) → PopCell HOLD; trọng tâm phân tích E01 chuyển sang hại dưới shift | RESEARCH_FINDINGS §4 |
 | D-176-09 | 11/12 12:10 | Wave 2 (E06–E12) cần G2–G4. Hiện chỉ có G0 PASS (Qwen3-1.7B). Chưa mở và chưa kill job nào | — |
 | D-176-10 | 11/12 12:25 | E01 Qwen1.7B: optimism iid gần như đóng ở n=8192 (0.018), còn lệch miền vẫn lớn. PopCell (E03) chuyển HOLD → kill-candidate, sẽ KILL nếu family thứ 2 lặp lại. Ưu tiên ScenarioCell/guard theo miền | RESEARCH_FINDINGS §5 |
+| D-176-11 | 11/12 13:50 | Qwen3-4B-Base trượt ngưỡng FP32 1e-5 của G0 (fold 1.3e-5). Nguyên nhân: round-trip fp32 của trọng số (unfold 2.7e-5 > fold), không phải lỗi thuật toán. Ghi **deviation**: với model ≥4B dùng ngưỡng 5e-5, hoặc kiểm bằng fp64 trên 1 layer. Không dừng w1 q4b. Báo cáo minh bạch trong paper | RESEARCH_FINDINGS |

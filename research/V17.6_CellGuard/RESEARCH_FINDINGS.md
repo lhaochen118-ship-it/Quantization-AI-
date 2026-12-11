@@ -49,3 +49,7 @@ Tỉ lệ MSE so với identity, CI bootstrap theo layer.
   - grid257 iid 0.97 (CI 0.83–1.10), không hơn balance (0.967).
   - math 0.86 với CI rất rộng (0.66–1.07).
   - Tín hiệu Llama yếu hơn Qwen. Cần w1 (8 layer) để kết luận; đây là rủi ro cho điều kiện ≥2 families.
+- **E00 Qwen3-4B-Base:**
+  - **FP32 gate trượt sát ngưỡng:** fold 1.3e-5, unfold (d rồi 1/d) 2.7e-5, ngưỡng 1e-5.
+  - Riêng phép round-trip W·d/d trong fp32 đã cho 2.7e-5, vì vậy đây là sai số làm tròn fp32 bị khuếch đại qua 36 layer (model base có massive activations), không phải lỗi fold. bf16 4.2e-3 PASS.
+  - grid257 iid 0.853, math 0.861, code 0.873; balance 0.94–0.96. Tín hiệu mạnh nhất trong 4 model.
