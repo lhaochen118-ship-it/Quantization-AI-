@@ -234,3 +234,5 @@
   - Stage model cho đợt sau **ngay từ đợt trước**, khi hàng đợi T4/CPU còn thông. Đừng để staging nằm trên đường găng.
   - Nếu kernel QUEUED > 45 phút thì báo chủ dự án ngay.
   - Watcher kiểm trạng thái kernel ≥ 5 phút một lần để khỏi cộng thêm 429.
+  - Kernel T4 nằm QUEUED **vẫn chiếm slot GPU** ("Maximum batch GPU session count of 2"): khi asset đã có từ bản CPU thì xoá ngay các bản T4 còn QUEUED.
+  - Ngày 2026-12-11, staging qua CPU (internet bật) chạy được lúc ~23:20 UTC, sau 2,7 giờ chờ; bản T4 chờ 6 giờ vẫn chưa chạy.
