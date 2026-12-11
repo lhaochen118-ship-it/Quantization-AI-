@@ -12,3 +12,9 @@
   - Mọi quy tắc reweight chỉ dựa vào proxy (β, CIR thuần proxy) đều không phân biệt được các phương án ở đây. Cần đo NLL thật (M3 FAR / E11).
 - **Đã đăng ký thành dự đoán P1–P3** trong `PROTOCOL_V17_W1.md` §5. Sẽ xác nhận hoặc bác bỏ bằng E03 (3 seed).
 - Mới có 1 seed.
+
+### V17-N2 — E10: cắt năng lượng / estimator bền **không** đạt gate keep ở L8 W2 s0; ở L8 W2 cả can thiệp ngẫu nhiên cũng đổi NLL ~0,07 nats
+- **Nguồn:** `experiments/qlab_docs/RESULTS_V17_W2.md`, `results_v17_w2.json` (11/12/2026 13:20 UTC), job `v17-c-l8-w2g64-s{0,1}`; tier trong job trùng bit-exact với W1.
+- **Số liệu (B − tier, nats, * = tốt hơn Holm < 0,05, ! = tệ hơn):** L8 W2 s0: clipT4med +0,249!, drop1 +0,232!, trimT90 +0,187!, drop4 +0,176!, trimmean10 +0,126!, dirmed +0,122!, droprand4 +0,022, **dup1 −0,068*** (seqnorm W1: +0,192). L8 W2 s1: droprand4 **−0,075*** (đối chứng ngẫu nhiên mà có ý nghĩa), drop4 −0,170*, trimmean10 −0,214*.
+- **Đọc:** ở L8 W2, mọi dịch chuyển khỏi tier về phía "bớt chuỗi năng lượng lớn" đều tệ hơn, còn nhân đôi chuỗi lớn lại tốt hơn — ngược hẳn Q4B (V17-A3). Đối chứng bỏ 4 chuỗi ngẫu nhiên đổi NLL tới 0,075 nats, nên ở chế độ này độ nhạy của NLL thật theo phương án vượt xa tín hiệu proxy: phù hợp giải thích finite-bit (V17-N1, P1–P3), không phải lỗi estimator. **Không estimator cố định nào (kể cả trimT90/clipT4med) đạt cả hai gate** — khớp dự đoán P2; E11 (đang chạy) sẽ kiểm tra trực tiếp phần finite-bit.
+- **Hệ quả cho W3:** không đề xuất một estimator cố định thay tier; hướng khả thi là bộ chọn trên A (V17-A2) hoặc DARQ có guard finite-bit.
