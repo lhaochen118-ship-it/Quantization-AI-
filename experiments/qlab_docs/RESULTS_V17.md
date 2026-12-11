@@ -1,6 +1,6 @@
 # RESULTS V17 — wave 1 (tự sinh bởi `analyze_v17.py`; không sửa tay)
 
-Job có kết quả: 99. Protocol: `PROTOCOL_V17_W1.md`. A = C4-val windows [0,128), B = [128,256); bootstrap cụm 8 window, B=10000, p một phía có +1.
+Job có kết quả: 102. Protocol: `PROTOCOL_V17_W1.md`. A = C4-val windows [0,128), B = [128,256); bootstrap cụm 8 window, B=10000, p một phía có +1.
 
 ## E01 — parity với V16
 
