@@ -42,3 +42,19 @@
   - near: ck_prefix **0.734** [0.715, 0.755]; key-side kq 0.799 [0.776, 0.824]; vonly 0.968; shuf 0.982.
   - far: ck_prefix 0.947 [0.925, 0.969]; kq 1.033 (làm hại).
   - Kết quả ổn định qua các seed.
+
+## §G2 Guard (causal: chấp nhận ck_gfit nếu SSE trên phần proxy held-out < RTN)
+- **Qwen3-4B** (3 seed, 36 docs), K2V2:
+  - Tỉ lệ chấp nhận 69%.
+  - guarded near 0.888 / far 0.961. Random gate cùng coverage: 0.888 / 0.965. Không guard: **0.836 / 0.945**.
+- **Llama s0**, K2V2: chấp nhận 30%; guarded 0.970, random 0.979, không guard **0.921**.
+- **Kết luận:**
+  1. Guard **không hơn gate ngẫu nhiên** và **kém hơn không guard**.
+  2. ck_gfit không guard **không bao giờ làm hại**: worst group (far) ≤ 1.0 ở mọi bit-pair và model, nên đã đạt noninferiority mà không cần guard.
+  3. Vì vậy guard bị KILL như một thành phần của phương pháp. G2 (noninferior + ≥10% in-domain): Qwen PASS (−16% near), Llama K2V2 FAIL (−8%).
+- **Llama s0 (12 docs):**
+  - K2V2 near: ck_prefix 0.913 (−8.7%) so với V-only 0.966, tức −5.5%.
+  - K2V3 near: ck_prefix **0.851** (−15%, so với V-only −14%).
+  - Key-side kq ≥ 0.97, thậm chí > 1 ở far.
+  - Kết luận: G1 Llama sát ngưỡng (đạt ở K2V3, trượt ở K2V2). Chờ s1/s2 (replication đã đăng ký).
+- **H175-5:** spearman(ybar_disp, rho_fit) = −0.048 (n = 311k). Tương quan có nhưng rất yếu.
