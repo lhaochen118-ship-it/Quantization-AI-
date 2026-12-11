@@ -60,6 +60,37 @@ def w1_parity(jd):
     return int(sum(int((x[k] != y[k]).sum()) for k in x))
 
 
+def e11(jd):
+    """d(a) = NLL_seqnorm(a) - NLL_tier(a) on B; W(a) = W_fp + a (W_q - W_fp). Fit d = c1 a + c2 a^2 on a <= 0.5,
+    extrapolate to a = 1: residual = d(1) - fit(1) (finite-bit part the second-order proxy cannot see)."""
+    T, S = TIER, "tierF__c4_multi__b100"
+    al = [0.125, 0.25, 0.5, 0.75, 1.0]
+    d, ok = {}, True
+    for x in al:
+        sfx = "" if x == 1.0 else f"__a{int(round(x * 1000)):04d}"
+        u, v = a.nll(jd, S + sfx), a.nll(jd, T + sfx)
+        if u is None or v is None:
+            ok = False; break
+        n = min(len(u), len(v)); d[x] = np.asarray(u[:n]) - np.asarray(v[:n])
+    if not ok:
+        return None
+    n = min(len(v) for v in d.values()); B = slice(128, n); cl = np.arange(n) // a.CL
+    mean = {x: float(d[x][B].mean()) for x in al}
+    X = np.array([[x, x * x] for x in al if x <= 0.5]); y = np.array([mean[x] for x in al if x <= 0.5])
+    c1, c2 = np.linalg.lstsq(X, y, rcond=None)[0]
+    pred1 = float(c1 + c2)
+    # residual uncertainty: bootstrap the same fit over clusters
+    rng = np.random.default_rng(0); uc = np.unique(cl[B]); res = []
+    for _ in range(2000):
+        pick = rng.choice(uc, len(uc)); idx = np.concatenate([np.where(cl == c)[0] for c in pick])
+        idx = idx[idx >= 128]
+        yy = np.array([d[x][idx].mean() for x in al if x <= 0.5]); cc = np.linalg.lstsq(X, yy, rcond=None)[0]
+        res.append(float(d[1.0][idx].mean() - cc.sum()))
+    lo, hi = np.percentile(res, [2.5, 97.5])
+    return {"d_by_alpha": mean, "c1": float(c1), "c2": float(c2), "pred_d1_quadratic": pred1,
+            "d1": mean[1.0], "residual": mean[1.0] - pred1, "residual_ci95": [float(lo), float(hi)]}
+
+
 def main():
     out, md = {}, ["# RESULTS V17 — Wave 2 (tự sinh bởi `analyze_v17_w2.py`)", "",
                    "So mọi ứng viên với tier **của cùng job** trên B = C4-val windows [128, n); âm = tốt hơn tier. "
@@ -75,6 +106,16 @@ def main():
             if r is None:
                 continue
             name = os.path.basename(jd)
+            if name.startswith("v17-e11-"):
+                r["e11"] = e11(jd)
+                if r["e11"]:
+                    e = r["e11"]
+                    md.append(f"**{name} — E11:** d(α) = seqnorm − tier trên B: " +
+                              ", ".join(f"α={k}: {v:+.4f}" for k, v in e["d_by_alpha"].items()) +
+                              f". Fit α ≤ 0,5: c1 = {e['c1']:+.4f}, c2 = {e['c2']:+.4f} → dự báo d(1) = "
+                              f"{e['pred_d1_quadratic']:+.4f}; thật {e['d1']:+.4f}; **phần dư {e['residual']:+.4f}** "
+                              f"[{e['residual_ci95'][0]:+.4f}, {e['residual_ci95'][1]:+.4f}]")
+                    md.append("")
             if name.startswith("v17-c-"):
                 r["w1_tier_rows_differ"] = w1_parity(jd)
             out[name] = r
