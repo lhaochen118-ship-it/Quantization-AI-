@@ -113,3 +113,8 @@ CKVC−RTN, ΔNLL nats/token, CI theo doc; gộp s0+s1 cho K2V2/K3V3.
   - K2V3: **0.831 (−17%; so với V-only −16%)**.
   - K3V3: 0.929 (−7%).
   - → **G1 family 2 FAIL ở các cặp bit đã đăng ký**, chỉ PASS ở K2V3 (deviation).
+- **E04 Qwen3-4B s2** (24 docs), CKVC−RTN:
+  - **K2V3: −0.0211 [−0.0268, −0.0160]**, khoảng cách tới FP giảm **61%**; V-only −0.003.
+  - K2V2: −0.0087 [−0.015, −0.003], giảm 20%.
+  - K3V3: −0.0020, CI chứa 0.
+  - MI-175-3 được xác nhận trên model thứ 2: K2V3 là cấu hình tốt nhất.
