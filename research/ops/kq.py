@@ -192,9 +192,12 @@ def push(job, accs, st):
     if "@EXTRA" in job.get("datasets", []) and not os.environ.get("QR_EXTRA_DS"):
         return False                       # wait until the offline extra-asset dataset is published
     a = pick(accs, st, job["kind"], job.get("accel"))
+    shape = (job.get("accel") or "rtx") if job["kind"] == "gpu" else "cpu"
+    if a is None and job["kind"] == "gpu" and shape == "rtx":     # fill idle T4-only slots (internet, 16 GB)
+        a = next((x for x in [pick([y for y in accs if y.get("t4_only")], st, "gpu", "t4")] if x), None)
+        shape = "t4"
     if a is None:
         return False
-    shape = (job.get("accel") or "rtx") if job["kind"] == "gpu" else "cpu"
     d = build(job, a["user"], shape)
     rc, out = kg(a["token"], "kernels", "push", "-p", d, timeout=600)
     if rc != 0 or "error" in out.lower() and "successfully" not in out.lower():

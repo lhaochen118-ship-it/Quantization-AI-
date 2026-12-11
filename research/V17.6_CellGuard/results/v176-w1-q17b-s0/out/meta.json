@@ -1,0 +1,99 @@
+{
+ "cfg": {
+  "seqlen": 2048,
+  "n_layers": 8,
+  "n_fit_windows": 16,
+  "fit_per_window": 512,
+  "n_eval_windows": 8,
+  "eval_per_window": 512,
+  "bits": [
+   4,
+   3
+  ],
+  "fit_sizes": [
+   512,
+   2048,
+   8192
+  ],
+  "grids": [
+   17,
+   257
+  ],
+  "sweeps": 2,
+  "time_budget_s": 37080,
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "seed": 0,
+  "device": "cuda",
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 4,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "Tesla T4"
+ },
+ "started": "2026-12-11T11:31:52Z",
+ "model": {
+  "model_id": "Qwen/Qwen3-1.7B-Base",
+  "source": "asset",
+  "load_s": 652.3,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "d647ec9be21b1df4"
+ },
+ "layers": [
+  1,
+  5,
+  8,
+  12,
+  16,
+  20,
+  23,
+  27
+ ],
+ "data": {
+  "fit": [
+   "6d409624386de47b",
+   "0454f3491a6349d3",
+   "5caa7de959a6197c",
+   "6359b66367a2187e",
+   "eb2df5765cd00e4a",
+   "3e76a828d465e5c9",
+   "8338cbbb8cd19382",
+   "c188919ac17da127",
+   "0f1661c5745bcb7f",
+   "cfc5d3a2f4a5c120",
+   "540ed3faf33bf117",
+   "fd0fd9f91e713903",
+   "49d04851bfe06bbd",
+   "ef643d0de371a6b6",
+   "857589b1756187bb",
+   "ae60a4d0c76a9f0b"
+  ],
+  "iid": [
+   "7264629882cf285f",
+   "421b78b4a1f67d08",
+   "c50c8962051f4eec",
+   "8ea07136cf800206",
+   "b2b9b137a24924b6",
+   "cd3588901cc45295",
+   "ac1998dd737f0fff",
+   "cf819c2a1bfc7043"
+  ],
+  "math": 8,
+  "code": 8,
+  "code_source": "codeparrot/codeparrot-clean-valid"
+ },
+ "e00": {
+  "fp32_rel_l2_fold": 5.383304824135848e-07,
+  "fp32_rel_l2_unfold": 5.35847050286975e-07,
+  "finite": true,
+  "gate_fp32": true,
+  "bf16_mlp_rel_l2_fold": 0.0044566248543560505,
+  "gate_bf16": true
+ },
+ "elapsed_s": 2737.1
+}

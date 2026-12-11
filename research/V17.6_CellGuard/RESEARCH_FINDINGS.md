@@ -24,3 +24,20 @@ Tỉ lệ loss so với identity (trung bình 24 seed):
 - Gap fit→iid lớn (0.49→0.73) nhưng **không ước lượng population đơn giản nào thắng rõ emp**; smooth10 nhỉnh iid (−0.016, chưa có CI) nhưng tệ hơn khi shift.
 - Shift/tail > 1 với mọi phương pháp: gauge tối ưu trên fit **làm hại** dưới dịch phân phối → đây mới là hiện tượng đáng giá (ScenarioCell/guard), không phải variance.
 - Kết luận tạm: PopCell (dạng regularize variance) = **HOLD**; chỉ mở E03 nếu E01 LLM cho thấy optimism iid lớn và có ý nghĩa. Ưu tiên đo hại-dưới-shift (math/code) trong E01.
+
+## §5 E01 LLM đầu tiên: Qwen3-1.7B-Base, seed 0, 8 layer down_proj, static, W4
+Tỉ lệ MSE so với identity, CI bootstrap theo layer.
+
+**Hiệu quả:** grid257 đạt iid 0.894 / 0.870 / **0.864** ở n_fit 512 / 2048 / 8192. Hai baseline đơn giản đều khoảng 0.95 (balance 0.953, smooth05 0.956). Vậy tìm theo lưới thắng balancing khoảng 9 điểm. Ở W3 n=8192 cho kết quả tương tự (0.877).
+
+**Calibration optimism trên iid** giảm theo n: 0.099 → 0.039 → **0.018**.
+- Ở n=8192 gap gần như đóng (rẻ: 8192 token).
+- Vì vậy tiền đề "gap do variance" của PopCell **yếu trên LLM thật**, khớp với toy §4.
+- Nếu gap vẫn nhỏ trên family thứ 2, kill PopCell (E03).
+
+**Dưới dịch phân phối** (n=8192, grid257):
+- math 0.926, code 0.975 (CI 0.94–1.01).
+- Optimism so với shift vẫn lớn (math 0.08, code 0.13) và **không giảm theo n** như iid. Đây là hiệu ứng lệch miền, không phải variance.
+- Balance/smooth trên code là 1.02–1.04, tức **làm hại**.
+
+**Hướng còn sống:** gauge đa miền / có guard theo miền (ScenarioCell/guard), không phải PopCell. Chờ thêm seed và family để kết luận.
