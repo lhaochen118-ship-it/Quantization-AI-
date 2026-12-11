@@ -101,6 +101,12 @@ for _j in plan:
     if _j["id"].startswith("v17-e09-q4b-"):
         _j.pop("no_t4", None); _j.pop("rtx_only", None); _j["t4_ok"] = True
 
+# Longest-first (LPT) among W2 GPU jobs, so the long L8 jobs do not finish last (owner: shortest wall-clock, T8)
+for _j in plan:
+    if _j["kind"] == "gpu" and _j["id"].startswith(("v17-c-", "v17-e05-", "v17-e08-", "v17-e09-", "v17-e11-")):
+        _j["prio"] = -3 if _j["id"].startswith("v17-e05-l8") else -2 if "-l8-" in _j["id"] and \
+            _j["id"].startswith(("v17-e11-", "v17-c-")) else -1 if "-l8-" in _j["id"] or "e05" in _j["id"] else 0
+
 for _j in plan:                                 # Llama-3.2-3B is not staged offline (RTX = no internet): T4 x2 only
     if "-l32-" in _j["id"]:
         _j.pop("no_t4", None); _j.pop("rtx_only", None); _j["t4_only"] = True
