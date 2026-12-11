@@ -193,7 +193,7 @@ def push(job, accs, st):
         return False                       # wait until the offline extra-asset dataset is published
     a = pick(accs, st, job["kind"], job.get("accel"))
     shape = (job.get("accel") or "rtx") if job["kind"] == "gpu" else "cpu"
-    if a is None and job["kind"] == "gpu" and shape == "rtx":     # fill idle T4-only slots (internet, 16 GB)
+    if a is None and job["kind"] == "gpu" and shape == "rtx" and job.get("t4_ok"):   # QR-G02: only jobs that fit 16 GB
         a = next((x for x in [pick([y for y in accs if y.get("t4_only")], st, "gpu", "t4")] if x), None)
         shape = "t4"
     if a is None:

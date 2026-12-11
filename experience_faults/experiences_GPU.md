@@ -132,3 +132,9 @@
 ### QR-G01 — `torch.linalg.solve` batched crash trên T4 (torch 2.11+cu130, MAGMA getrf)
 - **Nguồn:** v175-e00-q17b, 11/12: illegal memory access trong `magma_sgetrf_batched` ở `ckvc/solve.py::ridge_dv`. Trên CPU chạy bình thường.
 - **Quy tắc:** hệ tuyến tính nhỏ dạng batch thì giải trên CPU fp64 rồi chuyển lại thiết bị. Trước khi đẩy job lên GPU, chạy thử nhanh mọi phép `torch.linalg` của job trên đúng loại GPU đó.
+
+### QR-G02 — Model 3B fp32 bị đẩy sang T4 16 GB nên hết bộ nhớ (OOM)
+- **Nguồn:** v175-w1-l32i-s2, 11/12. Cơ chế dự phòng RTX → T4 đẩy Llama-3.2-3B fp32 (12,8 GB) sang T4. Bước log_softmax [T, 128k] fp32 cần thêm 1 GB nên OOM ở document 2. Bước load từ dataset mất 18,5 phút.
+- **Quy tắc:**
+  - Chỉ cho job chạy dự phòng trên T4 khi đã đánh dấu `t4_ok`: ước tính bộ nhớ đỉnh = model + activation + logits[T, vocab] fp32, phải nhỏ hơn 14 GB.
+  - Tính NLL theo từng đoạn, không giữ cả [T, vocab] trong fp32.
