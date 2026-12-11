@@ -168,14 +168,14 @@ def build(job, owner, shape):
 
 def pick(accs, st, kind, accel=None):
     """CPU: any account in order. GPU t4: T4-only accounts first, then the others. GPU rtx: never T4-only accounts."""
-    order = accs
+    order = [a for a in accs if a["alias"] not in os.environ.get("QR_RETIRE", "").split()]   # handed back to owner
     cpu_ok = os.environ.get("QR_CPU_ALIASES", "").split()     # QR-A01: CPU only on accounts proven to start CPU
     if kind == "cpu" and cpu_ok:
-        order = [a for a in accs if a["alias"] in cpu_ok]
+        order = [a for a in order if a["alias"] in cpu_ok]
     if kind == "gpu" and accel == "t4":
-        order = [a for a in accs if a.get("t4_only")] + [a for a in accs if not a.get("t4_only")]
+        order = [a for a in order if a.get("t4_only")] + [a for a in order if not a.get("t4_only")]
     elif kind == "gpu":
-        order = [a for a in accs if not a.get("t4_only")]
+        order = [a for a in order if not a.get("t4_only")]
     for a in order:
         n = sum(1 for s in st.values() if s.get("owner") == a["user"] and s["status"] in ("QUEUED", "RUNNING", "PUSHED")
                 and s["kind"] == kind)
