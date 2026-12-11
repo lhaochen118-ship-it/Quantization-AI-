@@ -127,3 +127,20 @@ CKVC−RTN, ΔNLL nats/token, CI theo doc; gộp s0+s1 cho K2V2/K3V3.
   - **K2V3: −0.0175 [−0.021, −0.014]**, khoảng cách còn **0.55**.
   - K3V3: **−0.0055 [−0.008, −0.003]**, khoảng cách còn **0.19**.
   - **G3 PASS chắc chắn trên Qwen3-4B ở cả 3 cặp bit.**
+
+## §E04 Llama-3.2-3B-I s0 (24 docs): **âm tính**
+CKVC−RTN:
+
+| Cặp bit | CKVC − RTN | Phần khoảng cách tới FP còn lại | Ghi chú |
+|---|---|---|---|
+| K2V2 | **+0.0185 [+0.007, +0.031]** | 1.10 | **CKVC làm hại**, CI loại 0 |
+| K2V3 | −0.0067 [−0.016, +0.001] | 0.96 | null |
+| K3V3 | +0.0036 [−0.001, +0.008] | | null |
+
+- V-only cũng hơi hại.
+- **Trái ngược với MSE:** E02 cho ck_prefix near 0.89 / 0.83 trên Llama, và "không bao giờ hại MSE". Vậy end-to-end trên Llama có hiệu ứng mà MSE attention-output từng tile không bắt được.
+- **Giả thuyết cần kiểm:**
+  1. Lỗi được tối ưu theo MSE nhưng NLL nhạy với hướng lỗi khác (W_O / head weighting). sse_wo có trong records, cần so sánh.
+  2. Llama có 128k vocab và RoPE scaling; proxy là query của chính tile nên lệch so với query tương lai.
+  3. Llama-Instruct với văn bản C4.
+- **Kết luận tạm:** G3 Llama FAIL (s0). Chờ s1/s2. Nếu giống → **claim end-to-end chỉ đứng trên Qwen; E07 (family transfer) KILL**. Paper phải nêu thẳng là phụ thuộc family.
