@@ -1,0 +1,39 @@
+[     0.8s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 48, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["NVIDIA RTX PRO 6000 Blackwell Server Edition"], "gpu_mem_gb": [95.0], "nvidia_smi": "GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-3216071d-4ab9-bffd-47b1-a3a175c335a0)\n"}
+[   291.6s] model=unsloth/llama-3-8b wt=141 c4=252 calib=128 [maxrss 5.8 GB, cgroup 20.2 GB {'anon': 2.1, 'file': 18.0, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   295.0s] target W2g64: bpw=2.286959
+[   476.7s] pass1 done in 181.7s
+[   554.9s] fisher done in 78.2s
+[   649.2s] fisher[c4_multi] done in 94.3s
+[   658.8s]   seq-quant layer 0 done
+[   705.0s]   seq-quant layer 7 done
+[   751.2s]   seq-quant layer 14 done
+[   797.4s]   seq-quant layer 21 done
+[   843.6s]   seq-quant layer 28 done
+[   863.4s]   seq-quant layer 31 done
+[   907.2s] RESULT tier_row_fisher_234__a0125_at_w2g64: wt2=6.2539 c4=9.6192 {"method": "tier_row_fisher_234"}
+[   907.2s]   host mem after tier_row_fisher_234__a0125_at_w2g64: [maxrss 17.9 GB, cgroup 36.2 GB {'anon': 17.5, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   951.2s] RESULT tier_row_fisher_234__a0250_at_w2g64: wt2=6.5997 c4=10.1987 {"method": "tier_row_fisher_234"}
+[   951.2s]   host mem after tier_row_fisher_234__a0250_at_w2g64: [maxrss 17.9 GB, cgroup 36.2 GB {'anon': 17.5, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[   995.1s] RESULT tier_row_fisher_234__a0500_at_w2g64: wt2=8.1347 c4=12.6023 {"method": "tier_row_fisher_234"}
+[   995.1s]   host mem after tier_row_fisher_234__a0500_at_w2g64: [maxrss 17.9 GB, cgroup 36.2 GB {'anon': 17.5, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1039.1s] RESULT tier_row_fisher_234__a0750_at_w2g64: wt2=12.5560 c4=17.8136 {"method": "tier_row_fisher_234"}
+[  1039.1s]   host mem after tier_row_fisher_234__a0750_at_w2g64: [maxrss 17.9 GB, cgroup 36.2 GB {'anon': 17.5, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1080.2s] RESULT tier_row_fisher_234_at_w2g64: wt2=51.9455 c4=46.3387 {"method": "tier_row_fisher_234", "bpw": 2.2869206300148597}
+[  1080.2s]   host mem after tier_row_fisher_234_at_w2g64: [maxrss 17.9 GB, cgroup 36.2 GB {'anon': 17.5, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1089.6s]   seq-quant layer 0 done
+[  1135.8s]   seq-quant layer 7 done
+[  1182.0s]   seq-quant layer 14 done
+[  1228.2s]   seq-quant layer 21 done
+[  1274.3s]   seq-quant layer 28 done
+[  1294.1s]   seq-quant layer 31 done
+[  1338.0s] RESULT tierF__c4_multi__b100__a0125_at_w2g64: wt2=6.2539 c4=9.6157 {"method": "tierF__c4_multi__b100"}
+[  1338.0s]   host mem after tierF__c4_multi__b100__a0125_at_w2g64: [maxrss 17.9 GB, cgroup 36.2 GB {'anon': 17.5, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1381.9s] RESULT tierF__c4_multi__b100__a0250_at_w2g64: wt2=6.5949 c4=10.1768 {"method": "tierF__c4_multi__b100"}
+[  1381.9s]   host mem after tierF__c4_multi__b100__a0250_at_w2g64: [maxrss 17.9 GB, cgroup 36.2 GB {'anon': 17.5, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1426.0s] RESULT tierF__c4_multi__b100__a0500_at_w2g64: wt2=8.1024 c4=12.5242 {"method": "tierF__c4_multi__b100"}
+[  1426.0s]   host mem after tierF__c4_multi__b100__a0500_at_w2g64: [maxrss 17.9 GB, cgroup 36.2 GB {'anon': 17.5, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1470.0s] RESULT tierF__c4_multi__b100__a0750_at_w2g64: wt2=12.7930 c4=17.8329 {"method": "tierF__c4_multi__b100"}
+[  1470.0s]   host mem after tierF__c4_multi__b100__a0750_at_w2g64: [maxrss 17.9 GB, cgroup 36.2 GB {'anon': 17.5, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1511.1s] RESULT tierF__c4_multi__b100_at_w2g64: wt2=74.3347 c4=56.1822 {"method": "tierF__c4_multi__b100", "bpw": 2.2869033194505253}
+[  1511.1s]   host mem after tierF__c4_multi__b100_at_w2g64: [maxrss 17.9 GB, cgroup 36.2 GB {'anon': 17.5, 'file': 18.4, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  1578.8s] DONE
