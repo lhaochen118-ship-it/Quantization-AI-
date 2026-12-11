@@ -18,3 +18,9 @@
 - **Số liệu (B − tier, nats, * = tốt hơn Holm < 0,05, ! = tệ hơn):** L8 W2 s0: clipT4med +0,249!, drop1 +0,232!, trimT90 +0,187!, drop4 +0,176!, trimmean10 +0,126!, dirmed +0,122!, droprand4 +0,022, **dup1 −0,068*** (seqnorm W1: +0,192). L8 W2 s1: droprand4 **−0,075*** (đối chứng ngẫu nhiên mà có ý nghĩa), drop4 −0,170*, trimmean10 −0,214*.
 - **Đọc:** ở L8 W2, mọi dịch chuyển khỏi tier về phía "bớt chuỗi năng lượng lớn" đều tệ hơn, còn nhân đôi chuỗi lớn lại tốt hơn — ngược hẳn Q4B (V17-A3). Đối chứng bỏ 4 chuỗi ngẫu nhiên đổi NLL tới 0,075 nats, nên ở chế độ này độ nhạy của NLL thật theo phương án vượt xa tín hiệu proxy: phù hợp giải thích finite-bit (V17-N1, P1–P3), không phải lỗi estimator. **Không estimator cố định nào (kể cả trimT90/clipT4med) đạt cả hai gate** — khớp dự đoán P2; E11 (đang chạy) sẽ kiểm tra trực tiếp phần finite-bit.
 - **Hệ quả cho W3:** không đề xuất một estimator cố định thay tier; hướng khả thi là bộ chọn trên A (V17-A2) hoặc DARQ có guard finite-bit.
+
+### V17-N3 — E06: lợi thế của estimator có số hạng chéo theo chuỗi (V17-A1) không tổng quát; 2/3 model ngược dấu
+- **Nguồn:** `experiments/results/v17-e06-{q06b-s0..2,l1b-s0,q17b-s0}/estsem.json` (11/12/2026 13:56 UTC). RTN 3 bit trung bình, ctx 128, fit 64 / eval 64 chuỗi C4.
+- **Số liệu (NLL eval):** Qwen3-0.6B: seqcoh < tokdiag < proxy (≈ −0,10 nats, 3 seed). Llama-3.2-1B s0: tokdiag 3,769 < proxy 3,799 < seqcoh_true 3,801 < seqcoh 3,837. Qwen3-1.7B s0: **proxy 3,756** < tokdiag 3,772 < seqcoh 3,778 < seqcoh_true 3,785.
+- **Đọc:** thứ tự các estimator đổi theo model; không có estimator ngữ nghĩa nào luôn tốt hơn proxy f·E. V17-A1 chỉ đúng cho Qwen3-0.6B. Khớp V17-N2/V17-A4: ở bit thấp, sai khác giữa các estimator nhỏ hơn sai số finite-bit của chính phương án.
+- **Đang chờ:** seed 1–2 của Llama-1B/Qwen3-1.7B và 3 họ thêm (Qwen2.5-0.5B/1.5B, SmolLM2-360M) trên CPU Kaggle để xác nhận.
