@@ -1,0 +1,31 @@
+idea_id,title,test,kill,status,experiment_ids,evidence,last_update
+I01,Signed covariance,Đo cross-term ở FP K/V và RTN factorial; test K2V2/K3V3.,"Nếu không có lợi bù trên held-out, bỏ M1.",OPEN,,,2026-12-11
+I02,Projection ceiling,ρ theo rank và conditioning; so với feasible code gain.,ρ cao nhưng gain thấp: cần phân biệt lattice gap.,OPEN,,,2026-12-11
+I03,Lattice gap,Exact search tile nhỏ vs coordinate descent cùng grid.,"Nếu greedy gần oracle, không phát triển solver phức tạp.",OPEN,,,2026-12-11
+I04,Wrong-sign intervention,"Đổi dấu R và shuffle theo query, giữ lưới và seed.",Gain không khác đối chứng: không claim bù có dấu.,OPEN,,,2026-12-11
+I05,Two-token witness,Kiểm chứng tanh counterexample và collision Key.,"Giữ làm giới hạn, không quảng cáo như method.",OPEN,,,2026-12-11
+I06,Query-shift law,Đo principal angle giữa fit/future subspaces và gain.,Test trên domain/model mới; nếu không dự báo được thì bỏ proxy.,OPEN,,,2026-12-11
+I07,Rank illusion,"Thay m/B, log rank và ρ fit vs held-out.",ρ=1 do full row rank không được xem là evidence.,OPEN,,,2026-12-11
+I08,Retrieval peaks,"NIAH, high-margin queries, sharpness; đo damage tail.",Không vượt RTN ở retrieval → guard bắt buộc.,OPEN,,,2026-12-11
+I09,Sink stratification,"Giữ nguyên sink, phân nhóm theo attention mass.",Không suy luận sink là nhiễu; test matched policy.,OPEN,,,2026-12-11
+I10,Value diversity,Thay đổi V geometry trong toy và đo trên LLM.,"Nếu diversity không dự báo interaction, loại feature.",OPEN,,,2026-12-11
+I11,Causal prefix probes,"Dùng query trước tile làm counterfactual, so proxy cùng tile.","No future; nếu thua random cùng budget, bỏ.",OPEN,,,2026-12-11
+I12,Recency probes,"Ưu tiên query gần cuối tile, test theo horizon.","Nếu gain biến mất ở horizon dài, scope short-context.",OPEN,,,2026-12-11
+I13,Retrieval probes,Dùng synthetic query hướng Key từ prefix; không gold.,Kiểm tra guard hiệu quả và encoder overhead.,OPEN,,,2026-12-11
+I14,Query dictionary,"Học bộ query đại diện trên train, freeze theo layer/head.","So với prefix-only, same m, chi phí amortization.",OPEN,,,2026-12-11
+I15,GQA agreement,Fit stack query heads; đo xung đột head-wise.,"Nếu một V cho nhiều head làm hỏng, giới hạn regime.",OPEN,,,2026-12-11
+I16,Ridge legal codes,"Fit ridge rồi round, refine trong grid.",So với CKVC-G cùng số tính toán; nếu không thắng bỏ.,OPEN,,,2026-12-11
+I17,Truncated subspace,SVD cutoff train-only; đo generalization.,"Cần cải thiện future gain, không chỉ fit.",OPEN,,,2026-12-11
+I18,Robust multi-query,"Worst-group/CVaR proxy loss, so mean fit.",Không trade-off NLL/task quá ngưỡng.,OPEN,,,2026-12-11
+I19,Guard selectivity,Risk-score vs random accept same coverage.,AUROC/coverage-risk vượt random; nếu không thì fallback global.,OPEN,,,2026-12-11
+I20,Guard calibration,Đo gain bin và CI trên docs held-out.,Nếu miscalibrated OOD thì chỉ claim in-domain.,OPEN,,,2026-12-11
+I21,Range legality,"Khóa scale/zero, so variant cho thay scale same bytes.",Mọi scale fp16 và padding phải được ledger.,OPEN,,,2026-12-11
+I22,Block size effect,B32/B64; so cùng residual window và memory.,Không so khác cache bytes như same-rate.,OPEN,,,2026-12-11
+I23,K/V alternating,"Legal Key swap sau V search, factorial isolation.",Chỉ sau M1 gate; so direct joint baseline.,OPEN,,,2026-12-11
+I24,Pre/post-RoPE,So native formats có baseline tương ứng.,Không đổi vị trí hoặc scale âm thầm.,OPEN,,,2026-12-11
+I25,Centered Key control,K offset treatment theo Local Affine Quantization.,Gain phải vượt baseline đã centering.,OPEN,,,2026-12-11
+I26,W-only interaction,BF16 weights trước; W4 checkpoint sau.,Không dùng V17 allocation; same frozen model.,OPEN,,,2026-12-11
+I27,Free-running drift,"Teacher forcing vs decode tự hồi quy, common seed.","Nếu local MSE giảm nhưng task hại, no-go.",OPEN,,,2026-12-11
+I28,Multi-turn lifetime,Cache reuse qua 2–4 lượt và delayed queries.,Không re-encode history; đo tail loss.,OPEN,,,2026-12-11
+I29,Kernel parity,Pack/unpack vs fake quant; per-token latency.,Fail parity → không claim deployment.,OPEN,,,2026-12-11
+I30,Long context scaling,8K/16K/32K trong native support; peak memory.,Chỉ scale model/context sau smoke; không extrapolate.,OPEN,,,2026-12-11

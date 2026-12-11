@@ -1,0 +1,7 @@
+id,question,hypothesis,test,falsifier,status,evidence,last_update
+H176-1,H1,Empirical gauge optimum overfits: optimism (holdout ratio - fit ratio) is positive and grows with search resolution (grid17->grid257) and shrinks with fit size (512->8192),E01 (G2),optimism ~0 or not monotone in n,OPEN,,2026-12-11
+H176-2,H1b,Calibration-optimal gauge hurts shifted domains (math/code) relative to identity/balance,E01/E04,shift ratio <=1 for grid methods,OPEN,,2026-12-11
+H176-3,H2,Population-integrated (PopCell) objective reduces held-out MSE >=10% vs empirical search at matched data/compute on 2 families,E03 (G3),gain <10% or CI includes 0,OPEN,,2026-12-11
+H176-4,H3,Cell-stability / scenario guard improves worst-domain loss >=10% with IID penalty <=2%,E04,no worst-domain gain,OPEN,,2026-12-11
+H176-5,H4,Local MSE gains convert to fixed-bit full-model NLL gains,E05 (G4),no NLL gain,OPEN,,2026-12-11
+H176-6,geo,Static-scale gauge optimum does not transfer to dynamic per-token activation quantization,E01,dyn ratio ~ static ratio,OPEN,,2026-12-11

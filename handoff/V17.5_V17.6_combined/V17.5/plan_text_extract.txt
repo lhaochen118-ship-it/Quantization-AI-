@@ -1,0 +1,755 @@
+ RESEARCH PROGRAM / 11 DECEMBER 2026 / V17.5
+
+
+
+
+ Quantization AI
+ V17.5
+ Causal Key–Value Error Compensation
+ Fixed-rate quantization under unknown future queries
+
+ Chương trình nghiên cứu độc lập với V17 DARQ/CIR; mục tiêu Strong Accept tại NeurIPS, với yêu
+ cầu đóng góp khoa học và bằng chứng thực nghiệm ở chuẩn cao nhất. Không phải cam kết xác
+ suất chấp nhận.
+
+
+
+  Đợt 1 — khám phá & phản chứng                          Đợt 2 — chỉ mở sau gate
+
+  48 GPU jobs tối đa, 189 GPU-h trần kế hoạch            72 GPU jobs tối đa, 476 GPU-h trần kế hoạch
+
+  6 gói E00–E05; dừng sớm theo kết quả                   7 gói E06–E12; mở từng gói, không auto-scale
+
+  40 synthetic seeds, 2.400 kết quả đã chạy              Chưa chạy LLM/GPU; cần khóa protocol
+
+
+
+ Luận điểm trung tâm
+ Key và Value không phải hai đối tượng nén độc lập: chúng cùng xác định một hàm đọc bộ nhớ.
+ Một sai số Key có thể được hấp thụ bằng thay đổi mã Value, nhưng không thể giả định khả năng
+ bù đó chuyển giao tới mọi query. Hãy xác định giới hạn khả năng bù, đo độ ổn định và thiết kế
+ bộ mã causal có quyền từ chối bù.
+
+ Snapshot repo: 81a9ff2838ba9c6b7966a0cd7aaabce56f800cf7 (V16, branch robust-fisher-seqnorm-allocation). V17
+ và V17.5 là hai nhánh kế hoạch riêng.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                        1
+ V17.5 / RESEARCH EXECUTION DOSSIER / 01
+
+
+ Bối cảnh, phạm vi và câu hỏi khoa học
+ V16 đã báo cáo tier Fisher theo hàng cải thiện W2/W3 ở nhiều mô hình, nhưng thất bại Qwen3
+ W3 và SeqNorm không ổn định ở Llama W2. V17 đang xử lý allocation regret. V17.5 không thay
+ thế hoặc lặp lại hướng đó. Giữ model weights và precision K/V cố định; biến duy nhất là cách
+ chọn code trong lưới lượng tử hợp lệ.
+
+  Bằng chứng kế thừa                                       Hàm ý V17.5
+
+  V15 H-C1: TV/KL attention thường dự đoán ΔNLL tốt hơn    Không chọn bằng attention KL đơn độc; phải có readout,
+  MSE Key, nhưng không thắng mọi ô.                        logit và task metrics.
+
+  V10 MP-N1: TV-NS trên Qwen3-0.6B làm ΔNLL K/V test       Không tiếp tục sigma-delta nguyên trạng. Dùng kiểm tra
+  tăng; 2-bit feedback α=0 → 1: 0,326 → 0,703 (V cache).   signed interaction, retrieval và shift.
+
+  V16 D3: bỏ sink làm hại Qwen3 trong Fisher allocation.   Không mặc định sink là nhiễu. Giữ cùng residual/sink
+                                                           policy ở mọi baseline.
+
+  V16 V14: đã có qlab, log, paired evaluation và byte      Tái sử dụng harness, không tái dùng test để tuning; bổ
+  ledger.                                                  sung packed cache ledger và causal tests.
+
+
+
+ Research questions
+ • RQ1: Bao nhiêu phần sai số đọc từ Key có thể được tái biểu diễn bởi Value trong lưới code cố
+ định?
+
+ • RQ2: Sự bù trừ có chuyển giao từ query proxy đến query tương lai theo thời gian, ngữ cảnh và
+ GQA heads?
+
+ • RQ3: Có thể dự báo trước regime nên bù hoặc giữ RTN mà không nhìn query tương lai?
+
+ • RQ4: Cải thiện local attention có dẫn tới cải thiện free-running task success và latency/bytes
+ thật?
+
+ Trạng thái: giả thuyết RQ1–RQ4 chưa kiểm chứng trên LLM. Không sử dụng kết quả Fisher của V16 như bằng chứng
+ cho phương pháp KV mới.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                             2
+ V17.5 / RESEARCH EXECUTION DOSSIER / 02
+
+
+ Prior art và ranh giới novelty
+ Đã rà nguồn sơ cấp và abstract có liên quan tính đến 11/12/2026. Đây là audit sàng lọc, không
+ phải full-text/code review toàn diện. E00 phải pin commit và đọc phương pháp thực tế trước khi
+ khởi chạy các nhánh phát triển.
+
+  Công trình / nguồn                                 Phần đã chiếm; kiểm tra bắt buộc
+
+  KIVI (2024) [1]; KVQuant (2024) [2]                Per-channel K, per-token V, residual window, pre-RoPE, sparse
+                                                     outlier. Không claim layout đơn thuần.
+
+  Attention Matching (ICML 2026) [3]; KV-Surgeon     Attention matching / value regression / compensation khi
+  (2026) [4]                                         compaction. Comparator gần nhất; chuyển sang fixed-token
+                                                     fixed-grid, cùng probe budget. Nếu đã có đúng biến thể causal
+                                                     grid, không claim method mới.
+
+  HeadQ (2026) [5]; OptR (2026) [6]                  Score-space correction, output-aware rotation. Không claim
+                                                     score modulo offset, hoặc output-aware K/V nói chung.
+
+  AATC (2026) [7]; Runtime-Certified Attention [8]   Attention-aware RD, phân rã additive dưới giả thiết, bound
+                                                     runtime. Phải test signed covariance ở finite bit, không chỉ
+                                                     first-order.
+
+  Local Affine Quantization (02/12/2026) [9]         Offset/rounding regime; local metrics có thể cải thiện trong khi
+                                                     prediction xấu. Kiểm tra centered K và native-key layouts.
+
+  Cache Me If You Must (ICML 2025) [10]; PN-Mix      Predictive interlayer KV compression và RoPE pair sensitivity;
+  (2026) [11]                                        không claim các ý này riêng.
+
+  Online KV Compaction (2026) [12]                   Proxy query và online cache lifecycle đã có. Causal guard ở lưới
+                                                     cố định phải vượt proxy controls.
+
+
+
+ Điểm khác dự kiến, cần chứng minh
+ Giới hạn bù trừ có thể chuyển giao theo thời gian; chọn mã Value hợp lệ có điều kiện trên lỗi Key
+ đã lượng tử, không thêm token, rank, codebook hay bit. Trọng tâm là dự đoán failure regime và
+ guard dựa trên proxy quá khứ, so với exact-grid version của Attention Matching/KV-Surgeon.
+ Nếu audit xác nhận trùng, giữ như benchmark cơ chế hoặc pivot; không đổi tên để tạo novelty.
+
+ Nguồn URL đầy đủ ở trang tài liệu tham khảo.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                               3
+ V17.5 / RESEARCH EXECUTION DOSSIER / 03
+
+
+ Lý thuyết: sai số có dấu và khả năng
+ bù
+ Xét một head, n cache tokens, d_k chiều Key, d_v chiều Value và m query; hàng của A là
+ softmax có causal mask trên vị trí hợp lệ. Với Key đã lượng tử cố định, B là attention của K̂; V̂
+ được chọn trên lưới G. GQA: xếp chồng các query head dùng chung KV head; không được chọn V
+ riêng cho từng query head.
+
+ A = softmax(Q Kᵀ / √d_k + mask), B = softmax(Q K̂ᵀ / √d_k + mask)
+ Y = A V, Ŷ = B V̂
+ R = (A − B)V, ΔV = V̂ − V
+ Ŷ − Y = B ΔV − R.
+
+ Đây là đẳng thức chính xác, không yêu cầu Taylor hoặc giả thiết noise trắng. Tổng bình phương
+ sai số gồm ||BΔV||² + ||R||² − 2⟨BΔV,R⟩. Cross-term dương trong tích vô hướng làm giảm sai số;
+ nếu cross-term âm, thay đổi Value làm lỗi tăng. Một bộ mã có MSE Value lớn hơn vẫn có thể
+ giảm sai số đọc.
+
+ Mệnh đề 1 — giới hạn tuyến tính (đã suy ra)
+ Với B và R cố định trên tập query hữu hạn, nghiệm ΔV không ràng buộc là B⁺R; sai số tối thiểu
+ bằng ||(I−BB⁺)R||². Do G rời rạc, mọi nghiệm hợp lệ có sai số ít nhất bằng giá trị này. Tỷ phần bù
+ lý tưởng ρ = ||BB⁺R||²/||R||² nằm trong [0,1] khi R ≠ 0. ρ cao không bảo đảm bù được bằng code
+ hoặc chuyển giao sang query tương lai. Dùng pseudoinverse chỉ ở diagnostic tiles nhỏ. Khi
+ rank(B)=m, ρ=1 tự động; phải báo rank, singular values và held-out, không coi đây là discovery.
+
+ Mệnh đề 2 — giới hạn thông tin (phản ví dụ giải tích)
+ Hai token, K=(−k,k), V=(−v,v), scalar query q, k>0,v≠0. Đầu ra là v tanh(kq). Nếu K̂=(−k′,k′),
+ k′>0, mọi cặp V̂ cho hàm c+d tanh(k′q). Đẳng thức cho mọi q buộc c=0,d=v khi q→±∞ và k′=k
+ khi so đạo hàm tại 0. Do đó khi k′≠k, không có Value cố định bù được với mọi query, kể cả khi
+ Value có vô hạn precision. Đây là phản ví dụ chặt; không phải theorem mới đã qua review.
+
+ Mệnh đề 3 — bound có điều kiện
+ Với một query, a,b là phân phối attention; nếu V̂ và V hữu hạn thì ||bV̂−aV|| ≤ ||b(V̂−V)|| +
+ ||(b−a)V||. Dùng giá trị thực của ΔV, attention và norm để đo; không gọi bound này là bảo đảm
+ chất lượng LLM. Cần phát triển bound generalization cho tập query khả dĩ; nếu không có giả
+ thiết shift, không có bảo đảm universal.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                               4
+ V17.5 / RESEARCH EXECUTION DOSSIER / 04
+
+
+ Thuật toán lõi CKVC-G: chọn code hợp
+ lệ
+ Encoder chạy tại thời điểm tile KV đóng (tile B=32 hoặc 64; phần chưa đóng giữ FP16 như
+ baseline). Khóa K̂, V scales/zero, nhóm và bit; dùng chính lưới V của baseline. Chọn mã integer
+ trong {0,…,2^b−1}; giới hạn ±1 code từ RTN hoặc dùng toàn lưới nếu đã preregister. Không
+ lưu side vector, không sửa token cũ, không thêm phép toán decode.
+
+ min_{Z ∈ G} || B·dequant(Z) − A·V ||²_F + λ||dequant(Z) − V_RTN||²_F
+ subject to: b_K, b_V, layout, scales, metadata, số token giữ nguyên.
+
+ Pseudocode
+ 1. Khi tile đóng, trích query proxy từ prefix có sẵn và/hoặc bộ query mẫu train đã khóa; tuyệt đối
+ không dùng suffix thật. Tính A,B cho tile và attention mass trong prefix bằng cùng mask.
+ 2. Tính target Y và residual; nếu query đang nằm trước tile, chỉ dùng như probe counterfactual
+ đã ghi nhãn, không coi là attention thực. Với tile nội bộ, chỉ dùng vị trí được phép truy cập.
+ 3. Khởi tạo V_RTN. Với mỗi code, xét ±1, chọn move giảm objective nhất. Cập nhật residual
+ rank-1; tối đa 2–5 sweeps; dùng phép tính FP32 cho solver.
+ 4. Chạy guard trên tập proxy validation độc lập với fit. Nếu không vượt ngưỡng hoặc điều kiện
+ xấu, ghi RTN.
+ 5. Pack code hợp lệ và bỏ bản FP16 của tile; decode dùng kernel chuẩn. Đếm toàn bộ scratch,
+ thời gian và byte metadata.
+
+ Tối ưu chi phí
+ Cho coordinate (i,j) với bước s, đổi code sign σ: δ=sσ, Δloss = 2δ B[:,i]ᵀresidual[:,j] + δ²||B[:,i]||²
+ + Δregularizer. Tính batched theo head/tile; cấm lưu full attention T×T. Khi streaming, không có
+ FP16 của tile cũ: reference hybrid dùng cache cũ đã pack/dequant và tile mới FP16. Tính Y_ref
+ với cache cũ cố định; tính B_old và B_tile bằng K̂ mới, rồi fit target Y_ref − B_old·V_old với B_tile.
+ Tính logsumexp trên full prefix (có mask), không tái đọc FP16 lịch sử. Tile-local normalized
+ readout chỉ là diagnostic. Complexity xấp xỉ O(sweeps · m · B · d_v) cho greedy, cộng chi phí
+ tính A/B; không claim tốc độ trước benchmark.
+
+ Causal invariants
+ Append-only tile; no suffix query, no oracle, không truy cập gold answer. GQA stack theo KV
+ head. FP16 reference chỉ tồn tại ở encoder khi tile chưa discard; offline oracle được gắn nhãn
+ DIAGNOSTIC. Sửa prefix suffix sau khi encode phải giữ bitstream cũ bất biến.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                    5
+ V17.5 / RESEARCH EXECUTION DOSSIER / 05
+
+
+ Thực nghiệm CPU: cơ hội và phản
+ chứng
+ Đã chạy diagnostic.py trên 40 seeds. Mỗi seed: 48 keys, d_k=16, d_v=12, Value tương quan với
+ Key, 96 fit queries và 192 query mỗi tập future; ba bit-pairs. Key affine theo channel, Value
+ affine theo token; fixed grid, 5 coordinate sweeps, ±1 code. Không LLM, không RoPE, không
+ causal mask trong toy vì tất cả probe đọc một cache hoàn chỉnh; float reconstruction, chưa
+ packed kernel.
+
+  Bits / query                          V-only               CKVC                Shuffled            Continuous
+
+  K2V2 / fit                            0.774                0.394               0.794               0.075
+
+  K2V2 / same                           0.816                0.592               0.861               0.324
+
+  K2V2 / shift                          1.056                1.274               1.237               0.979
+
+  K2V2 / sharp                          1.834                2.888               2.305               3.302
+
+  K2V3 / fit                            0.935                0.341               0.984               0.113
+
+  K2V3 / same                           0.955                0.564               1.039               0.489
+
+  K2V3 / shift                          1.021                1.099               1.244               1.502
+
+  K2V3 / sharp                          1.502                3.425               2.677               9.855
+
+  K3V3 / fit                            0.760                0.397               0.788               0.091
+
+  K3V3 / same                           0.804                0.596               0.859               0.375
+
+  K3V3 / shift                          1.090                1.315               1.267               1.145
+
+  K3V3 / sharp                          1.918                3.186               2.484               4.450
+
+
+ Mỗi ô là trung bình 40 tỷ số MSE theo seed, RTN = 1. Continuous là ridge correction trên Value gốc, không phải
+ phương pháp cùng bit-rate. V-only dùng cùng solver với target B·V; shuffled xáo hàng của R để kiểm tra tín hiệu.
+ Tổng 2.400 dòng; ρ fit trung bình 0,882, không có giá trị dự báo tự động.
+
+ Diễn giải
+ K2V2: giảm 40,8% sai số trên query cùng phân phối mới; V-only chỉ giảm 18,4%, shuffled giảm
+ 13,9%. Khi shift hoặc sharp, CKVC tệ hơn RTN (1,274×; 2,888×). K2V3 sharp còn tệ hơn. Đây là
+ bằng chứng cơ chế chỉ trong mô hình synthetic; không thể suy ra LLM. Không chọn
+ hyperparameters theo các kết quả toy rồi gọi confirmatory.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                             6
+ V17.5 / RESEARCH EXECUTION DOSSIER / 06
+
+
+ Sáu hướng phương pháp (ứng viên,
+ chưa xác nhận)
+  Ứng viên                        Cơ chế & test quyết định
+
+  M1 CKVC-G (lõi)                 Fixed-grid V code search, target AV với B cố định. So với V-only, direct joint output
+                                  matching, shuffled R, wrong-sign R; thắng ở future query cùng nguồn mới đủ go.
+
+  M2 CKVC-Guard                   Từ chối code change nếu validation probe, leverage hoặc retrieval surrogate không
+                                  an toàn. Dùng margin/condition number và gain confidence. So với RTN, random
+                                  gate cùng coverage; không gọi guarantee OOD.
+
+  M3 CKVC-MultiQuery              Stack GQA heads và nhóm proxy recency/retrieval; min-max hoặc CVaR objective
+                                  trên nhóm train cố định. So với mean objective cùng code/queries, report worst
+                                  group.
+
+  M4 CKVC-Spectral                Ridge/truncated SVD để chẩn đoán R recoverability; fit correction trong stable
+                                  subspace rồi project vào legal grid, refine bằng M1. So với ridge-rounding
+                                  AM-adaptation và same solver.
+
+  M5 CKVC-JointSwap               Chỉ khi M1 đạt: alternating K/V legal local code updates (no added bytes), xác định
+                                  cross interaction với factorial. So với independent alternating hoặc module output
+                                  reconstruction; equal encoder budget.
+
+  M6 CKVC-Streaming               Tile-close encoder, append-only; precompute proxy dictionary từ train, hoặc reuse
+                                  prefix. Cache packed layout chuẩn. Compare kernel baseline with same tile/range
+                                  and frozen residual window.
+
+
+
+ Guard và lựa chọn không nhìn test
+ Đặt nhóm proxy train (broad, recent, retrieval-like) và proxy holdout (disjoint), score gain g =
+ (loss_RTN−loss_CKVC)/max(loss_RTN,ε). Chỉ nhận nếu lower confidence bound của gain theo
+ block/document >0, worst-group gain ≥ −ε_guard, code perturbation norm và condition proxy
+ trong ngưỡng train. Khóa ε_guard theo dev, fallback RTN. Không dùng bootstrap token độc lập.
+ Guard chỉ đảm bảo trên proxy giả định, không phải mọi future query.
+
+ Chọn M1 và M2 là core, M3–M4 ablation/pivot, M5 chỉ mở khi tương tác rõ, M6 là triển khai. Không yêu cầu cả sáu
+ thành paper; nếu attention-matching variant đủ mạnh, giữ bản đơn giản hơn.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                                   7
+ V17.5 / RESEARCH EXECUTION DOSSIER / 07.1
+
+
+ 30 hướng khám phá có chọn lọc — Cơ
+ chế
+ Mỗi hướng là câu hỏi/đối chứng gắn với gói thí nghiệm, không phải 30 phát minh độc lập. Tái sử
+ dụng traces và codebook, không tạo job riêng cho mỗi dòng.
+
+  ID / hướng                    Thử nghiệm                                      Điều kiện loại / giới hạn
+
+  I01 Signed covariance         Đo cross-term ở FP K/V và RTN factorial; test   Nếu không có lợi bù trên held-out,
+                                K2V2/K3V3.                                      bỏ M1.
+
+  I02 Projection ceiling        ρ theo rank và conditioning; so với feasible    ρ cao nhưng gain thấp: cần phân
+                                code gain.                                      biệt lattice gap.
+
+  I03 Lattice gap               Exact search tile nhỏ vs coordinate descent     Nếu greedy gần oracle, không phát
+                                cùng grid.                                      triển solver phức tạp.
+
+  I04 Wrong-sign intervention   Đổi dấu R và shuffle theo query, giữ lưới và    Gain không khác đối chứng: không
+                                seed.                                           claim bù có dấu.
+
+  I05 Two-token witness         Kiểm chứng tanh counterexample và               Giữ làm giới hạn, không quảng cáo
+                                collision Key.                                  như method.
+
+  I06 Query-shift law           Đo principal angle giữa fit/future subspaces    Test trên domain/model mới; nếu
+                                và gain.                                        không dự báo được thì bỏ proxy.
+
+  I07 Rank illusion             Thay m/B, log rank và ρ fit vs held-out.        ρ=1 do full row rank không được
+                                                                                xem là evidence.
+
+  I08 Retrieval peaks           NIAH, high-margin queries, sharpness; đo        Không vượt RTN ở retrieval → guard
+                                damage tail.                                    bắt buộc.
+
+  I09 Sink stratification       Giữ nguyên sink, phân nhóm theo attention       Không suy luận sink là nhiễu; test
+                                mass.                                           matched policy.
+
+  I10 Value diversity           Thay đổi V geometry trong toy và đo trên        Nếu diversity không dự báo
+                                LLM.                                            interaction, loại feature.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                              8
+ V17.5 / RESEARCH EXECUTION DOSSIER / 07.2
+
+
+ 30 hướng khám phá có chọn lọc —
+ Query & solver
+ Mỗi hướng là câu hỏi/đối chứng gắn với gói thí nghiệm, không phải 30 phát minh độc lập. Tái sử
+ dụng traces và codebook, không tạo job riêng cho mỗi dòng.
+
+  ID / hướng                   Thử nghiệm                                      Điều kiện loại / giới hạn
+
+  I11 Causal prefix probes     Dùng query trước tile làm counterfactual, so    No future; nếu thua random cùng
+                               proxy cùng tile.                                budget, bỏ.
+
+  I12 Recency probes           Ưu tiên query gần cuối tile, test theo          Nếu gain biến mất ở horizon dài,
+                               horizon.                                        scope short-context.
+
+  I13 Retrieval probes         Dùng synthetic query hướng Key từ prefix;       Kiểm tra guard hiệu quả và encoder
+                               không gold.                                     overhead.
+
+  I14 Query dictionary         Học bộ query đại diện trên train, freeze theo   So với prefix-only, same m, chi phí
+                               layer/head.                                     amortization.
+
+  I15 GQA agreement            Fit stack query heads; đo xung đột              Nếu một V cho nhiều head làm
+                               head-wise.                                      hỏng, giới hạn regime.
+
+  I16 Ridge legal codes        Fit ridge rồi round, refine trong grid.         So với CKVC-G cùng số tính toán;
+                                                                               nếu không thắng bỏ.
+
+  I17 Truncated subspace       SVD cutoff train-only; đo generalization.       Cần cải thiện future gain, không chỉ
+                                                                               fit.
+
+  I18 Robust multi-query       Worst-group/CVaR proxy loss, so mean fit.       Không trade-off NLL/task quá
+                                                                               ngưỡng.
+
+  I19 Guard selectivity        Risk-score vs random accept same                AUROC/coverage-risk vượt random;
+                               coverage.                                       nếu không thì fallback global.
+
+  I20 Guard calibration        Đo gain bin và CI trên docs held-out.           Nếu miscalibrated OOD thì chỉ claim
+                                                                               in-domain.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                               9
+ V17.5 / RESEARCH EXECUTION DOSSIER / 07.3
+
+
+ 30 hướng khám phá có chọn lọc —
+ Guard & triển khai
+ Mỗi hướng là câu hỏi/đối chứng gắn với gói thí nghiệm, không phải 30 phát minh độc lập. Tái sử
+ dụng traces và codebook, không tạo job riêng cho mỗi dòng.
+
+  ID / hướng                   Thử nghiệm                                   Điều kiện loại / giới hạn
+
+  I21 Range legality           Khóa scale/zero, so variant cho thay scale   Mọi scale fp16 và padding phải được
+                               same bytes.                                  ledger.
+
+  I22 Block size effect        B32/B64; so cùng residual window và          Không so khác cache bytes như
+                               memory.                                      same-rate.
+
+  I23 K/V alternating          Legal Key swap sau V search, factorial       Chỉ sau M1 gate; so direct joint
+                               isolation.                                   baseline.
+
+  I24 Pre/post-RoPE            So native formats có baseline tương ứng.     Không đổi vị trí hoặc scale âm thầm.
+
+  I25 Centered Key control     K offset treatment theo Local Affine         Gain phải vượt baseline đã
+                               Quantization.                                centering.
+
+  I26 W-only interaction       BF16 weights trước; W4 checkpoint sau.       Không dùng V17 allocation; same
+                                                                            frozen model.
+
+  I27 Free-running drift       Teacher forcing vs decode tự hồi quy,        Nếu local MSE giảm nhưng task hại,
+                               common seed.                                 no-go.
+
+  I28 Multi-turn lifetime      Cache reuse qua 2–4 lượt và delayed          Không re-encode history; đo tail
+                               queries.                                     loss.
+
+  I29 Kernel parity            Pack/unpack vs fake quant; per-token         Fail parity → không claim
+                               latency.                                     deployment.
+
+  I30 Long context scaling     8K/16K/32K trong native support; peak        Chỉ scale model/context sau smoke;
+                               memory.                                      không extrapolate.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                        10
+ V17.5 / RESEARCH EXECUTION DOSSIER / 08
+
+
+ Đợt 1 — 48 jobs có chọn lọc
+ GPU dư không đồng nghĩa chạy grid search không giới hạn. E00 trước; E01/E02/E03 có thể chạy
+ song song sau smoke; E04/E05 chỉ mở khi E02 có tín hiệu. Số jobs là trần cấu hình vật lý; các
+ arm dùng chung traces trong job, có thể dừng sớm. 3 model core: Qwen3-1.7B-Base (Q17),
+ Qwen3-4B (Q4, instruct), Llama-3.2-3B-Instruct (L32); model thứ 4 Llama-3.1-8B-Instruct (L8I,
+ stage offline trước).
+
+  Gói      Ma trận jobs            n      h/job   GPU-h   Nhiệm vụ
+
+  E00      3 model core × 1 seed   3      2       6       BF16/RTN K2V2, mask, GQA, roundtrip, finite loss;
+                                                          audit closest methods.
+
+  E01      4 model × 3 seed        12     3       36      Trace factorial FP/FP, Kq/FP, FP/Vq, Kq/Vq; K2V2,
+                                                          K2V3, K3V3; cross-term, ρ, rank, retrieval shift.
+
+  E02      3 core × 2 seed × 2     12     4       48      CKVC-G vs V-only, shuffled, wrong sign,
+           bit-pair                                       ridge-rounding, same grid and budget;
+                                                          K2V2/K3V3.
+
+  E03      3 core × 3 seed         9      5       45      Proxy sources prefix/recency/dictionary/retrieval;
+                                                          held-out query shifts, guard random same
+                                                          coverage; 3 bit-pairs reuse trace.
+
+  E04      3 core × 2 seed         6      6       36      Real streaming QDQ with append-only tile,
+                                                          KIVI-like and CKVC-G/Guard; teacher-forced and
+                                                          greedy suffix; no future.
+
+  E05      3 core × 2 seed         6      3       18      Short RULER/NIAH dev, QA and long-text NLL;
+                                                          matched BF16/RTN/CKVC, paired prompts,
+                                                          regression checks.
+
+
+ Tổng 48 jobs; 189 GPU-h là ceiling ước lượng, chưa benchmark. Nếu job quá cap, giảm kích
+ thước trace đồng đều hoặc mark INCONCLUSIVE; không bỏ baseline mạnh. E00 là smoke, E01 là
+ cơ chế, E02 là chứng minh tín hiệu; không đẩy E04/E05 nếu E02 fail.
+
+ Cổng nội bộ G0, G1
+ G0: BF16 reproduces reference within frozen tolerance, legal range, causal mask and GQA
+ parity, no NaN, suffix invariance, same actual byte budget. G1: E02 held-out MSE giảm ≥15% so
+ với RTN và ≥5% so với V-only trong ≥2 model families, CI paired theo document >0, không dựa
+ trên oracle. Nếu chỉ fit gain, dừng M1; nếu chỉ một model, investigate once.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                       11
+ V17.5 / RESEARCH EXECUTION DOSSIER / 09
+
+
+ Gate mở đợt 2 — không tự động scale
+ Các ngưỡng dưới đây là đề xuất preregistration, không phải kết quả thực nghiệm. Đóng băng
+ trước job đầu. Mỗi kết quả dùng NLL/attention output metrics riêng; không chuyển MSE
+ improvement thành task improvement. Tập dev riêng, final chưa dùng; không dùng WikiText-2
+ test cũ để lựa chọn phương pháp.
+
+  Gate                  Go                                             Hold / kill
+
+  G0 — admission        Roundtrip exact integer; QDQ parity; causal    Không đạt → dừng gói liên quan. Nếu code
+                        suffix invariance; model/data hashes;          không có, adaptation ghi rõ; không gọi
+                        closest baseline audit.                        official.
+
+  G1 — cơ chế           E02 đạt ≥15% MSE gain vs RTN, ≥5% vs           Nếu chỉ oracle hoặc fit thắng, kill core. Nếu
+                        V-only trên ≥2 families; signed vs             near threshold và CI rộng, chỉ bổ sung 1
+                        shuffled/wrong-sign, CI gain >0.               replication đã đăng ký.
+
+  G2 — guard            E03 held-out noninferior worst group: mean     Nếu guard accept gần 0, không claim hiệu
+                        MSE ratio ≤1.05, upper 95% CI ≤1.10; giảm      quả. Nếu retrieval fail, giới hạn scope và
+                        ≥10% mean in-domain; accept ≥30% tiles.        không scale.
+
+  G3 — end-to-end       E04/E05 ΔNLL ≤−0.01 nats/token hoặc giảm       CI chưa đủ: HOLD. Nếu PPL tốt mà task
+                        ≥20% gap đến BF16 (denom >0.02); 2             giảm rõ, kill/defer. Không loại baseline vì
+                        families; task noninferiority 1 pp trên dev,   khó tái lập.
+                        no catastrophic tail.
+
+  G4 — novelty &        Closest full text/code xác minh fixed-grid     Nếu trùng, pivot discovery
+  systems               causal mechanism không trùng; feasible         boundary/benchmark; nếu không có claim
+                        exact bytes và encoder budget.                 đủ mới, dừng paper method.
+
+
+
+ Quy tắc mở rộng
+ E06–E08 chỉ khi G0–G2 đạt; E09–E12 chỉ khi G3/G4 đạt và kết quả E06–E08 đủ tốt. Mỗi gói có
+ go/no-go riêng; không mở toàn bộ 72 job ngay. Một lần chỉnh guard trên dev, ghi deviation;
+ không sửa threshold theo final. Báo cả số jobs được loại, số fail infra và chi phí thực.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                              12
+ V17.5 / RESEARCH EXECUTION DOSSIER / 10
+
+
+ Đợt 2 — 72 jobs tối đa có điều kiện
+  Gói      Ma trận jobs              n    h/job   GPU-h   Nhiệm vụ
+
+  E06      4 model × 3 seed          12   5       60      Replicate phương pháp khóa; compare exact-grid
+                                                          Attention Matching adaptation, V-only, KIVI/OptR
+                                                          where compatible.
+
+  E07      4 held-out model × 3      12   6       72      Family transfer: Mistral-7B-Instruct-v0.3,
+           seed                                           Qwen2.5-7B-Instruct, Gemma-2-9B-it,
+                                                          Gemma-2-2B-it; lock before results.
+
+  E08      3 model × 2 contexts      12   8       96      8K/16K (32K nếu supported và amendment);
+           × 2 seeds                                      query horizon & retrieval, guard, GQA, memory.
+
+  E09      3 model × 4 task suites   12   8       96      LongBench, RULER, GSM8K/long reasoning,
+                                                          multi-turn reuse; paired prompts; compare nearest
+                                                          full baselines.
+
+  E10      2 model × 4               8    8       64      KIVI-style, native affine centered,
+           backend/layout cells                           KVQuant-compatible pre-RoPE, rotation where
+                                                          legal; same bytes; M5 only if interaction gate.
+
+  E11      2 model × 4 systems       8    6       48      Packed cache, RTX and supported deployment
+           cells                                          GPU, batch 1/4, latency/throughput and encoder
+                                                          overhead; use paired runtime measurements.
+
+  E12      2 held-out model × 4      8    5       40      Locked final on Qwen2.5-14B-Instruct và
+           final suites                                   Mistral-Nemo-Instruct-2407 (admission required);
+                                                          NLL, retrieval, reasoning, multi-turn; no tuning.
+
+
+ Tổng 72 jobs / 476 GPU-h; cả hai đợt tối đa 120 jobs / 665 GPU-h. Không mặc định 665h được
+ cấp. E07/E12 model list phải khóa trước đo; checkpoint không tương thích chỉ thay bằng
+ amendment trước khi thấy kết quả. Không yêu cầu chạy 70B nếu không cung cấp thông tin
+ khoa học mới.
+
+ GPU ưu tiên
+ Tận dụng quota dư để tăng độc lập model/document và độ rộng benchmark, không tăng grid
+ tùy ý. Trong repo hiện có orchestration và staging offline; dùng tài khoản được phép, đo quota
+ thật, cap concurrency theo provider; giữ job V17 riêng. Không có GPU job nào đã submit trong
+ V17.5.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                     13
+ V17.5 / RESEARCH EXECUTION DOSSIER / 11
+
+
+ Giao thức dữ liệu, metrics và thống kê
+ Split trước mọi tuning
+ Dùng C4 train và tài liệu public được phép cho proxy dictionary, train guard và trace extraction.
+ Dùng split C4 dev mới không giao với V16/V17 evaluation, hash document IDs/text, dedup. Chọn
+ RULER/NIAH generator seed train/dev/final khác nhau và khóa templates; LongBench/GSM8K
+ final dùng split chính thức nếu chưa dùng tuning V17.5; nếu đã sử dụng cho lựa chọn, chuyển
+ thành dev và dùng bộ held-out mới. Với future queries trong một document, không split random
+ từng token: tách prefix/fit, suffix short/long, document held-out. Gold answers chỉ để scoring.
+
+ Metrics bắt buộc
+ Local: MSE output trước/sau W_O, KL attention, MSE K/V, signed interaction, rank/condition, ρ
+ oracle fit, gain vs V-only, code movement count, guard coverage & worst-group risk.
+ End-to-end: ΔNLL nats/token, BF16 gap, exact-match/accuracy, task success, retrieval failure,
+ tokens/success, generation length. Systems: bytes actual cache (K/V codes, scales, zero,
+ metadata, alignment, residual window), memory peak scratch, encode/prefill latency, TTFT,
+ TPOT and throughput. Không dùng fake-quant để claim memory/speed.
+
+ Thống kê và cách báo cáo
+ Primary E02: paired mean relative output loss trên document/query block independent; E03:
+ worst group ratio and guard acceptance; E04/E05: paired NLL và noninferiority task. 10k cluster
+ bootstrap theo document/prompt, dùng common random seeds; report per-model và seed CI;
+ Holm cho primary families khóa trước, không coi 2 seeds là generalization. Pilot estimate
+ variance để tính final n trước khi mở final. Với target noninferiority −1 pp, CI cần đủ power; nếu
+ không kết luận inconclusive. Báo tất cả seeds và negative results, no best-seed selection.
+
+ Reproducibility
+ Lưu model/tokenizer SHA, dataset revision/hash, release SHA, backend version, dtype, device,
+ exact prompt, query partition, random seed, byte ledger, raw per-document results và log.
+ Oracle mode không được gọi bởi deploy mode. Add tests for future-token substitution, GQA
+ mapping, causal mask, packed code range, residual window accounting.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                           14
+ V17.5 / RESEARCH EXECUTION DOSSIER / 12
+
+
+ Hướng dẫn Agent: thiết kế code và job
+ registry
+ Tạo branch riêng từ snapshot 81a9ff2838. Không merge vào V17 trong quá trình đánh giá.
+ Thêm package độc lập ở experiments/qlab/ckvc/; reuse interfaces hiện có khi hợp lệ, không sửa
+ kết quả cũ. Repo hiện có qlab.py, jobs.py, release.py, orchestrate.py, speed.py, plan_v16.json;
+ V17.5 cần schema mới, test unit và analyze riêng.
+
+  File đề xuất                              Chức năng
+
+  ckvc/attention.py                         Masked A/B readout, GQA group, FP32 reference, full prefix
+                                            contribution; tile-only mode labeled diagnostic.
+
+  ckvc/grid.py, encoder.py                  Affine fixed grids, integer candidate search, pack/unpack,
+                                            append-only tile, guard; no oracle path in deploy.
+
+  ckvc/probes.py, guard.py                  Query bank from train/prefix, split hash; ridge/condition features
+                                            and threshold locked.
+
+  ckvc/test_*.py                            Suffix invariance, legal codes, shape, parity, prefix causality,
+                                            GQA, metadata, fail closed.
+
+  make_plan_v175.py / plan_v175.json        Generate physical jobs E00–E12, IDs, estimated hours,
+                                            dependencies, allowed model/assets and controls. No queue
+                                            without G0.
+
+  analyze_v175.py / results_v175.json       Per-document and per-model summaries, bootstrap, guard
+                                            curves, failure cases, no final labels before unlock.
+
+  positive_findings/ckvc_V175.md;           Append findings with claim/evidence/failure and links; preserve
+  negative_findings/ckvc_V175.md            V16/V17 files.
+
+
+
+ Config contract (machine registry đi kèm)
+ Fields: job_id, phase, package_id, model, seed, bit_pair, max_gpu_hours, dependency, status,
+ run_id, code_sha, model_sha, data_hash, baseline tags, exact_bytes, latency, metrics path,
+ error reason. Registry CSV trong ZIP là package-level plan; Agent generate resolved job JSON
+ after staging and smoke, kiểm số job không vượt cap. Không gọi script chưa được viết như thể
+ tồn tại.
+
+ Handoff after every wave
+ Trả về raw logs + metrics + updated registry + positive/negative findings + một PDF tóm tắt
+ quyết định. Nếu không có dữ liệu đủ, không mở gate. Không sửa prior art verdict thiếu bằng
+ chứng. Không gửi token/credentials vào repo, chỉ dùng secrets được cấp đúng quyền.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                        15
+ V17.5 / RESEARCH EXECUTION DOSSIER / 13
+
+
+ Kịch bản bài báo và phản biện đối
+ kháng
+ Paper candidate (chưa có claim xác nhận)
+ When Can Quantized Keys Be Repaired by Values? Causal Fixed-Rate Compensation in
+ Long-Context Transformers. Ba đóng góp dự kiến: (1) signed interaction and projection/lattice
+ limits; (2) observed phase boundary of transfer between broad and concentrated future queries;
+ (3) causal fixed-grid codec with a selective guard and exact same rate, tested end-to-end. Nếu
+ (2) không chuyển giao, không dùng từ law; nếu (3) không vượt strong baseline, không tuyên bố
+ SOTA.
+
+  Reviewer objection                           Bằng chứng bắt buộc
+
+  “Đây là Attention Matching / KV-Surgeon.”    Full-text/code method matrix; fixed-grid adaptation cùng
+                                               probe/compute; nếu trùng, chuyển sang discovery/negative result
+                                               hoặc kill.
+
+  “Đây là toy projection, không đủ novelty.”   Held-out model, long context, rank-controlled, prediction of failure,
+                                               pre-registered regime contrasts.
+
+  “Bạn dùng query tương lai để fit.”           Prefix/suffix invariance unit tests; sealed final queries; oracle
+                                               separate; timestamped bitstream.
+
+  “Chỉ tối ưu local attention.”                Free-running tasks, NLL and retrieval, task success under fixed
+                                               budget; negative cases.
+
+  “Không cùng bytes/latency.”                  Serialize real packed payload, same residual windows, scratch, code
+                                               overhead; wall-time and kernel parity.
+
+  “Guard chỉ không làm gì.”                    Coverage-risk frontier, random gate same coverage, simple heuristic
+                                               same overhead; mandatory meaningful acceptance.
+
+
+ Nếu cơ chế chỉ hoạt động ở offline static cache, có thể khảo sát prefill compaction riêng với
+ scope amendment; không quảng cáo là streaming solution. Không công bố acceptance
+ probability. Không tạo số liệu, paper citation hoặc chạy GPU giả. Paper chỉ viết claim sau G4 và
+ final validation.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                                16
+ V17.5 / RESEARCH EXECUTION DOSSIER / 14
+
+
+ Nguồn sơ cấp và trạng thái xác minh
+ [1] KIVI — https://arxiv.org/abs/2402.02750
+ [2] KVQuant — https://arxiv.org/abs/2401.18079
+ [3] Fast KV Compaction via Attention Matching, ICML 2026 — https://proceedings.mlr.press/v306/zweiger26a.html
+ [4] The KV-Surgeon: Compensation-Aware Offline KV-Cache Compaction — https://arxiv.org/abs/2610.25933
+ [5] HeadQ: Model-Visible Distortion and Score-Space Correction — https://arxiv.org/abs/2605.03562
+ [6] Output-Aware Rotation for INT2 KV-Cache Quantization — https://arxiv.org/abs/2608.02691
+ [7] KV Cache Compression Through the Lens of Transform Coding (AATC) — https://arxiv.org/abs/2608.14191
+ [8] Runtime-Certified Bounded-Error Quantized Attention — https://arxiv.org/abs/2605.20868
+ [9] Local Affine Quantization for KV Caches — https://arxiv.org/abs/2612.03029
+ [10] Cache Me If You Must, ICML 2025 — https://proceedings.mlr.press/v267/shutova25a.html
+ [11] PN-Mix — https://arxiv.org/abs/2610.19605
+ [12] Practical Online KV Cache Compaction for LLM Agents — https://arxiv.org/abs/2608.00902
+
+ Repository snapshot và tài liệu đọc kế thừa
+ https://github.com/lhaochen118-ship-it/Quantization-AI-/tree/81a9ff2838ba9c6b7966a0cd7aaabce56f800cf7
+ experiments/qlab_docs/REPORT_V15_V16.md; RESULTS_V16.md; HANDOFF_V16.md;
+ negative_findings/tier_quant_V15.md; experiments/analysis/master_plan_diag/vns_B32.json; qlab.py và jobs.py (đã
+ kiểm tra ở V17). Branches kiểm tra lại trong vòng này vẫn cùng commit 81a9ff2838. Không đọc lại toàn bộ 8.402
+ mục; chưa clone/pin/reproduce code của từng prior art.
+
+ Deliverables
+ PDF, diagnostic.py, synthetic_results.csv, idea_registry.csv, job_packages.csv, README_AGENT.md, manifest
+ SHA-256. Synthetic diagnostic đã thực hiện; mọi GPU jobs và thuật toán triển khai LLM đều là kế hoạch. Không có
+ thay đổi trên GitHub.
+
+
+
+
+QUANTIZATION AI / V17.5 / RESEARCH PLAN                                                                            17
+

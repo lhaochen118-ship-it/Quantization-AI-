@@ -1,0 +1,31 @@
+id,direction,experiment,group,falsifier,status,experiment_ids,evidence,last_update
+I01,Định lượng calibration gap,"So sánh minimizer empirical với validation độc lập, 32/128/512 chuỗi.",E01,Gap không tăng khi số miền mã/chiều tăng.,OPEN,,,2026-12-11
+I02,Biến cố lưới hai phía,"Đếm breakpoint của X·d và W/d, kiểm tra cả tie.",E01,Sai so với exhaustive tiny grid.,OPEN,,,2026-12-11
+I03,Mức ổn định của cell,Đo khoảng log-scale đến biên và độ nhạy output khi perturb d.,E01,Margin không dự đoán code change.,OPEN,,,2026-12-11
+I04,Biên có trọng số,"Đo contribution của code change theo residual, không chỉ số lượng.",E01,Không tốt hơn count đơn giản.,OPEN,,,2026-12-11
+I05,Hình học lỗi rank-one,Phân rã residual thành từng channel; đo interaction với các channel khác.,E01,Không giải thích được lỗi tái tạo.,OPEN,,,2026-12-11
+I06,Độ thưa biến cố,"Thử bỏ các biến cố có ảnh hưởng nhỏ, theo upper bound.",E02,Bỏ mất >2% lợi reconstruction.,OPEN,,,2026-12-11
+I07,Sweep exact coordinate,"Quét midpoint, endpoint, tie; đối chiếu dense grid.",E02,Không giảm train loss hoặc chi phí quá cao.,OPEN,,,2026-12-11
+I08,STE đối chứng,"Cùng d, scale, init, budget; so exact vs STE/L-BFGS surrogate.",E02,Không hơn đối thủ matched compute.,OPEN,,,2026-12-11
+I09,Block pair search,Thử 2 channel tương quan cao bằng shortlist.,E02,Lợi <2% so coordinate với compute matched.,OPEN,,,2026-12-11
+I10,FP16 scale parity,Fold d vào up; kiểm tra FP32/BF16/FP16 và serialize.,E00,Sai số FP vượt tolerance hoặc NaN.,OPEN,,,2026-12-11
+I11,Population integration,"Ước lượng E[u²], E[u R] theo histogram conditional.",E03,Không cải thiện holdout so empirical.,OPEN,,,2026-12-11
+I12,Shrinkage conditional,"Co rút conditional residual bins về mean, cross-fit.",E03,Không tốt hơn histogram hoặc simple mean.,OPEN,,,2026-12-11
+I13,Empirical CDF vs parametric,"So Gaussian, empirical CDF, mixture; đo calibration.",E03,Mô hình phức tạp không tăng holdout.,OPEN,,,2026-12-11
+I14,Log-scale perturbation,"Tối ưu loss trung bình trên d·exp(ε), ε định trước.",E03,Độ ổn định tăng nhưng quality giảm quá mức.,OPEN,,,2026-12-11
+I15,Cell-center rule,Chọn tâm log của các cell gần-optimal; so random tie.,E03,Không giảm saturation/code instability.,OPEN,,,2026-12-11
+I16,Minimax scenario,"Tối ưu worst source calibration, không dùng test.",E04,Worst-domain NLL không cải thiện.,OPEN,,,2026-12-11
+I17,CVaR tail loss,"So mean, 90% CVaR trên chunk, cùng data budget.",E04,Hại mean >0.01 nats/token không cứu tail.,OPEN,,,2026-12-11
+I18,Token length shift,"Fit 512/2048, test 4096; đo quant saturation.",E04,Không có shift hoặc guard không có tác dụng.,OPEN,,,2026-12-11
+I19,Domain shift,"Train web, validation web/code/math tách nguồn.",E04,Không lặp lại trên hai model families.,OPEN,,,2026-12-11
+I20,Gate-activation invariance,"Chỉ fold d vào up rows và down columns, giữ gate.",E00,Không đạt FP equivalence ở model thật.,OPEN,,,2026-12-11
+I21,Up quantizer interaction,So quantize-up trước và sau fold; dùng cùng format.,E05,Hiệu ứng biến mất ở W4A4 toàn mô hình.,OPEN,,,2026-12-11
+I22,Scale re-fit alternating,"Cố định group scales khi quét, cập nhật scale có accept test.",E05,Objective không giảm hoặc chi phí >2× baseline.,OPEN,,,2026-12-11
+I23,Dynamic activation control,"Static vs dynamic theo token/group, cùng bit.",E05,Lợi static không tồn tại khi matched format.,OPEN,,,2026-12-11
+I24,Bias/zero-point affine,Mở rộng breakpoint cho affine quantizer.,E06,Không có lợi so symmetric matched cost.,OPEN,,,2026-12-11
+I25,NVFP4 grid events,Thay half-integer bằng midpoint codebook FP4; kiểm tra scale hierarchy.,E07,Không giữ được packed-kernel parity.,OPEN,,,2026-12-11
+I26,Transfer theo model family,"Freeze solver, tune trên một family, test family mới.",E08,Lợi chỉ có trên họ đã tune.,OPEN,,,2026-12-11
+I27,Full model integration,"Sequentially quantize blocks, đo end-to-end NLL.",E09,Local MSE tốt nhưng NLL không cải thiện.,OPEN,,,2026-12-11
+I28,Reasoning retention,"GSM8K/MMLU và zero-shot, no test tuning.",E10,Suy giảm vượt non-inferiority margin.,OPEN,,,2026-12-11
+I29,Kernel-native folding,Đóng gói cùng layout và scale dtype; đo TTFT/TPOT.,E11,Thêm runtime ops hoặc >5% latency penalty.,OPEN,,,2026-12-11
+I30,Frozen replication,"Seed mới, model holdout, independent runner.",E12,"Hiệu ứng không lặp lại, CI không đạt.",OPEN,,,2026-12-11

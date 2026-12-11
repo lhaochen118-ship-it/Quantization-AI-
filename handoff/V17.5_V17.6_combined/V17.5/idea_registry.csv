@@ -1,0 +1,31 @@
+idea_id,title,test,kill
+I01,Signed covariance,Đo cross-term ở FP K/V và RTN factorial; test K2V2/K3V3.,"Nếu không có lợi bù trên held-out, bỏ M1."
+I02,Projection ceiling,ρ theo rank và conditioning; so với feasible code gain.,ρ cao nhưng gain thấp: cần phân biệt lattice gap.
+I03,Lattice gap,Exact search tile nhỏ vs coordinate descent cùng grid.,"Nếu greedy gần oracle, không phát triển solver phức tạp."
+I04,Wrong-sign intervention,"Đổi dấu R và shuffle theo query, giữ lưới và seed.",Gain không khác đối chứng: không claim bù có dấu.
+I05,Two-token witness,Kiểm chứng tanh counterexample và collision Key.,"Giữ làm giới hạn, không quảng cáo như method."
+I06,Query-shift law,Đo principal angle giữa fit/future subspaces và gain.,Test trên domain/model mới; nếu không dự báo được thì bỏ proxy.
+I07,Rank illusion,"Thay m/B, log rank và ρ fit vs held-out.",ρ=1 do full row rank không được xem là evidence.
+I08,Retrieval peaks,"NIAH, high-margin queries, sharpness; đo damage tail.",Không vượt RTN ở retrieval → guard bắt buộc.
+I09,Sink stratification,"Giữ nguyên sink, phân nhóm theo attention mass.",Không suy luận sink là nhiễu; test matched policy.
+I10,Value diversity,Thay đổi V geometry trong toy và đo trên LLM.,"Nếu diversity không dự báo interaction, loại feature."
+I11,Causal prefix probes,"Dùng query trước tile làm counterfactual, so proxy cùng tile.","No future; nếu thua random cùng budget, bỏ."
+I12,Recency probes,"Ưu tiên query gần cuối tile, test theo horizon.","Nếu gain biến mất ở horizon dài, scope short-context."
+I13,Retrieval probes,Dùng synthetic query hướng Key từ prefix; không gold.,Kiểm tra guard hiệu quả và encoder overhead.
+I14,Query dictionary,"Học bộ query đại diện trên train, freeze theo layer/head.","So với prefix-only, same m, chi phí amortization."
+I15,GQA agreement,Fit stack query heads; đo xung đột head-wise.,"Nếu một V cho nhiều head làm hỏng, giới hạn regime."
+I16,Ridge legal codes,"Fit ridge rồi round, refine trong grid.",So với CKVC-G cùng số tính toán; nếu không thắng bỏ.
+I17,Truncated subspace,SVD cutoff train-only; đo generalization.,"Cần cải thiện future gain, không chỉ fit."
+I18,Robust multi-query,"Worst-group/CVaR proxy loss, so mean fit.",Không trade-off NLL/task quá ngưỡng.
+I19,Guard selectivity,Risk-score vs random accept same coverage.,AUROC/coverage-risk vượt random; nếu không thì fallback global.
+I20,Guard calibration,Đo gain bin và CI trên docs held-out.,Nếu miscalibrated OOD thì chỉ claim in-domain.
+I21,Range legality,"Khóa scale/zero, so variant cho thay scale same bytes.",Mọi scale fp16 và padding phải được ledger.
+I22,Block size effect,B32/B64; so cùng residual window và memory.,Không so khác cache bytes như same-rate.
+I23,K/V alternating,"Legal Key swap sau V search, factorial isolation.",Chỉ sau M1 gate; so direct joint baseline.
+I24,Pre/post-RoPE,So native formats có baseline tương ứng.,Không đổi vị trí hoặc scale âm thầm.
+I25,Centered Key control,K offset treatment theo Local Affine Quantization.,Gain phải vượt baseline đã centering.
+I26,W-only interaction,BF16 weights trước; W4 checkpoint sau.,Không dùng V17 allocation; same frozen model.
+I27,Free-running drift,"Teacher forcing vs decode tự hồi quy, common seed.","Nếu local MSE giảm nhưng task hại, no-go."
+I28,Multi-turn lifetime,Cache reuse qua 2–4 lượt và delayed queries.,Không re-encode history; đo tail loss.
+I29,Kernel parity,Pack/unpack vs fake quant; per-token latency.,Fail parity → không claim deployment.
+I30,Long context scaling,8K/16K/32K trong native support; peak memory.,Chỉ scale model/context sau smoke; không extrapolate.

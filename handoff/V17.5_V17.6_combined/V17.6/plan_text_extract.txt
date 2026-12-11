@@ -1,0 +1,679 @@
+ RESEARCH MASTER PLAN V17.6 / 01
+
+
+
+
+ Research Master Plan V17.6
+
+ CellGuard
+ Discrete Quantization Geometry &
+ Distribution-Aware Optimization
+ Chương trình nghiên cứu độc lập cho W4A4 PTQ và các định dạng low-bit. Mục tiêu chất lượng: NeurIPS
+ Strong Accept. Không đảm bảo trước kết quả phản biện.
+
+
+
+
+    54                                                    78
+    GPU jobs đợt 1                                        GPU jobs có điều kiện
+
+
+
+
+    30                                                    960
+    hướng nghiên cứu                                      bản ghi CPU
+
+
+
+
+ Luận điểm khoa học
+ Tối ưu chính xác objective calibration không đồng nghĩa với tối ưu trên phân phối. Khai thác hình học của
+ các phép biến đổi tương đương, các cell mã lượng tử và sự bất định dữ liệu để xây dựng PTQ có khả năng
+ tổng quát hóa, không cần mixed precision hoặc KV compression.
+
+
+    Trạng thái: synthetic diagnostic đã chạy; LLM/GPU jobs chưa chạy. 132 jobs là giới hạn dự kiến, không
+    phải queue thật. Không claim novelty cho đến khi hoàn tất audit.
+
+
+ 11/12/2026 • V17.6 • Repository Quantization-AI- • Handoff độc lập
+
+
+
+
+QUANTIZATION AI • V17.6                                                                              Page 1 / 15
+ RESEARCH MASTER PLAN V17.6 / 02
+
+
+
+
+ 01 — Context & ranh giới nghiên cứu
+ Kiểm tra branch qua GitHub: main fbb69bf90a1db26ec63994b4e6ecf54057bd5caf; branch 17 và claude/
+ trusting-euler-xidv0f cùng d88da04664df53c0201a4ebe5efb9fd9901c4365; V16
+ 81a9ff2838ba9c6b7966a0cd7aaabce56f800cf7. Không merge, không chỉnh repo. Audit đọc chọn lọc idea
+ bank, HANDOFF_V16, RESULTS_V13; chưa đọc hết cập nhật branch 17.
+
+  Nhánh        Đối tượng                                    Không trùng V17.6
+
+  V17          Fisher/SeqNorm, mixed weight bits            Không Fisher, không bit allocation
+
+  V17.5        KV cache, K/V error compensation             KV giữ BF16, không query prediction
+
+  V17.6        W/A fixed precision, gauge cells             Tối ưu transform trước PTQ
+
+
+
+ Kế thừa từ repo
+ V13 đã kiểm tra rotation và AWQ với tier weight-only; không được coi đây là baseline W4A4 đã tái lập. V16
+ có failure Qwen3 W3, Llama W2 và MP-N1; chúng nhắc rằng local proxy không đủ, nhưng không dùng làm
+ bằng chứng cho CellGuard. Idea V-18 về static scale có giao thoa; đánh dấu PARTIAL, không đếm là novelty
+ độc lập.
+
+
+ Admission
+  • Tạo branch research/v17.6-cellguard từ commit được chủ dự án cho phép; pin model revisions, dataset,
+    CUDA, PyTorch, quantizer code và baseline revisions.
+  • Giữ KV, precision ngoài vùng thử nghiệm và graph giống nhau. W4A4 chính; W3A3 là diagnostic fake-
+    quant trừ khi có kernel thực.
+  • Đọc CLAUDE.md, quy tắc vận hành, kinh nghiệm; chỉ sử dụng compute được cấp phép, không đưa token
+    vào repo.
+
+
+    Không cần kết quả DARQ/CIR hoặc CKVC. Không sửa code của branch 17; adapter và registry riêng.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                            Page 2 / 15
+ RESEARCH MASTER PLAN V17.6 / 03
+
+
+
+
+ 02 — First principles: gauge & cells
+ Biến đổi tương đương chính xác
+ Với FFN SwiGLU, h = SiLU(Gx) ⊙ (Ux), y = D h. Với S = diag(d), dⱼ > 0, đặt U′ = SU, D′ = DS⁻¹ và nếu có bias
+ up thì b′ = Sb. Gate giữ nguyên. Khi chưa lượng tử, h′ = Sh và D′h′ = Dh. Không được scale gate qua SiLU.
+ Trong quy ước row-major, Y = XWᵀ = (XS)(WS⁻¹)ᵀ, X là post-gate activation, W là down matrix.
+
+
+ Định lý 1 — Coordinate cell search (có điều kiện)
+ Giữ scale lượng tử sₐ, s_w, codebook, clipping, các d khác và X,W cố định. Với Q(z;s)=s·clip(round(z/s),
+ −L,L), biến cố khi |Xᵢⱼ| dⱼ/sₐ = k+½ hoặc |Wₒⱼ|/(dⱼ s_w,ₒ)=k+½, k=0,…,L−1. Trên khoảng d∈[l,u], tập hữu hạn
+ breakpoint là d=(k+½)sₐ/|Xᵢⱼ| hoặc d=|Wₒⱼ|/((k+½)s_w,ₒ); bỏ zero và ngoài khoảng.
+
+ Giữa hai breakpoint liên tiếp, cả hai operand đã lượng tử đều bất biến; vì vậy MSE output là hằng số. Xét
+ một điểm nội mỗi interval, mọi breakpoint (tie rule) và hai endpoint đủ để tìm minimum theo một tọa độ
+ trong số học thực. Tie đồng thời phải xử lý đúng; float rounding cần kiểm chứng riêng. Không suy ra global
+ optimum nhiều tọa độ, không áp dụng khi scale tự thay đổi theo d.
+
+
+ Residual rank-one
+ Gọi u(d)=Q(X[:,j]d), v(d)=Q(W[:,j]/d). R=Y−Σₖ≠ⱼuₖvₖᵀ. Loss = ||R||²_F −2uᵀRv + ||u||²||v||². Khi một mã đổi,
+ cập nhật residual và norm incremental; chưa chứng minh tốc độ end-to-end. Độ phức tạp tạo/sort biến cố
+ O(M log M), M≤(n+m)L; delta updates phụ thuộc kích thước residual. So với vectorized grid và PiSO bằng
+ wall-clock, không chỉ số candidate.
+
+
+    Định lý là kết quả toán học có điều kiện; prototype chỉ kiểm thử empirical monotonicity, không phải
+    chứng minh global convergence.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                                Page 3 / 15
+ RESEARCH MASTER PLAN V17.6 / 04
+
+
+
+
+ 03 — Population objective & phản ví dụ
+ X tương lai là biến ngẫu nhiên. Với các tọa độ khác đóng băng, R(X) là vector residual. Với v(d) cố định trên
+ weight-cell, population loss bằng E||R||² −2vᵀ E[u_d(Xⱼ)R(X)] + ||v||² E[u_d(Xⱼ)²]. Các moment là tổng trên
+ các bin activation, tích phân theo P(Xⱼ) và E[R|Xⱼ]. Nếu các biến tương quan, không được thay conditional
+ bằng mean vô điều kiện.
+
+
+ Phương pháp ứng viên
+ Dùng histogram/CDF và conditional residual có shrinkage, fit bằng cross-fitting; tích phân các bin hoặc
+ quadrature. So với empirical event solver trên cùng số token, thời gian và format. Population objective có
+ thể biến thiên liên tục trong weight-cell: không được tái sử dụng kết luận piecewise-constant của sample
+ hữu hạn. Tối ưu bằng adaptive quadrature + bounded scalar search; báo cáo sai số ước lượng.
+
+
+ Độ ổn định và rủi ro
+ Với một sample x và weight w, khoảng cách log d đến breakpoint xác định biên bất biến code khi perturb
+ log d. Biên này chỉ đảm bảo cho sample/scale cố định. Trên dữ liệu mới, đo xác suất crossing, clipping, và
+ weighted output change; không coi margin là certificate về downstream accuracy. Phân phối target không
+ biết: minimax trên tập domain calibration đã đăng ký, hoặc CVaR trên chunk loss; kiểm tra cả IID cost.
+
+
+ Giả thuyết có thể bác bỏ
+  • H1: empirical optimality gap không dự báo heldout; khi số cell tăng và sample ít, optimism tăng.
+  • H2: population-integrated estimator giảm heldout MSE ≥10% vs empirical search trên hai families, với
+    matched data/compute.
+  • H3: cell-stability hoặc scenario guard cải thiện worst-domain loss ≥10% mà IID MSE không tăng quá 2%.
+  • H4: local MSE gain chuyển thành NLL gain ở fixed-bit full model; nếu không, dừng claim deployment.
+
+
+    No-free-lunch: nếu target distribution dồn vào vùng mà phương pháp mới làm hại, không có bảo đảm
+    tốt hơn mọi distribution. Chỉ claim trên tập điều kiện đã kiểm.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                                Page 4 / 15
+ RESEARCH MASTER PLAN V17.6 / 05
+
+
+
+
+ 04 — Chẩn đoán CPU thực tế
+ 24 seeds × 2 precision × 5 methods × 4 regimes = 960 records. Synthetic X: n_fit=48, d=12,
+ n_holdout=256 mỗi regime; W: 10×12. Scale activation scalar lấy percentile 98.5%, weight scale per row
+ percentile 98%, fit-only. Symmetric signed 3/4-bit với 7/15 mức; 1 code không dùng. Hai coordinate
+ sweeps; d∈[0.25,4]. Không có LLM, không đo packed bytes/latency.
+
+  Bits       Phương pháp             Fit        IID        Shift       Tail        Candidates TB
+
+  3          balance                 0.950      0.925      0.839       0.943       0
+
+  3          grid17                  0.598      0.776      1.057       1.031       408
+
+  3          grid257                 0.554      0.780      1.078       1.026       6168
+
+  3          event                   0.551      0.798      1.054       1.029       4648
+
+  4          balance                 1.152      1.104      0.835       0.955       0
+
+  4          grid17                  0.584      0.754      1.141       1.068       408
+
+  4          grid257                 0.491      0.727      1.126       1.057       6168
+
+  4          event                   0.487      0.730      1.164       1.058       10428
+
+
+ Số là trung bình tỷ lệ MSE theo seed so identity RTN (=1); thấp hơn tốt hơn. Shift tăng scale một nhóm
+ channel 3×, giảm nhóm khác 0.45×; tail thêm nhiễu hiếm 3.5% với độ lớn 8×. Không dùng holdout để
+ chọn d.
+
+
+      Kết quả quan trọng: W4A4 event giảm fit MSE 51.3%, IID 27.0%, nhưng shift tăng 16.4%, tail tăng
+      5.8%. Grid257 IID 0.727 so event 0.730; event không thắng dense grid và dùng nhiều candidate hơn
+      (10428 vs 6168).
+
+
+ 48/48 event fits không tệ hơn identity trên fit; max FP invariance error 1.78e−15. Đây là kiểm tra tiny
+ synthetic, không xác nhận ưu thế thuật toán. Kết quả âm là lý do chuyển mục tiêu từ exact search sang
+ population-aware generalization. Raw CSV + code được chuyển giao.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                             Page 5 / 15
+ RESEARCH MASTER PLAN V17.6 / 06
+
+
+
+
+ 05 — Prior art & novelty gate
+ Mức chứng cứ: metadata/abstract/proceedings summary, chưa audit toàn văn hoặc source code. Không
+ dùng các nguồn này để tuyên bố first-ever. Các công trình gần nhất cần đọc trước E02/E03.
+
+  Prior art / link                                  Giao thoa                  Điều phải đối chiếu
+
+  SmoothQuant (ICML 2023)                           Scale tương đương W/A      Không claim gauge scaling mới.
+  proceedings.mlr.press/v202/xiao23c.html
+
+  AWQ (MLSys 2024) arxiv.org/abs/2306.00978         Activation-aware channel   Matched search budget và format.
+                                                    scale
+
+  OmniQuant (ICLR 2024) arxiv.org/abs/              Learnable equivalent       Kiểm LET cùng operator và budget.
+  2308.13137                                        transform + clipping
+
+  AffineQuant arxiv.org/abs/2403.12544              Equivalent affine          So representation class.
+                                                    transform
+
+  FlatQuant (ICML 2025) proceedings.mlr.press/      Learnable transforms,      So full method cùng precision.
+  v267/sun25l.html                                  runtime
+
+  SpinQuant (ICLR 2025) proceedings.iclr.cc,        Learned rotations          Cùng KV precision, format và compute.
+  e5b1c0d4866f72393c522c8a00eed4eb
+
+  PiSO (2026) arxiv.org/abs/2606.10890              Exact piecewise weight     Closest algorithm; đối chiếu joint W/A
+                                                    scale search               gauge và population objective.
+
+  Rank-one quantization, hal-04124171               Breakpoint search trên     Closest theory; không claim rank-one/
+                                                    reciprocal factors         event sweep mới.
+
+  Trainable Smooth-Rotation (2026) arxiv.org/abs/   Learned channel scales/    So robustness và search.
+  2606.09927                                        quantiles
+
+  Activation-Guided Compensation (2026)             L2 balancing, orthogonal   So balancing và reconstruction.
+  arxiv.org/abs/2609.21450                          residual
+
+  PrefixQuant arxiv.org/abs/2410.05265              Static quant, token        So static format, tính overhead prefix.
+                                                    outliers
+
+
+
+    Kill/pivot: nếu prior art đã giải cùng joint gauge population objective với tương đương giả thiết và kết
+    quả, không đổi tên để claim novelty. Chọn gap khác có bằng chứng, ghi crosswalk theorem/algorithm/
+    experiments.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                                          Page 6 / 15
+ RESEARCH MASTER PLAN V17.6 / 07
+
+
+
+
+ 06 — Sáu phương pháp ứng viên
+  Method            Cơ chế và control                                               Kill / mục tiêu
+
+  M1 CellSweep      Exact coordinate scan, residual updates; grid17/257, STE,       Chỉ diagnostic nếu không thắng
+                    PiSO.                                                           cost/quality.
+
+  M2 PopCell (ưu    Conditional moments, CDF/histogram cross-fit, shrinkage;        ≥10% heldout gain hai families,
+  tiên)             same-data empirical control.                                    matched cost.
+
+  M3 CellMargin     Near-optimal cells, interior rule, log perturb loss; compare    Worst shift −10%, IID penalty ≤2%.
+                    simple regularizer.
+
+  M4 ScenarioCell   Minimax/CVaR calibration domains; compare augmentation-         Không cứu worst domain hoặc hại
+                    only and mean.                                                  IID → bỏ.
+
+  M5 PairCell       Joint pair coordinate shortlist, correlation-aware selection;   ≥2% gain over time-matched
+                    random pairs.                                                   coordinate, else kill.
+
+  M6 FoldCell       Co-optimize fixed grid/scale theo block, guarded alternation;   FP parity, NLL gate, no extra
+                    native packed format.                                           runtime ops.
+
+
+
+ Quy trình chọn ứng viên
+ M1 là công cụ chẩn đoán, không mặc định là main paper. M2 là hypothesis chính vì trực tiếp xử lý negative
+ synthetic result. M3/M4 là đối chứng cạnh tranh, chỉ kết hợp khi factorial cho thấy interaction dương. M5 chỉ
+ mở khi residual coupling rõ. M6 là deployment gate, không phải novelty claim.
+
+
+ Ablation tối thiểu
+  • Identity RTN → tuned scale → gauge-only → empirical search → population → population+guard; dùng
+    cùng lượng data.
+  • Giữ fixed grid khi test theorem, tách experiment adaptive scale. Thử compute-matched STE, dense grid,
+    official baseline.
+  • Đối chứng augment-only và random perturb, domain balancing, independent calibration size.
+  • Mỗi method báo cáo failure regimes, số activation clipping, fit/test gap, wall time và memory.
+
+
+    Chỉ chọn một primary method trước confirmatory phase. Nếu M2/M3/M4 không vượt empirical hoặc
+    simple balancing thì không mở wave 2 theo CellGuard.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                                             Page 7 / 15
+ RESEARCH MASTER PLAN V17.6 / 08
+
+
+
+
+ 07 — Research directions I01–I10
+ Mỗi hướng có thí nghiệm phân biệt và tiêu chí loại bỏ. Đây là đề xuất, chưa phải phát hiện xác nhận. Nhiều
+ hướng gộp trong cùng job, không nhân bản GPU jobs.
+
+  ID / hướng               Kiểm nghiệm                                       Nhóm   Falsifier
+
+  I01 Định lượng           So sánh minimizer empirical với validation độc    E01    Gap không tăng khi số miền
+  calibration gap          lập, 32/128/512 chuỗi.                                   mã/chiều tăng.
+
+  I02 Biến cố lưới hai     Đếm breakpoint của X·d và W/d, kiểm tra cả tie.   E01    Sai so với exhaustive tiny grid.
+  phía
+
+  I03 Mức ổn định của      Đo khoảng log-scale đến biên và độ nhạy output    E01    Margin không dự đoán code
+  cell                     khi perturb d.                                           change.
+
+  I04 Biên có trọng số     Đo contribution của code change theo residual,    E01    Không tốt hơn count đơn giản.
+                           không chỉ số lượng.
+
+  I05 Hình học lỗi rank-   Phân rã residual thành từng channel; đo           E01    Không giải thích được lỗi tái tạo.
+  one                      interaction với các channel khác.
+
+  I06 Độ thưa biến cố      Thử bỏ các biến cố có ảnh hưởng nhỏ, theo upper   E02    Bỏ mất >2% lợi reconstruction.
+                           bound.
+
+  I07 Sweep exact          Quét midpoint, endpoint, tie; đối chiếu dense     E02    Không giảm train loss hoặc chi
+  coordinate               grid.                                                    phí quá cao.
+
+  I08 STE đối chứng        Cùng d, scale, init, budget; so exact vs STE/L-   E02    Không hơn đối thủ matched
+                           BFGS surrogate.                                          compute.
+
+  I09 Block pair search    Thử 2 channel tương quan cao bằng shortlist.      E02    Lợi <2% so coordinate với
+                                                                                    compute matched.
+
+  I10 FP16 scale parity    Fold d vào up; kiểm tra FP32/BF16/FP16 và         E00    Sai số FP vượt tolerance hoặc
+                           serialize.                                               NaN.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                                       Page 8 / 15
+ RESEARCH MASTER PLAN V17.6 / 09
+
+
+
+
+ 07 — Research directions I11–I20
+ Mỗi hướng có thí nghiệm phân biệt và tiêu chí loại bỏ. Đây là đề xuất, chưa phải phát hiện xác nhận. Nhiều
+ hướng gộp trong cùng job, không nhân bản GPU jobs.
+
+  ID / hướng                  Kiểm nghiệm                                    Nhóm   Falsifier
+
+  I11 Population              Ước lượng E[u²], E[u R] theo histogram         E03    Không cải thiện holdout so
+  integration                 conditional.                                          empirical.
+
+  I12 Shrinkage conditional   Co rút conditional residual bins về mean,      E03    Không tốt hơn histogram hoặc
+                              cross-fit.                                            simple mean.
+
+  I13 Empirical CDF vs        So Gaussian, empirical CDF, mixture; đo        E03    Mô hình phức tạp không tăng
+  parametric                  calibration.                                          holdout.
+
+  I14 Log-scale               Tối ưu loss trung bình trên d·exp(ε), ε định   E03    Độ ổn định tăng nhưng quality giảm
+  perturbation                trước.                                                quá mức.
+
+  I15 Cell-center rule        Chọn tâm log của các cell gần-optimal; so      E03    Không giảm saturation/code
+                              random tie.                                           instability.
+
+  I16 Minimax scenario        Tối ưu worst source calibration, không         E04    Worst-domain NLL không cải thiện.
+                              dùng test.
+
+  I17 CVaR tail loss          So mean, 90% CVaR trên chunk, cùng             E04    Hại mean >0.01 nats/token không
+                              data budget.                                          cứu tail.
+
+  I18 Token length shift      Fit 512/2048, test 4096; đo quant              E04    Không có shift hoặc guard không có
+                              saturation.                                           tác dụng.
+
+  I19 Domain shift            Train web, validation web/code/math tách       E04    Không lặp lại trên hai model
+                              nguồn.                                                families.
+
+  I20 Gate-activation         Chỉ fold d vào up rows và down columns,        E00    Không đạt FP equivalence ở model
+  invariance                  giữ gate.                                             thật.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                                            Page 9 / 15
+ RESEARCH MASTER PLAN V17.6 / 10
+
+
+
+
+ 07 — Research directions I21–I30
+ Mỗi hướng có thí nghiệm phân biệt và tiêu chí loại bỏ. Đây là đề xuất, chưa phải phát hiện xác nhận. Nhiều
+ hướng gộp trong cùng job, không nhân bản GPU jobs.
+
+  ID / hướng               Kiểm nghiệm                                        Nhóm   Falsifier
+
+  I21 Up quantizer         So quantize-up trước và sau fold; dùng cùng        E05    Hiệu ứng biến mất ở W4A4 toàn
+  interaction              format.                                                   mô hình.
+
+  I22 Scale re-fit         Cố định group scales khi quét, cập nhật scale có   E05    Objective không giảm hoặc chi
+  alternating              accept test.                                              phí >2× baseline.
+
+  I23 Dynamic              Static vs dynamic theo token/group, cùng bit.      E05    Lợi static không tồn tại khi
+  activation control                                                                 matched format.
+
+  I24 Bias/zero-point      Mở rộng breakpoint cho affine quantizer.           E06    Không có lợi so symmetric
+  affine                                                                             matched cost.
+
+  I25 NVFP4 grid           Thay half-integer bằng midpoint codebook FP4;      E07    Không giữ được packed-kernel
+  events                   kiểm tra scale hierarchy.                                 parity.
+
+  I26 Transfer theo        Freeze solver, tune trên một family, test family   E08    Lợi chỉ có trên họ đã tune.
+  model family             mới.
+
+  I27 Full model           Sequentially quantize blocks, đo end-to-end        E09    Local MSE tốt nhưng NLL không
+  integration              NLL.                                                      cải thiện.
+
+  I28 Reasoning            GSM8K/MMLU và zero-shot, no test tuning.           E10    Suy giảm vượt non-inferiority
+  retention                                                                          margin.
+
+  I29 Kernel-native        Đóng gói cùng layout và scale dtype; đo TTFT/      E11    Thêm runtime ops hoặc >5%
+  folding                  TPOT.                                                     latency penalty.
+
+  I30 Frozen replication   Seed mới, model holdout, independent runner.       E12    Hiệu ứng không lặp lại, CI không
+                                                                                     đạt.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                                            Page 10 / 15
+ RESEARCH MASTER PLAN V17.6 / 11
+
+
+
+
+ 08 — Đợt 1: 54 GPU jobs / 255 giờ trần
+ Mỗi job = một model × seed × nhóm, chứa các đối chứng dùng chung trace, calibration, checkpoint. Giờ là
+ dự trù cap, chưa benchmark. Registry CSV liệt kê từng job.
+
+           Jobs
+  Nhóm              Câu hỏi / variants                                      Gate
+           × giờ
+
+  E00      3×2      Tái lập và FP equivalence; BF16, identity RTN, exact    FP32 rel L2 ≤1e-6; BF16 rel L2 ≤1e-2; no
+                    fold, packed emulator; unit ties                        NaN; ledger match.
+
+  E01      12 × 3   Đo calibration gap và geometry; W4A4 chính;             Cơ chế tái lập ≥2 families; log full candidate
+                    W3A3 diagnostic; 32/128/512 windows; identity,          counts; không claim từ train.
+                    balance, grid17/257, event
+
+  E02      12 × 5   Tối ưu rời rạc có lợi thật không; Event, dense grid,    Event/solver vượt strongest matched control
+                    budget-matched grid, STE, PiSO-weight-only +            ≥5% ở ≥2 families hoặc hạ cost ≥20%
+                    scale control, pair shortlist                           noninferior.
+
+  E03      9×5      Tổng quát hóa population objective; CDF/histogram       Giảm ≥10% heldout MSE vs empirical event ở
+                    cross-fit, shrinkage, perturbation, cell center,        ≥2 families; paired CI >0 improvement.
+                    empirical event
+
+  E04      9×6      Distribution shift và tail risk; Web/code/math train-   Giảm ≥10% worst-domain MSE vs strongest
+                    val disjoint; mean, minimax, CVaR, augmentation-        control; iid hại ≤2%.
+                    only
+
+  E05      9×6      Full-model pilot, scale interactions; W4A4 all          ≥0.02 nats/token cải thiện hoặc ≥10% giảm
+                    supported linears; down-only diagnostic; fold order;    excess NLL vs matched baseline trên ≥2
+                    static vs dynamic; matched LET control                  families; no >0.01 loss trên primary cells.
+
+
+
+ Thứ tự thực thi
+ E00 trước E01/E02; E03/E04 chỉ mở sau kiểm tra dữ liệu và dấu hiệu gap; E05 sau E02–E04. Dừng job
+ siblings khi code lỗi. Đợt 2 chỉ mở nhóm có causal evidence và novelty gate; E12 sau freeze.
+
+
+    Không spam. Không tạo job cho từng d hay từng bit nếu có thể dùng chung graph. Nếu cap hết, log
+    partial + lý do; không tự động đẩy lại job lỗi code.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                                            Page 11 / 15
+ RESEARCH MASTER PLAN V17.6 / 12
+
+
+
+
+ 08 — Đợt 2: 78 GPU jobs / 624 giờ trần
+ Mỗi job = một model × seed × nhóm, chứa các đối chứng dùng chung trace, calibration, checkpoint. Giờ là
+ dự trù cap, chưa benchmark. Registry CSV liệt kê từng job.
+
+           Jobs ×
+  Nhóm               Câu hỏi / variants                                               Gate
+           giờ
+
+  E06      12 × 8    Reproduction strong baseline; Official OmniQuant/FlatQuant/      Không hơn strongest
+                     SpinQuant compatible format; PiSO; best static alternative;      reproducible baseline thì thu
+                     CellGuard                                                        hẹp claim.
+
+  E07      12 × 8    Format co-design; INT4 and NVFP4 if hardware supports; static/   Mỗi format kiểm riêng; không
+                     dynamic controls; affine grid                                    gộp INT4 và FP4.
+
+  E08      12 × 6    Generalization cross-family; Frozen algorithm; fresh calib;      ≥3/4 model cells noninferior,
+                     W4A4; strongest same-format comparator                           ≥2 thắng có CI.
+
+  E09      12 × 8    Full-model và context length; 1k/4k/8k nếu model hỗ trợ;         Không có collapse; report theo
+                     sequential PTQ; matched KV BF16                                  context.
+
+  E10      9×8       Behavioral evaluation; 6 zero-shot tasks; GSM8K/MMLU với         Lower CI >−1pp macro và
+                     checkpoints phù hợp; exact prompt lock                           >−2pp GSM8K; không tune
+                                                                                      test.
+
+  E11      9×8       Deployment trên RTX PRO; Packed INT4/NVFP4 native nếu hỗ         Parity đúng; ≤5% p95 penalty
+                     trợ; reference kernel; batch1/8/32, prefill/decode               same format; report
+                                                                                      unsupported.
+
+  E12      12 ×      Confirmatory replication; Frozen config, independent runner,     Pass all primary gates hoặc
+           10        raw predictions; one preregistered main comparison               không claim general superiority.
+
+
+
+ Thứ tự thực thi
+ E06/E07 trước E08/E09; E10 sau full-model parity; E11 có hardware admission riêng; E12 freeze code/
+ threshold/data trước khi chạy. Không chạy lại các cell đã đủ bằng chứng; 78 là tối đa.
+
+
+    Không spam. Không tạo job cho từng d hay từng bit nếu có thể dùng chung graph. Nếu cap hết, log
+    partial + lý do; không tự động đẩy lại job lỗi code.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                                       Page 12 / 15
+ RESEARCH MASTER PLAN V17.6 / 13
+
+
+
+
+ 09 — Experimental protocol
+ Data & model
+ Wave1: Qwen3-1.7B-Base, Qwen3-4B-Base, Qwen2.5-3B, Llama-3.2-3B. Pin exact HF id/revision/tokenizer,
+ xác minh license và checkpoint. Wave2: Llama-3.1-8B, Qwen2.5-7B, Mistral-7B-v0.3, Gemma-2-9B nếu hỗ
+ trợ. Dùng C4 train, 128 × 2048 mặc định; tách fit/validation theo document hash trước khi tạo windows.
+ Tạo source code/math corpus từ split train có license, không trộn benchmark test. WikiText-2 test và C4
+ heldout cuối chỉ xem sau freeze. Calibration size sensitivity 32/128/512 trong E01; không dùng test để
+ chọn.
+
+
+ Primary endpoint và thống kê
+  • Mechanism: paired normalized reconstruction MSE trên document-disjoint holdout; ratio với baseline ở
+    từng seed; report absolute MSE và per-layer.
+  • Full-model: ΔNLL nats/token, paired document/window cluster bootstrap, giữ phụ thuộc giữa variants và
+    seeds. Seed variation báo riêng; 3 seed không phải chứng minh population across models.
+  • Preregister family primary comparisons; Holm cho nhiều hypothesis; 95% CI; 2-sided superiority và 1-
+    sided noninferiority rõ margin. Report median, worst cell và all raw results.
+  • NLL improvement threshold: 0.02 nats/token hoặc ≥10% giảm excess NLL trên BF16 khi denominator
+    dương và đủ lớn (≥0.02). Không gộp khác bit/format.
+  • Runtime: same hardware, batch, seq, KV dtype, warmup, >=30 timed repetitions; CUDA events, sync,
+    throughput & peak memory. Include calibration runtime and metadata/scale/packing overhead.
+
+
+ Leakage checks
+ Hash prompts, corpus IDs, checkpoint config, quantized codes, scale dtype và seed. Không sử dụng
+ heldout/test residual khi train PopCell. Confirmatory evaluator độc lập; bất kỳ deviation nào phải
+ timestamp và giải thích trước khi xem test.
+
+
+    Static W4A4 và dynamic W4A4 là hai strata. Nếu chỉ fake-quant, ghi rõ; không dùng số fake-quant để
+    claim speed hoặc memory thật.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                           Page 13 / 15
+ RESEARCH MASTER PLAN V17.6 / 14
+
+
+
+
+ 10 — Research gates & triển khai
+  Gate    Điều kiện                                                       Nếu thất bại
+
+  G0      FP parity + pack/reference match + data split hash; no NaN      Dừng siblings, sửa unit tests.
+
+  G1      Audit PiSO/rank-one/LET và source code gần nhất; delta có thể   Không claim novelty; pivot có lý do.
+          kiểm
+
+  G2      Gap được tái lập trên ≥2 model families, đo uncertainty         Dừng cơ chế hoặc chuyển hypothesis.
+
+  G3      M2/M3/M4 đạt E03/E04 gates; so strongest matched baseline       Không mở expansion cho method yếu.
+
+  G4      E05 full-model NLL gain, không có collapse; format matched      Chỉ giữ mechanism study hoặc dừng.
+
+  G5      E06–E11 strong baselines, generalization, deployment            Thu hẹp claim, không cherry-pick.
+
+  G6      E12 frozen replication, corrected CI, all failure cases         Chưa đủ submission-quality nếu không
+                                                                          đạt.
+
+
+
+ Agent implementation
+ Module riêng experiments/cellguard/
+ {quant.py,geometry.py,population.py,fold.py,eval.py,tests/,make_plan_v176.py,analyze_v176.py}; không
+ sửa qlab.py của nhánh khác. Adapter dùng hook tại down_proj input; giữ gate/up/reference. Cache X/W
+ traces CPU hoặc GPU memory mapped; sample bounded, log truncation. Tách fit scale và validation. Unit
+ test ties, zero, saturation, bias, group padding, GQA không liên quan, model FP equivalence, CUDA/CPU
+ consistency. Run smoke E00 trước release.
+
+ Job output: config.json, provenance.json, hashes.json, metrics.jsonl, paired_predictions, code_ledger.json,
+ trace_summary.json, run.log; no private credentials. Failed job lưu exit reason, release SHA. Merge findings
+ append-only. Dùng cơ chế điều phối chính thức được cấp phép; kiểm quota live và stage model offline khi
+ cần.
+
+
+    Dự kiến đợt 1 255 GPU-h, đợt 2 624 GPU-h, tổng trần 879 GPU-h nếu mọi gate pass. Không phải thời
+    gian chạy cam kết.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                                       Page 14 / 15
+ RESEARCH MASTER PLAN V17.6 / 15
+
+
+
+
+ 11 — Paper strategy & handoff
+ Câu chuyện paper nếu evidence đủ
+ Working title: Beyond Calibration Optima: Distribution-Aware Discrete Geometry for Low-Bit Transformers.
+ Claim 1: calibration-optimal equivalent transforms có failure regime đo được. Claim 2: conditional
+ population objective cải thiện generalization dưới điều kiện nêu rõ. Claim 3: same-format W4A4 end-to-end
+ gains với reproducible baselines và hardware parity. Mỗi claim phải nối với proof/experiment; nếu không
+ đạt thì xóa claim.
+
+
+ Reviewer adversarial checklist
+  • “PiSO/optimal rank-one quantization đã làm rồi”: audit toán học, representation và code; chứng minh
+    khác biệt hoặc bỏ.
+  • “Chỉ overfit calibration”: split theo document, sample scaling, frozen model-family holdout.
+  • “Baseline yếu”: official implementation, compatible format, compute budget, tuning protocol, matched
+    LET.
+  • “MSE không liên quan downstream”: E05/E10; báo cáo NLL và task results kể cả negative.
+  • “Speed giả”: native packed code, parity, profiling và bytes; unsupported phải nói rõ.
+
+
+ Deliverables
+ job_registry.csv (132 entries), idea_registry.csv (30), diagnostic.py, synthetic_results.csv, summary.json,
+ run.log, README_AGENT.md, PROMPT_AGENT.md, manifest SHA256. Tài liệu không chứa checkpoint hoặc
+ source repo clone; Agent phải fetch repo/revisions và prior art.
+
+
+    Mục tiêu 100% về tiêu chuẩn chất lượng; không có xác suất accept bảo đảm. Không nộp khi chưa
+    vượt qua scientific gates.
+
+
+
+
+QUANTIZATION AI • V17.6                                                                               Page 15 / 15
+

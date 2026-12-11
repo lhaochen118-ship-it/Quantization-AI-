@@ -1,0 +1,7 @@
+id,question,hypothesis,test,falsifier,status,evidence,last_update
+H175-1,RQ1,"A substantial share of the Key read error R is representable by legal +-1 Value code changes on fit proxies (rho_fit high, code gain >> V-only)",E01/E02,ck_mix fit-set loss reduction <= V-only reduction,OPEN,,2026-12-11
+H175-2,RQ2,CKVC gain on causal proxies transfers to future same-document queries (near and far): held-out MSE ratio <=0.85 vs RTN and <=0.95 vs V-only in >=2 families,E02 (G1),near/far ratio vs RTN >0.85 or not better than V-only/shuffled,OPEN,,2026-12-11
+H175-3,RQ2,Transfer fails on concentrated (sharp/retrieval-like) queries: sharp-set ratio > near-set ratio,E02/E03,sharp ratio <= near ratio,OPEN,,2026-12-11
+H175-4,RQ3,A causal guard (proxy validation gain) selects tiles where CKVC helps: coverage-risk better than random gate at equal coverage,E03 (G2),guard AUROC <= random,OPEN,,2026-12-11
+H175-5,mech,Transfer obstruction = query-dependence of the rest-context mean: R = (A_T-B_T)(V_T - 1 ybar_rest(q)); transfer decreases as dispersion of ybar_rest across queries grows,E01 v2,no correlation between ybar dispersion and continuous transfer,OPEN,,2026-12-11
+H175-6,RQ4,Local output-MSE gains translate into dNLL <= -0.01 nats/token or >=20% BF16-gap reduction end-to-end,E04/E05 (G3),no NLL gain or task regression,OPEN,,2026-12-11
