@@ -1,0 +1,28 @@
+[{"stream_name":"stdout","time":1.480604147,"data":"KQ_START 2026-12-11T10:50:24Z\n"}
+,{"stream_name":"stderr","time":1.489997518,"data":"/kaggle/src/script.py:17: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":1.490047166,"data":"  tarfile.open(fileobj=io.BytesIO(base64.b64decode(BUNDLE)), mode=\"r:gz\").extractall(src)\n"}
+,{"stream_name":"stdout","time":6.88836329,"data":"pip rc 0 \n"}
+,{"stream_name":"stderr","time":41.493357161,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":85.912417973,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:25\u003c00:25, 25.14s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:39\u003c00:00, 19.09s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:39\u003c00:00, 19.99s/it]\n"}
+,{"stream_name":"stderr","time":91.54380529,"data":"\rLoading weights:   0%|          | 0/434 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/434 [00:01\u003c09:23,  1.30s/it]\rLoading weights:  26%|██▌       | 111/434 [00:01\u003c00:03, 96.13it/s]\rLoading weights:  32%|███▏      | 138/434 [00:01\u003c00:03, 96.89it/s]\rLoading weights:  36%|███▋      | 158/434 [00:01\u003c00:02, 106.46it/s]\rLoading weights:  41%|████      | 177/434 [00:02\u003c00:02, 98.18it/s] \rLoading weights:  44%|████▍     | 192/434 [00:02\u003c00:02, 100.72it/s]\rLoading weights:  48%|████▊     | 207/434 [00:02\u003c00:02, 95.60it/s] \rLoading weights:  50%|█████     | 219/434 [00:02\u003c00:02, 94.73it/s]\rLoading weights:  53%|█████▎    | 231/434 [00:02\u003c00:02, 94.57it/s]\rLoading weights:  56%|█████▋    | 245/434 [00:02\u003c00:02, 88.82it/s]\rLoading weights:  62%|██████▏   | 267/434 [00:03\u003c00:01, 99.42it/s]\rLoading weights:  64%|██████▍   | 279/434 [00:03\u003c00:01, 98.14it/s]\rLoading weights:  67%|██████▋   | 292/434 [00:03\u003c00:01, 100.21it/s]\rLoading weights:  70%|██████▉   | 303/434 [00:03\u003c00:01, 94.91it/s] \rLoading weights:  73%|███████▎  | 315/434 [00:03\u003c00:01, 93.58it/s]\rLoading weights:  75%|███████▌  | 327/434 [00:03\u003c00:01, 94.40it/s]\rLoading weights:  78%|███████▊  | 339/434 [00:03\u003c00:01, 91.23it/s]\rLoading weights:  81%|████████  | 351/434 [00:04\u003c00:00, 88.04it/s]\rLoading weights:  84%|████████▍ | 364/434 [00:04\u003c00:00, 85.75it/s]\rLoading weights:  87%|████████▋ | 377/434 [00:04\u003c00:00, 81.54it/s]\rLoading weights:  92%|█████████▏| 399/434 [00:04\u003c00:00, 94.43it/s]\rLoading weights:  95%|█████████▍| 411/434 [00:04\u003c00:00, 86.09it/s]\rLoading weights:  97%|█████████▋| 423/434 [00:04\u003c00:00, 84.92it/s]\rLoading weights: 100%|██████████| 434/434 [00:04\u003c00:00, 88.57it/s]\n"}
+,{"stream_name":"stderr","time":97.733421168,"data":"Repo card metadata block was not found. Setting CardData to empty.\n"}
+,{"stream_name":"stdout","time":102.069266669,"data":"10:52:05 windows {'fit': 4, 'iid': 2, 'math': 2, 'code': 2, 'code_source': 'codeparrot/codeparrot-clean-valid'}\n"}
+,{"stream_name":"stdout","time":194.784963691,"data":"10:53:37 E00 {'fp32_rel_l2_fold': 7.619913162670855e-07, 'fp32_rel_l2_unfold': 7.505276471420075e-07, 'finite': True, 'gate_fp32': True, 'bf16_mlp_rel_l2_fold': 0.003157396335154772, 'gate_bf16': True}\n"}
+,{"stream_name":"stdout","time":1221.307717968,"data":"11:10:44 captured {'fit': torch.Size([2048, 11008]), 'iid': torch.Size([1024, 11008]), 'math': torch.Size([1024, 11008]), 'code': torch.Size([1024, 11008])}\n"}
+,{"stream_name":"stdout","time":1676.283517503,"data":"11:18:19 layer 1 bits 4 n 512 done (1664s)\n"}
+,{"stream_name":"stdout","time":2700.228630643,"data":"11:35:23 layer 1 bits 4 n 2048 done (2688s)\n"}
+,{"stream_name":"stdout","time":3177.163381513,"data":"11:43:20 layer 1 bits 3 n 512 done (3165s)\n"}
+,{"stream_name":"stdout","time":4113.043348969,"data":"11:58:55 layer 1 bits 3 n 2048 done (4101s)\n"}
+,{"stream_name":"stdout","time":4624.454247251,"data":"12:07:27 layer 35 bits 4 n 512 done (4613s)\n"}
+,{"stream_name":"stdout","time":5623.957735283,"data":"12:24:06 layer 35 bits 4 n 2048 done (5612s)\n"}
+,{"stream_name":"stdout","time":6118.167297811,"data":"12:32:21 layer 35 bits 3 n 512 done (6106s)\n"}
+,{"stream_name":"stdout","time":7109.907830315,"data":"12:48:52 layer 35 bits 3 n 2048 done (7098s)\n"}
+,{"stream_name":"stdout","time":7109.931616252,"data":"12:48:52 DONE 7098.0\n"}
+,{"stream_name":"stdout","time":7117.263464293,"data":"KQ_EXIT 0\n"}
+,{"stream_name":"stderr","time":7121.744745721,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":7121.744859318,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":7122.259906386,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":7122.259945899,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":7124.714292709,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":7126.48382392,"data":"[NbConvertApp] Writing 294725 bytes to __results__.html\n"}
+]

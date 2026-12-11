@@ -41,3 +41,7 @@ Tỉ lệ MSE so với identity, CI bootstrap theo layer.
 - Balance/smooth trên code là 1.02–1.04, tức **làm hại**.
 
 **Hướng còn sống:** gauge đa miền / có guard theo miền (ScenarioCell/guard), không phải PopCell. Chờ thêm seed và family để kết luận.
+- **E00 Qwen2.5-3B** (2 layer, n=2048, W4 static): G0 PASS (fp32 7.6e-7, bf16 3.2e-3).
+  - grid257: iid 0.90, math 0.93, code 0.94.
+  - balance: >1 ở cả 3 tập (1.04 / 1.06 / 1.06), tức balancing làm hại.
+  - Hướng giống Qwen3-1.7B. Chỉ 2 layer nên CI rộng.
