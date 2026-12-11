@@ -37,3 +37,15 @@ for mk, mid in MODELS.items():
                          "bitpairs": [[2, 2], [2, 3], [3, 3]]}})
 json.dump(plan, open(os.path.join(HERE, "plan_v175.json"), "w"), indent=1)
 print(len(plan), "jobs (with E04)")
+# Wave 2 E08 (long context 8K/16K) for the family that passed G1+G2 (Qwen; D-175-08). Guard dropped (no better than random).
+E08_TILES = {8192: [0, 1024, 2048, 4096, 6144], 16384: [0, 2048, 4096, 8192, 12288, 14336]}
+for mk in ("q4", "q17b"):
+    for T, tiles in E08_TILES.items():
+        for sd in (0, 1):
+            plan.append({**BASE, "id": f"v175-e08-{mk}-{T // 1024}k-s{sd}", "prio": 2, "est_h": 3, "kind": "gpu",
+                         "accel": "rtx", "datasets": ["@SHARED"], "pip": [],
+                         "cfg": {"model": MODELS[mk], "seed": sd, "seqlen": T, "tiles": tiles, "far_off": 1024,
+                                 "n_docs": 8, "n_dict_docs": 4, "bitpairs": [[2, 2], [2, 3]], "device": "cuda",
+                                 "time_budget_s": 8 * 3600}})
+json.dump(plan, open(os.path.join(HERE, "plan_v175.json"), "w"), indent=1)
+print(len(plan), "jobs (with E08)")

@@ -84,3 +84,9 @@
 - V-only K2V2: −0.0004, không có lợi. Vậy lợi ích đến từ phần **bù nhân quả**, không phải từ việc sửa V.
 - **Khác biệt theo model:** Qwen3-4B PASS, Qwen3-1.7B không. Giả thuyết cần kiểm: ở 1.7B lỗi K chiếm ưu thế. Chờ thêm seed của cả hai model và Llama.
 - **Vấn đề mở (reproducibility):** onepass_vs_chunked max |ΔNLL| = 1.30 trên GPU (1.7B: 0.47). CPU fp32 trên tiny model khớp tới 4e-7, nên nghi do kernel GPU phụ thuộc shape (TF32/SDPA) làm lật mã rời rạc rồi khuếch đại qua 36 layer. Cần chạy check này bằng fp64 trên GPU cho 1 doc (NEXT_ACTIONS). Không ảnh hưởng số liệu chính, vì số liệu chính dùng one-pass, xác định cho cùng một input.
+- **Llama s0+s1 (24 docs), near:**
+  - K2V2: ck_prefix 0.894 [0.877, 0.911], tức −10.6% so với RTN (dưới ngưỡng 15%) và −7.4% so với V-only.
+  - K2V3: **0.834** (−16.6%; so với V-only −15.7%).
+  - K3V3 (s0): 0.946.
+- **G1 Llama:** chỉ đạt ở K2V3, là cặp bit chưa đăng ký trước. Hai cặp đã đăng ký K2V2/K3V3 đều trượt. Kết luận hiện tại: **G1 family 2 = FAIL sát ngưỡng**, chờ s2. Nếu dùng K2V3 thì phải ghi deviation.
+- Key-side trên Llama yếu (near 0.95–0.98, far > 1.1). CKVC thắng rõ.

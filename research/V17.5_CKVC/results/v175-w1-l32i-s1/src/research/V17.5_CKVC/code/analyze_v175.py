@@ -53,3 +53,32 @@ def main(dirs):
 
 if __name__ == "__main__":
     main(sys.argv[1:] or ["../results"])
+
+
+def guard(dirs, B=2000, seed=0):
+    """G2: guard accepts ck_gfit on a tile iff its held-out-proxy SSE beats RTN (gv_new < gv_rtn, causal).
+    Report per bitpair & set: accept rate, ratio(guarded)/RTN with doc-bootstrap CI, same-coverage random gate."""
+    rec, feat = load(dirs)
+    key = ["run", "doc", "layer", "kvh", "s", "bp"]
+    f = feat[key + ["gv_new", "gv_rtn"]].drop_duplicates(key)
+    r = rec[rec.variant.isin(["rtn", "ck_gfit"])].pivot_table(index=key + ["set"], columns="variant", values="sse").reset_index()
+    m = r.merge(f, on=key)
+    m["acc"] = m.gv_new < m.gv_rtn
+    rng = np.random.default_rng(seed); out = []
+    for (bp, st), g in m.groupby(["bp", "set"]):
+        g = g.copy()
+        g["sse_g"] = np.where(g.acc, g.ck_gfit, g.rtn)
+        p = g.acc.mean()
+        g["sse_r"] = np.where(rng.random(len(g)) < p, g.ck_gfit, g.rtn)
+        est, lo, hi, n = boot_ratio(g, "sse_g", "rtn", B)
+        er, lr, hr, _ = boot_ratio(g, "sse_r", "rtn", B)
+        eu, lu, hu, _ = boot_ratio(g, "ck_gfit", "rtn", B)
+        out.append(dict(bp=bp, set=st, accept=round(float(p), 3), guarded=est, g_lo=lo, g_hi=hi,
+                        random_gate=er, unguarded=eu, u_hi=hu, ndoc=n))
+    t = pd.DataFrame(out)
+    print(t.to_string(index=False, float_format="%.4f"))
+    return t
+
+
+if __name__ == "__main__" and os.environ.get("GUARD"):
+    guard(sys.argv[1:])
