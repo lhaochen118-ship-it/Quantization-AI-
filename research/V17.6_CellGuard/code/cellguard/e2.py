@@ -312,13 +312,13 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
         n = Xw.shape[0]
         Xm = mix_of(pools, n, gen)
         # setting A: calibration = web
-        sa, sw = G.scales(Xw, W, L)
+        sa, sw = G.scales(Xw, W, L, cfg["pa"], cfg["pw"])
         dT, stT = smooth_tuned(Xw, W, sa, sw, L)
         dg, _ = G.coord_scan(Xw, W, sa, sw, L, grid_of(cfg["grid"], dev), sweeps=cfg["sweeps"])
         for k, d in {"identity": ones, "smooth05": G.smooth_d(Xw, W, 0.5, LO, HI), "smoothT": dT, "cg_web": dg}.items():
             plan.setdefault((k, bits), {})[l] = (d.cpu(), sa, sw.cpu())
         # setting B: calibration = mixture
-        sa, sw = G.scales(Xm, W, L)
+        sa, sw = G.scales(Xm, W, L, cfg["pa"], cfg["pw"])
         dT, stTm = smooth_tuned(Xm, W, sa, sw, L)
         dm, _ = G.coord_scan(Xm, W, sa, sw, L, grid_of(cfg["grid"], dev), sweeps=cfg["sweeps"])
         for k, d in {"identity_mix": ones, "smoothT_mix": dT, "cg_mix": dm}.items():      # minimax dropped (E04: no gain)
@@ -377,7 +377,7 @@ def run(cfg):
 
 DEFAULT = {"package": "e24", "seqlen": 2048, "n_layers": 8, "n_fit_windows": 16, "fit_per_window": 512,
            "n_eval_windows": 8, "eval_per_window": 512, "bits": [4, 3], "n_fit": 8192, "sweeps": 2, "grid": 257,
-           "mm_rounds": 4, "mm_eta": 4.0, "ste_min_s": 5.0, "modes": ["static", "dyn"], "time_budget_s": 9 * 3600}
+           "mm_rounds": 4, "mm_eta": 4.0, "ste_min_s": 5.0, "pa": 0.985, "pw": 0.98, "modes": ["static", "dyn"], "time_budget_s": 9 * 3600}
 
 if __name__ == "__main__":
     cfg = dict(DEFAULT)

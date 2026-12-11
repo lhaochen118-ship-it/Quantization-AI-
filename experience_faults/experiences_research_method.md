@@ -175,3 +175,7 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §4 gap 12 — mức *Vừa*
 - **Chuyện gì xảy ra:** Có nhiều biến thể nhưng chưa xếp thành ladder, chưa chứng minh từng thành phần đóng góp, chưa phân tích lỗi khi tier thua.
 - **Quy tắc:** Dựng ladder từ kết quả đã lưu, bảng thành phần, failure analysis theo template §2.6. Xem thêm: HMM-M-1F-1, HMM-M-1F-3, HMM-M-1I-7.
+
+### QR-R01: Dùng quantizer tối ưu cho MSE cục bộ (scale clip theo percentile) cho phép đo NLL toàn model
+- **Nguồn:** V17.6, 11/12 khoảng 22:45 UTC. E05 dùng `G.scales` (cắt trọng số ở pw 0.98, activation ở pa 0.985) cho toàn bộ down_proj. Kết quả: ngay cả W8A8 dyn với identity vẫn +0.44 nats. Đã tốn khoảng 1 giờ GPU × 9 job.
+- **Quy tắc:** trước mọi phép đo end-to-end, chạy một **sanity cell**: W8A8 dyn identity phải đạt ΔNLL < 0.01. Nếu không đạt, giao thức quantizer có lỗi. Không chạy tiếp các phương pháp cho tới khi sanity cell đạt.

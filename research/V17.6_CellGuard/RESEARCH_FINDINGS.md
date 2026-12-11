@@ -164,3 +164,19 @@ Excess NLL vs FP, iid:
 - With per-tensor static (or per-token) W4A4, gauge alone cannot save the model. That needs rotation or mixed precision.
 - **G4 at W4A4: FAIL.**
 - Added a W6A6 / W8A8 sweep (e05b) to find the regime where no collapse happens.
+
+## §E05b → protocol error: the clipped scales cause the collapse, not the bit width
+Qwen3-1.7B, excess NLL vs FP on iid, identity method:
+
+| Setting | static | dyn |
+|---|---|---|
+| W8A8 | +6.37 | **+0.44** |
+| W6A6 | +6.53 | +0.64 |
+
+- W8A8 per-token dynamic should be near-lossless.
+- **Cause:** `G.scales` cuts 2% of each weight row (pw = 0.98) and 1.5% of activations (pa = 0.985). That clips the large outliers / massive activations, and the clipping accumulates over 28 layers.
+- In the full model, every gauge method is also worse than identity under this protocol.
+- **Conclusion:**
+  - The W4A4 E05 (§E05) result is **invalid as a test of the method**. It only records that a clipped quantizer collapses the model.
+  - The E01–E04 layer-level MSE results are still valid as defined (a clipped quantizer), but the claim must state that regime.
+- **Fix:** E05c uses absmax scales (pa = pw = 1), W4/W6/W8, 4 models × 2 seeds. Killed the E05 W4 jobs and E05b jobs still running under the old protocol.

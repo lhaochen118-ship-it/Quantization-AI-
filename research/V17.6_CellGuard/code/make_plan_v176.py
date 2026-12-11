@@ -45,9 +45,16 @@ for mk, mid in MODELS.items():
 json.dump(plan, open(os.path.join(HERE, "plan_v176.json"), "w"), indent=1)
 print(len(plan), "jobs")
 # E05b (D-176-14): W4A4 down-only collapses Qwen3-1.7B (+6.8 nats, every method) -> bit sweep W6A6 / W8A8, seed 0.
+plan.append({**E2, "id": "v176-e05b-q17b-s0", "prio": 2, "est_h": 1.5,          # done; kept for the record
+             "cfg": {"package": "e05", "model": MODELS["q17b"], "seed": 0, "device": "cuda", "bits": [6, 8],
+                     "n_fit_windows": 8, "n_eval_windows": 12, "time_budget_s": 8 * 3600}})
+# E05c (D-176-15): e05b showed W8A8 dyn identity +0.44 nats -> the percentile-clipped scales (pa .985 / pw .98) are the
+# cause, not the bit width. Full-model protocol: absmax scales (pa = pw = 1), W4/W6/W8, seeds 0 and 1.
 for mk, mid in MODELS.items():
-    plan.append({**E2, "id": f"v176-e05b-{mk}-s0", "prio": 2, "est_h": 1.5,
-                 "cfg": {"package": "e05", "model": mid, "seed": 0, "device": "cuda", "bits": [6, 8],
-                         "n_fit_windows": 8, "n_eval_windows": 12, "time_budget_s": 8 * 3600}})
+    for sd in (0, 1):
+        plan.append({**E2, "id": f"v176-e05c-{mk}-s{sd}", "prio": 1, "est_h": 1.5,
+                     "cfg": {"package": "e05", "model": mid, "seed": sd, "device": "cuda", "bits": [4, 6, 8],
+                             "pa": 1.0, "pw": 1.0, "n_fit_windows": 8, "n_eval_windows": 12,
+                             "time_budget_s": 8 * 3600}})
 json.dump(plan, open(os.path.join(HERE, "plan_v176.json"), "w"), indent=1)
 print(len(plan), "jobs (with E05b)")
