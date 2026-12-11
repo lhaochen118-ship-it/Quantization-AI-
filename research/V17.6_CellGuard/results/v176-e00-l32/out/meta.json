@@ -1,0 +1,73 @@
+{
+ "cfg": {
+  "seqlen": 2048,
+  "n_layers": 2,
+  "n_fit_windows": 4,
+  "fit_per_window": 512,
+  "n_eval_windows": 2,
+  "eval_per_window": 512,
+  "bits": [
+   4,
+   3
+  ],
+  "fit_sizes": [
+   512,
+   2048
+  ],
+  "grids": [
+   17,
+   257
+  ],
+  "sweeps": 2,
+  "time_budget_s": 10800,
+  "model": "unsloth/Llama-3.2-3B",
+  "seed": 100,
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.18",
+  "host_cpus": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.20.2",
+  "cuda": false,
+  "gpu": null
+ },
+ "started": "2026-12-11T10:50:51Z",
+ "model": {
+  "model_id": "unsloth/Llama-3.2-3B",
+  "source": "hub",
+  "load_s": 61.5,
+  "dtype": "float32",
+  "device": "cpu",
+  "revision": null,
+  "config_sha": "44a242a3af2250b7"
+ },
+ "layers": [
+  1,
+  27
+ ],
+ "data": {
+  "fit": [
+   "caa4d3104ecfcd7f",
+   "3bec1f653550f595",
+   "4b8d06057fb12617",
+   "5d918ee70359b40d"
+  ],
+  "iid": [
+   "50757b49664c4745",
+   "7bb603ae325bb9fa"
+  ],
+  "math": 2,
+  "code": 2,
+  "code_source": "codeparrot/codeparrot-clean-valid"
+ },
+ "e00": {
+  "fp32_rel_l2_fold": 8.069708314906165e-07,
+  "fp32_rel_l2_unfold": 7.952316423143202e-07,
+  "finite": true,
+  "gate_fp32": true,
+  "bf16_mlp_rel_l2_fold": 0.004611582960933447,
+  "gate_bf16": true
+ },
+ "elapsed_s": 8717.8
+}

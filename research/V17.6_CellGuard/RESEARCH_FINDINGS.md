@@ -45,3 +45,7 @@ Tỉ lệ MSE so với identity, CI bootstrap theo layer.
   - grid257: iid 0.90, math 0.93, code 0.94.
   - balance: >1 ở cả 3 tập (1.04 / 1.06 / 1.06), tức balancing làm hại.
   - Hướng giống Qwen3-1.7B. Chỉ 2 layer nên CI rộng.
+- **E00 Llama-3.2-3B** (2 layer, n=2048, W4 static): G0 PASS (fp32 8.1e-7, bf16 4.6e-3).
+  - grid257 iid 0.97 (CI 0.83–1.10), không hơn balance (0.967).
+  - math 0.86 với CI rất rộng (0.66–1.07).
+  - Tín hiệu Llama yếu hơn Qwen. Cần w1 (8 layer) để kết luận; đây là rủi ro cho điều kiện ≥2 families.
