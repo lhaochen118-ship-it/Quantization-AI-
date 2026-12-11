@@ -41,6 +41,10 @@ r = subprocess.run([sys.executable, os.path.join(HERE, "test_v16.py")], capture_
 if r.returncode != 0 or "V16 SMOKE OK" not in r.stdout:
     sys.exit("test_v16 FAILED:\n" + r.stdout[-3000:] + r.stderr[-3000:])
 print("V16 smoke OK")
+r = subprocess.run([sys.executable, os.path.join(HERE, "test_v17.py")], capture_output=True, text=True)   # V17
+if r.returncode != 0 or "V17 SMOKE OK" not in r.stdout:
+    sys.exit("test_v17 FAILED:\n" + r.stdout[-3000:] + r.stderr[-3000:])
+print("V17 smoke OK")
 _spt = os.path.join(HERE, "test_speed.py")
 if os.path.exists(_spt):
     # kernels must really be exercised: a python with triton (QLAB_SPEED_PYTHON) and QLAB_REQUIRE_TRITON=1
@@ -62,7 +66,7 @@ os.environ["QLAB_SRC_DIR"] = tmp
 open(os.path.join(tmp, "RELEASE_OK"), "w").write("candidate\n")
 from build_jobs import build_source
 _jobs = []
-for _pf in ("plan.json", "plan_v14.json"):     # V14: the V14 sessions must build too
+for _pf in ("plan.json", "plan_v14.json", "plan_v17.json"):     # V14/V17: these sessions must build too
     plan_f = os.path.join(HERE, _pf)
     _jobs += json.load(open(plan_f)) if os.path.exists(plan_f) else []
 for job in _jobs:

@@ -1,0 +1,123 @@
+# test_v17.py — CPU tests of the V17 additions (plan "Beyond Robust Fisher"): one-pass multi-estimator Fisher
+# (agg="multi": beta family + MoM + telemetry + u_s dump), parity with the V16 seqnorm/mom/mean paths, analytic identities
+# of the plan (Prop. 1 covariance identity, two-row counterexample, scale invariance, exact equal-cost top-k), and the
+# tierPlan__ loader of externally computed allocations. Run: python3 test_v17.py
+import os, sys, json, glob, tempfile, itertools
+import numpy as np
+import torch
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "analysis", "v17"))
+
+
+def run_all(arch, job, cfg):
+    """test_v15.run, but returns every output file (binary for .pt) -- the V17 dumps are torch files."""
+    import test_v15
+    torch.manual_seed(0)
+    with tempfile.TemporaryDirectory() as d:
+        ns = test_v15.build_ns(d)
+        model = test_v15.tiny(arch)
+
+        def fake_load(name, dtype=None, device=None, attn="sdpa"):
+            ns["configure_arch"](model)
+            ns["PROV"]["model"] = {"name": name, "revision": "tiny", "dtype": str(next(model.parameters()).dtype)}
+            return model, None
+        g = torch.Generator().manual_seed(123)
+        ns["load_model"] = fake_load
+        ns["eval_windows_wikitext"] = lambda tok, L: [torch.randint(0, 300, (L,), generator=g) for _ in range(3)]
+        ns["eval_windows_c4"] = lambda tok, L, nsamples=256: [torch.randint(0, 300, (L,), generator=g) for _ in range(3)]
+        ns["calib_c4"] = lambda tok, n, L, seed=0: [torch.randint(0, 300, (L,), generator=torch.Generator().manual_seed(1000 + seed + i))
+                                                    for i in range(n)]
+        ns[job](cfg)
+        files = {f: open(os.path.join(d, f), "rb" if f.endswith(".pt") else "r").read() for f in os.listdir(d)
+                 if f.endswith((".json", ".jsonl", ".pt"))}
+        return files, ns
+
+
+def analytic():
+    rng = np.random.default_rng(0)
+    # Prop. 1: f0 - f1 = Cov(T, u) / E[T] with f0 = E[T u]/E[T] (pooled, normalised), f1 = E[u]
+    S, d = 500, 12
+    Z = rng.lognormal(size=(S, d)) * rng.pareto(1.5, size=(S, 1))
+    T = Z.sum(1); U = Z / T[:, None]
+    f0 = Z.sum(0) / T.sum(); f1 = U.mean(0)
+    cov = ((T - T.mean())[:, None] * (U - U.mean(0))).mean(0)
+    assert np.allclose(f0 - f1, cov / T.mean()), "Prop. 1 identity"
+    # scale invariance: multiplying every z_s by c leaves the normalised beta-estimators' allocation unchanged
+    from v17lib import beta_estimator, alloc_lagrange, topk_exact
+    for b in (0, 0.25, 0.5, 1):
+        a = beta_estimator(Z, T, b); c = beta_estimator(Z * 7.0, T * 7.0, b)
+        assert np.allclose(a / a.sum(), c / c.sum())
+    # zero-energy sequence: contributes nothing and never divides by zero
+    Z2 = np.vstack([Z, np.zeros((1, d))]); T2 = Z2.sum(1)
+    assert np.all(np.isfinite(beta_estimator(Z2, T2, 1.0)))
+    # two-row counterexample (plan p.5): any calibration-only rule picks the same action for two targets -> one regrets
+    gA, gB = np.array([1.0, 0.0]), np.array([0.0, 1.0])
+    for act in (0, 1):
+        assert max(gA.max() - gA[act], gB.max() - gB[act]) >= 1.0
+    # exact equal-cost top-k == Lagrangian allocation on additive gains (Prop. 3 setting)
+    g = rng.random(30)
+    D = np.stack([g, np.zeros(30)], 1)            # option 0: low bit (distortion g), option 1: upgrade (0)
+    C = np.stack([np.zeros(30), np.ones(30)], 1)
+    ch = alloc_lagrange(D, C, 7)
+    assert set(np.where(ch == 1)[0]) == set(topk_exact(g, 7))
+    print("ok analytic")
+
+
+def multi_parity():
+    import test_v15
+    V = ["gptq", "tier_row_fisher_234", "tierF__c4_seqnorm", "tierF__c4_mom", "tierF__c4_multi__b0",
+         "tierF__c4_multi__b50", "tierF__c4_multi__b100", "tierF__c4_multi__mom8"]
+    for arch in ("llama", "qwen3"):
+        cfg = {"job": "wq", "model": f"tiny-{arch}", "target": [3, 64], "seqlen": 64, "nsamples": 8, "fisher_samples": 8,
+               "seed": 1, "tier_group": 64, "variants": V, "skip_bf16": True, "fisher_dump": True,
+               "fisher_srcs": ["c4_seqnorm", "c4_mom", "c4_multi", "c4_multi_s1001"]}
+        files, ns = run_all(arch, "job_wq", cfg)
+        rows = {json.loads(l)["tag"].split("_at_")[0]: json.loads(l) for l in files["results.jsonl"].splitlines()}
+        assert set(V) - {"gptq"} <= set(rows), sorted(rows)
+        sd = json.loads(files["fisher_sequence_diag.json"])
+        assert set(sd) == {"c4_multi", "c4_multi_s1001"}
+        q = sd["c4_multi"]
+        assert q["summary"]["S"] == 8 and len(q["sequences"]) == 8 and 1 <= q["summary"]["ESS"] <= 8
+        for t in q["sequences"]:
+            pe = t["pos_energy"]; tot = sum(pe.values())
+            assert abs(tot - t["T"]) / t["T"] < 1e-6, (tot, t["T"])          # position bins partition T exactly
+            assert abs(sum(t["T_by_module"].values()) - t["T"]) / t["T"] < 1e-9
+        # parity: beta=1 == V16 seqnorm, mom8 == V16 mom, beta=0 == main pooled Fisher (same samples): same plans
+        for a, b in (("tierF__c4_multi__b100", "tierF__c4_seqnorm"), ("tierF__c4_multi__mom8", "tierF__c4_mom"),
+                     ("tierF__c4_multi__b0", "tier_row_fisher_234")):
+            assert abs(rows[a]["ppl_wikitext2"] - rows[b]["ppl_wikitext2"]) < 1e-6, (a, b, rows[a]["ppl_wikitext2"], rows[b]["ppl_wikitext2"])
+        diag = json.loads(files["fisher_diag.json"])
+        assert diag["c4_multi__b100"]["spearman_rows"] < 1 + 1e-12
+        z = sorted(k for k in files if k.startswith("fisher_seqZ__"))
+        assert z == ["fisher_seqZ__c4_multi.pt", "fisher_seqZ__c4_multi_s1001.pt"], z
+        import io
+        dz = torch.load(io.BytesIO(files[z[0]]))
+        assert dz["U"].shape == (8, sum(dz["rows"])) and dz["U"].dtype == torch.bfloat16
+        assert torch.allclose(dz["U"].float().sum(1), torch.ones(8), atol=2e-2)     # u_s sums to 1 (bf16 rounding)
+        assert ns["FISHER_OPTS"]["agg"] == "mean" and not ns["FISHER_TEL"]["on"] and ns["FISHER_MULTI"]["dump"] is None
+        print(f"ok v17 multi {arch}:", {k: round(r["ppl_wikitext2"], 2) for k, r in rows.items()})
+    return files
+
+
+def plan_loader():
+    import test_v15
+    with tempfile.TemporaryDirectory() as td:
+        cfg = {"job": "wq", "model": "tiny-llama", "target": [3, 64], "seqlen": 64, "nsamples": 4, "fisher_samples": 4,
+               "seed": 0, "tier_group": 64, "variants": ["tier_row_fisher_234"], "skip_bf16": True}
+        files, _ = run_all("llama", "job_wq", cfg)
+        open(os.path.join(td, "plan_same.pt"), "wb").write(files["alloc_tier_row_fisher_234.pt"])
+        cfg2 = dict(cfg, variants=["tier_row_fisher_234", "tierPlan__same"], plan_dir=td)
+        files2, _ = run_all("llama", "job_wq", cfg2)
+        rows = {json.loads(l)["tag"].split("_at_")[0]: json.loads(l) for l in files2["results.jsonl"].splitlines()}
+        assert rows["tierPlan__same"]["ppl_wikitext2"] == rows["tier_row_fisher_234"]["ppl_wikitext2"], rows
+        assert "plan_files" in json.loads(files2["provenance.json"])
+    print("ok v17 plan loader")
+
+
+if __name__ == "__main__":
+    analytic()
+    multi_parity()
+    plan_loader()
+    print("V17 SMOKE OK")

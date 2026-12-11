@@ -484,6 +484,9 @@ def job_wq(cfg):
     def fisher_samples_for(src, n, s_):
         if src == "oracle":
             return wt[:n]
+        if src in ("c4A", "c4B"):               # V17 DIAGNOSTIC ONLY: selection split A = C4-val windows [0,128),
+            o = 0 if src == "c4A" else 128      # confirmation B = [128,256). Never used to fit a method that is then
+            return c4[o:o + n]                  # judged on the same split (PROTOCOL_V17 §3).
         if src == "c4":
             return calib_c4(tok, n, seqlen, seed=s_)
         if src == "wikitext2":
@@ -505,7 +508,7 @@ def job_wq(cfg):
                 true = True
             elif q.startswith("skip"):
                 skip = int(q[4:])
-            elif q in ("seqnorm", "mom"):
+            elif q in ("seqnorm", "mom", "multi"):
                 agg = q
             elif q.startswith("n"):
                 n = int(q[1:])
@@ -515,14 +518,29 @@ def job_wq(cfg):
                 raise ValueError(f"bad fisher spec {spec}")
         samples = fisher_samples_for(src, n, s_)
         FISHER_OPTS.update({"skip_first": skip, "true": true, "seed": 7000 + s_, "agg": agg})
+        if agg == "multi":                       # V17: all beta-estimators + MoM + telemetry in one backward pass
+            FISHER_MULTI["dump"] = (os.path.join(OUT, f"fisher_seqZ__{spec}.pt") if cfg.get("fisher_dump") else None)
+            if cfg.get("fisher_betas"):
+                FISHER_MULTI["betas"] = tuple(float(b) for b in cfg["fisher_betas"])
         try:
             return output_fisher(model, samples, dev)
         finally:
             FISHER_OPTS.update({"skip_first": 0, "true": False, "seed": 0, "agg": "mean"})
+            FISHER_MULTI["dump"] = None
 
+    seq_diag = {}                              # V17 E02: per-sequence telemetry of every agg="multi" spec
     for spec in cfg.get("fisher_srcs", []):
         t = time.time()
         fis_alt[spec] = fisher_from_spec(spec)
+        if spec.split("_")[1:] and "multi" in spec.split("_"):
+            mo = FISHER_MULTI["out"]; FISHER_MULTI["out"] = None
+            del fis_alt[spec]                    # == spec__b0 (pooled); keep one copy
+            for est, fv in mo["est"].items():
+                fis_alt[f"{spec}__{est}"] = fv
+            seq_diag[spec] = {"summary": mo["summary"], "sequences": mo["tel"],
+                              "betas": list(FISHER_MULTI["betas"]), "ctx": PROV.get("fisher_ctx"),
+                              "loss_scale": PROV.get("fisher_loss_scale"), "dtype": str(next(model.parameters()).dtype)}
+            dump_json("fisher_sequence_diag.json", seq_diag)
         log(f"fisher[{spec}] done in {time.time() - t:.1f}s")
     if fis_alt:
         torch.save({sp: {f"{k[0]}|{k[1]}": v.cpu() for k, v in fa.items()} for sp, fa in fis_alt.items()},
@@ -762,7 +780,26 @@ def job_wq(cfg):
         return alloc_rows_D(lambda k, t: fE(k, t, np.sqrt(np.maximum(fis_np(k), 0) *
                                                           np.maximum(fq[k].double().cpu().numpy(), 0))), [2, 3, 4])
 
+    def plan_file(name):
+        """V17 stage 2 (DARQ/CIR candidates computed on CPU): alloc file plan_<name>.pt (same format as alloc_*.pt) in
+        cfg['plan_dir'] or any attached Kaggle input. The bits are used as given; the byte budget is asserted below."""
+        import glob as _g
+        roots = [cfg.get("plan_dir")] if cfg.get("plan_dir") else []
+        cands = [p for r in roots + ["/kaggle/input"] for p in _g.glob(os.path.join(r, "**", f"plan_{name}.pt"), recursive=True)]
+        if not cands:
+            raise FileNotFoundError(f"plan_{name}.pt not found")
+        d = torch.load(cands[0], map_location="cpu")
+        PROV.setdefault("plan_files", {})[name] = {"path": cands[0], "sha256": hashlib.sha256(open(cands[0], "rb").read()).hexdigest()}
+        bits = {}
+        for k in keys:
+            b = d[f"{k[0]}|{k[1]}"].tolist()
+            assert len(b) == shapes[k][0], (name, k)
+            bits[k] = [int(x) for x in b]
+        return bits, None
+
     def dyn_variant(v):
+        if v.startswith("tierPlan__"):
+            return lambda: plan_file(v[len("tierPlan__"):])
         if v.startswith("tierF__"):
             sp = v[len("tierF__"):]
             return lambda: alloc_rows_D(lambda k, t: fE(k, t, fis_alt[sp][k].double().cpu().numpy()), [2, 3, 4])

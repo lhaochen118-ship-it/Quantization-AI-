@@ -630,6 +630,13 @@ FISHER_DET = {"on": False}
 # V16: estimator options (defaults = the V10-V15 empirical Fisher). skip_first: positions < k of every forward piece
 # contribute no gradient energy (attention-sink test); true: targets sampled from the model (true Fisher), seeded.
 FISHER_OPTS = {"skip_first": 0, "true": False, "seed": 0, "agg": "mean"}
+# V17 (E02/E03, plan "Beyond Robust Fisher"): agg="multi" = ONE backward pass that returns every sequence-weighted
+# estimator f_beta = sum_s z_s / T_s^beta (beta in FISHER_MULTI["betas"]; beta 0 = pooled, 1 = seqnorm), the
+# median-of-means and per-sequence telemetry (T_s, T by module type, energy by position). FISHER_MULTI["dump"]: path of a
+# torch file with u_s = z_s / T_s (bf16, [S, rows]) + T_s (fp64) for the CPU analyses (Prop. 1-3, CIR, DARQ).
+# The default agg="mean" path is untouched (bit-exact with V16).
+FISHER_MULTI = {"betas": (0.0, 0.25, 0.5, 0.75, 1.0), "mom": 8, "dump": None, "out": None}
+FISHER_TEL = {"on": False, "pos": None}
 # agg (V16 wave 3): mean = pooled sum over tokens; seqnorm = every calibration sequence normalised to unit total
 # energy before averaging (no sequence dominates); mom = element-wise median of 8 group means (median-of-means).
 
@@ -638,6 +645,7 @@ FISHER_OPTS = {"skip_first": 0, "true": False, "seed": 0, "agg": "mean"}
 # Output-channel Fisher (diag of E[(dL/dy)^2]) for every decoder linear, via backward hooks.
 # ----------------------------------------------------------------------------------------------
 def output_fisher(model, samples, dev):
+    FISHER_TEL["on"] = False                   # V17: telemetry only inside an agg="multi" pass
     layers = decoder_layers(model)
     fis = {}
     handles = []
@@ -649,6 +657,10 @@ def output_fisher(model, samples, dev):
 
             def bh(mod, gin, gout, key=(li, n)):
                 g0_ = gout[0]
+                if FISHER_TEL["on"]:                       # V17 telemetry: energy by position of this piece
+                    e = g0_.detach().double().pow(2).sum(-1).reshape(-1)
+                    p = FISHER_TEL["pos"]
+                    p[: e.numel()] += e
                 k0 = int(FISHER_OPTS["skip_first"])
                 if k0 > 0 and g0_.dim() == 3:
                     g0_ = g0_[:, k0:]
@@ -704,9 +716,20 @@ def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
             ntok[0] = 0
             AGG = FISHER_OPTS.get("agg", "mean")
             acc = {k: torch.zeros_like(v) for k, v in fis.items()} if AGG == "seqnorm" else None
-            ngrp = min(8, len(samples))
-            grp = [{k: torch.zeros_like(v) for k, v in fis.items()} for _ in range(ngrp)] if AGG == "mom" else None
+            ngrp = min(8 if AGG != "multi" else int(FISHER_MULTI["mom"]), len(samples))
+            grp = [{k: torch.zeros_like(v) for k, v in fis.items()} for _ in range(ngrp)] if AGG in ("mom", "multi") else None
+            if AGG == "multi":
+                mkeys = sorted(fis.keys())
+                betas = [float(b) for b in FISHER_MULTI["betas"]]
+                macc = {b: {k: torch.zeros_like(fis[k]) for k in mkeys} for b in betas}
+                tel, Ts = [], []
+                U = (torch.empty(len(samples), sum(fis[k].numel() for k in mkeys), dtype=torch.bfloat16)
+                     if FISHER_MULTI.get("dump") else None)
+                FISHER_TEL["on"] = True
+                FISHER_TEL["pos"] = torch.zeros(max(int(s_.numel()) for s_ in samples), device=dev, dtype=torch.float64)
             for si, s in enumerate(samples):
+                if AGG == "multi":
+                    FISHER_TEL["pos"].zero_()
                 for piece in s.view(-1).split(ctx):
                     if piece.numel() < 2:
                         continue
@@ -737,13 +760,54 @@ def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
                     for k, v in fis.items():
                         grp[si % ngrp][k] += v
                         v.zero_()
-            if AGG == "seqnorm":           # rescale to the pooled magnitude scale is irrelevant for the allocator
+                elif AGG == "multi":
+                    tot_t = torch.stack([fis[k].sum() for k in mkeys]).sum()
+                    tot = float(tot_t)
+                    bym = {}
+                    for k in mkeys:
+                        bym[k[1]] = bym.get(k[1], 0.0) + float(fis[k].sum())
+                    pos = FISHER_TEL["pos"].cpu().numpy()
+                    tel.append({"i": si, "sha": sha256_tensor(s.view(-1))[:16], "tokens": int(s.numel()),
+                                "T": tot, "T_by_module": bym, "nonfinite": not math.isfinite(tot),
+                                "pos_energy": {"p0": float(pos[0]), "p1_3": float(pos[1:4].sum()),
+                                               "p4_63": float(pos[4:64].sum()), "p64_511": float(pos[64:512].sum()),
+                                               "p512_": float(pos[512:].sum())}})
+                    Ts.append(tot)
+                    for b in betas:
+                        w = 1.0 / max(tot, 1e-300) ** b
+                        for k in mkeys:
+                            macc[b][k].add_(fis[k], alpha=w)
+                    for k in mkeys:
+                        grp[si % ngrp][k] += fis[k]
+                    if U is not None:
+                        U[si] = (torch.cat([fis[k] for k in mkeys]) / max(tot, 1e-300)).to(torch.bfloat16).cpu()
+                    for k in mkeys:
+                        fis[k].zero_()
+            if AGG == "multi":
+                FISHER_TEL["on"] = False
+                for k in mkeys:                            # main return value = pooled (beta 0) estimator
+                    fis[k].copy_(macc[0.0][k] if 0.0 in macc else sum(g[k] for g in grp))
+                T = np.array(Ts, dtype=np.float64)
+                out = {f"b{int(round(b * 100))}": {k: macc[b][k] for k in mkeys} for b in betas}
+                out[f"mom{ngrp}"] = {k: torch.stack([g[k] for g in grp]).median(0).values for k in mkeys}
+                srt = np.sort(T)[::-1]
+                summ = {"S": int(len(T)), "ESS": float(T.sum() ** 2 / max((T ** 2).sum(), 1e-300)),
+                        "top1_mass": float(srt[:1].sum() / T.sum()), "top4_mass": float(srt[:4].sum() / T.sum()),
+                        "top8_mass": float(srt[:8].sum() / T.sum()),
+                        "T_max_over_median": float(srt[0] / max(np.median(T), 1e-300))}
+                FISHER_MULTI["out"] = {"est": out, "tel": tel, "summary": summ}
+                if U is not None:
+                    torch.save({"keys": [f"{k[0]}|{k[1]}" for k in mkeys], "rows": [int(fis[k].numel()) for k in mkeys],
+                                "T": torch.from_numpy(T), "U": U, "tel": tel, "summary": summ},
+                               FISHER_MULTI["dump"])
+                    del U
+            elif AGG == "seqnorm":           # rescale to the pooled magnitude scale is irrelevant for the allocator
                 for k in fis:
                     fis[k].copy_(acc[k])
             elif AGG == "mom":
                 for k in fis:
                     fis[k].copy_(torch.stack([g[k] for g in grp]).median(0).values)
-            elif AGG != "mean":
+            elif AGG not in ("mean", "multi"):
                 raise ValueError(f"unknown fisher agg {AGG}")
         except torch.OutOfMemoryError:
             if ctx <= 128:

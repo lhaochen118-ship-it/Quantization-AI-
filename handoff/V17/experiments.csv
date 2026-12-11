@@ -1,0 +1,25 @@
+id,name,ideas,cells,protocol_controls,gate,status
+E01,Audit / parity,"I09,I11","Q4B,L8; W3; s0","Rebuild V16, hash assets, same ctx/dtype; oracle segregated",PPL reproduce ±0.5%; any mismatch blocks,PROPOSED
+E02,Sequence telemetry,"I01,I02,I10","Q4B,Q17,Q25,L8,L32; 128×2048; s0–2","Log T_s, u sketches, position energies; ESS and covariance",Predict held-out plan regret vs row mass; no GPU expansion if invalid,PROPOSED
+E03,Power + fallback,"I05,I29","Q4B W2/W3,L8 W2/W3,Q25 W2; s0–2","beta grid, mean, MoM, seqnorm; independent A/B",W2 L8 regain ≥80% loss vs tier; W3 Q4B preserve ≥90% seqnorm gain,PROPOSED
+E04,Rare signal intervention,"I03,I07","Q4B,L8; W2/W3; s0–2","High-T removal, duplication, swap; matched random and same topic",Sign of effect reverses where covariance prediction says; otherwise mechanism weak,PROPOSED
+E05,Sample scaling,I04,"Q4B,L8; 32/128/512/2048; 5 seeds","Nested same docs; fixed E, report between-seed intervals",Determine if simple n scaling dominates at matched cost,PROPOSED
+E06,Estimator semantics,"I11,I12",Q06B short ctx CPU/GPU; Q4B/L8 pilot,True vs empirical vs token-wise vs sequence-grad; fixed traces,Measure cross-term contribution and explain actual regret,PROPOSED
+E07,Sink mechanism,"I02,I13,I14","Q4B,Q17,Q25,L8; ctx512/2048",BOS/prefix perturbations and position masks; FP guard,"Effect mediated by T-direction, not raw sink mass; else retract claim",PROPOSED
+E08,Hessian/Fisher factorial,"I15,I16","Q4B,L8,Q25; W3; s0–2","C4/WikiText train × C4/WikiText train, pooled/seqnorm",Interaction and OOD effects; do not use eval-Fisher to tune,PROPOSED
+E09,Decision margins,"I17,I18,I19","Q4B,L8; 2.3/2.6/3.15/4.15 bpw","Legal plans; exact subsets, boundary vs Spearman",≥15% regret prediction improvement in two held-out families,PROPOSED
+E10,Contrast robust estimator,"I06,I08,I26","Q4B,L8,Q25; W2/W3","CIR vs beta, MoM, group shrinkage; fixed E",Beat simple beta with same candidate and forward budget,PROPOSED
+E11,Finite-bit decomposition,"I20,I21","Q4B,L8; W2/W3; ≥20 moves","α sweep, first/second term and finite NLL",Identify regime where residual predicts proxy failure,PROPOSED
+E12,Repair allocation,"I22,I23,I24",Q4B/L8 W2; 64 queries max,"FAR vs direct random/greedy, MixQuant/CASA-style",≥15% actual regret gain vs strongest matched query; else kill,PROPOSED
+E13,2D exact bytes,I25,"Q25,L8,Q4B W2/W3; s0–2","SliM official, tier_slim, R2D, GPTQ; legal export",Win at matched packed bpw ≤0.01 gap or Pareto only,PROPOSED
+E14,Alternative quantizers,"I27,I28","L8,Q4B W3; s0–2","AWQ, rot, SqueezeLLM, OmniQuant; full and adapter",FP/offload parity first; no -like method called official,PROPOSED
+E15,Scenario regret,"I30,I34","L8,Q4B,Mistral7B; W3",C4/code/math/Vietnamese train; average/DRO/TASA,"Worst-domain NLL gain ≥.02, mean degradation ≤.01",PROPOSED
+E16,Reasoning preservation,"I31,I33","Q4B-instruct,L8-instruct; W3; s0–2","GSM8K train trace, task validation A/B, TASA/FragCal/DPQ",≥2pp over strongest or noninferior with meaningful memory gain,PROPOSED
+E17,Rate cliff,I32,"Q4B,L8,Q25; 2.2–4.2 bpw","Matched-rate baselines, margin-conditioned flips, uncertainty",No phase-transition claim unless held-out predictive law beats smooth fit,PROPOSED
+E18,New family holdout,I40,"Mistral7B,Qwen2.5-7B,Llama3.1-8B","Freeze estimator, 3 seeds W2/W3",No model-specific tuning; noninferior to best uniform,PROPOSED
+E19,70B verification,I40,Llama3-70B W3; s0–2,"tier vs seqnorm vs DARQ, offload parity, zero-shot",Packed bytes parity; stable gain vs tier and strong baseline,PROPOSED
+E20,Native kernel,"I38,I39",Q4B/L8 W3; RTX/T4 available,"Packed reload, batch1/8 prefill128/2048 decode256","P50/P95 + memory, throughput; no speed claim for simulated quantization",PROPOSED
+E21,Frontier baseline,"I27,I39","L8,Q4B; W2/W3","AQLM, QuIP#, GPTVQ, SqueezeLLM, SliM; match costs","Report infeasible separately, no fake parity",PROPOSED
+E22,External scope screen,"I35,I36,I37","One small model each, only after scope approval",MoE/VLM/KV; domain controls; alpha=0 RTN,Kill no signal; not core paper dependency,PROPOSED
+E23,Locked confirmation,all core,"Held-out families/domains, 5 seeds priority cells",Frozen code/checkpoints/splits; independent document and task clusters,"Holm, noninferiority, effect sizes, exact bytes; no further tuning",PROPOSED
+E24,Reproduction and release,all core,One independent environment + packed checkpoint,Run clean from manifest; independent reviewer audit,All main claims trace to raw results; otherwise delay submission,PROPOSED

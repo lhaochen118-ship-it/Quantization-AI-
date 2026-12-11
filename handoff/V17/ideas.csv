@@ -1,0 +1,41 @@
+id,direction,source,test,control_gate,status
+I01,Energy–direction covariance,D26,"Log sequence T,u; predict regret from Cov(T,u·v) on held-out plans","Compare ESS, top-row mass; kill if no incremental prediction",PROPOSED
+I02,Tail source decomposition,D3/D7,Separate sink and non-sink contributions to T by context position; paired masking intervention,Compare unmasked and shifted positions; no causal claim from correlation,PROPOSED
+I03,Rare signal vs contamination,V16-N4,Construct domain mixtures with high-energy documents swapped or resampled; quantify target shift,Use same documents/length; test interaction with bit rate,PROPOSED
+I04,Nested sample-size scaling,D7,32/128/512/2048 nested samples across 5 seeds; fit variance and shift components,Stop if higher n resolves failures at equal compute,PROPOSED
+I05,Sequence power family,V16 handoff,"β=0,.25,.5,.75,1; choose on independent dev A, confirm B",No test selection; compare mean/seqnorm endpoints,PROPOSED
+I06,Contrast-specific normalization,D15,Fit beta on swap projection instead of full Fisher,Match tuning budget and out-of-domain transfer,PROPOSED
+I07,Conditional energy clipping,D6,Clip T conditional on direction cluster; distinguish row winsorization,Compare raw T clipping and MoM; no gains = drop,PROPOSED
+I08,Directional median,D23,"Geometric median of normalized sensitivity directions, then scale by robust group energy",Compare coordinate median; retain rare coherent groups,PROPOSED
+I09,Document vs chunk unit,code ctx,Equal documents vs equal 2048 chunks vs 512 pieces,Same tokens and context; compare plan churn,PROPOSED
+I10,Effective sample size,D26,Compute ESS=(ΣT)^2/ΣT² and near-margin ESS per contrast,Test leave-family-out predictive power vs top-row concentration,PROPOSED
+I11,Fisher target mismatch,D2,"Compare true-label, sampled-label, teacher KL curvature using same contexts",Use identical backward count; separate estimator and objective,PROPOSED
+I12,Token-gradient cross terms,hook output_fisher,On short contexts compare square of summed gradients with sum of squares,Measure row rank and allocation regret; cap 128 tokens,PROPOSED
+I13,Sink intervention,V15-N2,"Shift BOS/prefix, mask attention edges in controlled diagnostic only",Dense competence guard; distinguish sink vs semantics,PROPOSED
+I14,Q/K norm mechanism,Qwen3 anomaly,Match activation norms via local rescaling/invariant transforms where legal,Verify FP parity before comparing quantized variants,PROPOSED
+I15,Cross-domain Fisher transfer,D1,"Calib source × eval domain matrix: C4, WikiText train, multilingual, code, math",Equal tokens; never use evaluation examples,PROPOSED
+I16,Fisher/Hessian factorial,D1,Cross Hessian source × Fisher source × beta; independent fit sets,"Measure interactions, not source attribution by assumption",PROPOSED
+I17,Boundary-aware rank,D15,Measure top-k boundary errors and Lagrangian reduced cost,"Compare global Spearman, rank weighted by gain; predict actual regret",PROPOSED
+I18,Plan stability path,D13/D14,"Sweep budget with same seed, track row upgrades reversals and regret",Compare exact small ILP and Lagrange; avoid false monotonicity claim,PROPOSED
+I19,Solver gap certificate,jobs.py,"Exact multiple-choice knapsack on small groups, LP lower bound on full",Report feasible gap; isolate estimator from solver,PROPOSED
+I20,Gain-curve uncertainty,tier,"Bootstrap E_r(b) across activation blocks, propagate into upgrade gains",Equal profile tokens; compare point estimate and robust cost,PROPOSED
+I21,Finite perturbation scale,W2 exception,αΔ from .125 to 1; decompose linear/quadratic/residual on held-out examples,Check whether W2 violates proxy more than W3,PROPOSED
+I22,Signed swap repair,D15,Actual NLL difference for legal equal-byte swaps near boundary,Same forward budget random/direct swap comparator,PROPOSED
+I23,Interaction sparsity,CNRG legacy,"Sample adjacent/far row-tile pairs, fit low-rank residual only if predictive",Hold out full plans; compare MixQuant/CASA/CoopQ,PROPOSED
+I24,Cross-layer activation drift,MixQuant,Recompute E after upstream quantization at fixed budget,Same profiling cost; assess incremental actual regret,PROPOSED
+I25,Two-dimensional tiers,V14,Row bits × column/group size legal tile optimization,Match packed bytes and group count vs tier_slim,PROPOSED
+I26,Group-wise normalization,V16-N4,Estimate beta per module with hierarchical shrinkage fitted across families,Leave-family-out; compare global beta with same candidate budget,PROPOSED
+I27,Nonuniform codebooks,SqueezeLLM,Transfer robust allocator to nonuniform quantizer with measured curves,Full baseline plus allocator-only ablation; no mismatched byte,PROPOSED
+I28,Rotation invariance,E17,FP parity then compare normalized gradients across equivalent rotations,Same checkpoint/format; audit AWQ offload discrepancy first,PROPOSED
+I29,Risk-guarded fallback,M1,"Independent selection and confirmation, report fallback rate and false acceptance","Compare best fixed method and GPTQ anchor, no universal claim",PROPOSED
+I30,Scenario minimax regret,M4,Use fixed domain and energy scenarios; minimize normalized excess proxy loss,"Compare worst loss, mean, and validation-only; hold out unseen domain",PROPOSED
+I31,Behavioral contrast,GSM8K,Use signed paired teacher KL/accuracy changes on calibration trace,Match generated tokens; compare TASA and DPQ,PROPOSED
+I32,Margin-conditioned flips,E09,Fit flip probability conditional on original top-2 margin and Δlogit,Match bpw across rates; distinguish threshold smoothness from phase transition,PROPOSED
+I33,Long-generation consequences,V10 SEA,Measure harmful/helpful fork differences via paired continuation,Same prefixes and rollout budget; no generic fork novelty,PROPOSED
+I34,Multilingual risk,domain shift,"Vietnamese, English and code domains, disjoint docs; compare worst group",Use authorized datasets and tokenizer token-normalized metrics,PROPOSED
+I35,MoE routing contrast,new scope,Separate expert occupancy and conditional gain; rare routing regimes,Compare AlphaQ and uniform expert allocation; scope approval before GPU,PROPOSED
+I36,VLM cross-modal sensitivity,new scope,Image/text calibration matched tokens and modalities; contrast estimator,Compare modality-aware baseline; defer until text gate,PROPOSED
+I37,KV noise shaping revival,MP-N1,Only test measured attention-kernel spectral regime; compare RTN and KIVI,Kill unless actual LLM held-out NLL improves; no original TV-NS repetition,PROPOSED
+I38,Kernel-aware allocation,speed.py,Constrain row ordering and tile mix to avoid divergent decode kernels,"Measure loaded bytes, P50/P95 and throughput vs GPTQ/AWQ",PROPOSED
+I39,Calibration cost frontier,V16,"Match backward, forward, generated tokens, wall time and GPU-h","Report Pareto, not just PPL; kill if no practical benefit",PROPOSED
+I40,Checkpoint transfer law,70B,Train predictor of estimator failure on small models; test held-out 70B,No model-family tuning on test; compare size-only predictor,PROPOSED
