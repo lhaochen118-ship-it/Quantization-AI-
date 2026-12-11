@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Cơ chế nền tảng Kaggle: metadata, API, rate limit, logs, dataset, offline
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 37 mục.
+> Tổng: 39 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (18 mục)
 
@@ -204,3 +204,18 @@
 - **Nguồn:** V15, 2026-12-10 16:21–16:32 UTC; `acc42/v15-wq-l8-w3g128-s1-2` log: `no nvidia-smi` → `QLAB_NO_GPU` sau 1,3 s. Tài khoản có thi đấu `generalist-gaming-agent` và còn 30h quota.
 - **Chuyện gì xảy ra:** Các tài khoản RTX khác vẫn xếp hàng (QUEUED), riêng tài khoản này nhận máy CPU 4 lần liên tiếp. Quy tắc lấp đầy chọn tài khoản theo thứ tự nên job quay lại đúng tài khoản hỏng, mất khoảng 4 phút mỗi vòng.
 - **Quy tắc:** NO_GPU trên RTX/L4 là lỗi của cặp (tài khoản, loại máy), không chỉ của lần thử. Gặp 2 lần thì `TIER-COOL`: tài khoản đó tạm không nhận loại máy này trong 2 giờ (`QLAB_TIER_COOL_S`), job được chuyển sang tài khoản khác; tài khoản vẫn nhận T4 và CPU bình thường. Quy tắc chung: mọi lỗi lặp lại trên cùng một tài khoản phải làm thay đổi lựa chọn tài khoản, không chỉ đếm lần thử.
+
+### QL-A58 — Job offload 8B (E17) chết vì thiếu asset per-layer; cùng lỗi lặp ở 3 job anh em trước khi sửa
+- **Nguồn:** `/tmp/qlab_work/events.log` 10/12 17:12, 17:48, 17:57 UTC (NEEDS_FIX CODE `FileNotFoundError: no qlab-per-layer-v14 parts of unsloth/llama-3-8b`); sửa ở commit e70cd5c (bản per-layer 8B); chạy lại 18:08 → COMPLETE.
+- **Chuyện gì xảy ra:** engine offload cần bản tách theo layer của mô hình, nhưng bản đó mới có cho 70B. Job đầu (`rot-s0-off`) báo NEEDS_FIX lúc 17:12, vậy mà `rot-s1-off` (17:24) và `awq-s0-off` (17:35) vẫn được đẩy với cùng release và hỏng y hệt. Mất khoảng 3 × 15 phút GPU RTX và 45 phút thời gian.
+- **Quy tắc:**
+  1. Trước khi đẩy job cần asset mới (layered, offline, zs), kiểm tra dry-run rằng asset có cho đúng mô hình đó (`asset_sources`), không chỉ cho mô hình đã thử.
+  2. (Đã tự động hoá: `held_by_sibling`, sự kiện `HOLD-SIBLING`.) **Khi một job NEEDS_FIX CODE thì giữ lại ngay mọi job anh em** (cùng `kind`/cờ cfg, ví dụ cùng `layered`, `awq_base`) chưa chạy, cho tới khi release mới có bản sửa. Một lỗi chỉ được trả giá một lần.
+
+### QL-A59 — 25 lần PUSHFAIL "Maximum batch GPU session count of 2": orchestrator đếm slot lệch với Kaggle
+- **Nguồn:** `/tmp/qlab_work/events.log` V15 (smol, kd-q17b, rs, mg, l32): 25 PUSHFAIL. Xem thêm HMM-OPS-07.
+- **Chuyện gì xảy ra:** sau khi orchestrator khởi động lại (23 lần START trong log), hoặc khi kernel cũ (probe, kernel chưa tải output) còn giữ slot, bộ đếm `gpu_active` trong bộ nhớ thấp hơn số phiên thật trên Kaggle. Mỗi lần đẩy hụt làm tài khoản nghỉ 5 phút, slot thật thì trống ở tài khoản khác.
+- **Quy tắc:**
+  1. (CHƯA tự động hoá — việc cần làm.) Lúc khởi động và sau mỗi PUSHFAIL vì slot: đồng bộ `gpu_active` bằng `kernels list --mine` (đếm RUNNING/QUEUED thật, giữ ≥ 1,5 s giữa các lần gọi API, QL-A49).
+  2. Không chạy probe tay trên tài khoản đang nằm trong vòng quay.
+  3. PUSHFAIL vì slot không tính là một lần thử của job.

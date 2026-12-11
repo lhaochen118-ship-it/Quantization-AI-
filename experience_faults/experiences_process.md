@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Quy trình: bàn giao, tài liệu, giao tiếp, git, vận hành phiên Claude
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 18 mục.
+> Tổng: 19 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (4 mục)
 
@@ -93,7 +93,7 @@
 - **Nguồn:** V16, 2026-12-10 19:05–21:30 UTC. `v16-fe-l32-*` và `v16w3-agg-l32-*` (unsloth/Llama-3.2-3B) đứng ở TODO hơn 2 giờ. `offline_ok` trả False vì mô hình không có trong `assets.json`. RTX tắt internet nên không tải được; V15 chạy mô hình này bằng `t4_only`.
 - **Quy tắc:** khi sinh plan mới, mỗi job RTX phải qua kiểm tra `offline_ok(job)` ngay trong `make_plan_*` hoặc ở bước xem trước. Một job nằm TODO quá 30 phút mà vẫn có slot trống thì phải đọc nhánh chọn tài khoản để tìm lý do, không chờ thêm.
 
-### QL-A56 — Lỗi tổng quát phiên V15–V16: "sửa một chỗ, quên chỗ tương tự" (bao trùm QL-A52, A53, A54, A55)
+### QL-A56 — Lỗi tổng quát phiên V15–V16: "sửa một chỗ, quên chỗ tương tự" (bao trùm QL-A52–A55, A58–A60)
 - **Nguồn:** phiên 10–11/12/2026 (V15–V16).
 - **Chuyện gì xảy ra (các biểu hiện):**
   - (a) đường dẫn gắn session id trong test → release hỏng khi phiên đổi (A52);
@@ -120,3 +120,8 @@
   2. Bật lại cả vòng auto-commit cùng lúc.
   3. Check-in dày hơn (≤ 30 phút) khi còn job đang chạy và slot trống.
   4. Slot trống phải được lấp ngay (quy tắc lần 4, mục 5 trong `quy_tac_van_hanh/01`): plan đợt kế phải chuẩn bị trước khi đợt hiện tại cạn, không chờ hết đợt mới viết plan.
+
+### QL-A60 — Dùng `sleep` tiền cảnh để chờ kết quả trong turn: bị chặn 4 lần, phí lượt
+- **Nguồn:** transcript phiên 10–11/12/2026 (4 lần `Blocked: sleep 60/100 followed by …`).
+- **Chuyện gì xảy ra:** muốn chờ kernel hoặc log rồi đọc tiếp nên gõ `sleep N; tail …`. Môi trường chặn lệnh sleep tiền cảnh nên mất lượt và phải viết lại lệnh.
+- **Quy tắc:** không bao giờ sleep hoặc poll trong turn. Chờ bằng tiến trình nền (`run_in_background`, vòng `until` trong Monitor), lịch hẹn (`send_later`), hoặc check-in hằng giờ. Kết thúc turn và để sự kiện đánh thức.

@@ -493,6 +493,20 @@ def classify_error(job):
     return cls, last
 
 
+def sib_key(j):
+    """QL-A58: jobs sharing model + engine path fail the same way on the same release."""
+    c = j.get("cfg", {})
+    return (j.get("kind"), c.get("model"), bool(c.get("layered")), j.get("type") or c.get("job"))
+
+
+def held_by_sibling(j, jobs, cur_sha=None):
+    """QL-A58: a sibling hit NEEDS_FIX CODE on the CURRENT release -> do not push j until a new release."""
+    cur_sha = cur_sha or release_sha()
+    k = sib_key(j)
+    return any(x is not j and x["status"] == "NEEDS_FIX" and x.get("error_class") == "CODE"
+               and x.get("release_sha") == cur_sha and sib_key(x) == k for x in jobs)
+
+
 def requeue_fixed(jobs, cur_sha=None):
     """NEEDS_FIX jobs with a CODE error go back to TODO once the release they failed on has been replaced."""
     cur_sha = cur_sha or release_sha()
@@ -647,6 +661,11 @@ def main():
                 ev(f"ONLINE-ONLY {j['id']} ({j['cfg'].get('model')} not in offline assets) -> {T4}")
             if j.get("after") and any(x["id"] in j["after"] and x["status"] != "DONE" for x in jobs):
                 continue
+            if held_by_sibling(j, jobs):
+                if not j.get("_held_logged"):
+                    ev(f"HOLD-SIBLING {j['id']}: a sibling failed CODE on this release (QL-A58)"); j["_held_logged"] = 1
+                continue
+            j.pop("_held_logged", None)
             if j.get("no_t4") and not offline_ok(j):
                 continue                       # offline-only job whose model is not staged yet: wait for assets
             if (j["kind"] == "gpu" and j.get("t4_ok") and not j.get("no_t4") and STAGES[j["stage"]][0] != T4 and T4_ONLY

@@ -106,6 +106,9 @@ cd experiments/qlab; export QLAB_PLAN=$PWD/plan_v16.json; export QLAB_ACC_ENV="<
 | QL-A55 | Tên tài khoản thật lọt vào khoảng 512 file kết quả và log |
 | QL-A56 | Tổng quát: sửa một chỗ quên chỗ tương tự (grep mọi nơi + assert bất biến) |
 | QL-A57 | Container restart giết orchestrator; slot trống phải lấp ngay |
+| QL-A58 | Asset offload thiếu; lỗi lặp ở job anh em → giữ job anh em khi có NEEDS_FIX |
+| QL-A59 | PUSHFAIL vì đếm slot lệch → đồng bộ bằng kernels list |
+| QL-A60 | Không sleep/poll trong turn |
 
 ## 5. Việc tiếp: cấu hình job cụ thể (wave V17 đề xuất)
 
