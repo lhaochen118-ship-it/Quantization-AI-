@@ -69,3 +69,24 @@ Ratio vs baseline, by set:
 - grid257 iid optimism is 0.019.
 - **CellGuard is clearly better than balance on Qwen3** (2/2 models). The code-domain gain disappears.
 - G-family still needs a second family (Qwen2.5 / Llama, running).
+
+## §E01 Qwen2.5-3B, seeds s0+s1 (W4 static, n=8192)
+Ratio vs baseline, by set:
+
+| Method | iid | math | code |
+|---|---|---|---|
+| grid257 | **0.900 [0.874, 0.930]** | 0.940 | 0.974 [0.960, 0.987] |
+| smooth05 (balance) | 0.998 | 1.035 | 1.065 |
+
+Optimism as a function of n_fit:
+
+| n_fit | optimism |
+|---|---|
+| 512 | 0.115 |
+| 8192 | 0.024 |
+
+W3 gives the same picture: grid257 iid 0.911, balance 1.012.
+
+- Same pattern as Qwen3: CellGuard beats balance on every set, and balance is harmful under shift.
+- PopCell kill is confirmed on the third model.
+- Qwen2.5 counts as the same "Qwen" family (R12 registered Qwen3 + Llama-3.2), so **G2 still depends on Llama**, which is running.

@@ -1,0 +1,99 @@
+{
+ "cfg": {
+  "seqlen": 2048,
+  "n_layers": 8,
+  "n_fit_windows": 16,
+  "fit_per_window": 512,
+  "n_eval_windows": 8,
+  "eval_per_window": 512,
+  "bits": [
+   4,
+   3
+  ],
+  "fit_sizes": [
+   512,
+   2048,
+   8192
+  ],
+  "grids": [
+   17,
+   257
+  ],
+  "sweeps": 2,
+  "time_budget_s": 32400,
+  "model": "Qwen/Qwen2.5-3B",
+  "seed": 1,
+  "device": "cuda",
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-11T15:46:25Z",
+ "model": {
+  "model_id": "Qwen/Qwen2.5-3B",
+  "source": "asset",
+  "load_s": 1067.7,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "9b74dc46955eea61"
+ },
+ "layers": [
+  1,
+  6,
+  11,
+  16,
+  20,
+  25,
+  30,
+  35
+ ],
+ "data": {
+  "fit": [
+   "3d7d177afb7ca5de",
+   "cf2e5d131e6a4dc1",
+   "acf770ec13ae958a",
+   "976bd4bafd250ba1",
+   "e3b0c44298fc1c14",
+   "e3b0c44298fc1c14",
+   "104d9af296d8788e",
+   "e3b0c44298fc1c14",
+   "d930b876d085d07e",
+   "e3b0c44298fc1c14",
+   "e3b0c44298fc1c14",
+   "e3b0c44298fc1c14",
+   "e3b0c44298fc1c14",
+   "87e72356ad142957",
+   "9d5b4d56ab842ac2",
+   "264db5247677a3d2"
+  ],
+  "iid": [
+   "d46265addcd8643f",
+   "4bfc9675959e1693",
+   "09fc1dd7bb256a42",
+   "198f101f157cef2b",
+   "c0fdddbfb5ead244",
+   "a5549c63cf19130e",
+   "bc6b9834a14c12d4",
+   "fbcb96ba97c8e427"
+  ],
+  "math": 8,
+  "code": 8,
+  "code_source": "codeparrot/codeparrot-clean-valid(asset)"
+ },
+ "e00": {
+  "fp32_rel_l2_fold": 1.1935532029383467e-06,
+  "fp32_rel_l2_unfold": 1.1803159623013926e-06,
+  "finite": true,
+  "gate_fp32": true,
+  "bf16_mlp_rel_l2_fold": 0.0033830252941697836,
+  "gate_bf16": true
+ },
+ "elapsed_s": 1928.1
+}
