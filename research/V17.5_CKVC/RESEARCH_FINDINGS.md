@@ -38,3 +38,7 @@
 - **K3V3:** near ck_prefix 0.831, kq 0.910; far ≈ 1 (ck_mix 0.987). Key-side làm hại ở far (1.14).
 - **G1 (Qwen family):** −27% so với RTN (≥15%), −24% so với V-only (≥5%), tách khỏi shuffled/wrong-sign → PASS. Còn chờ Llama (family 2) để chốt G1.
 - **Thời gian:** load model từ dataset mất 1362 s trên tổng 2560 s. Bước load chiếm hơn 50% thời gian job, là chỗ cần tối ưu.
+- **Qwen3-4B, gộp 3 seed (36 docs), K2V2:**
+  - near: ck_prefix **0.734** [0.715, 0.755]; key-side kq 0.799 [0.776, 0.824]; vonly 0.968; shuf 0.982.
+  - far: ck_prefix 0.947 [0.925, 0.969]; kq 1.033 (làm hại).
+  - Kết quả ổn định qua các seed.

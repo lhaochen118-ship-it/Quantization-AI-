@@ -1,0 +1,207 @@
+{
+ "cfg": {
+  "seqlen": 2048,
+  "tile": 64,
+  "tiles": [
+   0,
+   256,
+   640,
+   1024,
+   1408
+  ],
+  "n_prefix": 64,
+  "n_dict": 64,
+  "n_near": 256,
+  "n_far": 64,
+  "far_off": 512,
+  "bitpairs": [
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "vgroup": 32,
+  "window": 1,
+  "sweeps": 3,
+  "ridge_rel": 0.001,
+  "sharp_mass": 0.2,
+  "n_docs": 12,
+  "n_dict_docs": 4,
+  "dict_len": 1024,
+  "dict_per_doc": 64,
+  "model": "Qwen/Qwen3-4B",
+  "seed": 0,
+  "time_budget_s": 32400,
+  "device": "cuda",
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-11T12:16:03Z",
+ "model": {
+  "model_id": "Qwen/Qwen3-4B",
+  "source": "asset",
+  "load_s": 1513.3,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "8360801991ad8e08"
+ },
+ "doc_source": "c4-validation single documents >= seqlen",
+ "doc_hashes": [
+  "b3d59143ef5fa0a6",
+  "a742a4823f1de3b2",
+  "4e7bb442e1b17eaa",
+  "e32a282dd507b30d",
+  "dc8874b53851efc8",
+  "bca7ea8962ffa1c9",
+  "66ca16aa69033005",
+  "cffe6956a7ea85fb",
+  "a92ad9d0facc51e2",
+  "ae7a88710c58d0ce",
+  "a9f52b3048b19493",
+  "11e4abb076e8acbc"
+ ],
+ "dict_hashes": [
+  "6433e0598c17e0f0",
+  "66273a939a59d55e",
+  "50b7ab6bc644b5a8",
+  "2dda134f8f43925c"
+ ],
+ "tiles": [
+  0,
+  256,
+  640,
+  1024,
+  1408
+ ],
+ "checks": {
+  "parity": [
+   3.2900641144806286e-07,
+   1.284181848859589e-06,
+   1.402855900778377e-06,
+   5.302991326061601e-07,
+   1.0346769840907655e-06,
+   6.73632087000442e-07,
+   1.94756444216182e-06,
+   2.079802015941823e-06,
+   8.061477956289309e-07,
+   3.3480580441391794e-06,
+   1.2993153859497397e-06,
+   2.0128093183302553e-06,
+   2.80524045592756e-06,
+   1.7964208609555499e-06,
+   1.1840842262245133e-06,
+   1.5857580137890182e-06,
+   1.47946616380068e-06,
+   3.055886963920784e-06,
+   1.674508780524775e-06,
+   2.235665988337132e-06,
+   2.1805515189043945e-06,
+   1.1776662631746149e-06,
+   1.0903033853537636e-06,
+   1.4045584748600959e-06,
+   1.7015586308843922e-06,
+   1.1049525028283824e-06,
+   7.600611411362479e-07,
+   4.9331206355418544e-06,
+   4.396234089654172e-06,
+   1.3905806781622232e-06,
+   1.64001153279969e-06,
+   6.197114089445677e-06,
+   3.2976056445477298e-06,
+   7.679169357288629e-06,
+   2.206867065979168e-06,
+   1.2829103752665105e-06
+  ],
+  "nan": 0,
+  "roundtrip": true,
+  "suffix_invariance": "by construction: proxy rows use positions < tile end and train-dictionary only; unit test test_ckvc.test_suffix_invariance",
+  "parity_max": 7.679169357288629e-06
+ },
+ "bytes_per_tile_head": {
+  "K2V2": {
+   "k_bytes": 2560,
+   "v_bytes": 3072,
+   "total": 5632,
+   "bf16_bytes": 32768
+  },
+  "K2V3": {
+   "k_bytes": 2560,
+   "v_bytes": 4096,
+   "total": 6656,
+   "bf16_bytes": 32768
+  },
+  "K3V3": {
+   "k_bytes": 3584,
+   "v_bytes": 4096,
+   "total": 7680,
+   "bf16_bytes": 32768
+  }
+ },
+ "nll_fp": [
+  {
+   "doc": "b3d59143ef5fa0a6",
+   "nll_fp": 2.3426201343536377
+  },
+  {
+   "doc": "a742a4823f1de3b2",
+   "nll_fp": 2.7941582202911377
+  },
+  {
+   "doc": "4e7bb442e1b17eaa",
+   "nll_fp": 2.4429142475128174
+  },
+  {
+   "doc": "e32a282dd507b30d",
+   "nll_fp": 4.667867660522461
+  },
+  {
+   "doc": "dc8874b53851efc8",
+   "nll_fp": 2.979010820388794
+  },
+  {
+   "doc": "bca7ea8962ffa1c9",
+   "nll_fp": 2.8912193775177
+  },
+  {
+   "doc": "66ca16aa69033005",
+   "nll_fp": 2.9973409175872803
+  },
+  {
+   "doc": "cffe6956a7ea85fb",
+   "nll_fp": 3.187941551208496
+  },
+  {
+   "doc": "a92ad9d0facc51e2",
+   "nll_fp": 3.768894672393799
+  },
+  {
+   "doc": "ae7a88710c58d0ce",
+   "nll_fp": 2.6292872428894043
+  },
+  {
+   "doc": "a9f52b3048b19493",
+   "nll_fp": 2.377455711364746
+  },
+  {
+   "doc": "11e4abb076e8acbc",
+   "nll_fp": 3.7008845806121826
+  }
+ ],
+ "elapsed_s": 2701.7
+}
