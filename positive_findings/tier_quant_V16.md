@@ -66,3 +66,7 @@ Số liệu đầy đủ: `experiments/qlab_docs/RESULTS_V16.md`, `experiments/r
   - `mixgsm_seqnorm` 77,8% (PPL 16,5).
 - **Llama-3-8B W3 seed 0:** seqnorm 7,754 so với tier 7,801 (tốt hơn), oracle 7,738.
 - **W4 Qwen3-4B-Base:** mọi phương pháp ngang nhau (8,21–8,24), không hại.
+
+### V16-P7 — Llama-3.2-3B W3g128 (seed 0, T4 fp16): seqnorm tốt nhất
+- PPL wt2: GPTQ 17,67 · tier 11,54 · **seqnorm 11,28** · wikitext2_seqnorm 11,93 · oracle 12,54 · MoM 15,07 · true_seqnorm 17,03.
+- Seqnorm không làm hại họ Llama ở W3. Ngược lại, MoM và true_seqnorm không ổn định trên mô hình này, nên chỉ giữ seqnorm làm phương pháp chính.
