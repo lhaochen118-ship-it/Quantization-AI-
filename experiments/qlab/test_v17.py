@@ -129,8 +129,15 @@ def estsem():
         ns["load_model"] = fake_load
         ns["eval_windows_c4"] = lambda tok, L, nsamples=256: [torch.randint(0, 300, (L,), generator=g) for _ in range(nsamples)]
         ns["calib_c4"] = lambda tok, n, L, seed=0: [torch.randint(0, 300, (L,), generator=g) for _ in range(n)]
-        ns["job_estsem"]({"job": "estsem", "model": "tiny", "seqlen": 32, "n_fit": 4, "n_eval": 4, "group": 32})
-        r = json.load(open(os.path.join(d, "estsem.json")))
+        runs = []
+        for cache in (True, False):                  # QL-A65: recomputed deltas must equal the cached ones
+            g.manual_seed(1)
+            ns["job_estsem"]({"job": "estsem", "model": "tiny", "seqlen": 32, "n_fit": 4, "n_eval": 4, "group": 32,
+                              "cache_del": cache})
+            runs.append(json.load(open(os.path.join(d, "estsem.json"))))
+        r = runs[0]
+        assert json.dumps(runs[0]["plans"], sort_keys=True) == json.dumps(runs[1]["plans"], sort_keys=True), "cache_del parity"
+        assert runs[0]["agree_spearman_gain23"] == runs[1]["agree_spearman_gain23"], "cache_del parity (agree)"
         assert set(r["plans"]) == {"proxy", "tokdiag", "seqcoh", "seqcoh_true", "uniform3"}, r["plans"].keys()
         assert all(np.isfinite(v["nll"]) for v in r["plans"].values()) and len(r["agree_spearman_gain23"]) == 6
     print("ok v17 estsem")

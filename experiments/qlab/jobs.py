@@ -1640,7 +1640,14 @@ def job_estsem(cfg):
     keys = sorted(mods)
     TB = list(cfg.get("tiers", [2, 3, 4])); G = int(cfg.get("group", 128))
     W0 = {k: m.weight.data.clone() for k, m in mods.items()}
-    DEL = {k: {b: (rtn_quantize_weight(W0[k], [b] * W0[k].shape[0], G).to(W0[k].dtype) - W0[k]) for b in TB} for k in keys}
+    # V17 fix (QL-A65): caching the RTN deltas of every tier costs 3x the fp32 model (Qwen3-1.7B: 34 GB > Kaggle CPU 30 GB).
+    # Above ~0.8B params recompute them per module and sequence instead: identical values, minimal memory.
+    n_par = sum(W0[k].numel() for k in keys)
+    cache_del = cfg.get("cache_del", n_par < 8e8)
+    def _delta(k, b):
+        return rtn_quantize_weight(W0[k], [b] * W0[k].shape[0], G).to(W0[k].dtype) - W0[k]
+    DEL = {k: {b: _delta(k, b) for b in TB} for k in keys} if cache_del else None
+    log(f"estsem: linear params {n_par/1e6:.0f}M, cache_del={cache_del}")
     for p in model.parameters():
         p.requires_grad_(False)
     acts, grads = {}, {}
@@ -1671,7 +1678,8 @@ def job_estsem(cfg):
                 g = grads[k][:-1].double() if grads[k].shape[0] == ids.shape[1] else grads[k].double()
                 x = acts[k][: g.shape[0]].double()
                 for b in TB:
-                    P = x @ DEL[k][b].double().T            # [T, rows]
+                    dk = DEL[k][b] if DEL is not None else _delta(k, b)
+                    P = x @ dk.double().T            # [T, rows]
                     gp = (g * P).sum(0)                      # first-order change of the sequence loss, per row
                     if mode == "emp":
                         if b == TB[0]:
