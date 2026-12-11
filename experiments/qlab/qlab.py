@@ -635,7 +635,42 @@ FISHER_OPTS = {"skip_first": 0, "true": False, "seed": 0, "agg": "mean"}
 # median-of-means and per-sequence telemetry (T_s, T by module type, energy by position). FISHER_MULTI["dump"]: path of a
 # torch file with u_s = z_s / T_s (bf16, [S, rows]) + T_s (fp64) for the CPU analyses (Prop. 1-3, CIR, DARQ).
 # The default agg="mean" path is untouched (bit-exact with V16).
-FISHER_MULTI = {"betas": (0.0, 0.25, 0.5, 0.75, 1.0), "mom": 8, "dump": None, "out": None}
+FISHER_MULTI = {"betas": (0.0, 0.25, 0.5, 0.75, 1.0), "mom": 8, "dump": None, "out": None, "extra": False}
+
+
+def fisher_extra_estimators(Z, T, seed=17):
+    """V17 W2 (E04 interventions, I07 energy clipping, I08/E10 robust directions; DARQ candidate pool).
+    Z [S, N] float32 = per-sequence row Fisher z_s (unnormalized), T [S] = sum of z_s. Scale is irrelevant to the
+    allocator, so every estimator is returned on its natural scale. Deterministic given (Z, T, seed)."""
+    Z = Z.double(); T = torch.as_tensor(T, dtype=torch.float64)
+    S = Z.shape[0]
+    U = Z / T.clamp_min(1e-300)[:, None]                       # u_s: energy-free direction (sums to 1)
+    order = torch.argsort(T, descending=True)
+    q90, med = float(torch.quantile(T, 0.9)), float(T.median())
+    out = {"trimT90": (U * T.clamp(max=q90)[:, None]).sum(0),           # raw energy clipping at the 90th percentile
+           "clipT4med": (U * T.clamp(max=4.0 * med)[:, None]).sum(0),   # clipping at 4x the median energy
+           "coordmed": U.median(0).values}                              # coordinate-wise median of directions
+    k = max(int(round(0.1 * S)), 1) if S >= 10 else 0
+    Us = torch.sort(U, 0).values
+    out["trimmean10"] = Us[k:S - k].mean(0)                             # per-coordinate 10% trimmed mean
+    del Us
+    g = U.mean(0)                                                       # Weiszfeld geometric median of u_s
+    for _ in range(50):
+        d = (U - g).norm(dim=1).clamp_min(1e-12)
+        g_new = (U / d[:, None]).sum(0) / (1.0 / d).sum()
+        if float((g_new - g).norm()) <= 1e-9 * float(g.norm()):
+            g = g_new; break
+        g = g_new
+    out["dirmed"] = g
+    tot = Z.sum(0)
+    for j in (1, 4):                                                    # E04: remove the j highest-energy sequences
+        if S > j:
+            out[f"drop{j}"] = tot - Z[order[:j]].sum(0)
+    out["dup1"] = tot + Z[order[0]]                                     # E04: duplicate the highest-energy sequence
+    if S > 4:                                                           # matched control: remove 4 random sequences
+        r = torch.randperm(S, generator=torch.Generator().manual_seed(seed))[:4]
+        out["droprand4"] = tot - Z[r].sum(0)
+    return {k_: v.float() for k_, v in out.items()}
 FISHER_TEL = {"on": False, "pos": None}
 # agg (V16 wave 3): mean = pooled sum over tokens; seqnorm = every calibration sequence normalised to unit total
 # energy before averaging (no sequence dominates); mom = element-wise median of 8 group means (median-of-means).
@@ -725,6 +760,8 @@ def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
                 tel, Ts = [], []
                 U = (torch.empty(len(samples), sum(fis[k].numel() for k in mkeys), dtype=torch.bfloat16)
                      if FISHER_MULTI.get("dump") else None)
+                ZX = (torch.empty(len(samples), sum(fis[k].numel() for k in mkeys), dtype=torch.float32)
+                      if FISHER_MULTI.get("extra") and len(samples) <= 512 else None)
                 FISHER_TEL["on"] = True
                 FISHER_TEL["pos"] = torch.zeros(max(int(s_.numel()) for s_ in samples), device=dev, dtype=torch.float64)
             for si, s in enumerate(samples):
@@ -779,6 +816,8 @@ def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
                             macc[b][k].add_(fis[k], alpha=w)
                     for k in mkeys:
                         grp[si % ngrp][k] += fis[k]
+                    if ZX is not None:
+                        ZX[si] = torch.cat([fis[k] for k in mkeys]).float().cpu()
                     if U is not None:
                         U[si] = (torch.cat([fis[k] for k in mkeys]) / max(tot, 1e-300)).to(torch.bfloat16).cpu()
                     for k in mkeys:
@@ -790,6 +829,12 @@ def _output_fisher_body(model, samples, dev, fis, handles, ntok, eh):
                 T = np.array(Ts, dtype=np.float64)
                 out = {f"b{int(round(b * 100))}": {k: macc[b][k] for k in mkeys} for b in betas}
                 out[f"mom{ngrp}"] = {k: torch.stack([g[k] for g in grp]).median(0).values for k in mkeys}
+                if ZX is not None:                         # V17 W2: robust / intervention estimators
+                    offs = np.cumsum([0] + [fis[k].numel() for k in mkeys])
+                    for nm, vec in fisher_extra_estimators(ZX, np.array(Ts, dtype=np.float64)).items():
+                        out[nm] = {k: vec[offs[i]:offs[i + 1]].view_as(fis[k]).to(fis[k].device, fis[k].dtype)
+                                   for i, k in enumerate(mkeys)}
+                    del ZX
                 srt = np.sort(T)[::-1]
                 summ = {"S": int(len(T)), "ESS": float(T.sum() ** 2 / max((T ** 2).sum(), 1e-300)),
                         "top1_mass": float(srt[:1].sum() / T.sum()), "top4_mass": float(srt[:4].sum() / T.sum()),

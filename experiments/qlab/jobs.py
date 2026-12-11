@@ -522,11 +522,13 @@ def job_wq(cfg):
             FISHER_MULTI["dump"] = (os.path.join(OUT, f"fisher_seqZ__{spec}.pt") if cfg.get("fisher_dump") else None)
             if cfg.get("fisher_betas"):
                 FISHER_MULTI["betas"] = tuple(float(b) for b in cfg["fisher_betas"])
+            FISHER_MULTI["extra"] = bool(cfg.get("fisher_extra"))       # V17 W2: robust / E04 estimators
         try:
             return output_fisher(model, samples, dev)
         finally:
             FISHER_OPTS.update({"skip_first": 0, "true": False, "seed": 0, "agg": "mean"})
             FISHER_MULTI["dump"] = None
+            FISHER_MULTI["extra"] = False
 
     seq_diag = {}                              # V17 E02: per-sequence telemetry of every agg="multi" spec
     for spec in cfg.get("fisher_srcs", []):
@@ -854,6 +856,24 @@ def job_wq(cfg):
         ("unknown variants", [v for v in want if v not in _known])
     if fis_alt:                                # V16 diagnostics: how far is each estimator from the main Fisher?
         dump_json("fisher_diag.json", fisher_diag(fis, fis_alt, keys, E, TIERS_FULL))
+    def alpha_sweep(name, bits):
+        """E11: finite perturbation scale. Needs resident weights (snap = CPU copy of W_fp); the quantized weights stay
+        in place at the end (a = 1 is the ordinary evaluation that follows)."""
+        if "__src__" in snap:
+            log(f"alpha sweep {name}: skipped (offloaded model)"); PROV.setdefault("alpha_skipped", []).append(name)
+            return
+        mods_ = {(li, n): get_sub(l, n) for li, l in enumerate(layers) for n in LINEAR_NAMES}
+        Wq = {k: m.weight.data.detach().clone() for k, m in mods_.items()}
+        for a in [float(x) for x in cfg.get("alpha_sweep", [0.125, 0.25, 0.5, 0.75])]:
+            for k, m in mods_.items():
+                w0 = snap[k].to(Wq[k].device, torch.float32)
+                m.weight.data.copy_((w0 + a * (Wq[k].float() - w0)).to(m.weight.dtype))
+            evaluate(f"{name}__a{int(round(a * 1000)):04d}_at_w{b0}g{g0}" + SFX,
+                     {"method": name, "alpha": a, "e11": True})
+        for k, m in mods_.items():
+            m.weight.data.copy_(Wq[k])
+        del Wq
+
     summary = {"target": [b0, g0], "budget_bpw": budget_bpw, "t_pass1": t_pass1, "t_fisher": t_fisher,
                "pred_uniform_fisher": pred_uniform(True), "pred_uniform_mse": pred_uniform(False), "variants": {}}
     for name, fn in variants:
@@ -895,6 +915,8 @@ def job_wq(cfg):
                 return gptq_group(mods, H, [bits[(li, n)] for n in names], group=TG, act_order=TAO)
             sequential_quantize(model, calib, qfn, dev)
         qt = time.time() - t
+        if name in cfg.get("alpha_variants", []):   # V17 E11 (I21): W(a) = W_fp + a (W_q - W_fp), same plan and E
+            alpha_sweep(name, bits)
         nwt, nc4 = evaluate(f"{name}_at_w{b0}g{g0}" + SFX, {"method": name, "bpw": bpw, "budget_bpw": budget_bpw,
                                                       "pred_distortion": pred, "pred_fisher_E": pred_f,
                                                       "weight_frac_by_tier": frac,

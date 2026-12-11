@@ -143,9 +143,47 @@ def estsem():
     print("ok v17 estsem")
 
 
+def w2_extra():
+    """V17 W2: robust / E04 estimators match their definitions; in-job variants run; alpha sweep end points."""
+    import test_v15
+    with tempfile.TemporaryDirectory() as d:
+        ns = test_v15.build_ns(d)
+        fx = ns["fisher_extra_estimators"]
+    g = torch.Generator().manual_seed(5)
+    Z = torch.rand(12, 40, generator=g) ** 3; Z[3] *= 50.0                  # one dominant sequence
+    T = Z.double().sum(1).numpy()
+    o = fx(Z, T)
+    tot = Z.double().sum(0)
+    assert torch.allclose(o["drop1"].double(), tot - Z[3].double(), rtol=1e-5)
+    assert torch.allclose(o["dup1"].double(), tot + Z[3].double(), rtol=1e-5)
+    U = Z.double() / torch.tensor(T)[:, None]
+    assert torch.allclose(o["coordmed"].double(), U.median(0).values, rtol=1e-5)
+    gm = o["dirmed"].double()                                                # Weiszfeld optimality: sum of unit vectors ~ 0
+    r = U - gm; assert float((r / r.norm(dim=1, keepdim=True)).sum(0).norm()) < 1e-3
+    q = float(np.quantile(T, 0.9)); w = np.minimum(T, q)
+    assert torch.allclose(o["trimT90"].double(), (U * torch.tensor(w)[:, None]).sum(0), rtol=1e-5)
+    assert set(o) == {"trimT90", "clipT4med", "coordmed", "trimmean10", "dirmed", "drop1", "drop4", "dup1", "droprand4"}
+    EX = ["trimT90", "coordmed", "dirmed", "drop1", "dup1", "droprand4"]
+    V = ["tier_row_fisher_234", "tierF__c4_multi__b100"] + [f"tierF__c4_multi__{e}" for e in EX]
+    cfg = {"job": "wq", "model": "tiny-llama", "target": [3, 64], "seqlen": 64, "nsamples": 8, "fisher_samples": 8,
+           "seed": 0, "tier_group": 64, "variants": V, "skip_bf16": True, "fisher_extra": True,
+           "fisher_srcs": ["c4_multi"], "alpha_variants": ["tier_row_fisher_234"], "alpha_sweep": [0.0, 0.5]}
+    files, ns = run_all("llama", "job_wq", cfg)
+    rows = {json.loads(l)["tag"].split("_at_")[0]: json.loads(l) for l in files["results.jsonl"].splitlines()}
+    assert set(V) <= set(rows), sorted(rows)
+    a0, a1, ah = rows["tier_row_fisher_234__a0000"], rows["tier_row_fisher_234"], rows["tier_row_fisher_234__a0500"]
+    fp = [json.loads(l) for l in files["results.jsonl"].splitlines() if json.loads(l)["tag"].startswith(("fp", "bf16", "fp16"))]
+    if fp:
+        assert abs(a0["ppl_wikitext2"] - fp[0]["ppl_wikitext2"]) < 1e-4 * fp[0]["ppl_wikitext2"], (a0, fp[0])
+    assert a0["ppl_wikitext2"] != a1["ppl_wikitext2"] and ah["alpha"] == 0.5
+    assert not ns["FISHER_MULTI"]["extra"]
+    print("ok v17 w2 extra:", {k: round(v["ppl_wikitext2"], 3) for k, v in rows.items()})
+
+
 if __name__ == "__main__":
     estsem()
     analytic()
     multi_parity()
     plan_loader()
+    w2_extra()
     print("V17 SMOKE OK")

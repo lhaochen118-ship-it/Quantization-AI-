@@ -46,6 +46,48 @@ for m, sh, seeds, h in (("Qwen/Qwen3-0.6B-Base", "q06b", (0, 1, 2), 1.5), (Q17B,
         plan.append({"id": f"v17-e06-{sh}-s{s}", "kind": "cpu", "est_h": h, "prio": 0, "model": m,
                      "cfg": {"job": "estsem", "model": m, "seed": s, "seqlen": 128, "n_fit": 64, "n_eval": 64}})
 
+# ================================ W2 (PROTOCOL_V17_W2.md) ================================
+# All estimators are computed inside the job from the per-sequence Fisher of the same backward pass (fisher_extra),
+# so no plan files have to be staged; E is fixed per job (same E for every candidate).
+XE = ["trimT90", "clipT4med", "coordmed", "trimmean10", "dirmed", "drop1", "drop4", "dup1", "droprand4"]
+# E10 / I07 / I08 / E04 candidates = DARQ candidate pool (selection rule and UCB regret computed on CPU afterwards)
+for m, h3, h2 in ((Q4B, 1.4, 1.3), (L8, 2.8, 2.6), (Q25, 1.3, 1.2)):
+    for tgt, h in (((3, 128), h3), ((2, 64), h2)):
+        for s in (0, 1, 2):
+            job(f"v17-c-{SH[m]}-w{tgt[0]}g{tgt[1]}-s{s}",
+                wq(m, tgt, s, ["tier_row_fisher_234"] + [f"tierF__c4_multi__{e}" for e in XE],
+                   fisher_srcs=["c4_multi"], fisher_extra=True), h, 0, m)
+# E11 (I21) finite perturbation scale: W(a) = W_fp + a (W_q - W_fp), a in {.125,.25,.5,.75,1}, tier vs seqnorm plans
+for m, tgts, seeds, h in ((Q4B, ((3, 128), (2, 64)), (0, 1), 1.6), (L8, ((3, 128), (2, 64)), (0,), 3.0)):
+    for tgt in tgts:
+        for s in seeds:
+            V11 = ["tier_row_fisher_234", "tierF__c4_multi__b100"]
+            job(f"v17-e11-{SH[m]}-w{tgt[0]}g{tgt[1]}-s{s}",
+                wq(m, tgt, s, V11, fisher_srcs=["c4_multi"], alpha_variants=V11), h, 0, m)
+# E09 (I17/I18) decision margins along the rate path: budget offsets around the W3g128 / W2g64 cells, seed 0
+for m, h in ((Q4B, 1.2), (L8, 2.4)):
+    for tgt, adds in (((3, 128), (-0.35, 0.25, 0.5, 1.0)), ((2, 64), (0.15, 0.4))):
+        for a in adds:
+            tag = f"{'m' if a < 0 else 'p'}{int(round(abs(a) * 100)):03d}"
+            job(f"v17-e09-{SH[m]}-w{tgt[0]}g{tgt[1]}-{tag}-s0",
+                wq(m, tgt, 0, ["tier_row_fisher_234"] + [f"tierF__c4_multi__{e}" for e in ("b25", "b100", "mom8")],
+                   fisher_srcs=["c4_multi"], budget_add_bpw=a), h, 1, m)
+# E08 (I15/I16) Hessian x Fisher factorial: GPTQ calibration {C4, WikiText-2 train} x Fisher {C4, WikiText-2} x
+# {pooled, seqnorm}; W3g128, seeds 0-2. calib=c4 half: the C4-Fisher cells are the W1 T-jobs (same seed => same plan).
+for m, h in ((Q4B, 1.2), (L8, 2.4), (Q25, 1.1)):
+    for s in (0, 1, 2):
+        job(f"v17-e08-{SH[m]}-hc4-s{s}", wq(m, (3, 128), s, ["tier_row_fisher_234"] +
+            [f"tierF__wikitext2_multi__{e}" for e in ("b0", "b100")], fisher_srcs=["wikitext2_multi"]), h, 1, m)
+        job(f"v17-e08-{SH[m]}-hwt-s{s}", wq(m, (3, 128), s, ["tier_row_fisher_234"] +
+            [f"tierF__c4_multi__{e}" for e in ("b0", "b100")] + ["tierF__wikitext2_multi__b100"],
+            calib="wikitext2", fisher_srcs=["c4_multi", "wikitext2_multi"]), h, 1, m)
+# E05 (I04) nested sample scaling n = 32/128/512/2048 (calib_c4 draws are nested for a fixed seed), 5 seeds, W3g128
+for m, h in ((Q4B, 2.2), (L8, 5.0)):
+    for s in range(5):
+        specs = [f"c4_multi_n{n}_s{1000 + s}" for n in (32, 128, 512, 2048)]
+        job(f"v17-e05-{SH[m]}-s{s}", wq(m, (3, 128), s, ["tier_row_fisher_234"] +
+            [f"tierF__{sp}__{e}" for sp in specs for e in ("b0", "b100")], fisher_srcs=specs), h, 0 if m == L8 else 1, m)
+
 for _j in plan:                                 # Llama-3.2-3B is not staged offline (RTX = no internet): T4 x2 only
     if "-l32-" in _j["id"]:
         _j.pop("no_t4", None); _j.pop("rtx_only", None); _j["t4_only"] = True
