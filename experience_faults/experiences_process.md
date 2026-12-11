@@ -128,3 +128,10 @@
 - **Nguồn:** transcript phiên 10–11/12/2026 (4 lần `Blocked: sleep 60/100 followed by …`).
 - **Chuyện gì xảy ra:** muốn chờ kernel hoặc log rồi đọc tiếp nên gõ `sleep N; tail …`. Môi trường chặn lệnh sleep tiền cảnh nên mất lượt và phải viết lại lệnh.
 - **Quy tắc:** không bao giờ sleep hoặc poll trong turn. Chờ bằng tiến trình nền (`run_in_background`, vòng `until` trong Monitor), lịch hẹn (`send_later`), hoặc check-in hằng giờ. Kết thúc turn và để sự kiện đánh thức.
+
+### QR-P01: Worker khởi động lại làm chết launcher, mất khoảng 4 giờ GPU
+- **Nguồn:** V17.5/V17.6, 11/12. Launcher `kq.py loop` chết lúc 17:57 UTC khi worker của phiên khởi động lại, đúng lúc đang dính chuỗi 429. Không ai đẩy job mới cho tới 22:09, khi tác vụ hẹn giờ 2 tiếng/lần đánh thức phiên.
+- **Quy tắc:**
+  - Phải luôn có một tác vụ hẹn giờ thức dậy định kỳ kiểm tra `pgrep -af "kq.py loop"` và khởi động lại khi cần.
+  - Watcher nền phải thoát cả khi launcher chết, không chỉ khi có kết quả: `while ... && pgrep -f "kq.py loop"`.
+  - Khi thức dậy, kiểm tra launcher **trước tiên**, rồi mới phân tích.
