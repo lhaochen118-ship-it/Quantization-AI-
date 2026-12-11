@@ -5,6 +5,13 @@
 > Bộ điều phối `experiments/qlab/orchestrate.py` đã cài đặt quy tắc này và có test riêng (`experiments/qlab/test_orchestrate_policy.py`).
 > Quy tắc tiết kiệm token và giờ máy nằm ở [`../quy_tac_toi_uu/`](../quy_tac_toi_uu/README.md).
 
+> **Cập nhật lần 4 (11/12/2026, chủ dự án) — QUY TẮC HIỆN HÀNH, thay mục 1 bên dưới khi mâu thuẫn:**
+> 1. Job nằm hàng đợi RTX PRO 6000 quá **35 phút** → huỷ (chỉ khi chắc chắn QUEUED).
+> 2. **Kiểm tra TOÀN BỘ code** của job (compile, metadata, test release, log lần trước). Có lỗi → **sửa triệt để** (cả script anh em, QL-A41), release lại cho test xanh.
+> 3. Đẩy lại. Lặp vòng 1→3.
+> 4. **Sau 5 lần trên một tài khoản vẫn không chạy được → đẩy job sang tài khoản KHÁC** (orchestrator: `avoid_acc`, sự kiện `MOVE-ACC`; chỉ quay lại tài khoản đã tránh khi mọi tài khoản đều đã bị tránh). Không dùng L4.
+> 5. **Hết một phiên (kernel COMPLETE/ERROR, slot trống) → đẩy job mới vào ngay** (≤ 1 vòng POLL = 30 s). Không bao giờ chờ cả đợt xong mới đẩy; plan đợt sau phải sẵn trước khi đợt hiện tại cạn (xem QL-A57).
+
 ## 1. Vòng lặp xin GPU (mọi job GPU, trừ job chạy được trên T4 ×2, xem mục 3)
 
 ```
@@ -48,7 +55,7 @@ VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-devel
 
 ## 3. T4 ×2 và hai tài khoản chỉ có T4
 
-- **Chỉ có 2 tài khoản `shenhiye` và `acc60` là chỉ có T4 ×2.** Không đẩy job RTX/L4 lên hai tài khoản này.
+- **Chỉ có 2 tài khoản `acc67` và `acc60` là chỉ có T4 ×2.** Không đẩy job RTX/L4 lên hai tài khoản này.
 - Job chạy được trên T4 ×2 và không cần GPU lớn thì **ưu tiên giao cho hai tài khoản này trước**, để các tài khoản có RTX/L4 rảnh cho job lớn. Trong `plan.json`, đánh dấu job đó `t4_ok: true`. Orchestrator sẽ đẩy nó lên T4 của tài khoản T4-only nếu còn slot, nếu không thì cho vào vòng RTX/L4 như bình thường.
 - **Tiêu chí `t4_ok`** (phải thoả cả 4):
   - mỗi GPU ≤ 16 GB VRAM, có tính cả đỉnh của pha tốn bộ nhớ nhất (QL-A2, QL-A10, QL-A11);
@@ -56,7 +63,7 @@ VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-devel
   - ước lượng thời gian dưới 12 giờ, đã tính pha đắt nhất nhân số worker (QL-A20);
   - không cần so sánh cùng dtype với ô đã chạy trên RTX/L4 (QL-A28).
 - Job cần internet (model chưa có trong tài sản offline) chỉ chạy được trên T4, nên cũng đi vào các tài khoản T4-only trước.
-- Danh sách tài khoản T4-only nằm trong `$QLAB_WORK/account_rules.json` (`{"t4_only": ["shenhiye", "acc60"], "no_l4": [...]}`), file này để **ngoài repo** (QL-A31). Thiếu file thì orchestrator dừng.
+- Danh sách tài khoản T4-only nằm trong `$QLAB_WORK/account_rules.json` (`{"t4_only": ["acc67", "acc60"], "no_l4": [...]}`), file này để **ngoài repo** (QL-A31). Thiếu file thì orchestrator dừng.
 
 ## 4. Slot mỗi tài khoản và thứ tự lấp đầy
 

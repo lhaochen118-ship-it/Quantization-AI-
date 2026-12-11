@@ -104,6 +104,8 @@ cd experiments/qlab; export QLAB_PLAN=$PWD/plan_v16.json; export QLAB_ACC_ENV="<
 | QL-A53 | Job margin OOM trên T4; `t4_ok` ghi đè `no_t4` |
 | QL-A54 | Job RTX cho mô hình chưa stage offline kẹt ở TODO |
 | QL-A55 | Tên tài khoản thật lọt vào khoảng 512 file kết quả và log |
+| QL-A56 | Tổng quát: sửa một chỗ quên chỗ tương tự (grep mọi nơi + assert bất biến) |
+| QL-A57 | Container restart giết orchestrator; slot trống phải lấp ngay |
 
 ## 5. Việc tiếp: cấu hình job cụ thể (wave V17 đề xuất)
 
@@ -130,6 +132,7 @@ Mỗi wave mới: chạy `release.py` (xanh) → plan → orchestrator → analy
 - Commit kết thúc bằng footer Co-Authored-By / Claude-Session (xem lịch sử).
 - Push `git push -u origin <nhánh>`. Không mở PR.
 - Không huỷ kernel đang RUNNING của mình.
+- RTX hàng đợi > 35 phút → huỷ, kiểm tra toàn bộ code, sửa triệt để, đẩy lại; 5 lần không được → tài khoản khác (`MOVE-ACC`). Hết phiên → đẩy job mới ngay.
 - Không sleep hoặc poll trong turn. Dùng background loop hoặc lịch hẹn.
 - Tự cập nhật `experience_*`, `*_findings` khi có lỗi hoặc kết quả mới.
 - Trả lời chủ dự án bằng tiếng Việt.

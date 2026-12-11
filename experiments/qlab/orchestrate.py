@@ -234,9 +234,12 @@ def pick_account(accs, job, only=None):
     else:
         nogpu = set()
     on_t4 = job["kind"] == "gpu" and STAGES[job["stage"]][0] == T4
+    avoid = set(job.get("avoid_acc", []))
     for i, a in enumerate(accs):
         if job["kind"] == "gpu" and TIER_COOL.get((a["user"], STAGES[job["stage"]][0]), 0) > time.time():
             continue
+        if job["kind"] == "gpu" and a["user"] in avoid and len(avoid) < len(accs):
+            continue                                   # owner rule 11/12: 5 failed RTX tries on an account -> other account
         if a["cooldown"] > time.time() or a["user"] in nogpu or a["user"] in RETIRED or (only is not None and a["user"] not in only):
             continue
         if job["kind"] == "gpu":
@@ -411,8 +414,13 @@ def advance_stage(j):
     j["stage_try"] = 0
     if s == 0 and not code_check(j):
         return
+    if s == 0 and j.get("owner"):                      # owner rule 11/12: after 5 RTX tries + code check -> another account
+        j.setdefault("avoid_acc", [])
+        if j["owner"] not in j["avoid_acc"]:
+            j["avoid_acc"].append(j["owner"])
+        ev(f"MOVE-ACC {j['id']}: avoid {j['avoid_acc']}")
     if s == 0 and not USE_L4:                          # owner rule: never L4 -> another RTX round (code checked above)
-        ev(f"RETRY {j['id']} on {STAGES[0][0]} (L4 disabled: new RTX round)")
+        ev(f"RETRY {j['id']} on {STAGES[0][0]} (L4 disabled: new RTX round, other account)")
         return
     if j.get("l4_only"):                               # V13 speed jobs: hardware must not change
         ev(f"RETRY {j['id']} on {STAGES[s][0]} (l4_only: new round)")

@@ -1,7 +1,7 @@
 # Cách làm hay — Chia luồng / chia việc: điều phối, lập lịch, retry, watchdog, nhiều agent
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 24 mục.
+> Tổng: 25 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (7 mục)
 
@@ -131,3 +131,8 @@
 - **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L108; ISSUES A90, A91b; HANDOFF_V10 §0.6
 - **Cách làm:** Phân vai một điều phối viên; slot GPU dùng chung qua sổ slot.
 - **Quy tắc:** qlab: GAP khi chạy song song nhiều track; cần sổ slot (OPS-31) và gate API (OPS-32).
+
+### QL-G-V16-3 — Lấp slot liên tục: đẩy job mới ngay khi một phiên kết thúc
+- **Nguồn:** chủ dự án 11/12/2026; V16 wave 2→4.
+- **Cách làm:** orchestrator quét mỗi POLL=30 s, slot nào trống thì đẩy job TODO kế tiếp (fill-first theo tài khoản). Plan đợt sau được viết và nạp (`QLAB_PLAN`, job mới append) khi đợt hiện tại còn ~20% job, không đợi đợt cạn.
+- **Quy tắc:** không bao giờ chờ cả đợt xong mới đẩy; mỗi lượt check-in đếm slot trống × tài khoản, nếu > 0 mà hàng TODO rỗng thì viết job tiếp theo ngay.

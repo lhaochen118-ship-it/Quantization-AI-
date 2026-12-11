@@ -48,7 +48,7 @@
 - [ ] **Chạy rẻ nhất trả lời được câu hỏi trước:** model nhỏ, ít ô, 1 seed để đi qua cổng; mở rộng chỉ khi cổng đạt. Dừng sớm nếu sau 25% ngân sách mà kết quả không thể đổi quyết định (`docs/06_agent_operating_manual.md` §2).
 - [ ] **Không tính lại thứ đã có:** kiểm tra dataset public (T5) và kết quả trong `experiments/results/` trước khi đẩy job.
 - [ ] **Đưa việc không cần GPU sang CPU Kaggle:** tokenize, re-shard model, tính GT, phân tích. Dựng tài sản offline trên CPU (QL-A40 quy tắc 2).
-- [ ] **Chọn GPU vừa đủ:** job chạy được trên T4 ×2 thì đánh dấu `t4_ok` và giao cho `shenhiye`/`acc60`, để giữ RTX/L4 cho job lớn.
+- [ ] **Chọn GPU vừa đủ:** job chạy được trên T4 ×2 thì đánh dấu `t4_ok` và giao cho `acc67`/`acc60`, để giữ RTX/L4 cho job lớn.
 - [ ] **Ước lượng thời gian bằng số đo thật** của cùng họ job trên cùng tầng, tính cả pha đắt nhất (QL-A20, QL-A25).
 - [ ] **Không đẩy lại y nguyên một lỗi xác định** (CODE/OOM): đọc log, sửa, rồi mới đẩy (QL-A20, QL-A26, QL-A27).
 - [ ] **Audit sau mỗi đợt:** thời gian GPU thật sự đã đi đâu (nạp model, chờ, tính toán), rồi điều chỉnh đợt sau (QL-A40 quy tắc 4).

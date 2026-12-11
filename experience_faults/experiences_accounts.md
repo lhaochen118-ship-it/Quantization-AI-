@@ -16,7 +16,7 @@
 - **Nguồn:** phát hiện khi sắp xếp repo, 10/12/2026 (`handoff/HANDOFF_WORK.md` §3, `experiments/direction_c/jobs_w*.json`, `experiments/vector_search/kaggle/pushed/`)
 - **Chuyện gì xảy ra:** Nhánh `research/query-aware-vector-quant` được gộp vào repo **public** với tên thật các tài khoản teammate. Quy tắc QL-A31 (ẩn danh `accNN`) chỉ được áp dụng ở dòng qlab, chưa áp dụng ở dòng B/C.
 - **Nguyên nhân:** mỗi khung chat tự đặt quy ước riêng, không có quy tắc chung đọc ở đầu phiên (nay là `CLAUDE.md`).
-- **Quy tắc:** Trước khi commit, `grep` tên tài khoản thật trong file stage. Nếu repo public thì ẩn danh, trừ khi chủ dự án yêu cầu ghi tên (như quy tắc T4 cho `shenhiye`/`acc60` và chủ dataset `acc66`/`yuan1103`). Xem thêm: QL-A31, QL-A32.
+- **Quy tắc:** Trước khi commit, `grep` tên tài khoản thật trong file stage. Nếu repo public thì ẩn danh, trừ khi chủ dự án yêu cầu ghi tên (như quy tắc T4 cho `acc67`/`acc60` và chủ dataset `acc66`/`yuan1103`). Xem thêm: QL-A31, QL-A32.
 
 ## Kế thừa từ HMM-Develop — vận hành (5 mục)
 

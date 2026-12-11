@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Quy trình: bàn giao, tài liệu, giao tiếp, git, vận hành phiên Claude
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 16 mục.
+> Tổng: 18 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (4 mục)
 
@@ -92,3 +92,31 @@
 ### QL-A54 — Job V16 cho một mô hình chưa stage offline được gắn `no_t4`/`rtx_only`, nằm TODO vô thời hạn
 - **Nguồn:** V16, 2026-12-10 19:05–21:30 UTC. `v16-fe-l32-*` và `v16w3-agg-l32-*` (unsloth/Llama-3.2-3B) đứng ở TODO hơn 2 giờ. `offline_ok` trả False vì mô hình không có trong `assets.json`. RTX tắt internet nên không tải được; V15 chạy mô hình này bằng `t4_only`.
 - **Quy tắc:** khi sinh plan mới, mỗi job RTX phải qua kiểm tra `offline_ok(job)` ngay trong `make_plan_*` hoặc ở bước xem trước. Một job nằm TODO quá 30 phút mà vẫn có slot trống thì phải đọc nhánh chọn tài khoản để tìm lý do, không chờ thêm.
+
+### QL-A56 — Lỗi tổng quát phiên V15–V16: "sửa một chỗ, quên chỗ tương tự" (bao trùm QL-A52, A53, A54, A55)
+- **Nguồn:** phiên 10–11/12/2026 (V15–V16).
+- **Chuyện gì xảy ra (các biểu hiện):**
+  - (a) đường dẫn gắn session id trong test → release hỏng khi phiên đổi (A52);
+  - (b) hai cờ mâu thuẫn trong plan (`t4_ok` và `no_t4`), cờ sai thắng → job OOM trên T4 **hai lần**: lần đầu requeue mà không sửa logic ưu tiên (A53);
+  - (c) job RTX cho mô hình chưa stage offline nằm TODO vô hạn, không ai báo (A54);
+  - (d) ẩn danh tên tài khoản bằng danh sách tay → sót 1 tên (`acc67`) trong file quy tắc, phát hiện ở lượt rà sau (A55);
+  - (e) script phân tích KeyError khi biến thể tuỳ chọn (oracle) vắng;
+  - (f) chỉ mục README/“Tổng: N mục”/bảng trạng thái DIRECTIONS không cập nhật sau khi thêm mục — phải rà 3 lượt mới đủ.
+- **Nguyên nhân chung:** sửa triệu chứng tại chỗ, không tìm mọi nơi cùng loại; không có kiểm tra tự động cho bất biến.
+- **Quy tắc:**
+  1. Sửa lỗi = sửa nguyên nhân + `grep` mọi chỗ cùng mẫu (script anh em, plan, state, tài liệu) + thêm test/assert cho bất biến. Requeue mà chưa sửa logic là CẤM.
+  2. Không dùng đường dẫn chứa id phiên/container trong code commit; dùng glob/biến môi trường.
+  3. Cờ plan mâu thuẫn → assert khi dựng plan (`no_t4` thắng mọi cờ T4).
+  4. Mọi job phải khả thi ở ít nhất một tầng có tài khoản; job TODO > 30 phút mà không có tài khoản khả thi → cảnh báo trong events.
+  5. Danh sách bí mật/tên phải sinh từ nguồn đầy đủ (account_rules + assets + mapping), và kiểm bằng `git grep` với TẤT CẢ tên trước commit.
+  6. Phân tích: biến thể tuỳ chọn phải `.get()`; chạy analyze sau mỗi lần tải kết quả.
+  7. Thêm mục kinh nghiệm/finding ⇒ cùng lúc cập nhật README chỉ mục, dòng "Tổng", bảng trạng thái, HANDOFF.
+
+### QL-A57 — Container khởi động lại giết orchestrator và vòng auto-commit; slot trống, kết quả không commit
+- **Nguồn:** phiên 10–11/12/2026: container restart ~23:49 và ~01:15 UTC, và một lần trước check-in 01:42 UTC.
+- **Chuyện gì xảy ra:** tiến trình nền chết im lặng (không có CRASH trong events.log). Orchestrator chỉ được bật lại ở lượt check-in hằng giờ → tới ~1 giờ không đẩy job mới; vòng auto-commit không được bật lại → kết quả nằm chưa commit.
+- **Quy tắc:**
+  1. Mỗi lượt (check-in, tin nhắn người dùng) việc ĐẦU TIÊN: `pgrep -f "python3 orchestrate.py"`; chết → bật lại ngay bằng `experiments/qlab/ops/start_orch.sh` (state trong `/tmp/qlab_work` vẫn còn nếu chỉ restart tiến trình).
+  2. Bật lại cả vòng auto-commit cùng lúc.
+  3. Check-in dày hơn (≤ 30 phút) khi còn job đang chạy và slot trống.
+  4. Slot trống phải được lấp ngay (quy tắc lần 4, mục 5 trong `quy_tac_van_hanh/01`): plan đợt kế phải chuẩn bị trước khi đợt hiện tại cạn, không chờ hết đợt mới viết plan.
