@@ -144,3 +144,24 @@ CKVC−RTN:
   2. Llama có 128k vocab và RoPE scaling; proxy là query của chính tile nên lệch so với query tương lai.
   3. Llama-Instruct với văn bản C4.
 - **Kết luận tạm:** G3 Llama FAIL (s0). Chờ s1/s2. Nếu giống → **claim end-to-end chỉ đứng trên Qwen; E07 (family transfer) KILL**. Paper phải nêu thẳng là phụ thuộc family.
+
+## §Giải thích Llama âm: query **xa** quyết định NLL end-to-end (MI-175-4)
+Tỉ lệ ck_prefix/RTN trên tập far (sse, gộp 3 seed):
+
+| Cặp bit | Llama | Qwen3-4B | Qwen3-1.7B |
+|---|---|---|---|
+| K2V2 | **1.052** | 0.947 | 0.921 |
+| K2V3 | 1.001 | 0.896 | 0.854 |
+| K3V3 | **1.052** | 1.001 | 1.017 |
+
+- **sse_wo** (lỗi đã nhân W_O) cho cùng mẫu này.
+- **Dấu của ΔNLL end-to-end khớp dấu của (far − 1):**
+  - Llama K2V2 hại / K2V3 null / K3V3 hơi hại.
+  - Qwen K2V3 lợi nhất.
+  - Qwen K3V3 lợi nhỏ (4B) hoặc null (1.7B).
+- **Lý do:** mỗi tile được đọc bởi *mọi* query sau nó, nên phần lớn lượt đọc là query xa. Near chỉ có 64–256 query.
+- **Đính chính:** nhận định "CKVC không bao giờ làm hại" ở §G2 chỉ đúng cho **ck_gfit**. **ck_prefix (phương pháp dùng trong E04) làm hại query xa trên Llama (+5%).**
+- **Hệ quả (REFINE):**
+  - Proxy phải đại diện cho cả query xa. ck_mix / ck_dict trên Llama far là 0.989 / 0.983, không hại.
+  - Đề xuất: E04 thêm phương pháp **ckvc_mix** (proxy = prefix + dictionary) và kiểm trên Llama + Qwen.
+  - Tiêu chí chọn phương pháp nên là MSE trên far, không phải near.

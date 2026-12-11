@@ -23,3 +23,8 @@ Hệ quả cho lattice gap (I03): exact search chỉ cần trên từng cột đ
   - Lợi ích ΔNLL tăng khi R lớn so với step_V.
   - Ở K2V3 có lợi; ở K3V3 và K2V2 không có lợi (đã quan sát trên Qwen3-1.7B).
   - K2V4 sẽ có lợi lớn hơn K2V3.
+
+## MI-175-4 (thực nghiệm, 11/12): NLL end-to-end bị chi phối bởi lỗi đọc của query xa
+- Trọng số của một tile trong NLL tỉ lệ với số query đọc nó, xấp xỉ T − e, và đa số là query xa.
+- Proxy prefix (64 query của chính tile) overfit vào query gần.
+- Dự đoán: sign(ΔNLL) ≈ sign(ratio_far − 1). Khớp 9/9 ô (3 model × 3 bit-pair) đã có.
