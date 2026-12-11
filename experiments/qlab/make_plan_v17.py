@@ -98,7 +98,7 @@ for m, sh, seeds, h in (("Qwen/Qwen3-0.6B-Base", "q06b", (3, 4), 1.5), (Q17B, "q
                      "cfg": {"job": "estsem", "model": m, "seed": s, "seqlen": 128, "n_fit": 64, "n_eval": 64}})
 # T4 (T9): E09 Q4B is a within-job comparison (every plan vs the tier anchor of the same job), so T4 x2 fp16 is valid
 for _j in plan:
-    if _j["id"].startswith("v17-e09-q4b-"):
+    if _j["id"].startswith(("v17-e09-q4b-", "v17-e11-q4b-", "v17-e05-q4b-")):   # within-job contrasts only
         _j.pop("no_t4", None); _j.pop("rtx_only", None); _j["t4_ok"] = True
 
 # Longest-first (LPT) among W2 GPU jobs, so the long L8 jobs do not finish last (owner: shortest wall-clock, T8)
