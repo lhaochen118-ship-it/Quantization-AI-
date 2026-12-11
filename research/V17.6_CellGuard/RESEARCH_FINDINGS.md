@@ -90,3 +90,39 @@ W3 gives the same picture: grid257 iid 0.911, balance 1.012.
 - Same pattern as Qwen3: CellGuard beats balance on every set, and balance is harmful under shift.
 - PopCell kill is confirmed on the third model.
 - Qwen2.5 counts as the same "Qwen" family (R12 registered Qwen3 + Llama-3.2), so **G2 still depends on Llama**, which is running.
+
+## §E02/E04 Qwen3-1.7B, s0+s1 (W4 static, 8 layers; ratio vs identity = sum of MSE)
+### E02: the exact solver barely beats STE
+
+| Method | iid ratio |
+|---|---|
+| grid257 | 0.887 |
+| grid17 | 0.891 |
+| ste_s (STE-Adam, same wall time) | 0.901 |
+| ste (STE-Adam, same wall time) | 0.903 |
+| smoothT | 0.935 |
+| balance | 0.938 |
+| wonly257 (AWQ-style) | 1.004 |
+
+- grid257 vs the strongest control (STE): **0.985 [0.984, 0.988]**, i.e. 1.5% better.
+- The gate requires ≥5% better, so **E02 FAILs on this model**.
+- The gain comes from **optimizing the real objective** (W4A4 output MSE): 5–6% better than smoothT/balance, whatever the optimizer. The exact discrete solver is not where the gain comes from.
+- Weight-only gauge does not help at W4A4.
+
+### E04: multi-domain fit
+
+| Method | Worst domain |
+|---|---|
+| mix257 | 0.896 |
+| mm257 (minimax) | 0.896 |
+| web257 | 0.895 |
+| smoothT_mix | 0.944 |
+
+- Relative to the strongest control (smoothT): −5.1%. The gate requires −10%, so **E04 FAILs**.
+- Minimax gains nothing over mean.
+- Fitting on the mixture barely changes code/math: 0.873 vs 0.891 for web. iid harm is 0.4%, within limits.
+
+### Notes
+- Ratio-of-sums is dominated by a few large layers, so the bootstrap CIs are skewed.
+- Waiting for Qwen3-4B, Qwen2.5 and Llama before concluding G3.
+- Early signal: **the claim narrows to "objective-matched gauge > heuristic smoothing"**, not "exact solver" or "robust objective". The decisive test is E05 (NLL).
