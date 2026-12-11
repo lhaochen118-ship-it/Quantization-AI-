@@ -113,12 +113,13 @@
   7. Thêm mục kinh nghiệm/finding ⇒ cùng lúc cập nhật README chỉ mục, dòng "Tổng", bảng trạng thái, HANDOFF.
 
 ### QL-A57 — Container khởi động lại giết orchestrator và vòng auto-commit; slot trống, kết quả không commit
-- **Nguồn:** phiên 10–11/12/2026: container restart ~23:49 và ~01:15 UTC, và một lần trước check-in 01:42 UTC.
+- **Nguồn:** phiên 10–11/12/2026: container khởi động lại ~23:49, ~01:15, trước 01:42 và trước 02:42 UTC (uptime 0 phút). `/tmp/qlab_work` và scratchpad VẪN CÒN sau reboot (state không mất), chỉ tiến trình chết.
 - **Chuyện gì xảy ra:** tiến trình nền chết im lặng (không có CRASH trong events.log). Orchestrator chỉ được bật lại ở lượt check-in hằng giờ → tới ~1 giờ không đẩy job mới; vòng auto-commit không được bật lại → kết quả nằm chưa commit.
 - **Quy tắc:**
   1. Mỗi lượt (check-in, tin nhắn người dùng) việc ĐẦU TIÊN: `pgrep -f "python3 orchestrate.py"`; chết → bật lại ngay bằng `experiments/qlab/ops/start_orch.sh` (state trong `/tmp/qlab_work` vẫn còn nếu chỉ restart tiến trình).
   2. Bật lại cả vòng auto-commit cùng lúc.
   3. Check-in dày hơn (≤ 30 phút) khi còn job đang chạy và slot trống.
+  5. Kết quả phân tích, script chẩn đoán và dữ liệu giá trị KHÔNG được chỉ nằm trong scratchpad: đưa vào repo ngay khi có (đã sót `diag/` của Master Plan tới lượt rà thứ 4).
   4. Slot trống phải được lấp ngay (quy tắc lần 4, mục 5 trong `quy_tac_van_hanh/01`): plan đợt kế phải chuẩn bị trước khi đợt hiện tại cạn, không chờ hết đợt mới viết plan.
 
 ### QL-A60 — Dùng `sleep` tiền cảnh để chờ kết quả trong turn: bị chặn 4 lần, phí lượt

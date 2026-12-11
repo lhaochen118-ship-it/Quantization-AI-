@@ -210,3 +210,9 @@
 - **Độ tin cậy:** thấp–trung bình (1 mô hình nhỏ, RTN).
 - **Hàm ý:** phân bổ giữa lớp cần mô hình cặp; cùng hướng với T1 cross-row.
 - **Nguồn:** `experiments/qlab_docs/RESULTS_V10_INTERPRETATION.md` §D; `HANDOFF.md` §2
+
+### MP-N1 — D-VNS: noise shaping cho V cache (TV-NS, từ V10-PROPOSAL) làm HẠI trên LLM thật
+- **Bằng chứng:** Qwen3-0.6B-Base, WikiText-2 3 × 2048, chỉ lượng tử V, block B = 32. ΔNLL theo α: 2 bit 0,326 (α=0) → 0,341 (α=0,5) → 0,703 (α=1); 3 bit 0,034 → 0,043 → 0,069. Per-channel không feedback: 0,378 (2 bit), 0,028 (3 bit).
+- **Độ tin cậy:** trung bình (một mô hình nhỏ, 3 chuỗi, nhưng đơn điệu ở cả 2 mức bit).
+- **Hàm ý:** lợi 98% MSE trên attention tổng hợp trơn không chuyển sang LLM thật (attention nhọn/xen kẽ). TV-NS đã hạ cấp thành một ô trong E11; không đầu tư thêm.
+- **Nguồn:** `experiments/analysis/master_plan_diag/vns.py`, `vns_B32.json`; `docs/master_plan_v10/10_merge.md`.
