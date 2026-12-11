@@ -34,3 +34,14 @@
   - Qwen3-4B-Base W2 thì seqnorm thắng rõ (31,6 so với 37,4).
 - **Hàm ý:** ở W2 trên Llama, những chuỗi có năng lượng gradient lớn mang tín hiệu thật. Hướng tiếp: nội suy giữa trung bình gộp và seqnorm (chuẩn hoá một phần, mũ β theo tổng năng lượng chuỗi), chọn β trên C4-val. Cần thêm seed cho Llama W2.
 - **Kết quả GSM khác (D11):** Fisher GSM8K/mixgsm (không seqnorm) cho GSM8K dao động mạnh theo seed (67,6–83,8%) và PPL 18–19,6. `c4_true` dao động 57,9–81,6%. `c4_skip1` 63,4–74,0%, kém hơn GPTQ.
+
+### V15-N5 — H-C1 không đạt theo tiêu chí chặt (E11), dù gần
+- **Bằng chứng:** ρ(ΔNLL, TV attention) 0,83–0,98 so với ρ(ΔNLL, MSE key) 0,57–0,85; hỏng ở Qwen3-1.7B 2 bit (KL 0,77 < MSE 0,83).
+- **Quy tắc:** chỉ số attention-TV là proxy tốt hơn MSE nhưng không thắng ở mọi ô; không viết như claim tuyệt đối.
+
+### V15-N6 — H-AW không đạt: AWQ chạy offload lệch PPL so với resident (E17)
+- **Bằng chứng:** awq +0,047% / tier-awq +0,343% (ngưỡng 0,1%); rotation trùng bit.
+- **Quy tắc:** kết quả AWQ trên 70B/offload phải ghi chú sai lệch này; nguyên nhân nghi do thống kê kích hoạt thu theo lớp khi offload (chưa xác minh).
+
+### V16-N5 — MoM và true_seqnorm hỏng trên Llama-3.2-3B W3 (seed 0)
+- **Bằng chứng:** PPL MoM 15,07, true_seqnorm 17,03 so với seqnorm 11,28, tier 11,54, GPTQ 17,67 (T4 fp16). Chỉ `c4_seqnorm` ổn định trên mọi ô W3.

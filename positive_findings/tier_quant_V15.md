@@ -19,3 +19,13 @@ Số liệu đầy đủ: `experiments/qlab_docs/RESULTS_V15.md`, `experiments/r
 
 ### V15-P5 — E17: engine offload cho kết quả trùng tuyệt đối với chạy resident
 - **Bằng chứng:** Llama-3-8B rot seed 0/1: PPL GPTQ và tier trùng 4 chữ số giữa resident và offload. Hàm ý: N15/N16 (70B) không do offload.
+
+### V15-P6 — H-70B-S đạt (E02): tier thắng GPTQ ở Llama-3-70B seed 1 và 2
+- **Bằng chứng:** PPL wt2 GPTQ → tier: s1 5,266 → 4,744 (ΔNLL −0,104); s2 5,230 → 4,512 (−0,148). Job `v15-l70-*`, `RESULTS_V15.md`.
+- **Ý nghĩa:** lợi của tier giữ ở quy mô 70B (engine offload layered). Chưa chạy seqnorm trên 70B (việc tiếp, HANDOFF_V16 §5.3).
+
+### V15-P7 — E19 (H-AO): tier thắng best-GPTQ ở mọi ô W3 đã có
+- **Bằng chứng:** SmolLM2 10,89 → 10,19 (−0,066); Qwen3-1.7B 21,05 → 20,47 (−0,028); Llama-3.2-3B W3g64 15,84 → 9,59 (−0,498, 3 seed). Tổng hợp H-AO còn "pending" vì thiếu ô.
+
+### V15-P8 — E09: "vách" flip top-1 giữa 2,5 và 3 bit
+- **Bằng chứng:** Llama RTN flip 0,92 (2,5 bit) → 0,36 (3 bit); GPTQ 0,62 → 0,22–0,32. Trùng vùng tier có lợi nhất; D14 chưa có điểm GPTQ cùng bpw để khẳng định.

@@ -59,6 +59,7 @@ Phân bổ bit hỗn hợp theo hàng (tier_row_fisher_234) thắng GPTQ ở cù
   - cách nhau ít nhất 1,5 s giữa các lần gọi API (`QLAB_API_GAP`);
   - job `t4_ok` hoặc `t4_only` ưu tiên tài khoản T4, trừ job có `no_t4` (QL-A53).
 - `account_rules.json` (trong WORK): `t4_only` gồm 3 tài khoản, `no_l4` gồm 16. Tạo lại theo `quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md`.
+- Bản ẩn danh của `account_rules.json`, `assets.json` (mô hình đã stage offline theo tài khoản) và `start_orch.sh` nằm ở `experiments/qlab/ops/`. Khi dùng, thay accNN bằng tên thật (bảng ánh xạ ngoài repo, chủ dự án giữ).
 
 **Lệnh khởi động (container cũ):**
 ```bash

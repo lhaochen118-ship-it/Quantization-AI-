@@ -22,5 +22,18 @@ Chỉ còn dòng thực nghiệm GPU (các hướng chỉ chạy CPU đã tách 
 
 Chạy orchestrator: `QLAB_ACCOUNTS=<file tài khoản ngoài repo> QLAB_ACCOUNT_RULES=<account_rules.json> QLAB_SRC_DIR=qlab/release python qlab/orchestrate.py`. Biến tuỳ chỉnh: `QLAB_TIER_TRIES` (5), `QLAB_QUEUE_TIMEOUT` (900 s), `QLAB_MAX_GPU_PER_ACC` (2), `QLAB_MAX_CPU_PER_ACC` (5). Đánh dấu `t4_ok: true` cho job chạy được trên T4 ×2.
 
+## 2. Dòng qlab V15–V16 (mới nhất, 10–11/12/2026): ước lượng Fisher bền vững (seqnorm)
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `qlab_docs/HANDOFF_V16.md` | Chuyển giao: trạng thái, hạ tầng, lệnh chạy, việc tiếp (V17) |
+| `qlab_docs/REPORT_V15_V16.md` | Báo cáo đầy đủ: giả thuyết, kết quả, suy luận, đánh giá NeurIPS |
+| `qlab_docs/PROTOCOL_V15.md`, `DIRECTIONS_V16.md` | Giả thuyết đăng ký V15; 27 hướng V16 + bảng kết luận §7 |
+| `qlab_docs/RESULTS_V15.md`, `RESULTS_V16.md` | Bảng số do `qlab/analyze_v15.py`, `analyze_v16.py` sinh |
+| `qlab/make_plan_v15.py`, `make_plan_v16.py`, `plan_v1[56].json` | Plan job |
+| `qlab/test_v15.py`, `test_v16.py` | Test (release.py chạy hết) |
+| `qlab/ops/` | `start_orch.sh`, `account_rules.anon.json`, `assets.anon.json` (đã ẩn danh accNN; token chỉ qua biến môi trường `QLAB_ACC_ENV`) |
+| `results/v15-*`, `results/v16*` | Dữ liệu thô 128 job V16 (gồm V15) |
+
 ## Kết quả đã rút gọn
 Đọc `../positive_findings/` và `../negative_findings/` trước. Chỉ mở file kết quả thô khi cần kiểm số.
