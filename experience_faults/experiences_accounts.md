@@ -54,3 +54,7 @@
 - **Nguồn:** V17, 11/12/2026 08:29 UTC. 4/12 tài khoản được giữ lại báo `You must accept this competition's rules before you'll be able to add it as a datasource: generalist-gaming-agent`. Orchestrator tự loại chúng khỏi RTX (EXCLUDE) và giao cho T4.
 - **Quy tắc:** khi nhận tài khoản mới, kiểm tra quyền RTX **trước** khi chọn tài khoản giữ lại: đẩy một kernel rỗng gắn competition source, hoặc hỏi chủ dự án. Chọn tài khoản theo (có RTX, quota), không chỉ theo quota. Báo chủ dự án danh sách tài khoản cần bấm accept.
 - **Cập nhật 11/12 09:03 UTC (QL-A62):** sau khi chủ dự án báo đã accept, xoá danh sách loại trong `excluded.json` (WORK). Orchestrator đọc lại file ở mỗi lần chọn tài khoản nên **không cần khởi động lại**. Tài khoản chưa accept chỉ mất một lần PUSHFAIL (vài giây) là bị loại lại. Kết quả: 2/4 tài khoản chạy được RTX ngay, 1 tài khoản vẫn chưa accept, 1 tài khoản chưa thử được (đang bận job T4).
+
+### QL-A68 — Tên thật lọt lại vì race: `orchestrator_meta.json` được ghi sau khi đã ẩn danh; bước quét chỉ cảnh báo, không chặn commit
+- **Nguồn:** V17, 11/12/2026 ~12:00 UTC, `results/v17-t-l32-w3g128-s2/orchestrator_meta.json` (`"owner"`). Đã chạy lại `anon.sh` và commit bản sửa; bản cũ còn trong lịch sử (không viết lại lịch sử khi chưa được chủ dự án cho phép).
+- **Quy tắc:** chỉ commit thư mục kết quả khi orchestrator đã ghi xong (có `orchestrator_meta.json`). Thứ tự bắt buộc: ẩn danh → `git add` → quét tên thật/token **trên phần staged** → có kết quả thì `git reset` và dừng, không commit. Xem QL-A55.
