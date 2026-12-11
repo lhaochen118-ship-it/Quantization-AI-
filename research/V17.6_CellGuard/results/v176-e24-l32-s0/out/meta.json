@@ -1,0 +1,68 @@
+{
+ "cfg": {
+  "package": "e24",
+  "seqlen": 2048,
+  "n_layers": 8,
+  "n_fit_windows": 16,
+  "fit_per_window": 512,
+  "n_eval_windows": 8,
+  "eval_per_window": 512,
+  "bits": [
+   4,
+   3
+  ],
+  "n_fit": 8192,
+  "sweeps": 2,
+  "grid": 257,
+  "mm_rounds": 4,
+  "mm_eta": 4.0,
+  "ste_min_s": 5.0,
+  "modes": [
+   "static",
+   "dyn"
+  ],
+  "time_budget_s": 28800,
+  "model": "unsloth/Llama-3.2-3B",
+  "seed": 0,
+  "device": "cuda",
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-11T22:13:48Z",
+ "model": {
+  "model_id": "unsloth/Llama-3.2-3B",
+  "source": "asset",
+  "load_s": 1368.9,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "02368e6733b13629"
+ },
+ "layers": [
+  1,
+  5,
+  8,
+  12,
+  16,
+  20,
+  23,
+  27
+ ],
+ "data": {
+  "web": 16,
+  "iid": 8,
+  "math_fit": 16,
+  "math": 8,
+  "code_fit": 16,
+  "code": 8,
+  "code_source": "codeparrot/codeparrot-clean-valid(asset)"
+ },
+ "elapsed_s": 3375.6
+}
