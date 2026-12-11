@@ -24,3 +24,8 @@
 - **Số liệu (NLL eval):** Qwen3-0.6B: seqcoh < tokdiag < proxy (≈ −0,10 nats, 3 seed). Llama-3.2-1B s0: tokdiag 3,769 < proxy 3,799 < seqcoh_true 3,801 < seqcoh 3,837. Qwen3-1.7B s0: **proxy 3,756** < tokdiag 3,772 < seqcoh 3,778 < seqcoh_true 3,785.
 - **Đọc:** thứ tự các estimator đổi theo model; không có estimator ngữ nghĩa nào luôn tốt hơn proxy f·E. V17-A1 chỉ đúng cho Qwen3-0.6B. Khớp V17-N2/V17-A4: ở bit thấp, sai khác giữa các estimator nhỏ hơn sai số finite-bit của chính phương án.
 - **Đang chờ:** seed 1–2 của Llama-1B/Qwen3-1.7B và 3 họ thêm (Qwen2.5-0.5B/1.5B, SmolLM2-360M) trên CPU Kaggle để xác nhận.
+
+### V17-N4 — E10 hoàn tất (18 ô, 3 họ, W2/W3): không estimator bền cố định nào thắng bộ chọn β trên A → dừng hướng "estimator cố định" (kill theo gate PDF)
+- **Nguồn:** `experiments/qlab_docs/RESULTS_V17_W2.md`, `results_v17_w2.json` (11/12/2026 15:00 UTC); tier trong job trùng bit-exact W1 ở 18/18 ô. Holm trong từng job.
+- **Số liệu (số ô tốt hơn / tệ hơn có ý nghĩa; tệ nhất):** clipT4med 5/1 (+0,249 L8 W2 s0); trimT90 3/2 (+0,187); drop4 5/2 (+0,176); drop1 6/3 (+0,232); dirmed 3/6 (+0,122); coordmed 5/9; trimmean10 5/7; dup1 3/5; droprand4 3/1 (+0,022). So với bộ chọn β trên A (V17-A2): không ô nào thua tier quá +0,0006.
+- **Đọc:** mọi estimator cố định đều có ít nhất một ô thua tier có ý nghĩa, tệ nhất 0,12–0,25 nats, luôn ở L8 W2 s0 (ô finite-bit, V17-A4). Gate E10 của PDF ("phải thắng β đơn giản/bộ chọn với cùng chi phí") **không đạt** → không đưa estimator cố định (CIR/directional median/clipping) vào W3. Giữ lại: cơ chế E04 (V17-A3) như giải thích, và các estimator này như ứng viên trong pool của bộ chọn/DARQ.
