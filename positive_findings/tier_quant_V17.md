@@ -45,3 +45,9 @@ Kế hoạch: `handoff/V17/`. Protocol: `experiments/qlab_docs/PROTOCOL_V17_W1.m
 - **Đọc:** bỏ 1–4 chuỗi T lớn nhất lấy lại gần hết lợi ích của seqnorm; bỏ 4 chuỗi ngẫu nhiên không làm gì; nhân đôi chuỗi lớn nhất làm tệ đi. Đúng dấu dự báo của H-E04 (Prop 1). Cơ chế: lỗi pooled ở các ô này do vài chuỗi năng lượng lớn kéo hướng Fisher, không phải nhiễu đều.
 - **Ứng viên E10 sơ bộ:** cắt năng lượng (trimT90, clipT4med) đạt keep ở Q25 W3 s0 (+0,0014 / 0,0000, ns) và regain ở Q4B W3 s0/s1, W2 s0; Q4B W2 s2 hơi tệ (+0,010 / +0,012, ns). coordmed và trimmean10 thua rõ ở Q25 (+0,023 / +0,010). dirmed thua ở Q4B W2 s1/s2.
 - **Giới hạn:** mới 6 job (Q4B ×5, Q25 ×1); chưa có L8 và Q25 W2; chưa so với bộ chọn β trên A cùng ô. Kết luận E10 chờ đủ 18 job.
+
+### V17-A4 — E11: toàn bộ thất bại của seqnorm ở L8 W2 s0 (V17-N1) là phần finite-bit, không phải lỗi estimator
+- **Nguồn:** `experiments/qlab_docs/RESULTS_V17_W2.md` (E11), job `v17-e11-l8-w2g64-s0`, `v17-e11-l8-w3g128-s0` (11/12/2026 13:55 UTC). W(α) = W_fp + α(W_q − W_fp), cùng phương án và E; d(α) = NLL_seqnorm − NLL_tier trên B (252 window).
+- **Số liệu L8 W2 s0:** d(0,125) −0,0003; d(0,25) −0,0018; d(0,5) −0,0026; d(0,75) +0,0175; d(1) **+0,1923** (= V17-N1, tái lập bit-exact). Fit c1·α + c2·α² trên α ≤ 0,5 dự báo d(1) = −0,0045; **phần dư +0,197 [CI95 +0,151; +0,242]**. L8 W3 s0: phần dư −0,0058 [−0,0117; −0,0006].
+- **Đọc:** trong vùng nhiễu nhỏ (α ≤ 0,5) seqnorm đúng là tốt hơn tier như proxy bậc hai dự báo; chênh lệch +0,19 nats chỉ xuất hiện khi α → 1, tức do tương tác bậc cao giữa các hàng lượng tử 2 bit. Ở W3 phần dư nhỏ hơn ~34 lần. Khớp H-E11 (đăng ký trước): W2 vi phạm proxy mạnh hơn W3 và phần dư giải thích V17-N1.
+- **Hệ quả:** gate cho W3 cần một guard finite-bit (đo trực tiếp NLL ở α = 1 trên A, như bộ chọn V17-A2) thay vì cải tiến estimator; M3 / FAR (đo finite difference thật) được ưu tiên ở W2-bit. Chờ E11 Q4B (s0/s1, W2/W3) để kiểm tra trên họ thứ hai.
