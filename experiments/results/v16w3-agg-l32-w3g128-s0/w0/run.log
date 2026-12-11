@@ -1,0 +1,44 @@
+[     0.9s] device: {"python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]", "torch": "2.11.0+cu130", "platform": "Linux-6.18.55+-x86_64-with-glibc2.39", "cpu_count": 4, "transformers": "5.26.0", "cuda": "13.0", "gpus": ["Tesla T4"], "gpu_mem_gb": [14.6], "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-604995a4-62e3-e9ae-aab3-ea9a3f7c5fea)\nGPU 1: Tesla T4 (UUID: GPU-a88f29df-5a4b-1912-c24f-56149f900a9f)\n"}
+[    89.9s] model=unsloth/Llama-3.2-3B wt=141 c4=252 calib=128 [maxrss 13.6 GB, cgroup 20.5 GB {'anon': 6.5, 'file': 13.6, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[    94.9s] target W3g128: bpw=3.156901
+[   148.6s]   seq-quant layer 0 done
+[   509.1s]   seq-quant layer 7 done
+[   871.7s]   seq-quant layer 14 done
+[  1232.5s]   seq-quant layer 21 done
+[  1542.9s]   seq-quant layer 27 done
+[  2141.8s] RESULT gptq_w3g128: wt2=17.6735 c4=16.7434 {"method": "gptq", "bpw": 3.1569010416666665}
+[  2141.8s]   host mem after gptq_w3g128: [maxrss 13.6 GB, cgroup 29.4 GB {'anon': 23.4, 'file': 5.8, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  2939.5s] pass1 done in 796.4s
+[  3020.4s] output_fisher: non-finite grads at ctx=512, scale=256.0 -> restarting at scale=16.0
+[  3343.4s] fisher done in 403.9s
+[  3445.1s] output_fisher: non-finite grads at ctx=512, scale=256.0 -> restarting at scale=16.0
+[  3772.1s] fisher[c4_seqnorm] done in 428.7s
+[  3874.0s] output_fisher: non-finite grads at ctx=512, scale=256.0 -> restarting at scale=16.0
+[  4199.7s] fisher[c4_mom] done in 427.6s
+[  4305.8s] output_fisher: non-finite grads at ctx=512, scale=256.0 -> restarting at scale=16.0
+[  4649.8s] fisher[c4_true_seqnorm] done in 450.1s
+[  4987.0s] fisher[wikitext2_seqnorm] done in 337.2s
+[  4989.9s] output_fisher: non-finite grads at ctx=512, scale=256.0 -> restarting at scale=16.0
+[  5313.5s] fisher[oracle] done in 326.5s
+[  5370.3s]   seq-quant layer 0 done
+[  5732.9s]   seq-quant layer 7 done
+[  6096.0s]   seq-quant layer 14 done
+[  6459.3s]   seq-quant layer 21 done
+[  6769.6s]   seq-quant layer 27 done
+[  7367.6s] RESULT tierF__c4_seqnorm_at_w3g128: wt2=11.2804 c4=14.7640 {"method": "tierF__c4_seqnorm", "bpw": 3.15670478060132}
+[  7367.6s]   host mem after tierF__c4_seqnorm_at_w3g128: [maxrss 17.4 GB, cgroup 31.3 GB {'anon': 30.2, 'file': 0.9, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  7423.9s]   seq-quant layer 0 done
+[  7785.9s]   seq-quant layer 7 done
+[  8147.9s]   seq-quant layer 14 done
+[  8510.0s]   seq-quant layer 21 done
+[  8821.4s]   seq-quant layer 27 done
+[  9419.6s] RESULT tierF__c4_true_seqnorm_at_w3g128: wt2=17.0334 c4=14.8477 {"method": "tierF__c4_true_seqnorm", "bpw": 3.15670478060132}
+[  9419.6s]   host mem after tierF__c4_true_seqnorm_at_w3g128: [maxrss 17.4 GB, cgroup 31.3 GB {'anon': 30.2, 'file': 0.8, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[  9476.3s]   seq-quant layer 0 done
+[  9839.9s]   seq-quant layer 7 done
+[ 10202.8s]   seq-quant layer 14 done
+[ 10566.0s]   seq-quant layer 21 done
+[ 10877.4s]   seq-quant layer 27 done
+[ 11476.7s] RESULT tierF__oracle_at_w3g128: wt2=12.5444 c4=15.0653 {"method": "tierF__oracle", "bpw": 3.15670478060132}
+[ 11476.7s]   host mem after tierF__oracle_at_w3g128: [maxrss 17.4 GB, cgroup 18.4 GB {'anon': 17.7, 'file': 0.6, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]
+[ 11564.3s] DONE
