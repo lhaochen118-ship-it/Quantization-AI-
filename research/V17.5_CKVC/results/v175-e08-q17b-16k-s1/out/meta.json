@@ -1,0 +1,171 @@
+{
+ "cfg": {
+  "seqlen": 16384,
+  "tile": 64,
+  "tiles": [
+   0,
+   2048,
+   4096,
+   8192,
+   12288,
+   14336
+  ],
+  "n_prefix": 64,
+  "n_dict": 64,
+  "n_near": 256,
+  "n_far": 64,
+  "far_off": 1024,
+  "bitpairs": [
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "vgroup": 32,
+  "window": 1,
+  "sweeps": 3,
+  "ridge_rel": 0.001,
+  "sharp_mass": 0.2,
+  "n_docs": 8,
+  "n_dict_docs": 4,
+  "dict_len": 1024,
+  "dict_per_doc": 64,
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "seed": 1,
+  "device": "cuda",
+  "time_budget_s": 28800,
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-11T16:35:22Z",
+ "model": {
+  "model_id": "Qwen/Qwen3-1.7B-Base",
+  "source": "asset",
+  "load_s": 695.6,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "d647ec9be21b1df4"
+ },
+ "doc_source": "c4-validation single documents >= seqlen",
+ "doc_hashes": [
+  "c42794f4d4f81a7d",
+  "ab2da2134c21cf88",
+  "00240cff08ef313f",
+  "a2be02945400a4c7",
+  "fb51fabc46b5bbd6",
+  "84efb7f5bbb4bc65",
+  "4441336fc1f308c7",
+  "5720fc793e1e3385"
+ ],
+ "dict_hashes": [
+  "e2bc40835940f0a1",
+  "eba338bff9b12a4f",
+  "2f14d75105862e6a",
+  "2e9199cc14e71346"
+ ],
+ "tiles": [
+  0,
+  2048,
+  4096,
+  8192,
+  12288,
+  14336
+ ],
+ "checks": {
+  "parity": [
+   1.4639393839388504e-06,
+   3.916785772162257e-06,
+   1.3455862699629506e-06,
+   4.006506514997454e-06,
+   7.373955668299459e-06,
+   9.696886991150677e-06,
+   8.8406668510288e-06,
+   1.0134803005712456e-06,
+   4.798310783371562e-06,
+   2.795199179672636e-06,
+   9.648593731981236e-06,
+   2.801004029606702e-06,
+   8.95709490578156e-06,
+   2.0981785837648204e-06,
+   4.844440354645485e-06,
+   4.716277089755749e-06,
+   2.1031555661465973e-05,
+   3.5821858546114527e-06,
+   4.639897724700859e-06,
+   2.3247280296345707e-06,
+   3.4196473279735073e-06,
+   1.0476437637407798e-05,
+   5.271200734568993e-06,
+   3.0113319553493056e-06,
+   1.1120545195808518e-06,
+   3.689008963192464e-06,
+   8.528550097253174e-07,
+   4.5981678340467624e-06
+  ],
+  "nan": 0,
+  "roundtrip": true,
+  "suffix_invariance": "by construction: proxy rows use positions < tile end and train-dictionary only; unit test test_ckvc.test_suffix_invariance",
+  "parity_max": 2.1031555661465973e-05
+ },
+ "bytes_per_tile_head": {
+  "K2V2": {
+   "k_bytes": 2560,
+   "v_bytes": 3072,
+   "total": 5632,
+   "bf16_bytes": 32768
+  },
+  "K2V3": {
+   "k_bytes": 2560,
+   "v_bytes": 4096,
+   "total": 6656,
+   "bf16_bytes": 32768
+  }
+ },
+ "nll_fp": [
+  {
+   "doc": "c42794f4d4f81a7d",
+   "nll_fp": 2.210772752761841
+  },
+  {
+   "doc": "ab2da2134c21cf88",
+   "nll_fp": 2.3778162002563477
+  },
+  {
+   "doc": "00240cff08ef313f",
+   "nll_fp": 2.2228333950042725
+  },
+  {
+   "doc": "a2be02945400a4c7",
+   "nll_fp": 1.6235803365707397
+  },
+  {
+   "doc": "fb51fabc46b5bbd6",
+   "nll_fp": 1.6729238033294678
+  },
+  {
+   "doc": "84efb7f5bbb4bc65",
+   "nll_fp": 1.6052669286727905
+  },
+  {
+   "doc": "4441336fc1f308c7",
+   "nll_fp": 1.3802846670150757
+  },
+  {
+   "doc": "5720fc793e1e3385",
+   "nll_fp": 2.2928712368011475
+  }
+ ],
+ "elapsed_s": 1212.5
+}

@@ -188,7 +188,7 @@ Ratio vs RTN on the far set:
   - With ck_prefix, end-to-end K2V2 at 8K will be harmful even on Qwen.
   - ck_mix is the proxy that is safe on far queries.
 - **Next step:** E04-mix (ckvc_mix) on Llama + Qwen, 9 jobs.
-- **16K (Qwen3-1.7B s0):** ck_prefix far ratio is 1.095 at K2V2 and 1.008 at K2V3. ck_mix far ratio is 0.983 / 0.978.
+- **16K (Qwen3-1.7B s0, s1 confirms):** ck_prefix far ratio is 1.095 at K2V2 and 1.008 at K2V3. ck_mix far ratio is 0.983 / 0.978.
   - ck_prefix's far-query harm **grows with context length**: 2K ≈ 0.92, 8K 1.04, 16K 1.10.
   - ck_mix stays below 1, but its gain shrinks toward 1.
   - Implication: a long-context claim needs a far-aware proxy. The gain will be small (2–5% MSE).
