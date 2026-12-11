@@ -103,3 +103,8 @@ CKVC−RTN, ΔNLL nats/token, CI theo doc; gộp s0+s1 cho K2V2/K3V3.
 - **Mẫu hình:** CKVC có lợi end-to-end khi **khoá thô (K2) và giá trị đủ mịn (V3)**. Lỗi khoá lớn tạo ra R lớn để bù, và lưới V3 đủ mịn để biểu diễn phần bù. Ở V2, bước ±1 quá thô. Ở K3, R nhỏ.
 - **Qwen3-4B lệch khỏi mẫu này:** K2V2 vẫn có lợi ở đó.
 - **Hệ quả cho claim:** CKVC là **phương pháp cho cấu hình bất đối xứng K-thấp/V-cao**. Đây là cấu hình KIVI-style phổ biến, vì K nhạy hơn nhưng V cần nhiều bit hơn. Cần kiểm trên Llama và Qwen3-4B K2V3 (seed 1/2 đã có K2V3).
+- **E04 Qwen3-1.7B, 3 seed (72 docs; K2V3 gồm 48 docs của s1+s2):**
+  - K2V3: CKVC−RTN = **−0.0143 [−0.0172, −0.0117]**, khoảng cách tới FP giảm 20%; V-only +0.0002. → **G3 PASS ở K2V3.**
+  - K2V2: +0.0010 [−0.0025, +0.0049], null.
+  - K3V3: −0.0003, null.
+  - Mẫu hình MI-175-3 đứng vững qua 3 seed.
