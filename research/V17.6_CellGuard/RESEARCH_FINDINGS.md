@@ -423,3 +423,16 @@ Excess NLL vs FP, iid:
 ### Qwen2.5-3B, seed 20 (E06b)
 - **W4 static iid:** rot +0.82 → rot_cg +0.47 (−42%). Math −19%, code −41%.
 - **W5:** rot +0.44 → rot_cg +0.12 (−73%). rot_smoothT ≈ rot.
+
+### Qwen3-4B, seed 20 (E06b), and the E06b summary
+- **Qwen3-4B:** W4 rot +0.65 → rot_cg +0.25 (−62%; math −36%, code −56%). W5 +0.127 → +0.050 (−61%).
+
+| E06b static, iid | W4 rot → rot_cg | W5 rot → rot_cg |
+|---|---|---|
+| Qwen3-1.7B | +1.11 → +0.37 (−67%) | +0.204 → +0.080 (−61%) |
+| Qwen3-4B | +0.65 → +0.25 (−62%) | +0.127 → +0.050 (−61%) |
+| Qwen2.5-3B | +0.82 → +0.47 (−42%) | +0.44 → +0.12 (−73%) |
+| Llama | +4.12 → +0.43 (−90%) | +0.35 → +0.09 (−74%) |
+
+- **Gauge-on-rotation wins in 8/8 cells.** rot_smoothT is ≈ rot everywhere, except Llama W4 (+2.17).
+- Limits: down_proj only, random rotation, 1 seed each. E06c (learned baselines) and E07 (all-linear) are the next tests.
