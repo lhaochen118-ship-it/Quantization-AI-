@@ -371,3 +371,4 @@ Excess NLL vs FP, iid:
 - **POSITIVE for gauge-on-top-of-rotation:** rot_cg roughly halves rotation's remaining error at W6 (−0.021 nats iid, −0.035 math). smoothT on top of rotation does nothing. The real-objective gauge still finds structure after rotation.
 - W8 after rotation is already ≈ FP (+0.002), so there's no headroom → the claim has to live at W6 and W4.
 - **Narrowed claim (per the gate):** "objective-driven gauge as a complement to rotation."
+- **Qwen3-1.7B seed 11 replicates seed 10:** W6 static rot +0.046 → rot_cg +0.018 (−61%), math −52%, code −51%. rot_smoothT +0.043 (no gain).
