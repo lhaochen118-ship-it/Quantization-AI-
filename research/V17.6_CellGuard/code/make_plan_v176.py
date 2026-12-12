@@ -50,6 +50,12 @@ for mk in MODELS:
                      "cfg": {"package": "e05", "model": MODELS[mk], "seed": sd + 10, "device": "cuda", "bits": [6, 8],
                              "fp_k": 1, "rot": True, "pa": 1.0, "pw": 1.0, "n_fit_windows": 8, "n_eval_windows": 12,
                              "time_budget_s": 8 * 3600}})
+# E06b (D-176-25): rotation makes low bits feasible -> W4/W5 where the gauge-after-rotation headroom lives
+for mk in MODELS:
+    plan.append({**E2, "id": f"v176-e06b-{mk}-s0", "prio": 1, "est_h": 1.5,
+                 "cfg": {"package": "e05", "model": MODELS[mk], "seed": 20, "device": "cuda", "bits": [4, 5],
+                         "fp_k": 1, "rot": True, "pa": 1.0, "pw": 1.0, "n_fit_windows": 8, "n_eval_windows": 12,
+                         "time_budget_s": 8 * 3600}})
 # E05d extension (D-176-21): k1 rescued q17b -> same protocol on q4b / q25, second seed for q17b
 for mk, sd in [("q4b", 0), ("q25", 0), ("q17b", 1), ("q4b", 1)]:   # q4b s1: per-setting FP layer (D-176-23)
     plan.append({**E2, "id": f"v176-e05d-{mk}-k1-s{sd}", "prio": 1, "est_h": 1.0,

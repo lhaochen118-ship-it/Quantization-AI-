@@ -357,3 +357,17 @@ Excess NLL vs FP, iid:
 - **Protocol bug (D-176-23):** setting B got worse (identity_mix +0.57, cg_mix +0.83 vs E05c +0.22 / +0.13). The FP layer was picked on the web pool (layer 16). The mix pool's absmax-scaled outlier layer is a different one, and that layer stays quantized with a scale inflated by math/code activations.
 - **Fix in e2.py:** setting B picks its own FP layer from the mix pool (`fp_layers_mix`). Earlier E05d setting-B numbers are only valid where the two picks coincide. Seed 1 is rerunning with the fix.
 - **G4 summary under k=1 (setting A, web):** PASS on all 4 models (Qwen3-1.7B ×2 seeds, Qwen3-4B, Qwen2.5, Llama), at W8 −30 to −56% and W6 −65 to −88%.
+
+## E06a wave 2 — strong rotation baseline (D-176-24)
+### Qwen3-1.7B, seed 10 (FP layer 2 for both settings)
+| Cell | identity | smoothT | cg_web | **rot** | rot_smoothT | **rot_cg** |
+|---|---|---|---|---|---|---|
+| W6A6 static, iid | +1.45 | +1.60 | +0.156 | +0.041 | +0.041 | **+0.0195** (−52% vs rot) |
+| W6A6 static, math | +1.39 | +1.50 | +0.374 | +0.081 | +0.079 | **+0.046** (−43%) |
+| W6A6 static, code | +0.87 | +0.92 | +0.154 | +0.027 | +0.029 | **+0.013** (−53%) |
+| W8A8 static, iid | +0.074 | +0.071 | +0.048 | +0.0024 | +0.0030 | +0.0013 |
+
+- **NEGATIVE for standalone CellGuard:** a random rotation alone beats CellGuard by 4× at W6 and 20× at W8. **Claim "CellGuard beats the strongest baseline" → FAIL.**
+- **POSITIVE for gauge-on-top-of-rotation:** rot_cg roughly halves rotation's remaining error at W6 (−0.021 nats iid, −0.035 math). smoothT on top of rotation does nothing. The real-objective gauge still finds structure after rotation.
+- W8 after rotation is already ≈ FP (+0.002), so there's no headroom → the claim has to live at W6 and W4.
+- **Narrowed claim (per the gate):** "objective-driven gauge as a complement to rotation."
