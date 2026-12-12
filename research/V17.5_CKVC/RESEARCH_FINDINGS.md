@@ -208,3 +208,16 @@ Ratio vs RTN on the far set:
   - Qwen3 PASS: ΔNLL ≤ −0.01 or gap reduction ≥ 20%.
   - Llama is beneficial but **below threshold** (−0.009 / −0.010, gap 5–7%).
   - So the 2-families condition is **narrowly not met → HOLD** per the plan. The task part (E05: RULER/NIAH/QA) has not run yet.
+
+## E05 tasks (NIAH / GSM8K / wikitext), ckvc_mix vs RTN — interim
+
+### Qwen3-1.7B, seed 1 (wall 2.0 h)
+| Task | bf16 | K2V2 rtn → ckvc_mix (diff, 95% CI) | K2V3 rtn → ckvc_mix |
+|---|---|---|---|
+| NIAH acc, n=18 | 0.83 | 1.00 → 0.94 (−0.056 [−0.17, 0]) | 1.00 → 0.94 (−0.056) |
+| GSM8K acc, n=40 | 0.525 | 0.45 → 0.40 (−0.05 [−0.18, +0.08]) | 0.475 → 0.40 (−0.075 [−0.20, +0.05]) |
+| wiki dNLL, n=8 | — | +0.088 → +0.079 (−0.009 [−0.018, +0.003]) | +0.068 → +0.059 (−0.009 [−0.013, −0.005]) |
+
+- NLL gain replicates the E04 direction. The task accuracies point the other way, but every CI covers 0 (one NIAH item, 2–3 GSM8K questions).
+- NIAH is at ceiling: RTN 18/18 is above bf16 15/18, so NIAH can't separate the methods at this length.
+- **No G3 decision yet.** Waiting for the remaining 5 runs (pooled n: NIAH 108, GSM8K 240 per bitpair).

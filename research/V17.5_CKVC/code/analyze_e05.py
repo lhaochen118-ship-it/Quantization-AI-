@@ -13,6 +13,8 @@ def main(dirs):
     for d in dirs:
         f = os.path.join(d, "e05_records.json")
         if not os.path.exists(f):
+            f = os.path.join(d, "out", "e05_records.json")
+        if not os.path.exists(f):
             print("missing", d)
             continue
         run = os.path.basename(d.rstrip("/"))
