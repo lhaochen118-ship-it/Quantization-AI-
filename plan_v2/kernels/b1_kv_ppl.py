@@ -9,6 +9,7 @@ if _md.version("transformers") != "5.27.1":       # Qwen3.5 needs >= 5.27; insta
     w = [p for p in sorted(glob.glob(f"{IN}/**/wheels/*.whl", recursive=True))
          if os.path.basename(p).split("-")[0].lower() in ("transformers", "huggingface_hub", "tokenizers", "safetensors", "hf_xet")]
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-index", "--no-deps", *w], check=True)
+os.environ["USE_HUB_KERNELS"] = "0"   # 5.27.1 enables hub kernels by default; the RTX image ships an incompatible `kernels`
 import torch, torch.nn.functional as F
 T0 = time.time()
 def log(*a):
@@ -67,7 +68,7 @@ def run_model(name, dname):
     AttentionInterface.register("qv1kvq", kvq_attn)
     src = glob.glob(f"{IN}/**/{dname}/config.json", recursive=True)[0].rsplit("/", 1)[0]
     tok = AutoTokenizer.from_pretrained(src)
-    model = AutoModelForCausalLM.from_pretrained(src, dtype=torch.bfloat16, attn_implementation="qv1kvq").to(DEV).eval()
+    model = AutoModelForCausalLM.from_pretrained(src, dtype=torch.bfloat16, attn_implementation="qv1kvq", use_kernels=False).to(DEV).eval()
     attn_layers = sorted({m.layer_idx for m in model.modules() if hasattr(m, "layer_idx") and hasattr(m, "k_proj")})
     def win(name, n):
         ids = tok("\n\n".join(split(name)), return_tensors="pt").input_ids[0]
