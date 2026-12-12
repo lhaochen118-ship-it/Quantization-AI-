@@ -566,3 +566,20 @@ Excess NLL vs FP, iid:
 - **W6:** the best comparator is rot (+0.204); lrot is +0.233, flat +0.298. **rot_cg +0.040 (−80%).**
 - **W4:** the best comparator is flat (+4.83). **rot_cg +1.47 (−70%).**
 - The gauge stacks on lrot and flat: −68% to −82%. Math and code move the same way.
+
+## E11 — latency microbench (RTX PRO 6000 Blackwell, torch 2.11, unfused PyTorch ops)
+Median time relative to the plain fp16 GEMM, over 4 models × 4 linear groups:
+
+| tokens | gauge (diag scale) | dense rotation | block-Hadamard | Kronecker |
+|---|---|---|---|---|
+| 1 | ×1.20 | ×1.58 | ×1.40 | ×1.90 |
+| 32 | ×1.18 | ×1.51 | ×1.31 | ×1.68 |
+| 2048 | ×1.05 | ×1.86 | ×1.09 | ×1.19 |
+
+- **The gauge is a per-channel diagonal.** At deployment it folds offline into the previous norm or weight, and into R as R·D for rot_cg, so its cost is ~0. Even unfused it is the cheapest online op.
+- **Online rotations are not free.** A dense rotation costs ×1.5–1.9; FlatQuant's Kronecker costs ×1.2–1.9.
+- **INT8 `_int_mm` is slower than fp16 here** (×1.6–2.2 at 2048 tokens, fake int path, no fused dequant). This torch build has no INT4/NVFP4 GEMM, so **no end-to-end speedup claim can be made from this hardware/software**. The paper should report memory and compute *overhead* of the transforms, not low-bit speedups.
+
+## E05e — mix-calibration diagnosis (Qwen3-4B, W8 static)
+- **Seed 2: no blowup.** cg_mix iid +0.077 vs cg_web +0.099. identity_mix is worse than identity (+0.297 vs +0.191).
+- On the mix subsample (n_mix = 4095), sa_mix is often far above sa_web (layer 1: 0.350 vs 0.112), and amax_mix is below the pool's max. The mix scale is dominated by which extreme rows enter the subsample. Seeds 0 and 3 are pending.
