@@ -1,9 +1,9 @@
 # Cách làm hay — Code, test, số học
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 14 mục.
+> Tổng: 15 mục.
 
-## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (9 mục)
+## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (10 mục)
 
 ### CQ-5 — Kiểm code hướng C bằng bản tham chiếu và số công bố
 - **Nguồn:** `experiments/direction_c/HANDOFF_C.md` Code & dữ liệu, Kết quả · 10/12/2026
@@ -55,6 +55,12 @@
 - **Cách làm:** FP PPL Qwen3-0.6B 20.953, Qwen3-1.7B 16.67, Llama-3.2-1B 9.75; GPTQ fp64 khớp IST-DASLab tới 1e-10; công thức sai số vector (hướng B) khớp 0.97–1.10.
 - **Quy tắc:** Mọi pipeline mới phải tái lập được số công bố hoặc khớp bản tham chiếu trước khi dùng cho kết luận.
 - Xem thêm: CQ-5
+
+### QL-G-V17-7 — Đọc file `torch.save` bằng numpy khi container không có torch
+- **Nguồn:** 12/12/2026, `experiments/analysis/v17/ptload.py`. Container đầy đĩa, PyPI torch quá lớn, `download.pytorch.org` bị proxy chặn.
+- **Cách làm:** file `.pt` là zip gồm `data.pkl` và `data/<key>`. Dùng `pickle.Unpickler` với `persistent_load` trả mảng `np.frombuffer` theo kiểu storage, và `find_class` thay `_rebuild_tensor_v2` bằng `as_strided`. bf16 đổi sang float32 bằng `uint16 << 16`.
+- **Kiểm:** kết quả H-E02b khớp `results_v17.json` (6/6 ô kiểm chéo).
+- **Dùng khi:** chỉ cần đọc tensor hoặc dict tensor để phân tích CPU. Không dùng cho model đầy đủ hay tensor sparse/quantized.
 
 ## Kế thừa từ HMM-Develop — vận hành (4 mục)
 

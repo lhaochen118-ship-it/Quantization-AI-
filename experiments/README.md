@@ -39,12 +39,13 @@ Chạy orchestrator: `QLAB_ACCOUNTS=<file tài khoản ngoài repo> QLAB_ACCOUNT
 
 | Đường dẫn | Nội dung |
 |---|---|
+| `qlab_docs/DIRECTIONS_V17.md` | Mọi hướng phát triển đề xuất sau V17 và trạng thái duyệt (A0–A4 đã chọn) |
 | `qlab_docs/HANDOFF_V17.md` | **Điểm vào.** Chuyển giao đầy đủ: giả thuyết, suy luận, M1–M6, I01–I40, kết quả +/−, novelty, kế hoạch A0–A4, vận hành |
 | `qlab_docs/PIPELINE_V17.md`, `PROTOCOL_V17_W1.md`, `_W2.md`, `_W3.md` | Pipeline; protocol và gate đóng băng trước khi chạy |
 | `qlab_docs/RESULTS_V17.md`, `RESULTS_V17_W2.md` | Bảng số tự sinh (W1; W2 + W3) |
 | `qlab/make_plan_v17.py`, `plan_v17.json` | 131 job (t, w2, c, e05, e06, e08, e09, e11, far, h) |
 | `qlab/analyze_v17.py`, `analyze_v17_w2.py`, `analyze_v17_e12.py`, `analyze_v17_e18.py`, `analyze_v17_e02.py` | Phân tích, gate E12/E18 → `results_v17*.json` |
-| `analysis/v17/` | Phân tích CPU: `a0_proxy_vs_actual.py` (A0), `darq_cpu.py` (DARQ) |
+| `analysis/v17/` | Phân tích CPU: `a0_proxy_vs_actual.py` (A0), `darq_cpu.py` (DARQ), `e02b_cpu.py` (H-E02b), `ptload.py` (đọc `.pt` không cần torch) |
 | `qlab/test_v17.py` | Smoke test V17 (họ β trùng bit V16, FAR `w3_far`, E06) |
 | `ops_v17/` | Script vận hành đã làm sạch: khởi động orchestrator, ẩn danh, commit có chặn, watcher, đăng ký model stage |
 | `results/v17-*` | Dữ liệu thô 131 job V17 |

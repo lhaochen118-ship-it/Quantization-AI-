@@ -17,6 +17,7 @@ Repo nghiên cứu Quantization hướng tới NeurIPS, **chỉ giữ các hư�
 |---|---|
 | Dòng thực nghiệm GPU V10–V14: giả thuyết, kết quả, việc tiếp | `experiments/qlab_docs/HANDOFF.md` |
 | **V17 (mới nhất): chuyển giao đầy đủ, việc tiếp theo** | `experiments/qlab_docs/HANDOFF_V17.md` |
+| V17: mọi hướng phát triển đề xuất (A0–A6, B1–B5, C1–C4, E chưa chạy) + trạng thái duyệt | `experiments/qlab_docs/DIRECTIONS_V17.md` |
 | V15–V16: chuyển giao + báo cáo | `experiments/qlab_docs/HANDOFF_V16.md`, `REPORT_V15_V16.md` |
 | Lỗi đã mắc (không lặp lại) | `experience_faults/` (chỉ mục: README) |
 | Cách làm hay đã chứng minh | `experience_good/` |

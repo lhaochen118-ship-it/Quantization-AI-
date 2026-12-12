@@ -2,6 +2,8 @@
 
 _Viết 12/12/2026 sau khi V17 chạy xong 131/131 job. Tài liệu này là điểm vào cho phiên kế tiếp: đọc file này trước, rồi tra chi tiết theo ID (`grep -rn "<ID>" experience_* positive_findings negative_findings`)._
 
+**Mọi hướng phát triển đề xuất** (A0–A6, B1–B5, việc CPU C1–C4, thí nghiệm PDF chưa chạy, rủi ro dữ liệu) gom ở **`experiments/qlab_docs/DIRECTIONS_V17.md`**.
+
 Nhánh: `claude/trusting-euler-xidv0f` = `17` = `tier-row-fisher-mixed-precision` (cùng nội dung, nhánh cuối đặt theo hướng nghiên cứu).
 
 ---
@@ -55,7 +57,7 @@ Nhánh: `claude/trusting-euler-xidv0f` = `17` = `tier-row-fisher-mixed-precision
 
 ## 2. Lịch sử V10–V16 (đã xác lập trước V17)
 
-Chi tiết: `positive_findings/tier_quant_V10_V14.md`, `tier_quant_V15.md`, `tier_quant_V16.md`; `negative_findings/` cùng tên. Handoff cũ: `HANDOFF.md` (V10–V14), `HANDOFF_V16.md`, `REPORT_V15_V16.md`.
+Chi tiết: `positive_findings/tier_quant_V10_V14.md`, `positive_findings/tier_quant_V15.md` (gồm cả V16); `negative_findings/tier_quant_V10_V14.md`, `negative_findings/tier_quant_V15.md`, `negative_findings/tier_quant_V16.md`. Handoff cũ: `HANDOFF.md` (V10–V14), `HANDOFF_V16.md`, `REPORT_V15_V16.md`.
 
 **Dương (giữ):**
 - **TQ-P1/P2, H-70B, H-70B-ZS, V15-P6:** tier thắng GPTQ cùng byte ở 2–3 bit, kể cả Llama-3-70B (4/4 cặp; zero-shot +2,70 điểm).
@@ -122,7 +124,7 @@ Kế hoạch gốc: `handoff/V17/Quantization_AI_V17_NeurIPS_Research_Breakthrou
 | P3 | L8 W2: Δ_dec < 1,1 nhưng chênh NLL thật giữa β > 0,05 (proxy không trung thực) | **Xác nhận** (V17-N1, V17-A2: b25 +0,07, b50 +0,21) |
 | P4 | Q4B s0: Δ_dec > 2, β tối ưu ≥ 0,75 | **Xác nhận** (Δ_dec 2,85/2,91; chọn b100) |
 | H-E02 | Δ_dec dự báo "pooled thua seqnorm" tốt hơn ESS và top-1% row mass | **Đạt theo chữ** (Q4B ρ 0,95, Q25 0,93), nhưng **không tổng quát**: L8 −0,29, M7 −0,54 (V17-A10) |
-| H-E02b | Cov(T,u) chiếu lên contrast dự báo dấu chênh NLL trên A ở ≥ 80% ô | **Chưa kiểm chính thức** |
+| H-E02b | Cov(T,u) chiếu lên contrast dự báo dấu chênh NLL trên A ở ≥ 80% ô | **Đạt theo chữ (6/6) nhưng suy biến**: proj > 0 ở 24/24 ô do tối ưu; độ lớn Spearman 0,50, bỏ Q4B còn 0,36 (V17-N7) |
 | H-E04 | Bỏ chuỗi T lớn dịch phương án về seqnorm; bỏ ngẫu nhiên thì không | **Xác nhận ở Q4B** (V17-A3); **ngược ở L8 W2** (V17-N2) |
 | H-E10 | Một estimator bền đạt cả hai gate trên ≥ 2 họ mà không cần chọn | **Bác bỏ** → kill (V17-N4) |
 | H-E11 | Phần dư finite-bit ở W2 lớn hơn W3 và giải thích V17-N1 | **Xác nhận trên 2 họ** (V17-A4: trung vị 0,120 so với 0,006) |
@@ -165,7 +167,7 @@ Ký hiệu: ✔ đã kiểm (có kết luận), ◐ làm một phần, ✘ chưa
 
 | ID | Ý tưởng | TT | Kết quả / chỗ tìm |
 |---|---|---|---|
-| I01 | Hiệp phương sai năng lượng–hướng Cov(T,u) | ◐ | A0 (V17-A0); H-E02 qua Δ_dec (V17-A10); H-E02b chưa tính (§7) |
+| I01 | Hiệp phương sai năng lượng–hướng Cov(T,u) | ◐ | A0 (V17-A0); H-E02 (V17-A10); H-E02b suy biến (V17-N7); cần phép thử độ lớn đăng ký trước (DIRECTIONS_V17 C1) |
 | I02 | Tách nguồn đuôi (sink / non-sink theo vị trí) | ✘ | E07 chưa chạy; liên quan V15-N2, V16-N1 (loại sink hại) |
 | I03 | Tín hiệu hiếm hay nhiễm bẩn | ✔ | E04 drop/dup: đúng ở Q4B, ngược ở L8 W2 (V17-A3, V17-N2) |
 | I04 | Scaling cỡ mẫu lồng nhau | ✔ | E05 (V17-A6) |
@@ -181,7 +183,7 @@ Ký hiệu: ✔ đã kiểm (có kết luận), ◐ làm một phần, ✘ chưa
 | I14 | Cơ chế chuẩn Q/K (Qwen3) | ✘ | Chưa làm |
 | I15 | Chuyển Fisher xuyên miền | ◐ | E08 chỉ C4 ↔ WikiText (V17-A7); đa ngôn ngữ/code/toán chưa làm |
 | I16 | Giai thừa Fisher × Hessian | ◐ | E08 (V17-A7); V16 `fis_alt` (QL-G-V16-1) |
-| I17 | Thứ hạng gần biên quyết định | ◐ | E09 có dữ liệu; gate regret vs Spearman chưa tính (§7) |
+| I17 | Thứ hạng gần biên quyết định | ◐ | E09 có dữ liệu; gate không tính được đúng như đăng ký (không có họ held-out, không dump λ); thiết kế thay thế ở DIRECTIONS_V17 C2 |
 | I18 | Đường ổn định plan theo ngân sách | ✔ | E09 mô tả (V17-A8) |
 | I19 | Chứng chỉ khoảng cách solver | ✘ | Chưa làm (V14 T2: tối ưu cho proxy) |
 | I20 | Bất định đường cong E_r(b) | ✘ | Chưa làm |
@@ -332,14 +334,16 @@ Nguồn: [MixLLM](https://arxiv.org/pdf/2412.14590), [SliM-LLM](https://arxiv.or
 
 ---
 
-## 7. Việc còn mở trong V17 (chưa làm, có thể làm trên CPU, không cần Kaggle)
+## 7. Việc còn mở trong V17 (chi tiết và đề xuất: `DIRECTIONS_V17.md` §3–§5)
 
-1. **H-E02b** (phép chiếu Cov(T,u)/E[T] lên contrast D(a1) − D(a0) dự báo dấu chênh NLL trên A ở ≥ 80% ô có |chênh| > 0,005): chưa tính. Cần dump `fisher_seqZ__*` (có ở job t và E18 W3) và vector phương án `alloc_*.pt`, viết theo mẫu `analysis/v17/darq_cpu.py`. **H-E02 đã tính** (V17-A10).
-2. **E09 gate "dự báo regret vs Spearman ≥ 15%"** chưa tính (cần phân tích decision-margin).
-3. **Bộ chọn có biên an toàn** (đề xuất từ V17-N6): giữ tier, chỉ đổi khi chênh trên A vượt biên δ. Có thể **ước lượng hồi cứu** δ trên dữ liệu W1/W2, rồi **kiểm trên E18** như holdout giả. Nhưng E18 đã bị nhìn, nên claim cần ô mới. Đây là đổi hướng, chủ dự án chưa duyệt.
-4. **Thí nghiệm PDF chưa chạy:**
-   - E07 (sink), E13 (2-D exact bytes), E14 (lượng tử không đều), E15 (minimax kịch bản), E16 (giữ lập luận GSM8K), E17 (rate cliff).
-   - E19 (70B verify V17), E20 (kernel native), E21 (frontier baseline = A0–A4), E22 (MoE/VLM), **E23 (xác nhận khoá trên tập final)**, E24 (release).
+1. **H-E02 và H-E02b: XONG 12/12.**
+   - H-E02 → V17-A10.
+   - H-E02b → V17-N7: đạt theo chữ nhưng phép thử dấu suy biến.
+   - Script: `experiments/qlab/analyze_v17_e02.py`, `experiments/analysis/v17/e02b_cpu.py`.
+2. **Gate E09** ("dự báo regret ≥ 15% so với Spearman trên 2 họ held-out"): **không tính được đúng như đăng ký**. E09 chỉ có Q4B/L8 s0, và job không dump λ. Thiết kế thay thế (trong mẫu, dùng `alloc_*.pt` + `dr_curves.pt` có sẵn) ở DIRECTIONS_V17 C2. Chưa tính.
+3. **Bộ chọn có biên an toàn** (từ V17-N6): DIRECTIONS_V17 C3. Đổi hướng nhỏ, chủ dự án chưa duyệt.
+4. **Thí nghiệm PDF chưa chạy:** E07, E13, E14, E15, E16, E17, E19 (= A5), E20 (= A6), E21 (≈ A1 + A4), E22, E23, E24. Bảng gate và thứ tự ưu tiên ở DIRECTIONS_V17 §4; E23 và E24 bắt buộc trước khi nộp.
+5. **Rủi ro dữ liệu:** 72 file `fisher_seqZ__*.pt` (≈ 25 GB) bị gitignore, **chỉ có trong container** phiên 12/12 (QL-A74). Cần chủ dự án quyết lưu sang Kaggle dataset private hay chấp nhận chạy lại ~24 job nếu cần.
 
 ---
 
@@ -402,9 +406,10 @@ Nếu không đạt thì ghi âm.
   - `stage_v15.py`: stage asset.
   - `analyze_v17*.py`.
   - `test_v17.py`: smoke, gồm `w3_far` chứng minh các hàng GPTQ độc lập khi cho trước H.
-- CPU: `experiments/analysis/v17/` (`a0_proxy_vs_actual.py`, `darq_cpu.py`, `v17lib.py`).
+- CPU: `experiments/analysis/v17/` (`a0_proxy_vs_actual.py`, `darq_cpu.py`, `e02b_cpu.py`, `ptload.py`, `v17lib.py`).
 - Cách chạy: `experiments/README.md`. Quy tắc Kaggle: `quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md`.
-- Phân tích phải chạy bằng Python có torch. Python hệ thống của container không có torch: tạo venv rồi cài torch CPU.
+- Phân tích cũ (`analyze_v17*.py`, `darq_cpu.py`) cần torch. Python hệ thống của container không có torch, và `download.pytorch.org` bị proxy chặn. Nếu đĩa đủ chỗ thì `pip install --no-cache-dir torch`; nếu không, đọc `.pt` bằng `experiments/analysis/v17/ptload.py` (numpy, QL-G-V17-7) như `e02b_cpu.py`.
+- **Dump chỉ có ở local:** `fisher_seqZ__*.pt` (gitignore, ≈ 25 GB, QL-A74). Kiểm bằng `git status --ignored --short experiments/results | head`.
 
 **Script vận hành:** bản làm sạch (không token, không tên thật, đường dẫn qua biến môi trường) đã lưu ở **`experiments/ops_v17/`** (xem README ở đó). Bản gốc trong scratchpad sẽ mất. Tóm tắt:
 - `start_v17.sh`: chạy `orchestrate.py` với `QLAB_WORK`, danh sách tài khoản từ biến môi trường, `keep_users`.
@@ -464,8 +469,9 @@ Nếu không đạt thì ghi âm.
 | QL-A70 | Hàng đợi T4/CPU kẹt hàng giờ; kernel T4 QUEUED chiếm slot GPU | Stage sớm, qua CPU; xoá T4 QUEUED khi đã có asset |
 | QL-A72, QL-A73 | Trả tài khoản tách CPU/GPU lộn xộn; trả chậm, thiếu token | Quy tắc vận hành §8: giữ đúng số cần, trả nguyên tài khoản ngay kèm tên + token |
 | QL-A71 | Đánh giá novelty mà chưa rà findings cũ (bỏ sót SliM/2-D/kernel/70B) | Grep findings và code trước khi đánh giá hay lập kế hoạch |
+| QL-A74 | Dump lớn bị gitignore chỉ nằm trong container; handoff ghi như luôn có sẵn và sai đường dẫn | Ghi rõ file chỉ có ở local; phân tích ngay khi dump còn; kiểm đường dẫn bằng `test -e` |
 
-**Cách làm hay đã chứng minh trong V17** (QL-G-V17-1…6 trong `experience_good/`):
+**Cách làm hay đã chứng minh trong V17** (QL-G-V17-1…7 trong `experience_good/`; G-V17-7 = đọc `.pt` không cần torch):
 - Một lượt backward cho mọi β/estimator, kiểm trùng bit bằng test.
 - Gộp E01 vào cùng job với E02/E03.
 - Gate đóng băng trước khi chạy, ghi cả kết quả âm.

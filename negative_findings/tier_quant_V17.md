@@ -67,3 +67,16 @@
   - Bộ chọn A-NLL không được bảo đảm "không tệ hơn tier" ở W3 trên họ mới. Rủi ro +0,002…+0,004 nats/ô là thật, trong khi lợi trung bình W3 chỉ ~0,001–0,002.
   - Nếu dùng bộ chọn, phải giữ tier làm mặc định và chỉ đổi khi chênh trên A vượt một biên đóng băng trước. Biên này cần một gate mới, chưa kiểm.
   - DARQ-K2 không đủ để thay bộ chọn đầy đủ.
+
+### V17-N7 — H-E02b (Prop. 1) "đạt" theo chữ nhưng là phép thử suy biến; chỉ phần độ lớn mang thông tin, và yếu
+- **Nguồn:** `experiments/analysis/v17/e02b_cpu.py` → `e02b_cpu.json` (12/12/2026, CPU, đọc dump bằng `ptload.py`, không cần torch). 24 ô W3 có dump u_s: `v17-t-*` (L8, L32, Q17B, Q25, Q4B) và `v17-h-*-w3g128-*` (M7, Q7, L31), mỗi ô 3 seed. Chênh NLL trên A khớp đúng `results_v17.json` (kiểm chéo 6/6 ô).
+- **Phép thử đăng ký** (PROTOCOL_V17_W1 §4): dấu của proj = Σ_r c_r·(D_r(a_seqnorm) − D_r(a_tier)), với c_r = Cov_s(T_s, u_{s,r})/E[T], dự báo dấu của NLL_A(tier) − NLL_A(seqnorm) ở ≥ 80% ô có |chênh| > 0,005.
+- **Kết quả:**
+  - 6/6 ô lớn đúng dấu → **gate đạt theo chữ**. Dump fit và dump held-out `_s1000+seed` cho cùng kết quả.
+  - **Nhưng proj > 0 ở 24/24 ô.** Điều này là tất yếu: objective pooled = E[T]·(E[u] + c)·D. Nếu cả hai plan tối ưu cho objective của mình ở cùng byte, thì c·(D(a_seqnorm) − D(a_tier)) ≥ 0. Phép thử dấu vì vậy rút về "tier thua seqnorm trên A", và 6/6 ô lớn tình cờ đều như vậy. Nó **không kiểm được Prop. 1**.
+- **Phần có thông tin (không đăng ký trước):**
+  - Độ lớn proj/J(tier) tương quan với chênh NLL: Spearman 0,50 trên 24 ô (held-out 0,51).
+  - Bỏ Q4B: chỉ còn 0,36 trên 21 ô. Q4B s0 (proj 0,47, chênh +0,109) kéo phần lớn tương quan.
+- **Quy tắc rút ra:**
+  - Phép thử dấu dựa trên chính objective đã tối ưu là suy biến. Lần sau đăng ký phép thử độ lớn (rank) **trước**, và kiểm trên ô mới (DIRECTIONS_V17 §3 C1).
+  - Prop. 1 hiện chỉ là mô tả cơ chế cho Q4B, không phải luật dự báo.

@@ -1,9 +1,9 @@
 # Lỗi đã mắc — Dữ liệu, dataset, cache, provenance, tái sử dụng
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 21 mục.
+> Tổng: 22 mục.
 
-## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (6 mục)
+## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (7 mục)
 
 ### CQ-7 — Kết quả thô hướng C chỉ nằm trên container của thread C
 - **Nguồn:** `handoff/HANDOFF_WORK.md` §4.3 "Hướng C" · 10/12/2026
@@ -37,6 +37,15 @@
 - **Nguồn:** `handoff/HANDOFF_WORK.md` §4.3 bảng hướng B · 10/12/2026
 - **Chuyện gì xảy ra:** `msm_queries_0.npy`, `msm_queries_0_ids.txt` (kernel encode query, đã xong) phải tải lại vì bản đã tải chỉ nằm trên đĩa container cũ.
 - **Quy tắc:** Coi đĩa container là tạm; sau khi tải dữ liệu quan trọng, lưu vào nơi bền vững (dataset Kaggle/thư mục dự án chung) hoặc ghi rõ cách tải lại.
+
+### QL-A74 — Dữ liệu phân tích lớn bị gitignore, chỉ nằm trong container, mà tài liệu chuyển giao ghi như thể luôn có sẵn
+- **Nguồn:** audit 12/12/2026 khi tính H-E02b. 72 file `fisher_seqZ__*.pt` (≈ 25 GB, 24 ô W3 V17) bị `experiments/.gitignore` loại; HANDOFF_V17 §7 ghi "Cần dump `fisher_seqZ__*` (có ở job t và E18 W3)" mà không nói chúng không có trong repo. Cùng chỗ đó còn ghi sai đường dẫn (`analysis/v17/darq_cpu.py`, đúng là `experiments/analysis/v17/darq_cpu.py`). Container còn đầy đĩa (94%) nên không cài lại được torch.
+- **Thiệt hại:** suýt mất khả năng tính H-E02b. Phiên sau sẽ không tìm thấy dump và phải chạy lại ~24 job GPU.
+- **Quy tắc:**
+  1. Trước khi chuyển giao, chạy `git status --ignored --short experiments/results | head` và `find … -name '<pattern>' | wc -l`. Ghi rõ trong handoff file nào **chỉ có ở local** và kích thước.
+  2. Phân tích CPU cần dump lớn thì làm **ngay khi dump còn**, không để lại cho phiên sau.
+  3. Hỏi chủ dự án có lưu dump sang Kaggle dataset private không.
+  4. Kiểm mọi đường dẫn trong handoff bằng `test -e`, không kiểm bằng mắt.
 
 ## Kế thừa từ HMM-Develop — vận hành (10 mục)
 

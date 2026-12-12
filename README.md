@@ -47,7 +47,7 @@ sources/
 | Lỗi này đã từng gặp chưa? | `grep -rni "<từ khoá>" experience_faults/` |
 | Có cách làm sẵn cho việc X không? | `grep -rni "<từ khoá>" experience_good/` |
 | Giả thuyết H đã được kiểm chưa, kết quả ra sao? | `grep -rn "<H-ID>" positive_findings negative_findings` |
-| Đang chạy gì, làm gì tiếp? | `experiments/qlab_docs/HANDOFF_V17.md` (V17, mới nhất); trước đó `HANDOFF_V16.md`, `REPORT_V15_V16.md`, `HANDOFF.md` |
+| Đang chạy gì, làm gì tiếp? | `experiments/qlab_docs/HANDOFF_V17.md` (V17, mới nhất), hướng đề xuất ở `DIRECTIONS_V17.md`; trước đó `HANDOFF_V16.md`, `REPORT_V15_V16.md`, `HANDOFF.md` |
 | Bối cảnh khảo sát, gaps, ý tưởng | `integration/INTEGRATED_MASTER_PLAN.md`, `docs/01_survey.md`, `docs/07_idea_bank.md` |
 
 ## Nguyên tắc nghiên cứu
