@@ -78,5 +78,5 @@
   - Độ lớn proj/J(tier) tương quan với chênh NLL: Spearman 0,50 trên 24 ô (held-out 0,51).
   - Bỏ Q4B: chỉ còn 0,36 trên 21 ô. Q4B s0 (proj 0,47, chênh +0,109) kéo phần lớn tương quan.
 - **Quy tắc rút ra:**
-  - Phép thử dấu dựa trên chính objective đã tối ưu là suy biến. Lần sau đăng ký phép thử độ lớn (rank) **trước**, và kiểm trên ô mới (DIRECTIONS_V17 §3 C1).
+  - Phép thử dấu dựa trên chính objective đã tối ưu là suy biến. Lần sau đăng ký phép thử độ lớn (rank) **trước**, và kiểm trên ô mới (HANDOFF_V17 §7.3 C1).
   - Prop. 1 hiện chỉ là mô tả cơ chế cho Q4B, không phải luật dự báo.

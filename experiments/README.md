@@ -39,7 +39,7 @@ Chạy orchestrator: `QLAB_ACCOUNTS=<file tài khoản ngoài repo> QLAB_ACCOUNT
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `qlab_docs/DIRECTIONS_V17.md` | Mọi hướng phát triển đề xuất sau V17 và trạng thái duyệt (A0–A4 đã chọn) |
+| `qlab_docs/DIRECTIONS_V17.md` | Trang chuyển hướng: nội dung đã gộp vào `HANDOFF_V17.md` §7–§8 |
 | `qlab_docs/HANDOFF_V17.md` | **Điểm vào.** Chuyển giao đầy đủ: giả thuyết, suy luận, M1–M6, I01–I40, kết quả +/−, novelty, kế hoạch A0–A4, vận hành |
 | `qlab_docs/PIPELINE_V17.md`, `PROTOCOL_V17_W1.md`, `PROTOCOL_V17_W2.md`, `PROTOCOL_V17_W3.md` | Pipeline; protocol và gate đóng băng trước khi chạy |
 | `qlab_docs/RESULTS_V17.md`, `RESULTS_V17_W2.md` | Bảng số tự sinh (W1; W2 + W3) |

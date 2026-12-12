@@ -1,8 +1,8 @@
 # HANDOFF V17 — Phân bổ bit theo hàng bằng Fisher (tier), "Beyond Robust Fisher"
 
-_Viết 12/12/2026 sau khi V17 chạy xong 131/131 job; cập nhật lần cuối 12/12/2026 tối (thêm H-E02 = V17-A10, H-E02b = V17-N7, gate E09, `DIRECTIONS_V17.md`, 2 Kaggle dataset dump công khai). Tài liệu này là điểm vào cho phiên kế tiếp: đọc file này trước, rồi tra chi tiết theo ID (`grep -rn "<ID>" experience_* positive_findings negative_findings`)._
+_Viết 12/12/2026 sau khi V17 chạy xong 131/131 job; cập nhật lần cuối 12/12/2026 tối (thêm H-E02 = V17-A10, H-E02b = V17-N7, gate E09, gộp toàn bộ hướng phát triển vào §7–§8, 2 Kaggle dataset dump công khai). Tài liệu này là điểm vào cho phiên kế tiếp: đọc file này trước, rồi tra chi tiết theo ID (`grep -rn "<ID>" experience_* positive_findings negative_findings`)._
 
-**Mọi hướng phát triển đề xuất** (A0–A6, B1–B5, việc CPU C1–C4, thí nghiệm PDF chưa chạy, rủi ro dữ liệu) gom ở **`experiments/qlab_docs/DIRECTIONS_V17.md`**.
+**Mọi hướng phát triển đề xuất** (A0–A6, B1–B5, việc CPU C1–C4, thí nghiệm PDF chưa chạy, rủi ro dữ liệu) gom ở **§7 (B, C, E chưa chạy, dữ liệu) và §8 (A0–A6)** của chính file này.
 
 Nhánh: `claude/trusting-euler-xidv0f` = `17` = `tier-row-fisher-mixed-precision` (cùng nội dung, nhánh cuối đặt theo hướng nghiên cứu).
 
@@ -34,7 +34,7 @@ Nhánh: `claude/trusting-euler-xidv0f` = `17` = `tier-row-fisher-mixed-precision
 
 **Việc tiếp theo chủ dự án đã chọn (12/12):** chỉ làm **A0–A4** (so với baseline frontier). Xem §8. Đang chờ tài khoản. Toàn bộ tài khoản đã được bàn giao lại chủ dự án.
 
-**Mọi hướng phát triển đã đề xuất** (A0–A6, B1–B5, việc CPU C1–C4, 12 thí nghiệm PDF chưa chạy, kèm trạng thái duyệt): `DIRECTIONS_V17.md`. **Dump lớn ngoài git** (`fisher_seqZ`, `dr_curves`, `fisher_alt`, ≈ 45 GB): 2 Kaggle dataset public, khôi phục bằng `experiments/ops_v17/fetch_v17_dumps.sh` (§9).
+**Mọi hướng phát triển đã đề xuất** (A0–A6, B1–B5, việc CPU C1–C4, 12 thí nghiệm PDF chưa chạy, kèm trạng thái duyệt): §7–§8. **Dump lớn ngoài git** (`fisher_seqZ`, `dr_curves`, `fisher_alt`, ≈ 45 GB): 2 Kaggle dataset public, khôi phục bằng `experiments/ops_v17/fetch_v17_dumps.sh` (§9).
 
 ---
 
@@ -134,7 +134,7 @@ Kế hoạch gốc: `handoff/V17/Quantization_AI_V17_NeurIPS_Research_Breakthrou
 | H-E11 | Phần dư finite-bit ở W2 lớn hơn W3 và giải thích V17-N1 | **Xác nhận trên 2 họ** (V17-A4: trung vị 0,120 so với 0,006) |
 | E05 | Tăng n calibration có giải quyết lỗi không? | Seqnorm không mất lợi khi tăng n; pooled n = 32 mới hại (V17-A6) |
 | E08 | Miền calib so với β | Khớp miền quan trọng hơn β (0,01–0,02 nats) (V17-A7) |
-| E09 | Ngân sách bit; gate PDF "dự báo regret tốt hơn Spearman ≥ 15% trên 2 họ held-out" | Mô tả: lợi/hại của β co về 0 khi ngân sách rộng; MoM8 duy nhất không thua (V17-A8). **Gate không tính được như đăng ký** (chỉ Q4B/L8 s0, không dump λ); thiết kế thay thế: `DIRECTIONS_V17.md` C2 |
+| E09 | Ngân sách bit; gate PDF "dự báo regret tốt hơn Spearman ≥ 15% trên 2 họ held-out" | Mô tả: lợi/hại của β co về 0 khi ngân sách rộng; MoM8 duy nhất không thua (V17-A8). **Gate không tính được như đăng ký** (chỉ Q4B/L8 s0, không dump λ); thiết kế thay thế: §7.3 C2 |
 | H-E12 | FAR (đo NLL thật) thắng dswap ≥ 1,15× và thắng a0 ở ≥ 3/6 ô | **Bác bỏ** → kill (V17-N5) |
 | E18 Gate C | Bộ chọn đóng băng không thua tier > +0,002 ở mọi ô họ mới; DARQ-K2 giữ ≥ 80% | **Bác bỏ** (V17-N6); kèm dương V17-A9 |
 | Gate B (PDF/W1/W3) | Thủ tục phức tạp (DARQ/CIR, FAR) phải thắng bộ chọn đơn giản trên A | **Không đạt:** DARQ-K2 giữ 84% lợi ở W1 nhưng không thắng bộ chọn (V17-A5), chỉ 68% ở E18 (V17-N6); FAR ≈ 0 trong khi bộ chọn trên A lấy +0,26/+0,36 ở L8 s1/Q4B s0 (V17-N5) |
@@ -176,7 +176,7 @@ Ký hiệu: ✔ đã kiểm (có kết luận), ◐ làm một phần, ✘ chưa
 
 | ID | Ý tưởng | TT | Kết quả / chỗ tìm |
 |---|---|---|---|
-| I01 | Hiệp phương sai năng lượng–hướng Cov(T,u) | ◐ | A0 (V17-A0); H-E02 (V17-A10); H-E02b suy biến (V17-N7); cần phép thử độ lớn đăng ký trước (DIRECTIONS_V17 C1) |
+| I01 | Hiệp phương sai năng lượng–hướng Cov(T,u) | ◐ | A0 (V17-A0); H-E02 (V17-A10); H-E02b suy biến (V17-N7); cần phép thử độ lớn đăng ký trước (§7.3 C1) |
 | I02 | Tách nguồn đuôi (sink / non-sink theo vị trí) | ✘ | E07 chưa chạy; liên quan V15-N2, V16-N1 (loại sink hại) |
 | I03 | Tín hiệu hiếm hay nhiễm bẩn | ✔ | E04 drop/dup: đúng ở Q4B, ngược ở L8 W2 (V17-A3, V17-N2) |
 | I04 | Scaling cỡ mẫu lồng nhau | ✔ | E05 (V17-A6) |
@@ -192,7 +192,7 @@ Ký hiệu: ✔ đã kiểm (có kết luận), ◐ làm một phần, ✘ chưa
 | I14 | Cơ chế chuẩn Q/K (Qwen3) | ✘ | Chưa làm |
 | I15 | Chuyển Fisher xuyên miền | ◐ | E08 chỉ C4 ↔ WikiText (V17-A7); đa ngôn ngữ/code/toán chưa làm |
 | I16 | Giai thừa Fisher × Hessian | ◐ | E08 (V17-A7); V16 `fis_alt` (QL-G-V16-1) |
-| I17 | Thứ hạng gần biên quyết định | ◐ | E09 có dữ liệu; gate không tính được đúng như đăng ký (không có họ held-out, không dump λ); thiết kế thay thế ở DIRECTIONS_V17 C2 |
+| I17 | Thứ hạng gần biên quyết định | ◐ | E09 có dữ liệu; gate không tính được đúng như đăng ký (không có họ held-out, không dump λ); thiết kế thay thế ở §7.3 C2 |
 | I18 | Đường ổn định plan theo ngân sách | ✔ | E09 mô tả (V17-A8) |
 | I19 | Chứng chỉ khoảng cách solver | ✘ | Chưa làm (V14 T2: tối ưu cho proxy) |
 | I20 | Bất định đường cong E_r(b) | ✘ | Chưa làm |
@@ -320,7 +320,7 @@ Fit-gain (tập 32 window, âm = cải thiện): far −0,005…−0,036, dswap 
 | DARQ thay bộ chọn đầy đủ | Giữ 68% < 80% | V17-N6 |
 | Estimator có số hạng chéo theo chuỗi (seqcoh/tokdiag) | Chỉ 1/6 model | V17-N3 |
 | Δ_dec làm "decision law" chọn estimator theo ô | Ngược dấu ở L8/M7, vô dụng ở L31/Q7 | V17-A10 |
-| Phép thử **dấu** của Prop. 1 | Suy biến (luôn dương do tối ưu). Muốn giữ Prop. 1 thì đăng ký phép thử độ lớn trên ô mới (`DIRECTIONS_V17.md` C1) | V17-N7 |
+| Phép thử **dấu** của Prop. 1 | Suy biến (luôn dương do tối ưu). Muốn giữ Prop. 1 thì đăng ký phép thử độ lớn trên ô mới (§7.3 C1) | V17-N7 |
 | Định hình Fisher, loại sink, tập bit rộng, tỉa hàng | V16 | V16-N1..N3 |
 | Noise shaping KV, chọn calib theo Fisher | V10 | MP-N1, V10-FORQ |
 
@@ -363,35 +363,131 @@ Nguồn: [MixLLM](https://arxiv.org/pdf/2412.14590), [SliM-LLM](https://arxiv.or
 
 ---
 
-## 7. Việc còn mở trong V17 (chi tiết và đề xuất: `DIRECTIONS_V17.md` §3–§5)
+## 7. Hướng phát triển và việc tiếp theo (nguồn duy nhất; trước đây ở `DIRECTIONS_V17.md`)
 
-1. **H-E02 và H-E02b: XONG 12/12.**
-   - H-E02 → V17-A10.
-   - H-E02b → V17-N7: đạt theo chữ nhưng phép thử dấu suy biến.
-   - Script: `experiments/qlab/analyze_v17_e02.py`, `experiments/analysis/v17/e02b_cpu.py`.
-2. **Gate E09** ("dự báo regret ≥ 15% so với Spearman trên 2 họ held-out"): **không tính được đúng như đăng ký**. E09 chỉ có Q4B/L8 s0, và job không dump λ. Thiết kế thay thế (trong mẫu, dùng `alloc_*.pt` + `dr_curves.pt` có sẵn) ở DIRECTIONS_V17 C2. Chưa tính.
-3. **Bộ chọn có biên an toàn** (từ V17-N6): DIRECTIONS_V17 C3. Đổi hướng nhỏ, chủ dự án chưa duyệt.
-4. **Thí nghiệm PDF chưa chạy:** E07, E13, E14, E15, E16, E17, E19 (= A5), E20 (= A6), E21 (≈ A1 + A4), E22, E23, E24. Bảng gate và thứ tự ưu tiên ở DIRECTIONS_V17 §4; E23 và E24 bắt buộc trước khi nộp.
-5. **Dữ liệu lớn ngoài git:** **Dump lớn KHÔNG nằm trong git, đã lưu lên 2 Kaggle dataset PUBLIC (12/12/2026)** (QL-A74): `qlab-v17-fisher-seqz` (72 file `fisher_seqZ__*.pt`, ≈ 25 GB, 24 ô W3) và `qlab-v17-curves-fisher-alt` (230 file `dr_curves.pt` + `fisher_alt.pt` của mọi job V17, ≈ 20 GB). Tài khoản nào cũng tải được. Khôi phục về đúng chỗ: `REPO=$PWD bash experiments/ops_v17/fetch_v17_dumps.sh` (tìm dataset theo slug bằng `kaggle datasets list -s <slug>`; tên chủ dataset không ghi trong repo, QL-A55). **Đã xác minh 12/12:** `qlab-v17-fisher-seqz` 72/72 file và `qlab-v17-curves-fisher-alt` 230/230 file, kích thước khớp `MANIFEST.csv`; một tài khoản khác tìm và đọc được (public); script khôi phục chạy thử thật cho mỗi dataset, file tải về trùng từng byte với bản gốc. Trong kernel Kaggle: thêm dataset làm input, đường dẫn `/kaggle/input/<slug>/`; `MANIFEST.csv` ánh xạ tên file → `experiments/results/...`.
+Mọi hướng đã đề xuất trong phiên V17 (chat với chủ dự án 12/12/2026), kèm trạng thái duyệt. Không có gì trong mục này đã được code hay chạy, trừ khi ghi "XONG".
+
+### 7.0 Trạng thái duyệt (đọc trước)
+
+| Nhóm | Trạng thái | Ghi chú |
+|---|---|---|
+| **A0–A4** (so trực tiếp với baseline mạnh) | **Chủ dự án ĐÃ CHỌN (12/12)**, chờ đồng ý lần cuối và cấp 6 tài khoản RTX | §8 |
+| A5 (70B), A6 (tốc độ) | Chủ dự án **không chọn** | Giữ lại để tham khảo, §8 |
+| B1–B5 (bài báo "đánh giá chặt và kết quả âm") | Chủ dự án **không chọn** | Phương án dự phòng nếu gate A thua, §7.2 |
+| Việc CPU còn mở trong V17 (C1–C4) | Không cần Kaggle; C1 **XONG** 12/12; C2–C4 chưa làm | §7.3 |
+| Thí nghiệm PDF chưa chạy (E07, E13–E17, E19–E24) | Chưa duyệt | §7.4 |
+
+**Quy tắc:** mọi hướng ngoài A0–A4 là **đổi hướng nghiên cứu**, nên phải hỏi chủ dự án trước (CLAUDE.md §1).
+
+### 7.2 Phần B — Bài báo "đánh giá chặt chẽ và kết quả âm" (không chọn, giữ làm dự phòng)
+
+**Luận điểm:**
+- Phần lớn lợi ích của các bước tinh chỉnh mixed-precision không còn khi chấm trên dữ liệu chưa thấy.
+- Cách chia bit theo hàng đơn giản là đủ.
+- Bằng chứng: chuỗi kết quả âm có gate đóng băng của V17: V17-N3, N4, N5, N6, cộng V17-N7 mới.
+
+| Mã | Nội dung | Kaggle | GPU-h |
+|---|---|---|---|
+| B1 | Tổng hợp kết quả âm V15–V17 thành bảng "lợi trên tập chọn so với tập chấm": bộ chọn β (V17-N6), FAR (V17-N5), estimator bền (V17-N4), cross-term theo chuỗi (V17-N3) | Không | 0 |
+| B2 | Kiểm tra quá khớp của chính baseline: SliM-LLM và MixLLM cũng tìm kiếm trên calib. Đo khoảng cách A↔B ngay trong dữ liệu A1 | Dùng lại A1 | 0 |
+| B3 | Dao động theo seed: thêm 2 seed × 5 phương pháp × 1 model × 2 mức bit. So độ lệch giữa seed với mức "cải thiện" các paper báo | 20 job | ~16 |
+| B4 | Chấm cuối trên tập final (C4-val doc ≥ 2000, chưa từng dùng; = E23), **một lần duy nhất**, với quy tắc đã đóng băng | 24 job | ~8 |
+| B5 | Viết bản nháp paper: phương pháp, quy trình, bảng, related work (MixLLM, SliM-LLM, CMPQ, MixQuant, GAMMA, HAWQ…) | Không | 0 |
+
+B1 có thể làm trên CPU ngay, không cần tài khoản.
+
+### 7.3 Việc còn mở trong V17, làm được trên CPU (không cần Kaggle)
+
+#### C1 — H-E02 và H-E02b: **XONG 12/12/2026**
+- **H-E02** → V17-A10 (`experiments/qlab/analyze_v17_e02.py`).
+  - Đạt theo chữ nhờ Q4B và Q25.
+  - Không tổng quát: L8 −0,29, M7 −0,54.
+- **H-E02b** → V17-N7 (`experiments/analysis/v17/e02b_cpu.py` → `e02b_cpu.json`).
+  - Đạt theo chữ: 6/6 ô có |chênh| > 0,005.
+  - Nhưng phép thử **suy biến**: phép chiếu luôn dương, 24/24 ô.
+  - Chỉ phần độ lớn mang thông tin (Spearman 0,50).
+- **Hướng tiếp nếu muốn giữ Prop. 1:** đăng ký lại phép thử dạng độ lớn **trước** khi có dữ liệu mới, rồi kiểm trên các ô A1/A2:
+  - Spearman giữa proj_rel và chênh NLL trên A ≥ 0,5;
+  - đạt ở ≥ 2 họ held-out.
+  - Cần dump `fisher_seqZ` cho các ô đó. Dump hiện có đã lưu public, xem §7.5.
+
+#### C2 — Gate E09 ("cải thiện dự báo regret ≥ 15% trên 2 họ held-out"): **chưa tính, và không tính được đúng như đăng ký**
+- **Vì sao:**
+  - E09 chỉ chạy Q4B và L8, 1 seed (12 job `v17-e09-*`). Không có họ held-out nào.
+  - Job không dump biên Lagrange (λ) theo ma trận, nên không dựng được bộ dự báo "boundary".
+- **Đề xuất (cần đăng ký trước khi tính):**
+  1. regret_A(a) = NLL_A(a) − min_a' NLL_A(a') trên các ứng viên (b25, b50, b75, b100, mom8) ở mỗi ngân sách.
+  2. Bộ dự báo 1, "Spearman": 1 − Spearman(f_β, f_0) toàn cục.
+  3. Bộ dự báo 2, "boundary": khối lượng Fisher của các hàng đổi bit giữa a và tier, Σ_r f0_r·|E_r(b_a) − E_r(b_tier)|. Tính được từ `alloc_*.pt` và `dr_curves.pt` có sẵn.
+  4. Gate: bộ dự báo 2 có sai số dự báo regret (MAE trên thứ hạng) nhỏ hơn bộ 1 ≥ 15% ở cả Q4B và L8. Ghi rõ đây là **trong mẫu**, không phải held-out.
+  5. Muốn held-out thật thì chạy thêm E09 trên M7/Q7: 2 họ × 6 ngân sách, khoảng 12 job T4. Việc này cần duyệt.
+
+#### C3 — Bộ chọn có biên an toàn (đề xuất từ V17-N6)
+- **Quy tắc:** giữ tier; chỉ đổi sang phương án β khác khi lợi trên A vượt biên δ, với δ là ngưỡng thống kê, ví dụ cận dưới bootstrap > 0.
+- **Ước lượng hồi cứu** δ trên dữ liệu W1/W2, rồi thử trên E18 như holdout giả.
+- E18 đã bị nhìn, nên muốn claim thì cần ô mới: có thể ghép vào A2 với 4 model.
+- Đây là đổi hướng nhỏ, cần chủ dự án duyệt.
+
+#### C4 — B1 (tổng hợp kết quả âm)
+Làm được ngay trên CPU, không phụ thuộc A.
+
+### 7.4 Thí nghiệm trong PDF V17 chưa chạy (`handoff/V17/experiments.csv`)
+
+| ID | Nội dung | Ô | Gate (PDF) | Ghi chú ưu tiên |
+|---|---|---|---|---|
+| E07 | Cơ chế sink: nhiễu BOS/prefix, mặt nạ vị trí | Q4B, Q17, Q25, L8; ctx 512/2048 | Hiệu ứng đi qua hướng T, không qua khối lượng sink thô; nếu không thì rút claim | Thấp: V17-N6 cho thấy cơ chế không giúp chọn trên họ mới |
+| E13 | 2-D đúng byte (SliM chính thức, `tier_slim`, R2D, GPTQ; export hợp lệ) | Q25, L8, Q4B W2/W3 × 3 seed | Thắng ở cùng packed bpw, chênh ≤ 0,01, hoặc chỉ Pareto | **Cao**: gần A2; nên gộp vào A2 |
+| E14 | Quantizer khác: AWQ, rot, SqueezeLLM, OmniQuant | L8, Q4B W3 × 3 seed | Kiểm FP và offload trùng trước; không gọi bản "-like" là chính thức | Trung bình |
+| E15 | Regret theo kịch bản: C4, code, toán, tiếng Việt; average/DRO/TASA | L8, Q4B, M7 W3 | NLL miền tệ nhất lợi ≥ 0,02, trung bình giảm ≤ 0,01 | Trung bình: hợp với C3 |
+| E16 | Giữ lập luận: GSM8K, TASA/FragCal/DPQ | Q4B-instruct, L8-instruct W3 × 3 seed | ≥ 2 điểm % so với phương pháp mạnh nhất, hoặc không kém mà tiết kiệm bộ nhớ đáng kể | Trung bình: V16 có lỗ GSM8K của Qwen3 |
+| E17 | "Vách" theo bit rate | Q4B, L8, Q25; 2,2–4,2 bpw | Không claim chuyển pha nếu luật dự báo held-out không thắng đường fit trơn | Thấp, nhưng trùng một phần A3 |
+| E19 | Xác minh 70B (tier, seqnorm, DARQ) | Llama-3-70B W3 × 3 seed | Byte packed trùng; lợi ổn định so với tier và baseline mạnh | = A5, chủ dự án không chọn |
+| E20 | Kernel native: reload packed, batch 1/8 | Q4B/L8 W3 | P50/P95, bộ nhớ, throughput; không claim tốc độ cho lượng tử giả lập | = A6, không chọn |
+| E21 | Baseline frontier: AQLM, QuIP#, GPTVQ, SqueezeLLM, SliM | L8, Q4B W2/W3 | Báo riêng phần không khả thi; không giả parity | ≈ A1 + A4 (đã chọn) |
+| E22 | Mở phạm vi: MoE, VLM, KV | Một model nhỏ mỗi loại, chỉ sau khi duyệt phạm vi | Không có tín hiệu thì kill; không phải lõi bài | Thấp |
+| E23 | Xác nhận khoá trên tập final | Họ/miền held-out, 5 seed các ô ưu tiên | Holm, không kém, effect size, đúng byte; không tune thêm | **Bắt buộc trước khi nộp** (= B4) |
+| E24 | Tái lập và phát hành | Một môi trường độc lập + checkpoint packed | Mọi claim chính truy về kết quả thô; nếu không thì hoãn nộp | **Bắt buộc trước khi nộp** |
+
+**Thứ tự đề xuất sau A0–A4:**
+1. Gộp E13 vào A2.
+2. Làm C2 và C3 trên CPU.
+3. Chạy E23 (= B4) một lần trên tập final.
+4. E24.
+5. Các thí nghiệm còn lại chỉ làm khi chủ dự án duyệt.
+
+### 7.5 Dữ liệu lớn ngoài git (đã xử lý 12/12, theo yêu cầu chủ dự án: lưu PUBLIC)
+
+- **Dump lớn KHÔNG nằm trong git, đã lưu lên 2 Kaggle dataset PUBLIC (12/12/2026)** (QL-A74): `qlab-v17-fisher-seqz` (72 file `fisher_seqZ__*.pt`, ≈ 25 GB, 24 ô W3) và `qlab-v17-curves-fisher-alt` (230 file `dr_curves.pt` + `fisher_alt.pt` của mọi job V17, ≈ 20 GB). Tài khoản nào cũng tải được. Khôi phục về đúng chỗ: `REPO=$PWD bash experiments/ops_v17/fetch_v17_dumps.sh` (tìm dataset theo slug bằng `kaggle datasets list -s <slug>`; tên chủ dataset không ghi trong repo, QL-A55). Trong kernel Kaggle: thêm dataset làm input, đường dẫn `/kaggle/input/<slug>/`; `MANIFEST.csv` ánh xạ tên file → `experiments/results/...`.
+- Hai loại dump này cần cho C1 mở rộng, C2 (E09 thay thế: cần `dr_curves.pt` + `alloc_*.pt`; `fisher_alt.pt` cho Spearman f_β), DARQ, và mọi phân tích Prop. 1–3.
+- Job mới (A0–A4, …) phải tự lưu dump lớn theo cách này **ngay khi tải kết quả về**, không đợi cuối đợt.
+- Quyết định còn treo (chi tiết §9): force-push xoá `fisher_alt.pt` V16 lớn và một tên tài khoản thật khỏi lịch sử git; 3 bản sao model public trên Kaggle (giấy phép Llama).
+- **Đã xác minh 12/12:** `qlab-v17-fisher-seqz` 72/72 file và `qlab-v17-curves-fisher-alt` 230/230 file, kích thước khớp `MANIFEST.csv`; một tài khoản khác tìm và đọc được (public); script khôi phục chạy thử thật cho mỗi dataset, file tải về trùng từng byte với bản gốc (QL-A75 về lỗi 499 khi tạo).
+
+(Phần A — A0–A6 — ở §8.)
 
 ---
 
 ## 8. Kế hoạch tiếp theo chủ dự án ĐÃ CHỌN: A0–A4 (chưa code, chưa chạy)
 
-Chủ dự án chọn **A0–A4**, bỏ A5 (70B), A6 (tốc độ) và toàn bộ phần B. Cần chủ dự án đồng ý lần cuối và cấp tài khoản. Nội dung A5, A6, B1–B5 (đã đề xuất, không chọn, giữ làm dự phòng) ở `DIRECTIONS_V17.md` §1–§2.
+Chủ dự án chọn **A0–A4**, bỏ A5 (70B), A6 (tốc độ) và toàn bộ phần B. Cần chủ dự án đồng ý lần cuối và cấp tài khoản. A5, A6 ở cuối mục này; B1–B5 ở §7.2 (đề xuất, không chọn, giữ làm dự phòng).
 
-- **Model:** L8, L31, M7, Q7. A0 dùng thêm Llama-2-7B.
-- **Ô:** W3g128 và W2g64, 3 seed. Mọi phương pháp ở **cùng bpw thực**, tính cả scale và codebook.
-- **Đo:** NLL C4 B, PPL WikiText2, zero-shot (ARC-e/c, HellaSwag, PIQA, WinoGrande).
+**Phạm vi chung:**
+- **Model:** Llama-3-8B (L8), Llama-3.1-8B (L31), Mistral-7B-v0.3 (M7), Qwen2.5-7B (Q7). A0 thêm Llama-2-7B.
+- **Ô:** W3g128 và W2g64; 3 seed.
+- **Cùng bpw thực** cho mọi phương pháp, tính cả scale, zero-point, bảng tra và codebook.
+- **Đo:** NLL C4 trên tập B; PPL WikiText2; zero-shot ARC-e/c, HellaSwag, PIQA, WinoGrande (tái dùng bộ chấm trùng lm-eval của V13-VAL).
 
-| Mã | Nội dung | Job | GPU-h |
-|---|---|---|---|
-| A0 | Tái lập SliM-LLM, MixLLM, CMPQ trên Llama-2-7B, so số paper (gate lệch ≤ 5% PPL) | 6 | ~6 |
-| A1 | SliM-LLM, MixLLM, CMPQ × 4 model × 2 ô × 3 seed | 72 | ~80 |
-| A2 | GPTQ + tier (nên thêm **`tier_slim`**, xem dưới) chạy lại với đủ bộ đo | 24 | ~24 |
-| A3 | Đường cong theo bpw {2,0; 2,5; 3,0; 4,25} × 5 phương pháp × 2 model × 1 seed | 40 | ~32 |
-| A4 | QuIP#, AQLM, QTIP 2 bit: **đo checkpoint công bố** theo quy trình của mình | ~8 | ~5 |
-| **Tổng** | | ~150 | **~147, cộng 15% dự phòng ≈ 170** |
+| Mã | Nội dung | Job | GPU-h | Trạng thái |
+|---|---|---|---|---|
+| **A0** | Tái lập SliM-LLM, MixLLM, CMPQ trên Llama-2-7B, so số paper. Gate: lệch ≤ 5% PPL, nếu không đạt thì không dùng bản tự viết làm baseline | 6 | ~6 | Đã chọn |
+| **A1** | SliM-LLM, MixLLM, CMPQ × 4 model × 2 ô × 3 seed | 72 | ~80 | Đã chọn |
+| **A2** | GPTQ, tier **và `tier_slim`** chạy lại với đủ bộ đo mới (kết quả cũ chỉ có NLL C4) | 24 | ~24 | Đã chọn |
+| **A3** | Đường cong theo bpw {2,0; 2,5; 3,0; 4,25} × 5 phương pháp × 2 model × 1 seed | 40 | ~32 | Đã chọn |
+| **A4** | QuIP#, AQLM, QTIP 2 bit: đo **checkpoint công bố** bằng quy trình của mình, không tự lượng tử | ~8 | ~5 | Đã chọn |
+| A5 | Llama-3-70B: tier, GPTQ, SliM-LLM, 2 mức bit, 1 seed; dùng engine offload 70B từ V15 | 4 | ~32 | Không chọn |
+| A6 | Đo tốc độ: gom hàng cùng bit thành 3 ma trận con, chạy kernel có sẵn | 2–3 | ~5 | Không chọn |
+
+(Tổng A0–A4: ~150 job, ~147 GPU-h, cộng 15% dự phòng ≈ 170 GPU-h.)
 
 **Gate đóng băng đề xuất:** tier (hoặc `tier_slim`) "thắng" nếu thoả cả hai điều kiện:
 - trung bình không kém baseline tốt nhất quá 0,005 nats trên B;
@@ -420,6 +516,13 @@ Nếu không đạt thì ghi âm.
   - A0 + pilot 2 giờ.
   - Chạy chính ~14 giờ trên 12 GPU.
   - Phân tích 2–3 giờ.
+
+**Lý do chọn A (từ phiên 12/12):** reviewer sẽ đòi so với MixLLM, SliM-LLM, CMPQ, và ở 2 bit thì cả QuIP#, AQLM, QTIP. Repo đã có so sánh SliM-LLM (H-SLIM, H-2D: `tier_slim` thắng 4/4), AWQ, rotation, kernel (H-SPEED) và 70B (H-70B) từ V13–V14. Phần còn thiếu thật sự là MixLLM, CMPQ, nhóm codebook/Hadamard ở 2 bit, đường cong theo bpw, và zero-shot trên các họ mới (QL-A71).
+
+**Nếu gate A thua:** ghi kết quả âm; bài báo chuyển hẳn sang Phần B (§7.2), tier làm baseline đơn giản.
+
+**A5, A6** (trong bảng trên): đã đề xuất, chủ dự án **không chọn**; giữ để tham khảo (E19 = A5, E20 = A6 trong §7.4).
+- **Nếu làm cả A5 và A6:** cần 8 tài khoản, ~230 GPU-h, 30–40 giờ.
 
 ---
 
