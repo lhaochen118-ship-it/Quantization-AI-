@@ -396,8 +396,9 @@ Nếu không đạt thì ghi âm.
 | QL-A67 | Job T4 ×2 chia `w0/`, `w1/` | Script phân tích đọc cả thư mục con |
 | QL-A69 | Commit lúc đang tải → file dở | Chỉ commit thư mục có meta, không có partial |
 | QL-A70 | Hàng đợi T4/CPU kẹt hàng giờ; kernel T4 QUEUED chiếm slot GPU | Stage sớm, qua CPU; xoá T4 QUEUED khi đã có asset |
+| QL-A71 | Đánh giá novelty mà chưa rà findings cũ (bỏ sót SliM/2-D/kernel/70B) | Grep findings và code trước khi đánh giá hay lập kế hoạch |
 
-**Cách làm hay đã chứng minh trong V17:**
+**Cách làm hay đã chứng minh trong V17** (QL-G-V17-1…6 trong `experience_good/`):
 - Một lượt backward cho mọi β/estimator, kiểm trùng bit bằng test.
 - Gộp E01 vào cùng job với E02/E03.
 - Gate đóng băng trước khi chạy, ghi cả kết quả âm.

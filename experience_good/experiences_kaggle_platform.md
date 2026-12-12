@@ -1,7 +1,7 @@
 # Cách làm hay — Cơ chế nền tảng Kaggle: metadata, API, rate limit, logs, dataset, offline
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 15 mục.
+> Tổng: 16 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (7 mục)
 
@@ -88,3 +88,11 @@
 - **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L33; `gpu_dispatch._poll` (`min(600, 0.25*rem)`)
 - **Cách làm:** `next_poll = max(60, min(600, 0.25 × thời gian còn lại ước tính))`; toàn cục 20–30 poll/phút; job dài poll thưa.
 - **Quy tắc:** qlab: GAP (`LOG_EVERY=180` cố định) — `j["next_check"] = now + max(180, min(1800, 0.25*(est_h*3600 - elapsed)))`, quá `est_h` thì về 180 s.
+
+### QL-G-V17-4 — Stage model cần internet qua kernel CPU, slug có thể đổi tên
+- **Nguồn:** V17 E18 (11–12/12/2026), QL-A70.
+- **Cách làm:**
+  - Kernel staging (snapshot HF → output public) đẩy với `enable_gpu=False`, `enable_internet=True`, slug mới (hậu tố `-c`) để không ghi đè bản T4 đang xếp hàng.
+  - Job tìm model qua `qlab_assets_manifest.json`, nên tên slug không quan trọng. Đăng ký vào `assets.json` `model_kernels` với `public_refs`.
+- **Tác dụng:** bản T4 chờ 6 giờ vẫn chưa chạy; bản CPU xong sau ~2,7 giờ chờ + 2 phút chạy.
+- **Quy tắc:** stage trên CPU trước, T4 chỉ là dự phòng. Có asset rồi thì xoá ngay các bản T4 còn QUEUED (chúng chiếm slot GPU).

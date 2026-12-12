@@ -1,7 +1,7 @@
 # Cách làm hay — Quy trình: bàn giao, tài liệu, giao tiếp, git, vận hành phiên Claude
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 32 mục.
+> Tổng: 33 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (5 mục)
 
@@ -170,3 +170,10 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §1.H L62 (`handoff_v4/00_HUONG_DAN_DOC.md` §1, §4, §5)
 - **Cách làm:** HMM có thứ tự đọc kèm thời lượng, prompt mẫu, kiểm tra đầu tiên (test + tái lập 1 ô với số kỳ vọng). Quant: MỘT PHẦN (docs/06).
 - **Quy tắc:** Tạo `READ_ME_FIRST.md`: thứ tự đọc, prompt mẫu, "kiểm tra đầu tiên: chạy canary bf16 PPL = X".
+
+### QL-G-V17-6 — Tài liệu chuyển giao theo phiên bản, một file đầu vào
+- **Nguồn:** `experiments/qlab_docs/HANDOFF_V17.md` (12/12/2026).
+- **Cách làm:**
+  - Một file gồm: tóm tắt 1 trang có mức tin cậy; định nghĩa bắt buộc giữ; lịch sử kết quả theo ID; bảng giả thuyết đã đăng ký và kết quả; chuỗi suy luận; bảng từng ô; hướng đã đóng; novelty; việc mở; kế hoạch đã duyệt; vận hành và script cần dựng lại.
+  - Thêm dòng vào bảng tra cứu của `CLAUDE.md` và `README.md`.
+- **Quy tắc:** khi kết thúc một phiên bản, viết handoff kiểu này và trỏ tới bằng ID, không chép nội dung findings.

@@ -1,7 +1,7 @@
 # Lỗi đã mắc — CPU: phiên Kaggle CPU, song song, RAM, CPU của Claude
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 13 mục.
+> Tổng: 14 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (8 mục)
 

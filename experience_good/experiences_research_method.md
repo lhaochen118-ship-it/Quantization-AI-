@@ -1,7 +1,7 @@
 # Cách làm hay — Phương pháp nghiên cứu: protocol, thống kê, baseline, novelty
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 57 mục.
+> Tổng: 60 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (11 mục)
 
@@ -300,3 +300,23 @@
 - **Nguồn:** V16 wave 2→3→4.
 - **Cách làm:** wave 3 chỉ mở hướng đã có tín hiệu (agg/seqnorm, công bằng calib); wave 4 xác nhận ở ô khó (W2, W4, seed khác). Tiết kiệm quota, mỗi wave trả lời câu hỏi do wave trước sinh ra.
 - **Quy tắc:** Mỗi wave ≤ ~30 job, có tiêu chí headline viết trước; chỉ nhân seed/mô hình cho biến thể đã qua tiêu chí.
+
+### QL-G-V17-1 — Tách tập chọn (A) và tập xác nhận (B), gate đóng băng trước khi chạy, ghi cả kết quả âm
+- **Nguồn:** `PROTOCOL_V17_W1/W2/W3.md`; V17-A2, V17-N5, V17-N6 (11–12/12/2026).
+- **Cách làm:**
+  - Chọn phương án trên C4-val [0,128), báo trên [128,n). Giữ tập final chưa chạm.
+  - Dự đoán P1–P4 và gate viết, commit trước khi đẩy job.
+  - Kiểm bằng bootstrap theo cụm 8 window và Holm.
+- **Tác dụng:** chặn được 2 claim giả. FAR thắng trên tập fit nhưng thua trên B (V17-N5). Bộ chọn β đạt ở W1 nhưng có ô thua có ý nghĩa trên họ mới (V17-N6).
+- **Quy tắc:** mọi bước chọn hoặc tìm kiếm phải được chấm trên split nó chưa thấy. Lợi trên tập fit/chọn không bao giờ là bằng chứng.
+
+### QL-G-V17-2 — Một lượt backward cho cả họ estimator, kèm test trùng bit với phiên bản cũ
+- **Nguồn:** `qlab.fisher_extra_estimators`, `test_v17.py` (β = 1 trùng seqnorm V16, MoM8 trùng MoM V16, β = 0 trùng Fisher chính).
+- **Cách làm:** lưu Fisher theo chuỗi z_s và năng lượng T_s một lần, rồi suy ra mọi estimator (β, cắt năng lượng, trung vị, drop/dup) trong cùng job, cùng E, cùng bộ giải. E01 parity chạy chung job với E02/E03.
+- **Quy tắc:** muốn so nhiều biến thể của một thành phần thì tính chung từ một lượt, và chứng minh bằng test là biến thể cũ được tái tạo trùng bit.
+
+### QL-G-V17-3 — Nội suy W(α) = W_fp + α(W_q − W_fp) để tách phần bậc hai khỏi phần finite-bit
+- **Nguồn:** E11, V17-A4.
+- **Cách làm:** đo chênh NLL giữa hai phương án tại α ∈ {0,125…1}. Fit c1·α + c2·α² trên α ≤ 0,5, phần dư tại α = 1 là phần proxy bậc hai không thấy. Kèm CI bootstrap.
+- **Tác dụng:** chứng minh lỗi seqnorm ở L8 W2 (+0,19) là tương tác finite-bit, không phải lỗi estimator.
+- **Quy tắc:** khi proxy và thực tế ngược chiều, đo phần dư finite-bit trước khi sửa estimator.

@@ -1,7 +1,7 @@
 # Cách làm hay — Chia luồng / chia việc: điều phối, lập lịch, retry, watchdog, nhiều agent
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 25 mục.
+> Tổng: 26 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (7 mục)
 
@@ -136,3 +136,12 @@
 - **Nguồn:** chủ dự án 11/12/2026; V16 wave 2→4.
 - **Cách làm:** orchestrator quét mỗi POLL=30 s, slot nào trống thì đẩy job TODO kế tiếp (fill-first theo tài khoản). Plan đợt sau được viết và nạp (`QLAB_PLAN`, job mới append) khi đợt hiện tại còn ~20% job, không đợi đợt cạn.
 - **Quy tắc:** không bao giờ chờ cả đợt xong mới đẩy; mỗi lượt check-in đếm slot trống × tài khoản, nếu > 0 mà hàng TODO rỗng thì viết job tiếp theo ngay.
+
+### QL-G-V17-5 — Watcher nền gom sự kiện theo đợt + lịch dự phòng mỗi giờ
+- **Nguồn:** V17 W3 (`watch.sh` trong scratchpad; scheduled task mỗi giờ).
+- **Cách làm:**
+  - Watcher chạy nền, thoát khi có COMPLETE/NEEDS_FIX/FAILED mới, nhưng đợi đến khi 10 phút không có thêm sự kiện mới, để một lượt commit cả đợt.
+  - Kiểm kernel ≥ 5 phút/lần để khỏi 429.
+  - Một scheduled task mỗi giờ khởi động lại orchestrator và watcher nếu container khởi động lại, rồi commit kết quả còn sót.
+- **Tác dụng:** container khởi động lại 3 lần trong đêm mà không mất kết quả. Số lượt đánh thức giảm khi job xong dồn.
+- **Quy tắc:** chờ bằng watcher nền + lịch dự phòng, không `sleep` trong lượt (QL-A60). Gom sự kiện theo đợt.

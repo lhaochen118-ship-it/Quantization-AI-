@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Tài khoản: chia acc, quota, quyền cuộc thi, ẩn danh, token
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 8 mục.
+> Tổng: 10 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (1 mục)
 

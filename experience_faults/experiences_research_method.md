@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Phương pháp nghiên cứu: protocol, thống kê, baseline, novelty
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 32 mục.
+> Tổng: 33 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (10 mục)
 
@@ -175,3 +175,9 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §4 gap 12 — mức *Vừa*
 - **Chuyện gì xảy ra:** Có nhiều biến thể nhưng chưa xếp thành ladder, chưa chứng minh từng thành phần đóng góp, chưa phân tích lỗi khi tier thua.
 - **Quy tắc:** Dựng ladder từ kết quả đã lưu, bảng thành phần, failure analysis theo template §2.6. Xem thêm: HMM-M-1F-1, HMM-M-1F-3, HMM-M-1I-7.
+
+### QL-A71 — Đánh giá novelty/vị thế cho chủ dự án mà chưa rà lại findings cũ trong repo
+- **Nguồn:** chat 12/12/2026 (đánh giá khả năng vào hội nghị), đính chính ở `HANDOFF_V17.md` §6.
+- **Chuyện gì xảy ra:** tôi nói "mới chỉ so với GPTQ" và đề xuất so với SliM-LLM như việc mới. Thực tế V13–V14 đã so SliM-LLM (H-SLIM, H-2D: `tier_slim` thắng 4/4), AWQ/rotation (H-ORTH-*), có kernel (H-SPEED) và 70B (H-70B). Kế hoạch A0–A4 vì thế ước sai phần việc của SliM, và bỏ sót `tier_slim`, phương pháp mạnh nhất ở 2 bit.
+- **Nguyên nhân:** chỉ dựa vào ngữ cảnh của phiên V17, không grep `positive_findings`/`negative_findings` các phiên bản trước.
+- **Quy tắc:** trước khi đánh giá novelty, so sánh baseline hay lập kế hoạch thí nghiệm mới, grep tên baseline/phương pháp trong `positive_findings/`, `negative_findings/` và `experiments/qlab/` (ví dụ `grep -rni slim`). Liệt kê cái đã có trước khi đề xuất cái mới.
