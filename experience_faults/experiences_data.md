@@ -3,7 +3,7 @@
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
 > Tổng: 22 mục.
 
-## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (7 mục)
+## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (9 mục)
 
 ### CQ-7 — Kết quả thô hướng C chỉ nằm trên container của thread C
 - **Nguồn:** `handoff/HANDOFF_WORK.md` §4.3 "Hướng C" · 10/12/2026
@@ -47,6 +47,15 @@
   3. Lưu ngay lên Kaggle dataset (chủ dự án chọn **public** 12/12 để mọi tài khoản dùng được), ghi slug + script khôi phục vào repo. Đã làm: `qlab-v17-fisher-seqz`, `qlab-v17-curves-fisher-alt`, `experiments/ops_v17/fetch_v17_dumps.sh`.
   4. Kiểm mọi đường dẫn trong handoff bằng `test -e`, không kiểm bằng mắt.
   5. Audit lần 2 phát hiện thêm: không chỉ `fisher_seqZ` mà cả 115 `dr_curves.pt` (≈ 7 GB, **bắt buộc** cho mọi phân tích CPU) và 115 `fisher_alt.pt` V17 (≈ 13 GB) cũng chỉ ở local. Kiểm theo **pattern trong `.gitignore`**, không theo tên file mình nhớ.
+
+### QL-A64 — V17 `fisher_alt.pt` chứa 30 estimator → 53 MB (Q1.7B), vượt 100 MB với 8B: push GitHub sẽ bị chặn
+- **Nguồn:** V17, 11/12/2026, push commit `8d755be` (cảnh báo GH001, file 53,16 MB).
+- **Quy tắc:** file kết quả có kích thước tăng theo (số estimator × số hàng) không vào git. `results/v17-*/fisher_alt.pt` được gitignore; tính lại được từ `fisher_seqZ__*.pt` (cũng gitignore, giữ trên Kaggle output). Trước mỗi commit: `find experiments/results -size +40M -newer <mốc>` phải rỗng hoặc nằm trong gitignore.
+
+### QL-A66 — Llama-3 chỉ cho 252 window C4 (không phải 256): bộ lọc `len >= 256` bỏ lặng lẽ cả 6 ô Llama-8B khỏi E03
+- **Nguồn:** V17, `analyze_v17.py`, 11/12/2026 10:45 UTC. File `nll_*.pt` của `v17-*-l8-*` có 252 phần tử C4 (tokenizer Llama-3 nén tốt hơn nên tập C4-val cố định cho ít window 2048 token hơn). Bảng E03 thiếu L8 mà không có cảnh báo.
+- **Quy tắc:** không hard-code số window; lấy n = min độ dài chung, B = [128, n), ghi n vào kết quả. Sau mỗi lần phân tích, đếm số ô trong bảng so với số job DONE; thiếu ô thì dừng lại tìm lý do. Lệch protocol (B của Llama có 124 window) phải ghi vào kết quả.
+- **Tái phạm QL-A64 (11/12/2026 11:50 UTC):** job T4 ×2 ghi kết quả vào `results/<job>/w0/`, `w1/`; mẫu `results/v17-*/fisher_alt.pt` chỉ khớp một cấp nên 4 file ~45 MB của L32 bị commit và đẩy lên (GitHub chỉ cảnh báo). Đã đổi mẫu thành `results/v17-*/**/fisher_alt.pt` và gỡ khỏi index (không viết lại lịch sử). **Quy tắc:** mẫu gitignore cho file lớn luôn dùng `**/`; kiểm tra kích thước phải chạy **trước** `git commit`, và có file BIG thì dừng commit.
 
 ## Kế thừa từ HMM-Develop — vận hành (10 mục)
 
@@ -116,12 +125,3 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §4 gap 8 — mức *Vừa*
 - **Chuyện gì xảy ra:** Kết quả Quant chưa có registry chung với code_sha/status, chưa overlay, chưa kiểm hợp nhất, chưa tái lập R0.
 - **Quy tắc:** Bổ sung theo HMM-M-1G-1, HMM-M-1G-2, HMM-M-1G-5, HMM-M-1G-6, HMM-M-1G-7.
-
-### QL-A64 — V17 `fisher_alt.pt` chứa 30 estimator → 53 MB (Q1.7B), vượt 100 MB với 8B: push GitHub sẽ bị chặn
-- **Nguồn:** V17, 11/12/2026, push commit `8d755be` (cảnh báo GH001, file 53,16 MB).
-- **Quy tắc:** file kết quả có kích thước tăng theo (số estimator × số hàng) không vào git. `results/v17-*/fisher_alt.pt` được gitignore; tính lại được từ `fisher_seqZ__*.pt` (cũng gitignore, giữ trên Kaggle output). Trước mỗi commit: `find experiments/results -size +40M -newer <mốc>` phải rỗng hoặc nằm trong gitignore.
-
-### QL-A66 — Llama-3 chỉ cho 252 window C4 (không phải 256): bộ lọc `len >= 256` bỏ lặng lẽ cả 6 ô Llama-8B khỏi E03
-- **Nguồn:** V17, `analyze_v17.py`, 11/12/2026 10:45 UTC. File `nll_*.pt` của `v17-*-l8-*` có 252 phần tử C4 (tokenizer Llama-3 nén tốt hơn nên tập C4-val cố định cho ít window 2048 token hơn). Bảng E03 thiếu L8 mà không có cảnh báo.
-- **Quy tắc:** không hard-code số window; lấy n = min độ dài chung, B = [128, n), ghi n vào kết quả. Sau mỗi lần phân tích, đếm số ô trong bảng so với số job DONE; thiếu ô thì dừng lại tìm lý do. Lệch protocol (B của Llama có 124 window) phải ghi vào kết quả.
-- **Tái phạm QL-A64 (11/12/2026 11:50 UTC):** job T4 ×2 ghi kết quả vào `results/<job>/w0/`, `w1/`; mẫu `results/v17-*/fisher_alt.pt` chỉ khớp một cấp nên 4 file ~45 MB của L32 bị commit và đẩy lên (GitHub chỉ cảnh báo). Đã đổi mẫu thành `results/v17-*/**/fisher_alt.pt` và gỡ khỏi index (không viết lại lịch sử). **Quy tắc:** mẫu gitignore cho file lớn luôn dùng `**/`; kiểm tra kích thước phải chạy **trước** `git commit`, và có file BIG thì dừng commit.

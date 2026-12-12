@@ -10,7 +10,7 @@
 | T2 | **Code phải tối ưu nhất có thể.** Kiểm tra kỹ trước khi chạy, không để sót chỗ nào chưa tối ưu. | Trước mỗi lần chạy code |
 | T3 | **Code phải chính xác tuyệt đối,** không có lỗi nào. | Trước mỗi lần chạy code |
 | T4 | **Tối ưu triệt để số giờ chạy CPU và GPU.** Nghĩ mọi phương án để giảm tối đa thời gian chạy mà vẫn giữ gần như nguyên vẹn độ chính xác và chất lượng nghiên cứu. | Trước mỗi lần đẩy commit session (Kaggle) |
-| T5 | **Lưu mọi dataset và kết quả tái sử dụng được thành Kaggle dataset public** trên `acc66`, nếu tài khoản này bận thì dùng `yuan1103`. Tài khoản khác chỉ việc import về. | Ngay khi có dữ liệu hoặc kết quả dùng lại được |
+| T5 | **Lưu mọi dataset và kết quả tái sử dụng được thành Kaggle dataset public** trên `acc66`, nếu tài khoản này bận thì dùng `yuan1103`. Tài khoản khác chỉ việc import về. Gồm cả dump lớn bị `.gitignore` loại (QL-A74). | Ngay khi có dữ liệu hoặc kết quả dùng lại được |
 | T6 | **Tận dụng hết slot miễn phí: mỗi tài khoản 2 phiên GPU và 5 phiên CPU cùng lúc** (40 tài khoản = 80 GPU + 200 CPU). Đẩy hết tác vụ lên CPU Kaggle. Chỉ tác vụ bắt buộc chạy trên CPU của Claude mới để lại cho CPU Claude. | Khi lập lịch |
 | T7 | **Lấp đầy phiên CPU và GPU của một tài khoản trước,** hết chỗ mới chuyển sang tài khoản mới. | Khi gán tài khoản |
 | T8 | **Thời gian của chủ dự án là quan trọng nhất, phải tối thiểu hoá.** Không bắt chủ dự án chờ: không kiểm tra định kỳ dày đặc (chỉ kích hoạt khi có job trả về), không hỏi điều tự quyết được, báo cáo ngắn. | Luôn luôn |

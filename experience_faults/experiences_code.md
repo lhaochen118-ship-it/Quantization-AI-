@@ -3,7 +3,7 @@
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
 > Tổng: 29 mục.
 
-## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (20 mục)
+## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (24 mục)
 
 ### HMMREF-L5 — Vòng lặp Python O(T²M) và SeqSLAM chưa vector hoá
 - **Nguồn:** `sources/hmm_develop/hmm_ref/docs/ENGINEERING_LESSONS.md` Bài học kỹ thuật 5 · 27/11/2026
@@ -118,6 +118,18 @@
 - **Chuyện gì xảy ra:** `RESULTS_V1x.md` do `analyze*.py` ghi vào `HERE/..`. Khi chuyển các file này sang `experiments/qlab_docs/`, nếu không sửa `OUTMD`, lần chạy sau sẽ sinh file ở chỗ cũ và tạo ra hai bản lệch nhau. `analyze.py` còn ghi `results_tables.json` vào `dirname(OUTMD)`, nên khi đổi `OUTMD` file json cũng bị chuyển theo.
 - **Quy tắc:** Trước khi `git mv` một file, `grep` tên file đó trong code (cả đường dẫn ghép bằng `os.path.join`). Sửa đường dẫn ghi và kiểm tra các file phụ được ghi "cạnh" nó.
 
+### QL-A52 — Test mặc định trỏ vào đường dẫn scratchpad của phiên cũ, release thất bại sau khi phiên đổi
+- **Nguồn:** V16, 2026-12-10 khoảng 19:30 UTC. `release.py` → `test_offload.py`: `OSError: Repo id must be in the form ...` với `/tmp/claude-0/s/157881563250/scratchpad/tokt/...`; scratchpad của phiên hiện tại có id khác.
+- **Quy tắc:** test không được hard-code đường dẫn có id phiên. Phải dò bằng glob (`/tmp/claude-0/s/*/scratchpad/...`) hoặc nhận qua biến môi trường. Khi release thất bại, đọc dòng lỗi cuối trước khi nghĩ là lỗi code mới.
+
+### QL-A63 — Tag GPTQ không có hậu tố `_at_`: tách tag theo `_at_` bỏ sót baseline
+- **Nguồn:** V17, `analyze_v17.py` bản đầu (11/12/2026). Tag `gptq_w3g128` không chứa `_at_`, file NLL là `nll_gptq_w3g128.pt`. Kết quả: parity E01 cho GPTQ và anchor GPTQ trong bộ chọn E03 bị bỏ qua lặng lẽ.
+- **Quy tắc:** chuẩn hoá tag baseline (`gptq_w*g*` → `gptq`, loại `noact`) ở một hàm duy nhất. Sau mỗi lần chạy, kiểm tra bảng có đủ mọi phương pháp mong đợi (đếm dòng theo tag).
+
+### QL-A67 — Job T4 ×2 chia biến thể ra `w0/`, `w1/`: script phân tích chỉ đọc thư mục gốc nên bỏ sót cả job
+- **Nguồn:** V17, `analyze_v17.py`, 11/12/2026 11:55 UTC. `v17-t-l32-*` (T4 ×2) có `results.jsonl`, `nll_*`, `alloc_*` nằm trong `w0/` và `w1/`; bảng E03 không có L32 mà không báo gì (cùng kiểu lỗi im lặng với QL-A66).
+- **Quy tắc:** mọi hàm đọc kết quả phải tìm cả `w0/`, `w1/` (một hàm `_find` dùng chung). Sau phân tích, đếm số ô so với số job DONE.
+
 ## Kế thừa từ HMM-Develop — vận hành (4 mục)
 
 ### HMM-OPS-68 — (HMM) Script trên Kaggle nuốt lỗi: 8 ô hỏng âm thầm
@@ -146,15 +158,3 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §1.D L26 (A55/A56)
 - **Chuyện gì xảy ra:** HMM A55/A56: chỉ có 1 nhóm → SE=0 → chia 0; sửa bằng sàn SE 1e-3. Quant: THIẾU test.
 - **Quy tắc:** Viết unit test cho `boot`, `mcnemar`, DL, Holm với n=1, mọi Δ=0, cửa sổ NaN, ô thiếu; đặt sàn SE (~1e-4 nats cho ΔNLL).
-
-### QL-A52 — Test mặc định trỏ vào đường dẫn scratchpad của phiên cũ, release thất bại sau khi phiên đổi
-- **Nguồn:** V16, 2026-12-10 khoảng 19:30 UTC. `release.py` → `test_offload.py`: `OSError: Repo id must be in the form ...` với `/tmp/claude-0/s/157881563250/scratchpad/tokt/...`; scratchpad của phiên hiện tại có id khác.
-- **Quy tắc:** test không được hard-code đường dẫn có id phiên. Phải dò bằng glob (`/tmp/claude-0/s/*/scratchpad/...`) hoặc nhận qua biến môi trường. Khi release thất bại, đọc dòng lỗi cuối trước khi nghĩ là lỗi code mới.
-
-### QL-A63 — Tag GPTQ không có hậu tố `_at_`: tách tag theo `_at_` bỏ sót baseline
-- **Nguồn:** V17, `analyze_v17.py` bản đầu (11/12/2026). Tag `gptq_w3g128` không chứa `_at_`, file NLL là `nll_gptq_w3g128.pt`. Kết quả: parity E01 cho GPTQ và anchor GPTQ trong bộ chọn E03 bị bỏ qua lặng lẽ.
-- **Quy tắc:** chuẩn hoá tag baseline (`gptq_w*g*` → `gptq`, loại `noact`) ở một hàm duy nhất. Sau mỗi lần chạy, kiểm tra bảng có đủ mọi phương pháp mong đợi (đếm dòng theo tag).
-
-### QL-A67 — Job T4 ×2 chia biến thể ra `w0/`, `w1/`: script phân tích chỉ đọc thư mục gốc nên bỏ sót cả job
-- **Nguồn:** V17, `analyze_v17.py`, 11/12/2026 11:55 UTC. `v17-t-l32-*` (T4 ×2) có `results.jsonl`, `nll_*`, `alloc_*` nằm trong `w0/` và `w1/`; bảng E03 không có L32 mà không báo gì (cùng kiểu lỗi im lặng với QL-A66).
-- **Quy tắc:** mọi hàm đọc kết quả phải tìm cả `w0/`, `w1/` (một hàm `_find` dùng chung). Sau phân tích, đếm số ô so với số job DONE.

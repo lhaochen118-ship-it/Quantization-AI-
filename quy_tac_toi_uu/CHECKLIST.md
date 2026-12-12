@@ -56,10 +56,11 @@
 
 ## T5 — Dataset public dùng chung
 
-- [ ] Có dữ liệu hoặc kết quả dùng lại được thì tạo Kaggle dataset **public** trên `acc66`. Nếu bận thì dùng `yuan1103`. Ghi tên dataset vào `experiments/qlab_docs/HANDOFF.md`.
+- [ ] Có dữ liệu hoặc kết quả dùng lại được thì tạo Kaggle dataset **public** trên `acc66`. Nếu bận thì dùng `yuan1103`. Ghi tên dataset vào handoff hiện hành (`experiments/qlab_docs/HANDOFF.md` cho V10–V14, `HANDOFF_V17.md` §9 cho V17).
 - [ ] Kèm manifest (sha256, revision, seed, cách tạo) để tái lập.
 - [ ] Không nén `.gz`: Kaggle tự giải nén làm sai đường dẫn (QL-A24). Định dạng vector `.fbin`, GT `.npy`.
 - [ ] Model có giấy phép hạn chế không đăng public được: dùng kernel tài sản private trên từng tài khoản (QL-A21).
+- [ ] **Dump kết quả lớn bị `.gitignore` loại** (`dr_curves*.pt`, `fisher_seqZ*.pt`, `fisher_alt.pt`): tải lên Kaggle dataset public **ngay khi kéo kết quả về**, kèm `MANIFEST.csv` (tên file → đường dẫn trong repo), ghi tên dataset vào handoff của phiên bản đó (V17: `HANDOFF_V17.md` §9). Kiểm bằng tài khoản khác và so danh sách file có phân trang (QL-A74, QL-A75). Mẫu khôi phục: `experiments/ops_v17/fetch_v17_dumps.sh`.
 
 ## T6, T7 — Tận dụng và lấp đầy slot
 

@@ -1,9 +1,9 @@
 # Lỗi đã mắc — Quy trình: bàn giao, tài liệu, giao tiếp, git, vận hành phiên Claude
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 21 mục.
+> Tổng: 22 mục.
 
-## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (4 mục)
+## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (12 mục)
 
 ### QL-B9 — Tiện ích `sleep` dài bị harness chặn
 - **Nguồn:** `experiments/qlab_docs/LESSONS_LEARNED.md` B9 · 07/12/2026
@@ -34,6 +34,60 @@
 - **Chuyện gì xảy ra:** Ngày 05/12, A = Tiered Waterfilling. Từ 10/12, A = GPTQ-Babai và C = Tiered Waterfilling. `state/STATUS.md` cũ vẫn ghi "A chính 60%", nên agent đọc lẫn sẽ hiểu sai hướng chính.
 - **Nguyên nhân:** mỗi khung chat đặt nhãn lại từ đầu, không tra nhãn đã dùng; file trạng thái cũ không được đánh dấu là đã cũ.
 - **Quy tắc:** Đặt tên hướng bằng tên mô tả (vd "vector-search-qaware"), không chỉ dùng chữ cái. File trạng thái bị thay thế phải có dòng "Đã cũ" ở đầu, trỏ tới file mới.
+
+### QL-A54 — Job V16 cho một mô hình chưa stage offline được gắn `no_t4`/`rtx_only`, nằm TODO vô thời hạn
+- **Nguồn:** V16, 2026-12-10 19:05–21:30 UTC. `v16-fe-l32-*` và `v16w3-agg-l32-*` (unsloth/Llama-3.2-3B) đứng ở TODO hơn 2 giờ. `offline_ok` trả False vì mô hình không có trong `assets.json`. RTX tắt internet nên không tải được; V15 chạy mô hình này bằng `t4_only`.
+- **Quy tắc:** khi sinh plan mới, mỗi job RTX phải qua kiểm tra `offline_ok(job)` ngay trong `make_plan_*` hoặc ở bước xem trước. Một job nằm TODO quá 30 phút mà vẫn có slot trống thì phải đọc nhánh chọn tài khoản để tìm lý do, không chờ thêm.
+
+### QL-A56 — Lỗi tổng quát phiên V15–V16: "sửa một chỗ, quên chỗ tương tự" (bao trùm QL-A52–A55, A58–A60)
+- **Nguồn:** phiên 10–11/12/2026 (V15–V16).
+- **Chuyện gì xảy ra (các biểu hiện):**
+  - (a) đường dẫn gắn session id trong test → release hỏng khi phiên đổi (A52);
+  - (b) hai cờ mâu thuẫn trong plan (`t4_ok` và `no_t4`), cờ sai thắng → job OOM trên T4 **hai lần**: lần đầu requeue mà không sửa logic ưu tiên (A53);
+  - (c) job RTX cho mô hình chưa stage offline nằm TODO vô hạn, không ai báo (A54);
+  - (d) ẩn danh tên tài khoản bằng danh sách tay → sót 1 tên (`acc67`) trong file quy tắc, phát hiện ở lượt rà sau (A55);
+  - (e) script phân tích KeyError khi biến thể tuỳ chọn (oracle) vắng;
+  - (f) chỉ mục README/“Tổng: N mục”/bảng trạng thái DIRECTIONS không cập nhật sau khi thêm mục — phải rà 3 lượt mới đủ.
+- **Nguyên nhân chung:** sửa triệu chứng tại chỗ, không tìm mọi nơi cùng loại; không có kiểm tra tự động cho bất biến.
+- **Quy tắc:**
+  1. Sửa lỗi = sửa nguyên nhân + `grep` mọi chỗ cùng mẫu (script anh em, plan, state, tài liệu) + thêm test/assert cho bất biến. Requeue mà chưa sửa logic là CẤM.
+  2. Không dùng đường dẫn chứa id phiên/container trong code commit; dùng glob/biến môi trường.
+  3. Cờ plan mâu thuẫn → assert khi dựng plan (`no_t4` thắng mọi cờ T4).
+  4. Mọi job phải khả thi ở ít nhất một tầng có tài khoản; job TODO > 30 phút mà không có tài khoản khả thi → cảnh báo trong events.
+  5. Danh sách bí mật/tên phải sinh từ nguồn đầy đủ (account_rules + assets + mapping), và kiểm bằng `git grep` với TẤT CẢ tên trước commit.
+  6. Phân tích: biến thể tuỳ chọn phải `.get()`; chạy analyze sau mỗi lần tải kết quả.
+  7. Thêm mục kinh nghiệm/finding ⇒ cùng lúc cập nhật README chỉ mục, dòng "Tổng", bảng trạng thái, HANDOFF.
+
+### QL-A57 — Container khởi động lại giết orchestrator và vòng auto-commit; slot trống, kết quả không commit
+- **Nguồn:** phiên 10–11/12/2026: container khởi động lại ~23:49, ~01:15, trước 01:42 và trước 02:42 UTC (uptime 0 phút). `/tmp/qlab_work` và scratchpad VẪN CÒN sau reboot (state không mất), chỉ tiến trình chết.
+- **Chuyện gì xảy ra:** tiến trình nền chết im lặng (không có CRASH trong events.log). Orchestrator chỉ được bật lại ở lượt check-in hằng giờ → tới ~1 giờ không đẩy job mới; vòng auto-commit không được bật lại → kết quả nằm chưa commit.
+- **Quy tắc:**
+  1. Mỗi lượt (check-in, tin nhắn người dùng) việc ĐẦU TIÊN: `pgrep -f "python3 orchestrate.py"`; chết → bật lại ngay bằng `experiments/qlab/ops/start_orch.sh` (state trong `/tmp/qlab_work` vẫn còn nếu chỉ restart tiến trình).
+  2. Bật lại cả vòng auto-commit cùng lúc.
+  3. Check-in dày hơn (≤ 30 phút) khi còn job đang chạy và slot trống.
+  7. **Nguyên nhân gốc (xác nhận 11/12 03:42):** container bị thu hồi khi phiên chat rảnh. Lần nào cũng uptime 0 phút ở đầu lượt, và dòng QUOTA cuối cùng chỉ cách lúc lượt trước kết thúc vài phút. Vậy orchestrator CHỈ sống trong lúc có lượt chat; giữa các lượt không có gì đẩy job hay tải kết quả. Hệ quả: job Kaggle vẫn chạy, nhưng slot trống không được lấp. Muốn lấp slot liên tục thì cần check-in dày (≤ 15–30 phút) hoặc chạy orchestrator ở môi trường bền (máy chủ dự án, Kaggle CPU kernel).
+  6. Orchestrator từng khởi động với **0 tài khoản** (10/12 16:14 UTC, quên `QLAB_ACC_ENV`), mất 3 phút mới phát hiện. `ops/start_orch.sh` nay từ chối chạy khi `QLAB_ACC_ENV` rỗng; sau mỗi lần khởi động phải đọc dòng START và kiểm số tài khoản = số mong đợi (25).
+  5. Kết quả phân tích, script chẩn đoán và dữ liệu giá trị KHÔNG được chỉ nằm trong scratchpad: đưa vào repo ngay khi có (đã sót `diag/` của Master Plan tới lượt rà thứ 4).
+  4. Slot trống phải được lấp ngay (quy tắc lần 4, mục 5 trong `quy_tac_van_hanh/01`): plan đợt kế phải chuẩn bị trước khi đợt hiện tại cạn, không chờ hết đợt mới viết plan.
+
+### QL-A60 — Dùng `sleep` tiền cảnh để chờ kết quả trong turn: bị chặn 4 lần, phí lượt
+- **Nguồn:** transcript phiên 10–11/12/2026 (4 lần `Blocked: sleep 60/100 followed by …`).
+- **Chuyện gì xảy ra:** muốn chờ kernel hoặc log rồi đọc tiếp nên gõ `sleep N; tail …`. Môi trường chặn lệnh sleep tiền cảnh nên mất lượt và phải viết lại lệnh.
+- **Quy tắc:** không bao giờ sleep hoặc poll trong turn. Chờ bằng tiến trình nền (`run_in_background`, vòng `until` trong Monitor), lịch hẹn (`send_later`), hoặc check-in hằng giờ. Kết thúc turn và để sự kiện đánh thức.
+
+### QL-A61 — Thêm job vào plan trong lúc orchestrator đang chạy với release cũ → job loại mới lỗi CODE ngay
+- **Nguồn:** V17, 11/12/2026 08:39 UTC. Năm job `v17-e06-*` (job CPU loại `estsem` mới) được đưa vào `plan_v17.json` rồi orchestrator khởi động lại (sau khi worker restart, QL-A57), trước khi release có `job_estsem` xong. Cả 5 job lỗi `KeyError: 'estsem'`, chuyển NEEDS_FIX.
+- **Thiệt hại:** chỉ vài phút CPU Kaggle miễn phí. NEEDS_FIX tự đẩy lại khi release_sha đổi. Nhưng với job GPU, lỗi này sẽ đốt slot và hàng đợi RTX.
+- **Quy tắc:** chỉ ghi job dùng loại job / tính năng mới vào plan **sau khi** release chứa code đó đã xanh, hoặc đánh dấu `after` theo một job mốc. Trước khi khởi động lại orchestrator, kiểm tra mọi `cfg.job` trong plan đều có trong release (`grep "\"<job>\":" release/jobs.py`).
+
+### QL-A69 — Commit lúc orchestrator đang tải kết quả: file `.kaggle-partial` và thư mục job dở dang lọt vào commit
+- **Nguồn:** V17, 11/12/2026 13:47 UTC, `v17-e11-l8-w2g64-s0/dr_curves.pt.kaggle-partial` (đã gỡ, thêm `*.kaggle-partial` vào gitignore).
+- **Quy tắc:** chỉ `git add` thư mục kết quả đã có `orchestrator_meta.json` (orchestrator ghi file này cuối cùng); không dùng `git add -A experiments/results` mù. Cùng gốc với QL-A68.
+
+### QL-A76 — Thêm mục kinh nghiệm bằng cách nối vào cuối file → mục dự án rơi vào nhóm "Kế thừa HMM-Develop", số đếm nhóm sai
+- **Nguồn:** audit 12/12/2026. 34 mục `QL-…` của V16–V17 (QL-A49…A75, QL-G-V16-*, QL-G-V17-*) nằm trong nhóm "Kế thừa từ HMM-Develop" ở 12 file; số "(N mục)" ở đầu nhóm sai. README hai thư mục yêu cầu thêm vào cuối nhóm "Dự án Quantization-AI". Đã chuyển lại; nội dung kiểm bằng so sánh tập dòng trước/sau.
+- **Thiệt hại:** người đọc theo nhóm bỏ sót kinh nghiệm mới nhất; các lần audit "Tổng" trước đều đạt nên không phát hiện.
+- **Quy tắc:** chèn trước dòng `## Kế thừa từ HMM-Develop` đầu tiên, không nối cuối file. Sau khi thêm, kiểm cả "Tổng" lẫn số đếm từng nhóm, và không có `### QL-` trong nhóm "Kế thừa" (script kiểm trong commit audit 12/12, mẫu: tách theo `\n(?=## )`, đếm `^### `).
 
 ## Kế thừa từ HMM-Develop — vận hành (7 mục)
 
@@ -88,52 +142,3 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §4 gap 13 — mức *Nhẹ*
 - **Chuyện gì xảy ra:** Chưa có quy tắc không đọc kết quả từng phần, review code độc lập trước wave lớn, canary mỗi wave, handoff hợp nhất.
 - **Quy tắc:** Áp dụng cả bốn quy tắc. Xem thêm: HMM-M-1B-2, HMM-M-1G-9, HMM-M-1H-6, HMM-M-1H-9.
-
-### QL-A54 — Job V16 cho một mô hình chưa stage offline được gắn `no_t4`/`rtx_only`, nằm TODO vô thời hạn
-- **Nguồn:** V16, 2026-12-10 19:05–21:30 UTC. `v16-fe-l32-*` và `v16w3-agg-l32-*` (unsloth/Llama-3.2-3B) đứng ở TODO hơn 2 giờ. `offline_ok` trả False vì mô hình không có trong `assets.json`. RTX tắt internet nên không tải được; V15 chạy mô hình này bằng `t4_only`.
-- **Quy tắc:** khi sinh plan mới, mỗi job RTX phải qua kiểm tra `offline_ok(job)` ngay trong `make_plan_*` hoặc ở bước xem trước. Một job nằm TODO quá 30 phút mà vẫn có slot trống thì phải đọc nhánh chọn tài khoản để tìm lý do, không chờ thêm.
-
-### QL-A56 — Lỗi tổng quát phiên V15–V16: "sửa một chỗ, quên chỗ tương tự" (bao trùm QL-A52–A55, A58–A60)
-- **Nguồn:** phiên 10–11/12/2026 (V15–V16).
-- **Chuyện gì xảy ra (các biểu hiện):**
-  - (a) đường dẫn gắn session id trong test → release hỏng khi phiên đổi (A52);
-  - (b) hai cờ mâu thuẫn trong plan (`t4_ok` và `no_t4`), cờ sai thắng → job OOM trên T4 **hai lần**: lần đầu requeue mà không sửa logic ưu tiên (A53);
-  - (c) job RTX cho mô hình chưa stage offline nằm TODO vô hạn, không ai báo (A54);
-  - (d) ẩn danh tên tài khoản bằng danh sách tay → sót 1 tên (`acc67`) trong file quy tắc, phát hiện ở lượt rà sau (A55);
-  - (e) script phân tích KeyError khi biến thể tuỳ chọn (oracle) vắng;
-  - (f) chỉ mục README/“Tổng: N mục”/bảng trạng thái DIRECTIONS không cập nhật sau khi thêm mục — phải rà 3 lượt mới đủ.
-- **Nguyên nhân chung:** sửa triệu chứng tại chỗ, không tìm mọi nơi cùng loại; không có kiểm tra tự động cho bất biến.
-- **Quy tắc:**
-  1. Sửa lỗi = sửa nguyên nhân + `grep` mọi chỗ cùng mẫu (script anh em, plan, state, tài liệu) + thêm test/assert cho bất biến. Requeue mà chưa sửa logic là CẤM.
-  2. Không dùng đường dẫn chứa id phiên/container trong code commit; dùng glob/biến môi trường.
-  3. Cờ plan mâu thuẫn → assert khi dựng plan (`no_t4` thắng mọi cờ T4).
-  4. Mọi job phải khả thi ở ít nhất một tầng có tài khoản; job TODO > 30 phút mà không có tài khoản khả thi → cảnh báo trong events.
-  5. Danh sách bí mật/tên phải sinh từ nguồn đầy đủ (account_rules + assets + mapping), và kiểm bằng `git grep` với TẤT CẢ tên trước commit.
-  6. Phân tích: biến thể tuỳ chọn phải `.get()`; chạy analyze sau mỗi lần tải kết quả.
-  7. Thêm mục kinh nghiệm/finding ⇒ cùng lúc cập nhật README chỉ mục, dòng "Tổng", bảng trạng thái, HANDOFF.
-
-### QL-A57 — Container khởi động lại giết orchestrator và vòng auto-commit; slot trống, kết quả không commit
-- **Nguồn:** phiên 10–11/12/2026: container khởi động lại ~23:49, ~01:15, trước 01:42 và trước 02:42 UTC (uptime 0 phút). `/tmp/qlab_work` và scratchpad VẪN CÒN sau reboot (state không mất), chỉ tiến trình chết.
-- **Chuyện gì xảy ra:** tiến trình nền chết im lặng (không có CRASH trong events.log). Orchestrator chỉ được bật lại ở lượt check-in hằng giờ → tới ~1 giờ không đẩy job mới; vòng auto-commit không được bật lại → kết quả nằm chưa commit.
-- **Quy tắc:**
-  1. Mỗi lượt (check-in, tin nhắn người dùng) việc ĐẦU TIÊN: `pgrep -f "python3 orchestrate.py"`; chết → bật lại ngay bằng `experiments/qlab/ops/start_orch.sh` (state trong `/tmp/qlab_work` vẫn còn nếu chỉ restart tiến trình).
-  2. Bật lại cả vòng auto-commit cùng lúc.
-  3. Check-in dày hơn (≤ 30 phút) khi còn job đang chạy và slot trống.
-  7. **Nguyên nhân gốc (xác nhận 11/12 03:42):** container bị thu hồi khi phiên chat rảnh. Lần nào cũng uptime 0 phút ở đầu lượt, và dòng QUOTA cuối cùng chỉ cách lúc lượt trước kết thúc vài phút. Vậy orchestrator CHỈ sống trong lúc có lượt chat; giữa các lượt không có gì đẩy job hay tải kết quả. Hệ quả: job Kaggle vẫn chạy, nhưng slot trống không được lấp. Muốn lấp slot liên tục thì cần check-in dày (≤ 15–30 phút) hoặc chạy orchestrator ở môi trường bền (máy chủ dự án, Kaggle CPU kernel).
-  6. Orchestrator từng khởi động với **0 tài khoản** (10/12 16:14 UTC, quên `QLAB_ACC_ENV`), mất 3 phút mới phát hiện. `ops/start_orch.sh` nay từ chối chạy khi `QLAB_ACC_ENV` rỗng; sau mỗi lần khởi động phải đọc dòng START và kiểm số tài khoản = số mong đợi (25).
-  5. Kết quả phân tích, script chẩn đoán và dữ liệu giá trị KHÔNG được chỉ nằm trong scratchpad: đưa vào repo ngay khi có (đã sót `diag/` của Master Plan tới lượt rà thứ 4).
-  4. Slot trống phải được lấp ngay (quy tắc lần 4, mục 5 trong `quy_tac_van_hanh/01`): plan đợt kế phải chuẩn bị trước khi đợt hiện tại cạn, không chờ hết đợt mới viết plan.
-
-### QL-A60 — Dùng `sleep` tiền cảnh để chờ kết quả trong turn: bị chặn 4 lần, phí lượt
-- **Nguồn:** transcript phiên 10–11/12/2026 (4 lần `Blocked: sleep 60/100 followed by …`).
-- **Chuyện gì xảy ra:** muốn chờ kernel hoặc log rồi đọc tiếp nên gõ `sleep N; tail …`. Môi trường chặn lệnh sleep tiền cảnh nên mất lượt và phải viết lại lệnh.
-- **Quy tắc:** không bao giờ sleep hoặc poll trong turn. Chờ bằng tiến trình nền (`run_in_background`, vòng `until` trong Monitor), lịch hẹn (`send_later`), hoặc check-in hằng giờ. Kết thúc turn và để sự kiện đánh thức.
-
-### QL-A61 — Thêm job vào plan trong lúc orchestrator đang chạy với release cũ → job loại mới lỗi CODE ngay
-- **Nguồn:** V17, 11/12/2026 08:39 UTC. Năm job `v17-e06-*` (job CPU loại `estsem` mới) được đưa vào `plan_v17.json` rồi orchestrator khởi động lại (sau khi worker restart, QL-A57), trước khi release có `job_estsem` xong. Cả 5 job lỗi `KeyError: 'estsem'`, chuyển NEEDS_FIX.
-- **Thiệt hại:** chỉ vài phút CPU Kaggle miễn phí. NEEDS_FIX tự đẩy lại khi release_sha đổi. Nhưng với job GPU, lỗi này sẽ đốt slot và hàng đợi RTX.
-- **Quy tắc:** chỉ ghi job dùng loại job / tính năng mới vào plan **sau khi** release chứa code đó đã xanh, hoặc đánh dấu `after` theo một job mốc. Trước khi khởi động lại orchestrator, kiểm tra mọi `cfg.job` trong plan đều có trong release (`grep "\"<job>\":" release/jobs.py`).
-
-### QL-A69 — Commit lúc orchestrator đang tải kết quả: file `.kaggle-partial` và thư mục job dở dang lọt vào commit
-- **Nguồn:** V17, 11/12/2026 13:47 UTC, `v17-e11-l8-w2g64-s0/dr_curves.pt.kaggle-partial` (đã gỡ, thêm `*.kaggle-partial` vào gitignore).
-- **Quy tắc:** chỉ `git add` thư mục kết quả đã có `orchestrator_meta.json` (orchestrator ghi file này cuối cùng); không dùng `git add -A experiments/results` mù. Cùng gốc với QL-A68.

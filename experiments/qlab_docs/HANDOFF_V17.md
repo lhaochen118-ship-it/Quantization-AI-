@@ -500,6 +500,7 @@ Nếu không đạt thì ghi âm.
 | QL-A70 | Hàng đợi T4/CPU kẹt hàng giờ; kernel T4 QUEUED chiếm slot GPU | Stage sớm, qua CPU; xoá T4 QUEUED khi đã có asset |
 | QL-A72, QL-A73 | Trả tài khoản tách CPU/GPU lộn xộn; trả chậm, thiếu token | Quy tắc vận hành §8: giữ đúng số cần, trả nguyên tài khoản ngay kèm tên + token |
 | QL-A71 | Đánh giá novelty mà chưa rà findings cũ (bỏ sót SliM/2-D/kernel/70B) | Grep findings và code trước khi đánh giá hay lập kế hoạch |
+| QL-A76 | Mục kinh nghiệm nối cuối file rơi vào nhóm HMM; số đếm nhóm sai | Chèn trước nhóm "Kế thừa"; kiểm cả Tổng lẫn số đếm từng nhóm |
 | QL-A75 | `datasets create` báo 499 nhưng dataset vẫn tạo; liệt kê file cắt ở 200 | Kiểm `list --mine` + so MANIFEST có phân trang trước khi tải lại; kiểm public bằng tài khoản khác |
 | QL-A74 | Dump lớn bị gitignore chỉ nằm trong container; handoff ghi như luôn có sẵn và sai đường dẫn | Ghi rõ file chỉ có ở local; phân tích ngay khi dump còn; kiểm đường dẫn bằng `test -e` |
 
@@ -646,7 +647,7 @@ Mỗi dòng = một mục, tra chi tiết bằng `grep -rn "<ID>" positive_findi
   - V17-N6 — E18 Gate C (bộ chọn β trên A đóng băng, họ mới) **không đạt**; DARQ-K2 không đạt ngưỡng giữ lợi ích
   - V17-N7 — H-E02b (Prop. 1) "đạt" theo chữ nhưng là phép thử suy biến; chỉ phần độ lớn mang thông tin, và yếu
 
-### Kinh nghiệm sinh ra trong V17 (QL-A55…A75, QL-G-V17-1…7)
+### Kinh nghiệm sinh ra trong V17 (QL-A55…A76, QL-G-V17-1…7)
 - `experience_faults/experiences_CPU.md`: QL-A65 — E06 (job CPU) cache sai số RTN của mọi tier ở fp32 → OOM trên CPU Kaggle với Qwen3-1.7B
 - `experience_faults/experiences_accounts.md`: QL-A55 — Tên tài khoản Kaggle thật lọt vào ~512 file public (kết quả/log V15–V16)
 - `experience_faults/experiences_accounts.md`: QL-A62 — Tài khoản mới chưa chấp nhận luật cuộc thi cấp RTX → PUSHFAIL, chỉ còn T4
@@ -675,3 +676,4 @@ Mỗi dòng = một mục, tra chi tiết bằng `grep -rn "<ID>" positive_findi
 - `experience_good/experiences_research_method.md`: QL-G-V17-3 — Nội suy W(α) = W_fp + α(W_q − W_fp) để tách phần bậc hai khỏi phần finite-bit
 - `experience_good/experiences_threads.md`: QL-G-V17-5 — Watcher nền gom sự kiện theo đợt + lịch dự phòng mỗi giờ
 - `experience_faults/experiences_kaggle_platform.md`: QL-A75 — `kaggle datasets create` báo `499 … CreateDataset` sau khi tải xong mọi file, nhưng dataset vẫn được tạo; liệt kê file bị cắt ở 200
+- `experience_faults/experiences_process.md`: QL-A76 — Thêm mục kinh nghiệm bằng cách nối vào cuối file → mục dự án rơi vào nhóm "Kế thừa HMM-Develop", số đếm nhóm sai

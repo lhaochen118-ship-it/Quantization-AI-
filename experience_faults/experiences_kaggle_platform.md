@@ -3,7 +3,7 @@
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
 > Tổng: 41 mục.
 
-## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (19 mục)
+## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (25 mục)
 
 ### HMMREF-L6 — Kernel Kaggle lỗi ở dòng cuối script sau khi đã chạy xong phần chính
 - **Nguồn:** `sources/hmm_develop/hmm_ref/docs/ENGINEERING_LESSONS.md` Bài học kỹ thuật 6 · 27/11/2026
@@ -112,6 +112,53 @@
 - **Thiệt hại:** suýt tải lại 20 GB và suýt kết luận thiếu 30 file.
 - **Quy tắc:** sau lỗi 499 ở CreateDataset thì **không tải lại ngay**: kiểm `kaggle datasets list --mine` và so danh sách file với `MANIFEST.csv`. Liệt kê file phải phân trang (lấy `Next Page Token` từ output không `--csv`, rồi gọi lại với `--page-token`). Kiểm public bằng một tài khoản **khác**: một `curl` không đăng nhập trả 404 dù dataset đã public.
 
+### QL-A49 — Đợt gọi API dồn dập sau khi khởi động lại → 429, 19/23 tài khoản đọc quota = 0, slot bỏ trống 15 phút
+- **Nguồn:** V15, 2026-12-10 16:27 UTC; `/tmp/qlab_work/events.log` (`QUOTA` chỉ còn 4 tài khoản), `results/v15-wq-l8-w3g128-s1/kaggle_log.txt` ("429 Too Many Requests").
+- **Chuyện gì xảy ra:** Đẩy staging 70B + probe + orchestrator khởi động lại (status 26 job song song, quota 23 tài khoản) cùng lúc. Kaggle trả 429. `refresh_quota` để `gpu_h = 0` cho tài khoản không đọc được → `pick_account` loại chúng đến lần làm mới sau (900 s). Tải output cũng 429 → job bị coi là INFRA.
+- **Quy tắc:** `kg()` có cổng chung: mỗi lời gọi cách nhau ≥ `QLAB_API_GAP` = 1.5 s. Gặp 429 thì mọi luồng nghỉ 90 s rồi thử lại, tối đa 3 lần, và job không bị đánh lỗi. Quota tốt gần nhất lưu ở `WORK/quota_cache.json`: khởi động lại hay 429 không bao giờ đưa quota về 0. Tài khoản đọc quota hỏng được đọc lại sau 2 phút, không phải 15. Không chạy script staging/probe song song với lúc orchestrator vừa khởi động. Bổ sung cho HMM-OPS-32 (gate mới ở mức tiến trình; gate `fcntl` liên tiến trình vẫn là GAP).
+
+### QL-A50 — Bỏ token một tài khoản đang có kernel chạy → orchestrator crash (`StopIteration` trong `token_of`)
+- **Nguồn:** V15, 2026-12-10 16:24 UTC; `orch.out` traceback `token_of` → `next(...)`.
+- **Chuyện gì xảy ra:** Chủ dự án thay một tài khoản T4 bằng tài khoản mới. Token cũ bị bỏ khỏi `QLAB_ACC_ENV`, trong khi 2 job còn đang `PUSHED` trên tài khoản cũ. Vòng `check()` không tìm được token nên cả tiến trình chết.
+- **Quy tắc:** Không gỡ token khi tài khoản còn kernel. Đưa tài khoản vào `account_rules.json` `"retired"`: vẫn được poll đến khi kernel xong, nhưng không bao giờ nhận job mới. Chỉ bỏ token khi state không còn job `PUSHED/RUNNING` của nó.
+
+### QL-A51 — Một tài khoản xin RTX luôn nhận máy không GPU, nhưng job cứ bị đẩy lại vào chính tài khoản đó
+- **Nguồn:** V15, 2026-12-10 16:21–16:32 UTC; `acc42/v15-wq-l8-w3g128-s1-2` log: `no nvidia-smi` → `QLAB_NO_GPU` sau 1,3 s. Tài khoản có thi đấu `generalist-gaming-agent` và còn 30h quota.
+- **Chuyện gì xảy ra:** Các tài khoản RTX khác vẫn xếp hàng (QUEUED), riêng tài khoản này nhận máy CPU 4 lần liên tiếp. Quy tắc lấp đầy chọn tài khoản theo thứ tự nên job quay lại đúng tài khoản hỏng, mất khoảng 4 phút mỗi vòng.
+- **Quy tắc:** NO_GPU trên RTX/L4 là lỗi của cặp (tài khoản, loại máy), không chỉ của lần thử. Gặp 2 lần thì `TIER-COOL`: tài khoản đó tạm không nhận loại máy này trong 2 giờ (`QLAB_TIER_COOL_S`), job được chuyển sang tài khoản khác; tài khoản vẫn nhận T4 và CPU bình thường. Quy tắc chung: mọi lỗi lặp lại trên cùng một tài khoản phải làm thay đổi lựa chọn tài khoản, không chỉ đếm lần thử.
+- **Bổ sung 11/12/2026:** chủ dự án xác nhận tài khoản bị loại khỏi RTX (acc42) **đã verify và accept luật cuộc thi** → đã gỡ loại, thử lại. Bài học: NO_GPU trên RTX có thể do tài khoản chưa verify/accept luật cuộc thi của `competition_sources` (máy được cấp nhưng không gắn GPU). Trước khi cấm một tài khoản ở tầng RTX, hỏi/kiểm tra trạng thái verify + accept luật; sau khi chủ dự án sửa thì gỡ khỏi `excluded.json` và khởi động lại orchestrator (TIER_COOL nằm trong bộ nhớ).
+- **Bổ sung V17 (11/12/2026, 2 tài khoản vừa accept luật cuộc thi):** cùng hiện tượng: boot sau vài giây, không có `nvidia-smi`, `QLAB_NO_GPU`, quota GPU đứng yên ở 30,0 h. Metadata đẩy lên giống hệt tài khoản tốt, nhưng `kaggle kernels pull -m` cho thấy server gán `docker_image: gcr.io/kaggle-images/python` (image CPU) và `keywords: []`, còn tài khoản tốt có `kaggle-private-byod` và `keywords: ["gpu"]`. Kaggle bỏ qua yêu cầu RTX mà không báo lỗi. Đã đưa cặp (tài khoản, RTX) vào `excluded.json`.
+- **Quy tắc bổ sung:** với tài khoản mới hoặc vừa accept luật, kiểm tra một lần bằng `kernels pull -m` (image `private-byod`) trước khi giao job RTX; chủ tài khoản kiểm tra trong UI notebook có lựa chọn "RTX PRO 6000" chưa.
+
+### QL-A58 — Job offload 8B (E17) chết vì thiếu asset per-layer; cùng lỗi lặp ở 3 job anh em trước khi sửa
+- **Nguồn:** `/tmp/qlab_work/events.log` 10/12 17:12, 17:48, 17:57 UTC (NEEDS_FIX CODE `FileNotFoundError: no qlab-per-layer-v14 parts of unsloth/llama-3-8b`); sửa ở commit e70cd5c (bản per-layer 8B); chạy lại 18:08 → COMPLETE.
+- **Chuyện gì xảy ra:** engine offload cần bản tách theo layer của mô hình, nhưng bản đó mới có cho 70B. Job đầu (`rot-s0-off`) báo NEEDS_FIX lúc 17:12, vậy mà `rot-s1-off` (17:24) và `awq-s0-off` (17:35) vẫn được đẩy với cùng release và hỏng y hệt. Mất khoảng 3 × 15 phút GPU RTX và 45 phút thời gian.
+- **Quy tắc:**
+  1. Trước khi đẩy job cần asset mới (layered, offline, zs), kiểm tra dry-run rằng asset có cho đúng mô hình đó (`asset_sources`), không chỉ cho mô hình đã thử.
+  2. (Đã tự động hoá: `held_by_sibling`, sự kiện `HOLD-SIBLING`.) **Khi một job NEEDS_FIX CODE thì giữ lại ngay mọi job anh em** (cùng `kind`/cờ cfg, ví dụ cùng `layered`, `awq_base`) chưa chạy, cho tới khi release mới có bản sửa. Một lỗi chỉ được trả giá một lần.
+
+### QL-A59 — 25 lần PUSHFAIL "Maximum batch GPU session count of 2": orchestrator đếm slot lệch với Kaggle
+- **Nguồn:** `/tmp/qlab_work/events.log` V15 (smol, kd-q17b, rs, mg, l32): 25 PUSHFAIL. Xem thêm HMM-OPS-07.
+- **Chuyện gì xảy ra:** sau khi orchestrator khởi động lại (23 lần START trong log), hoặc khi kernel cũ (probe, kernel chưa tải output) còn giữ slot, bộ đếm `gpu_active` trong bộ nhớ thấp hơn số phiên thật trên Kaggle. Mỗi lần đẩy hụt làm tài khoản nghỉ 5 phút, slot thật thì trống ở tài khoản khác.
+- **Quy tắc:**
+  1. (CHƯA tự động hoá — việc cần làm.) Lúc khởi động và sau mỗi PUSHFAIL vì slot: đồng bộ `gpu_active` bằng `kernels list --mine` (đếm RUNNING/QUEUED thật, giữ ≥ 1,5 s giữa các lần gọi API, QL-A49).
+  2. Không chạy probe tay trên tài khoản đang nằm trong vòng quay.
+  3. PUSHFAIL vì slot không tính là một lần thử của job.
+
+### QL-A70 — Hàng đợi T4 và CPU của Kaggle kẹt QUEUED hàng giờ trên mọi tài khoản, trong khi RTX vẫn chạy
+- **Nguồn:** V17 W3, ngày 2026-12-11, trên 4 tài khoản acc của V17. Có 14 job CPU E06 và 5 kernel staging model E18. Staging cần internet nên chạy trên T4/CPU.
+- **Triệu chứng:**
+  - 14 job CPU E06 đẩy lúc 15:45 UTC vẫn QUEUED sau hơn 3 giờ.
+  - Staging trên T4 vẫn QUEUED sau hơn 2 giờ. Chuyển sang T4 của tài khoản khác cũng không giúp.
+  - Cùng lúc đó, job RTX (offline) chạy bình thường.
+  - Có thêm 429 khi gọi `kernels status`, vì watcher và orchestrator cùng gọi API.
+- **Quy tắc:**
+  - Stage model cho đợt sau **ngay từ đợt trước**, khi hàng đợi T4/CPU còn thông. Đừng để staging nằm trên đường găng.
+  - Nếu kernel QUEUED > 45 phút thì báo chủ dự án ngay.
+  - Watcher kiểm trạng thái kernel ≥ 5 phút một lần để khỏi cộng thêm 429.
+  - Kernel T4 nằm QUEUED **vẫn chiếm slot GPU** ("Maximum batch GPU session count of 2"): khi asset đã có từ bản CPU thì xoá ngay các bản T4 còn QUEUED.
+  - Ngày 2026-12-11, staging qua CPU (internet bật) chạy được lúc ~23:20 UTC, sau 2,7 giờ chờ; bản T4 chờ 6 giờ vẫn chưa chạy.
+
 ## Kế thừa từ HMM-Develop — vận hành (16 mục)
 
 ### HMM-GAP-2 — (HMM→qlab) Job dài vượt giới hạn 12 h mất toàn bộ phần chưa ghi; đẩy lại làm từ đầu
@@ -194,50 +241,3 @@
 - **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L32; ISSUES A70, A90; `research/sched/orchestrate.py` `KaggleBackend._gate`; PDF2 §6.7
 - **Chuyện gì xảy ra:** 7 agent gọi API song song, polling trễ ~30 phút. qlab B10: ~110 lời gọi/phút từng gây khoá.
 - **Quy tắc:** Mọi lời gọi cách ≥ 1.5 s (≤ 40/phút), gặp rate-limit mọi tiến trình nghỉ 90 s, ≤ ~4 orchestrator, chỉ poll phiên đang chạy. qlab: GAP — bọc `kg()` bằng gate `fcntl` trên `WORK/.kaggle_gate` (`MIN_GAP=1.5`, "429" → `cooldown=90`), đếm lời gọi/phút vào `events.log` mỗi 10 phút.
-
-### QL-A49 — Đợt gọi API dồn dập sau khi khởi động lại → 429, 19/23 tài khoản đọc quota = 0, slot bỏ trống 15 phút
-- **Nguồn:** V15, 2026-12-10 16:27 UTC; `/tmp/qlab_work/events.log` (`QUOTA` chỉ còn 4 tài khoản), `results/v15-wq-l8-w3g128-s1/kaggle_log.txt` ("429 Too Many Requests").
-- **Chuyện gì xảy ra:** Đẩy staging 70B + probe + orchestrator khởi động lại (status 26 job song song, quota 23 tài khoản) cùng lúc. Kaggle trả 429. `refresh_quota` để `gpu_h = 0` cho tài khoản không đọc được → `pick_account` loại chúng đến lần làm mới sau (900 s). Tải output cũng 429 → job bị coi là INFRA.
-- **Quy tắc:** `kg()` có cổng chung: mỗi lời gọi cách nhau ≥ `QLAB_API_GAP` = 1.5 s. Gặp 429 thì mọi luồng nghỉ 90 s rồi thử lại, tối đa 3 lần, và job không bị đánh lỗi. Quota tốt gần nhất lưu ở `WORK/quota_cache.json`: khởi động lại hay 429 không bao giờ đưa quota về 0. Tài khoản đọc quota hỏng được đọc lại sau 2 phút, không phải 15. Không chạy script staging/probe song song với lúc orchestrator vừa khởi động. Bổ sung cho HMM-OPS-32 (gate mới ở mức tiến trình; gate `fcntl` liên tiến trình vẫn là GAP).
-
-### QL-A50 — Bỏ token một tài khoản đang có kernel chạy → orchestrator crash (`StopIteration` trong `token_of`)
-- **Nguồn:** V15, 2026-12-10 16:24 UTC; `orch.out` traceback `token_of` → `next(...)`.
-- **Chuyện gì xảy ra:** Chủ dự án thay một tài khoản T4 bằng tài khoản mới. Token cũ bị bỏ khỏi `QLAB_ACC_ENV`, trong khi 2 job còn đang `PUSHED` trên tài khoản cũ. Vòng `check()` không tìm được token nên cả tiến trình chết.
-- **Quy tắc:** Không gỡ token khi tài khoản còn kernel. Đưa tài khoản vào `account_rules.json` `"retired"`: vẫn được poll đến khi kernel xong, nhưng không bao giờ nhận job mới. Chỉ bỏ token khi state không còn job `PUSHED/RUNNING` của nó.
-
-### QL-A51 — Một tài khoản xin RTX luôn nhận máy không GPU, nhưng job cứ bị đẩy lại vào chính tài khoản đó
-- **Nguồn:** V15, 2026-12-10 16:21–16:32 UTC; `acc42/v15-wq-l8-w3g128-s1-2` log: `no nvidia-smi` → `QLAB_NO_GPU` sau 1,3 s. Tài khoản có thi đấu `generalist-gaming-agent` và còn 30h quota.
-- **Chuyện gì xảy ra:** Các tài khoản RTX khác vẫn xếp hàng (QUEUED), riêng tài khoản này nhận máy CPU 4 lần liên tiếp. Quy tắc lấp đầy chọn tài khoản theo thứ tự nên job quay lại đúng tài khoản hỏng, mất khoảng 4 phút mỗi vòng.
-- **Quy tắc:** NO_GPU trên RTX/L4 là lỗi của cặp (tài khoản, loại máy), không chỉ của lần thử. Gặp 2 lần thì `TIER-COOL`: tài khoản đó tạm không nhận loại máy này trong 2 giờ (`QLAB_TIER_COOL_S`), job được chuyển sang tài khoản khác; tài khoản vẫn nhận T4 và CPU bình thường. Quy tắc chung: mọi lỗi lặp lại trên cùng một tài khoản phải làm thay đổi lựa chọn tài khoản, không chỉ đếm lần thử.
-- **Bổ sung 11/12/2026:** chủ dự án xác nhận tài khoản bị loại khỏi RTX (acc42) **đã verify và accept luật cuộc thi** → đã gỡ loại, thử lại. Bài học: NO_GPU trên RTX có thể do tài khoản chưa verify/accept luật cuộc thi của `competition_sources` (máy được cấp nhưng không gắn GPU). Trước khi cấm một tài khoản ở tầng RTX, hỏi/kiểm tra trạng thái verify + accept luật; sau khi chủ dự án sửa thì gỡ khỏi `excluded.json` và khởi động lại orchestrator (TIER_COOL nằm trong bộ nhớ).
-- **Bổ sung V17 (11/12/2026, 2 tài khoản vừa accept luật cuộc thi):** cùng hiện tượng: boot sau vài giây, không có `nvidia-smi`, `QLAB_NO_GPU`, quota GPU đứng yên ở 30,0 h. Metadata đẩy lên giống hệt tài khoản tốt, nhưng `kaggle kernels pull -m` cho thấy server gán `docker_image: gcr.io/kaggle-images/python` (image CPU) và `keywords: []`, còn tài khoản tốt có `kaggle-private-byod` và `keywords: ["gpu"]`. Kaggle bỏ qua yêu cầu RTX mà không báo lỗi. Đã đưa cặp (tài khoản, RTX) vào `excluded.json`.
-- **Quy tắc bổ sung:** với tài khoản mới hoặc vừa accept luật, kiểm tra một lần bằng `kernels pull -m` (image `private-byod`) trước khi giao job RTX; chủ tài khoản kiểm tra trong UI notebook có lựa chọn "RTX PRO 6000" chưa.
-
-### QL-A58 — Job offload 8B (E17) chết vì thiếu asset per-layer; cùng lỗi lặp ở 3 job anh em trước khi sửa
-- **Nguồn:** `/tmp/qlab_work/events.log` 10/12 17:12, 17:48, 17:57 UTC (NEEDS_FIX CODE `FileNotFoundError: no qlab-per-layer-v14 parts of unsloth/llama-3-8b`); sửa ở commit e70cd5c (bản per-layer 8B); chạy lại 18:08 → COMPLETE.
-- **Chuyện gì xảy ra:** engine offload cần bản tách theo layer của mô hình, nhưng bản đó mới có cho 70B. Job đầu (`rot-s0-off`) báo NEEDS_FIX lúc 17:12, vậy mà `rot-s1-off` (17:24) và `awq-s0-off` (17:35) vẫn được đẩy với cùng release và hỏng y hệt. Mất khoảng 3 × 15 phút GPU RTX và 45 phút thời gian.
-- **Quy tắc:**
-  1. Trước khi đẩy job cần asset mới (layered, offline, zs), kiểm tra dry-run rằng asset có cho đúng mô hình đó (`asset_sources`), không chỉ cho mô hình đã thử.
-  2. (Đã tự động hoá: `held_by_sibling`, sự kiện `HOLD-SIBLING`.) **Khi một job NEEDS_FIX CODE thì giữ lại ngay mọi job anh em** (cùng `kind`/cờ cfg, ví dụ cùng `layered`, `awq_base`) chưa chạy, cho tới khi release mới có bản sửa. Một lỗi chỉ được trả giá một lần.
-
-### QL-A59 — 25 lần PUSHFAIL "Maximum batch GPU session count of 2": orchestrator đếm slot lệch với Kaggle
-- **Nguồn:** `/tmp/qlab_work/events.log` V15 (smol, kd-q17b, rs, mg, l32): 25 PUSHFAIL. Xem thêm HMM-OPS-07.
-- **Chuyện gì xảy ra:** sau khi orchestrator khởi động lại (23 lần START trong log), hoặc khi kernel cũ (probe, kernel chưa tải output) còn giữ slot, bộ đếm `gpu_active` trong bộ nhớ thấp hơn số phiên thật trên Kaggle. Mỗi lần đẩy hụt làm tài khoản nghỉ 5 phút, slot thật thì trống ở tài khoản khác.
-- **Quy tắc:**
-  1. (CHƯA tự động hoá — việc cần làm.) Lúc khởi động và sau mỗi PUSHFAIL vì slot: đồng bộ `gpu_active` bằng `kernels list --mine` (đếm RUNNING/QUEUED thật, giữ ≥ 1,5 s giữa các lần gọi API, QL-A49).
-  2. Không chạy probe tay trên tài khoản đang nằm trong vòng quay.
-  3. PUSHFAIL vì slot không tính là một lần thử của job.
-
-### QL-A70 — Hàng đợi T4 và CPU của Kaggle kẹt QUEUED hàng giờ trên mọi tài khoản, trong khi RTX vẫn chạy
-- **Nguồn:** V17 W3, ngày 2026-12-11, trên 4 tài khoản acc của V17. Có 14 job CPU E06 và 5 kernel staging model E18. Staging cần internet nên chạy trên T4/CPU.
-- **Triệu chứng:**
-  - 14 job CPU E06 đẩy lúc 15:45 UTC vẫn QUEUED sau hơn 3 giờ.
-  - Staging trên T4 vẫn QUEUED sau hơn 2 giờ. Chuyển sang T4 của tài khoản khác cũng không giúp.
-  - Cùng lúc đó, job RTX (offline) chạy bình thường.
-  - Có thêm 429 khi gọi `kernels status`, vì watcher và orchestrator cùng gọi API.
-- **Quy tắc:**
-  - Stage model cho đợt sau **ngay từ đợt trước**, khi hàng đợi T4/CPU còn thông. Đừng để staging nằm trên đường găng.
-  - Nếu kernel QUEUED > 45 phút thì báo chủ dự án ngay.
-  - Watcher kiểm trạng thái kernel ≥ 5 phút một lần để khỏi cộng thêm 429.
-  - Kernel T4 nằm QUEUED **vẫn chiếm slot GPU** ("Maximum batch GPU session count of 2"): khi asset đã có từ bản CPU thì xoá ngay các bản T4 còn QUEUED.
-  - Ngày 2026-12-11, staging qua CPU (internet bật) chạy được lúc ~23:20 UTC, sau 2,7 giờ chờ; bản T4 chờ 6 giờ vẫn chưa chạy.

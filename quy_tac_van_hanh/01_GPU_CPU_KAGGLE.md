@@ -97,6 +97,7 @@ VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-devel
 - **Token Kaggle không bao giờ ghi ra file, repo hay memory.** Chỉ truyền qua biến môi trường cho từng lệnh.
 - **Repo này đang public:** không commit token. Tên tài khoản trong log hoặc kết quả tải về thì ẩn danh thành `accNN` (QL-A31).
 - **Vòng lặp nền chết khi turn của Claude kết thúc.** Dùng lịch đánh thức (`send_later`) để theo dõi, không `sleep` hay poll trong turn.
+- **Chủ dự án yêu cầu (11/12/2026): không tự đánh thức định kỳ (ví dụ 5 phút/lần) chỉ để xem tiến độ.** Chỉ kích hoạt khi có job trả kết quả: watcher nền kiểm kernel thưa (≥ 5 phút/lần để tránh 429), thoát và đánh thức khi có COMPLETE/NEEDS_FIX/FAILED mới, gom cả đợt (QL-G-V17-5). Lịch mỗi giờ chỉ là dự phòng khi container khởi động lại.
 
 ## 8. Giữ và trả tài khoản (chủ dự án yêu cầu, 11–12/12/2026)
 - **Giữ đúng số tài khoản cần.** Tính từ tổng GPU-h còn lại / (30 h/tuần) và số slot song song cần để kịp hạn. Báo luôn mức "thêm tài khoản cũng không nhanh hơn".

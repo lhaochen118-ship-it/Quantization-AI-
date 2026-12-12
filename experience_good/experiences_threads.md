@@ -3,7 +3,7 @@
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
 > Tổng: 26 mục.
 
-## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (7 mục)
+## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (10 mục)
 
 ### CQ-4 — Hàng đợi job trong `jobs_w*.json` với `account: null`
 - **Nguồn:** `experiments/direction_c/HANDOFF_C.md` "Việc đang chạy"; `handoff/HANDOFF_WORK.md` §4.2 · 10/12/2026
@@ -47,6 +47,20 @@
 - **Nguồn:** `experiments/qlab/orchestrate.py`, `test_orchestrate_policy.py`, 10/12/2026
 - **Cách làm:** Quy tắc của chủ dự án (RTX 5×15 phút → `code_check` → L4 5×15 phút → RTX; T4 chỉ cho `t4_ok`; 2 GPU + 5 CPU mỗi tài khoản, lấp đầy từng tài khoản) được cài trong `advance_stage`/`pick_account`. Test không cần torch hay Kaggle kiểm tra đúng chuỗi tầng, kiểm tra code khi release hỏng, và thứ tự lấp slot.
 - **Quy tắc:** Đổi quy tắc vận hành thì sửa cả `quy_tac_van_hanh/`, code và test trong cùng một commit.
+
+### QL-G-V16-3 — Lấp slot liên tục: đẩy job mới ngay khi một phiên kết thúc
+- **Nguồn:** chủ dự án 11/12/2026; V16 wave 2→4.
+- **Cách làm:** orchestrator quét mỗi POLL=30 s, slot nào trống thì đẩy job TODO kế tiếp (fill-first theo tài khoản). Plan đợt sau được viết và nạp (`QLAB_PLAN`, job mới append) khi đợt hiện tại còn ~20% job, không đợi đợt cạn.
+- **Quy tắc:** không bao giờ chờ cả đợt xong mới đẩy; mỗi lượt check-in đếm slot trống × tài khoản, nếu > 0 mà hàng TODO rỗng thì viết job tiếp theo ngay.
+
+### QL-G-V17-5 — Watcher nền gom sự kiện theo đợt + lịch dự phòng mỗi giờ
+- **Nguồn:** V17 W3 (`watch.sh` trong scratchpad; scheduled task mỗi giờ).
+- **Cách làm:**
+  - Watcher chạy nền, thoát khi có COMPLETE/NEEDS_FIX/FAILED mới, nhưng đợi đến khi 10 phút không có thêm sự kiện mới, để một lượt commit cả đợt.
+  - Kiểm kernel ≥ 5 phút/lần để khỏi 429.
+  - Một scheduled task mỗi giờ khởi động lại orchestrator và watcher nếu container khởi động lại, rồi commit kết quả còn sót.
+- **Tác dụng:** container khởi động lại 3 lần trong đêm mà không mất kết quả. Số lượt đánh thức giảm khi job xong dồn.
+- **Quy tắc:** chờ bằng watcher nền + lịch dự phòng, không `sleep` trong lượt (QL-A60). Gom sự kiện theo đợt.
 
 ## Kế thừa từ HMM-Develop — vận hành (16 mục)
 
@@ -131,17 +145,3 @@
 - **Nguồn:** `sources/hmm_develop/experience/01_KINH_NGHIEM_VAN_HANH.md` L108; ISSUES A90, A91b; HANDOFF_V10 §0.6
 - **Cách làm:** Phân vai một điều phối viên; slot GPU dùng chung qua sổ slot.
 - **Quy tắc:** qlab: GAP khi chạy song song nhiều track; cần sổ slot (OPS-31) và gate API (OPS-32).
-
-### QL-G-V16-3 — Lấp slot liên tục: đẩy job mới ngay khi một phiên kết thúc
-- **Nguồn:** chủ dự án 11/12/2026; V16 wave 2→4.
-- **Cách làm:** orchestrator quét mỗi POLL=30 s, slot nào trống thì đẩy job TODO kế tiếp (fill-first theo tài khoản). Plan đợt sau được viết và nạp (`QLAB_PLAN`, job mới append) khi đợt hiện tại còn ~20% job, không đợi đợt cạn.
-- **Quy tắc:** không bao giờ chờ cả đợt xong mới đẩy; mỗi lượt check-in đếm slot trống × tài khoản, nếu > 0 mà hàng TODO rỗng thì viết job tiếp theo ngay.
-
-### QL-G-V17-5 — Watcher nền gom sự kiện theo đợt + lịch dự phòng mỗi giờ
-- **Nguồn:** V17 W3 (`watch.sh` trong scratchpad; scheduled task mỗi giờ).
-- **Cách làm:**
-  - Watcher chạy nền, thoát khi có COMPLETE/NEEDS_FIX/FAILED mới, nhưng đợi đến khi 10 phút không có thêm sự kiện mới, để một lượt commit cả đợt.
-  - Kiểm kernel ≥ 5 phút/lần để khỏi 429.
-  - Một scheduled task mỗi giờ khởi động lại orchestrator và watcher nếu container khởi động lại, rồi commit kết quả còn sót.
-- **Tác dụng:** container khởi động lại 3 lần trong đêm mà không mất kết quả. Số lượt đánh thức giảm khi job xong dồn.
-- **Quy tắc:** chờ bằng watcher nền + lịch dự phòng, không `sleep` trong lượt (QL-A60). Gom sự kiện theo đợt.
