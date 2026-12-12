@@ -1,0 +1,12 @@
+# Plan V1 — decision log (append-only; never rewrite past entries)
+
+| ID | Date (UTC) | Decision | Evidence |
+|---|---|---|---|
+| D-V1-01 | 2026-12-12 14:55 | Execute plan V1 from `plan_v1/` on branch `claude/trusting-hopper-fp1hhu`; ops rules from branch `claude/adoring-knuth-kq9at3` (`quy_tac_van_hanh/`, `experience_faults/`) apply. Accounts anonymised `v1acc1..4` (real names only in the session scratchpad). | W0-01 |
+| SA-01 | 2026-12-12 | Scope amendment: SDV-KV (Direction A) and FRHTQ (Direction B) replace the V8.6 pilots M04-03/02/01 as plan-V1 candidates; V8.6 state stays authoritative for Steps 1–5. | plan §13 |
+| SA-02 | 2026-12-12 | Scope amendment: SEA/FORQ only as comparator; CNRG deferred. | plan §1 |
+| SA-03 | 2026-12-12 | Model B = `unsloth/Llama-3.2-3B` (ungated mirror; same shard byte sizes as `meta-llama/Llama-3.2-3B`; hash equality **not verifiable** because the HF token lacks the Meta licence). Model A = `Qwen/Qwen3.5-4B` @851bf6e8 (public, Apache-2.0, loads as `Qwen3_5ForCausalLM` in transformers 5.27.1; hybrid: 24 Gated-DeltaNet + 8 full-attention layers). Fallback Qwen3-1.7B @70d244cc staged. | W0-04, W1-01 |
+| D-V1-02 | 2026-12-12 | GPU policy for this plan: **1 GPU job per account at a time** (owner, 12/12); RTX PRO 6000 tier with a single grant, internet off; queue > 35 min → cancel/check/repush; never auto-fallback to T4/L4. | owner message; quy_tac_van_hanh |
+| D-V1-03 | 2026-12-12 15:15 | **W0-02 gate (plan §9, overlap > 70%) fires for both directions: SDV-KV ~70–75%, FRHTQ ~80% → both removed from the GPU schedule. Wave 2–4 (W2-01…W4-04, 120 GPU-h) are PRUNED.** SEA/FORQ and CNRG are KILLED as novelty claims. Citations spot-checked on arXiv (2512.04746, 2611.38968, 2609.36828, 2607.23390 exist with the reported titles). Independent W0-03 math agrees: SD helps only for smooth attention / correlated V; a Lagrangian allocator on measured curves is already ≤ 4% from exact. | `w0/W0-02/*`, `w0/W0-03/*` |
+| D-V1-04 | 2026-12-12 15:20 | Run the single small diagnostic allowed by plan §9 for SDV-KV (CPU Kaggle, no GPU-h), with a preregistered revival rule. Script sha256 7a2b1814… | `w1/W1-03/prereg_sdv_falsifier.md` |
+| D-V1-05 | 2026-12-12 | FRHTQ follow-up F1 (serialized-bytes audit of public mixed-precision checkpoints, CPU) is **offered, not run**. It is outside plan V1 and only matters for an accounting/protocol paper. | W0-02 §2 |

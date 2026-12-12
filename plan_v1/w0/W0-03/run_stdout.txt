@@ -1,0 +1,24 @@
+PASS SDV identity bits=2 max rel diff 4.00e-14
+PASS SDV no-saturation bits=2 violations 0
+PASS SDV TV bound bits=2 violations 0
+PASS SDV identity bits=3 max rel diff 6.47e-14
+PASS SDV no-saturation bits=3 violations 0
+PASS SDV TV bound bits=3 violations 0
+PASS SDV identity bits=4 max rel diff 7.39e-14
+PASS SDV no-saturation bits=4 violations 0
+PASS SDV TV bound bits=4 violations 0
+PASS SDV white-noise model predicts sign 21/21
+PASS SDV counterexample alternating (SD worse) [np.float64(1.3304), np.float64(1.0368), np.float64(1.3637)]
+PASS SDV counterexample single spike (SD worse, pred sqrt2) [np.float64(1.7407), np.float64(1.5449), np.float64(1.6491)]
+PASS SDV-beta never much worse than min(RTN, SD) 27/27
+PASS K-side counterexample: SD inflates score-error tail q99.9 sd/rtn=2.16
+PASS FRHTQ exact DP <= hull greedy <= uniform 
+PASS FRHTQ DP == exhaustive (4 groups) 
+PASS FRHTQ byte ledger W4g128 = 4.156 bpw 
+{'target_bpw': 2.0, 'budget_bytes': 26304, 'eff_bpw': 2.1406, 'frac_waterfill_below_min_tier': 0.5, 'regret_uniform': np.float64(0.0), 'regret_waterfill_rounded': np.float64(0.0), 'regret_lagrange_hull': np.float64(0.0)}
+{'target_bpw': 2.25, 'budget_bytes': 29568, 'eff_bpw': 2.4062, 'frac_waterfill_below_min_tier': 0.5, 'regret_uniform': np.float64(1.2067), 'regret_waterfill_rounded': np.float64(-0.0), 'regret_lagrange_hull': np.float64(-0.0)}
+{'target_bpw': 2.5, 'budget_bytes': 32640, 'eff_bpw': 2.6562, 'frac_waterfill_below_min_tier': 0.375, 'regret_uniform': np.float64(3.0862), 'regret_waterfill_rounded': np.float64(-0.0), 'regret_lagrange_hull': np.float64(-0.0)}
+{'target_bpw': 3.0, 'budget_bytes': 38784, 'eff_bpw': 3.1562, 'frac_waterfill_below_min_tier': 0.208, 'regret_uniform': np.float64(0.8538), 'regret_waterfill_rounded': np.float64(0.2237), 'regret_lagrange_hull': np.float64(-0.0)}
+{'target_bpw': 3.5, 'budget_bytes': 44928, 'eff_bpw': 3.6562, 'frac_waterfill_below_min_tier': 0.042, 'regret_uniform': np.float64(2.8281), 'regret_waterfill_rounded': np.float64(0.3444), 'regret_lagrange_hull': np.float64(0.0423)}
+{'target_bpw': 4.0, 'budget_bytes': 51072, 'eff_bpw': 4.1562, 'frac_waterfill_below_min_tier': 0.042, 'regret_uniform': np.float64(0.4164), 'regret_waterfill_rounded': np.float64(0.7305), 'regret_lagrange_hull': np.float64(0.0131)}
+FAILED: none

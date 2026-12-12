@@ -1,0 +1,9 @@
+item,class,where,status_for_plan_v1,may_be_cited_as
+127 screened papers / 30 profiles / 12 repo profiles,literature,handoff V9.0 step_01-02,input to W0-02,literature finding (abstract/selected sections only)
+20 gaps / 34 ideas / 7 methods / 3 pilot designs,hypothesis,handoff step_03-04,input,hypothesis
+Phase 5: 234 CPU metric rows / 768 PGRE plans / 120 CNRG triples / 48 SEA candidates,CPU/synthetic diagnostic,handoff step_05,input only,synthetic diagnostic — never an LLM finding
+SDV-KV identity + TV bound + profile sweep,CPU/synthetic diagnostic,plan_v1/w0/W0-03,new (this plan),synthetic diagnostic
+Sigma-delta on K explodes PPL; on V no gain vs per-token (Qwen3-1.7B 2-bit V: 9.57 vs 9.52),LLM dev evidence (other branch),adoring-knuth: experiments/qlab_docs/KV_SD_MECHANISM.md,prior internal result directly relevant to SDV-KV (not re-run),dev evidence from another line; PPL only; not attention-output error
+tier_row_fisher / tier_slim mixed precision (V10-V14),LLM dev evidence (other branch),adoring-knuth: experiments/qlab_docs/HANDOFF.md §3-4,prior internal result relevant to FRHTQ,dev evidence from another line
+V17.5 CKVC E00-E04 / V17.6 CellGuard E00-E01,LLM dev evidence (other branch),adoring-knuth: research/V17.5_CKVC research/V17.6_CellGuard,context only,other line
+Official LLM/GPU pilots of plan V1,LLM-validated,none,0,none yet
