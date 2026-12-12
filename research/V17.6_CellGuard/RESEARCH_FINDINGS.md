@@ -561,3 +561,8 @@ Excess NLL vs FP, iid:
 | W4 | +3.47 | +1.92 | −45% |
 
 - Math and code move the same way.
+
+### Qwen2.5-3B, seed 41 (E07b, all-linear + learned baselines)
+- **W6:** the best comparator is rot (+0.204); lrot is +0.233, flat +0.298. **rot_cg +0.040 (−80%).**
+- **W4:** the best comparator is flat (+4.83). **rot_cg +1.47 (−70%).**
+- The gauge stacks on lrot and flat: −68% to −82%. Math and code move the same way.
