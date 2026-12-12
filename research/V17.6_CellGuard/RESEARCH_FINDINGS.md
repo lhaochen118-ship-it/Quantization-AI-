@@ -456,3 +456,17 @@ Excess NLL vs FP, iid:
   - lrot keeps the best *calibration layer error* and starts from rot, yet its NLL is worse than rot. The layer-MSE objective transfers poorly to NLL (150 steps).
   - omni starts from smoothT, which already hurts this model; it is not a faithful OmniQuant.
   - flat is the credible strong baseline. lrot and omni must be reported as "lite" re-implementations.
+
+## E07a — all-linear quantization (D-176-28)
+### Qwen3-1.7B, seed 40 (q/k/v, o, gate/up, down all quantized; static; setting A)
+
+| iid excess NLL | identity | smoothT | cg | rot | rot_cg | rot → rot_cg |
+|---|---|---|---|---|---|---|
+| W8 | +0.105 | +0.123 | +0.054 | +0.0045 | +0.0032 | −29% |
+| W6 | +2.71 | +2.83 | +0.271 | +0.078 | +0.045 | −42% |
+| W4 | +14.5 | +12.2 | +11.6 | +3.77 | +1.81 | −52% |
+
+- **The gauge-on-rotation gain survives the all-linear scope.**
+  - Math moves the same way: −19% at W6, −53% at W4.
+  - Code moves the same way: −39% at W6, −53% at W4.
+- The all-linear error is roughly 2× the down_proj-only error (W6 rot_cg +0.045 vs +0.017).
