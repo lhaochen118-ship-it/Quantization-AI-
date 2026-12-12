@@ -2991,5 +2991,186 @@
    "gsm_new": 256,
    "time_budget_s": 39600
   }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA",
+   "@OWN:qr-ho-olmo7b"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e12-olmo7-s100",
+  "prio": 0,
+  "est_h": 8,
+  "cfg": {
+   "package": "eall",
+   "model": "allenai/OLMo-2-1124-7B",
+   "device": "cuda",
+   "seed": 100,
+   "fp_k": 1,
+   "bits": [
+    6,
+    4
+   ],
+   "methods": [
+    "rot",
+    "rot_cg",
+    "lrot",
+    "flat"
+   ],
+   "strong": {
+    "steps": 100,
+    "block": 256
+   },
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 39600
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA",
+   "@OWN:qr-ho-olmo7b"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e12-olmo7-s101",
+  "prio": 0,
+  "est_h": 8,
+  "cfg": {
+   "package": "eall",
+   "model": "allenai/OLMo-2-1124-7B",
+   "device": "cuda",
+   "seed": 101,
+   "fp_k": 1,
+   "bits": [
+    6,
+    4
+   ],
+   "methods": [
+    "rot",
+    "rot_cg",
+    "lrot",
+    "flat"
+   ],
+   "strong": {
+    "steps": 100,
+    "block": 256
+   },
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 39600
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA",
+   "@OWN:qr-ho-olmo7b"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e12-olmo7-s102",
+  "prio": 0,
+  "est_h": 8,
+  "cfg": {
+   "package": "eall",
+   "model": "allenai/OLMo-2-1124-7B",
+   "device": "cuda",
+   "seed": 102,
+   "fp_k": 1,
+   "bits": [
+    6,
+    4
+   ],
+   "methods": [
+    "rot",
+    "rot_cg",
+    "lrot",
+    "flat"
+   ],
+   "strong": {
+    "steps": 100,
+    "block": 256
+   },
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 39600
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA",
+   "@OWN:qr-ho-olmo7b",
+   "@EVAL"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e12dn-olmo7",
+  "prio": 1,
+  "est_h": 9,
+  "cfg": {
+   "package": "e10",
+   "model": "allenai/OLMo-2-1124-7B",
+   "device": "cuda",
+   "seed": 100,
+   "item_seed": 0,
+   "bits": [
+    6
+   ],
+   "fp_k": 1,
+   "n_fit_windows": 8,
+   "n_eval_windows": 1,
+   "methods": [
+    "fp",
+    "rot",
+    "rot_cg",
+    "lrot",
+    "flat"
+   ],
+   "strong": {
+    "steps": 100,
+    "block": 256
+   },
+   "zs_n": 500,
+   "gsm_n": 100,
+   "gsm_new": 256,
+   "time_budget_s": 39600
+  }
  }
 ]
