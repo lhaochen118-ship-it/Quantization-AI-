@@ -25,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "..", "..", "shared"))
 from cellguard import geometry as G, fold  # noqa: E402
+from cellguard import baselines as BL  # noqa: E402
 import lmio  # noqa: E402
 
 LO, HI = 0.25, 4.0
@@ -252,17 +253,21 @@ def run_e24(cfg, model, tok, meta, out, dev, t0):
 class DownQ:
     """replaces down_proj forward with Q(x d) Q(W/d)^T (static sa or per-token dyn)"""
 
-    def __init__(self, mod, d, sa, sw, L, mode, R=None):
+    def __init__(self, mod, d, sa, sw, L, mode, R=None, T=None):
         self.mod, self.orig = mod, mod.forward
         W = mod.weight.detach().float()
-        self.R = R
+        self.R, self.T = R, T
         if R is not None:                       # online rotation of the down_proj input (QuaRot/SpinQuant-style)
             W = W @ R
+        if T is not None:                       # learned transform (baselines.Transform: lrot / flat / omni)
+            W = T.w(W)
         self.d, self.sa, self.L, self.mode = d.to(W), sa, L, mode
         self.Wq = G.qsym(W / self.d[None, :], sw.to(W), L)
 
     def __call__(self, x):
         xf = x.float() if self.R is None else x.float() @ self.R
+        if self.T is not None:
+            xf = self.T.x(xf)
         xd = xf * self.d
         if self.mode == "static":
             xq = G.qsym(xd, self.sa, self.L)
@@ -339,6 +344,19 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
             for k, d in {"rot": ones, "rot_smoothT": dTr, "rot_cg": dgr}.items():
                 plan.setdefault((k, bits), {})[l] = (d.cpu(), sar, swr.cpu())
             del Xr, Wr
+        if cfg.get("strong"):                   # E06c: learned baselines (+ gauge on top), setting A only
+            sc = cfg["strong"]
+            with torch.enable_grad():
+                Tl, _ = BL.fit_lrot(Xw, W, L, Rot, block=sc.get("block", 256), steps=sc["steps"], seed=seed)
+                Tf, _ = BL.fit_flat(Xw, W, L, steps=sc["steps"], seed=seed)
+                To, _ = BL.fit_omni(Xw, W, L, dT, steps=sc["steps"], seed=seed)
+            for nm, Tt in (("lrot", Tl), ("flat", Tf), ("omni", To)):
+                st_, sw_ = BL.scales_of(Tt, Xw, W, L)
+                plan.setdefault((nm, bits), {})[l] = (ones.cpu(), st_, sw_.cpu(), Tt)
+                if nm != "omni":                # gauge on top of the learned transform, same clipped scales
+                    dgt, _ = G.coord_scan(Tt.x(Xw), Tt.w(W), st_, sw_, L, grid_of(cfg["grid"], dev),
+                                          sweeps=cfg["sweeps"])
+                    plan.setdefault((nm + "_cg", bits), {})[l] = (dgt.cpu(), st_, sw_.cpu(), Tt)
         # setting B: calibration = mixture
         sa, sw = G.scales(Xm, W, L, cfg["pa"], cfg["pw"])
         dT, stTm = smooth_tuned(Xm, W, sa, sw, L)
@@ -373,7 +391,7 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
                 meta["truncated"] = f"time budget at {mname} {mode}"
                 break
             hooks = [DownQ(fold.mlp_of(model, l).down_proj, per[l][0].to(dev), per[l][1], per[l][2].to(dev), L, mode,
-                           R=Rot if mname.startswith("rot") else None)
+                           R=Rot if mname.startswith("rot") else None, T=per[l][3] if len(per[l]) > 3 else None)
                      for l in (qlayers_m if mname in ("identity_mix", "smoothT_mix", "cg_mix") else qlayers)]
             for h in hooks:
                 h.install()

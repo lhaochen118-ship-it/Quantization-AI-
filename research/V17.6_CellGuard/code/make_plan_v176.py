@@ -56,6 +56,14 @@ for mk in MODELS:
                  "cfg": {"package": "e05", "model": MODELS[mk], "seed": 20, "device": "cuda", "bits": [4, 5],
                          "fp_k": 1, "rot": True, "pa": 1.0, "pw": 1.0, "n_fit_windows": 8, "n_eval_windows": 12,
                          "time_budget_s": 8 * 3600}})
+# E06c (D-176-27): learned strong baselines on down_proj -- SpinQuant-style learned rotation (lrot), FlatQuant-style
+# Kronecker transform + learned clipping (flat), OmniQuant-style LET + LWC (omni); gauge on top (lrot_cg, flat_cg).
+# W4/W6 static, k=1 FP protocol, 4 models, seed 30 (fresh calib).
+for mk in MODELS:
+    plan.append({**E2, "id": f"v176-e06c-{mk}-s0", "prio": 1, "est_h": 2.5,
+                 "cfg": {"package": "e05", "model": MODELS[mk], "seed": 30, "device": "cuda", "bits": [4, 6],
+                         "modes": ["static"], "fp_k": 1, "rot": True, "strong": {"steps": 150, "block": 256},
+                         "pa": 1.0, "pw": 1.0, "n_fit_windows": 8, "n_eval_windows": 12, "time_budget_s": 8 * 3600}})
 # E05d extension (D-176-21): k1 rescued q17b -> same protocol on q4b / q25, second seed for q17b
 for mk, sd in [("q4b", 0), ("q25", 0), ("q17b", 1), ("q4b", 1)]:   # q4b s1: per-setting FP layer (D-176-23)
     plan.append({**E2, "id": f"v176-e05d-{mk}-k1-s{sd}", "prio": 1, "est_h": 1.0,
