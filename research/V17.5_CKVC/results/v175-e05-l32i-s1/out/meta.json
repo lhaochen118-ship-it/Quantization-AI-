@@ -1,0 +1,79 @@
+{
+ "cfg": {
+  "seqlen": 2048,
+  "tile": 64,
+  "vgroup": 32,
+  "n_prefix": 64,
+  "window": 1,
+  "sweeps": 3,
+  "n_dict": 64,
+  "n_dict_docs": 4,
+  "dict_len": 1024,
+  "dict_per_doc": 64,
+  "methods": [
+   "bf16",
+   "rtn",
+   "ckvc_mix"
+  ],
+  "bitpairs": [
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "tasks": [
+   "niah",
+   "gsm8k",
+   "wiki"
+  ],
+  "niah_lengths": [
+   2048,
+   4096
+  ],
+  "niah_depths": [
+   0.1,
+   0.5,
+   0.9
+  ],
+  "niah_keys": 3,
+  "niah_new": 12,
+  "niah_filler_windows": 6,
+  "gsm_shots": 4,
+  "gsm_n": 40,
+  "gsm_new": 200,
+  "wiki_n": 8,
+  "device": "cuda",
+  "time_budget_s": 28800,
+  "model": "unsloth/Llama-3.2-3B-Instruct",
+  "seed": 1,
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-11T22:45:19Z",
+ "model": {
+  "model_id": "unsloth/Llama-3.2-3B-Instruct",
+  "source": "asset",
+  "load_s": 974.7,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "ba086d5821883c62"
+ },
+ "n_prompts": {
+  "niah": 18,
+  "gsm8k": 40,
+  "wiki": 8
+ },
+ "elapsed_s": 7347.3
+}
