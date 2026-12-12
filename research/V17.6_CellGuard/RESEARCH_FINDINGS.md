@@ -337,3 +337,10 @@ Excess NLL vs FP, iid:
 - `analyze_e24` with `EXCL_LAYERS="1"` drops the layer that E05d keeps in FP.
 - E02 solver/strongest control: 0.962 → **0.950** [0.923, 0.991] (right at the threshold).
 - E04 worst-domain: mix257 0.862 vs smoothT_mix 0.948 → −9% vs the control (−14% vs identity).
+
+### Qwen3-1.7B, fp_k=1, seed 1 (replication)
+- W8 static iid: cg_web +0.043 vs smoothT +0.069 / identity +0.077 (−37%).
+- Math: +0.18 vs +0.22.
+- **Code:** cg_web +0.071 is worse than identity +0.058. cg_mix is on par (+0.053), so the web-only calibration hurts this domain.
+- W6 static: +0.15 vs +1.27 (−88%).
+- → seed 0 replicates. In wave 2, use mixed calibration (cg_mix) as the main method to avoid domain regressions.
