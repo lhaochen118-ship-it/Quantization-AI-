@@ -372,3 +372,8 @@ Excess NLL vs FP, iid:
 - W8 after rotation is already ≈ FP (+0.002), so there's no headroom → the claim has to live at W6 and W4.
 - **Narrowed claim (per the gate):** "objective-driven gauge as a complement to rotation."
 - **Qwen3-1.7B seed 11 replicates seed 10:** W6 static rot +0.046 → rot_cg +0.018 (−61%), math −52%, code −51%. rot_smoothT +0.043 (no gain).
+
+### Llama, seed 10 (FP layer 1)
+- **W6 static iid:** rot +0.097 → **rot_cg +0.019 (−81%, −0.078 nats)**. Math −83%, code −78%. rot_smoothT +0.099 (no gain).
+- **W8 static:** rot +0.0043 → rot_cg +0.0007 (both ≈ FP).
+- → Gauge-on-rotation now holds on **2 families**, and the effect is even larger on Llama.

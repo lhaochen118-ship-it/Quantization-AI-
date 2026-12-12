@@ -1,0 +1,91 @@
+[{"stream_name":"stdout","time":0.593643831,"data":"KQ_START 2026-12-12T02:12:50Z\n"}
+,{"stream_name":"stdout","time":0.676351975,"data":"Sat Dec 12 02:12:50 2026       \n"}
+,{"stream_name":"stdout","time":0.676368475,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":0.676370425,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":0.676371585,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":0.676372505,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":0.676373305,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":0.676374045,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":0.676374765,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":0.676375505,"data":"|   0  NVIDIA RTX PRO 6000 Blac...    Off |   00000000:05:00.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":0.676376225,"data":"| N/A   30C    P8             31W /  600W |       0MiB /  97887MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":0.676376955,"data":"|                                         |                        |             Disabled |\n"}
+,{"stream_name":"stdout","time":0.676377695,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":0.676378445,"data":"\n"}
+,{"stream_name":"stdout","time":0.676379145,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":0.676379895,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":0.676380645,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":0.676381365,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":0.676382095,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":0.676382815,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":0.676383555,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":0.676384295,"data":"\n"}
+,{"stream_name":"stderr","time":0.681699233,"data":"/kaggle/src/script.py:17: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":0.681709543,"data":"  tarfile.open(fileobj=io.BytesIO(base64.b64decode(BUNDLE)), mode=\"r:gz\").extractall(src)\n"}
+,{"stream_name":"stderr","time":1047.524420532,"data":"\rLoading weights:   0%|          | 0/254 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/254 [04:30\u003c18:58:31, 270.01s/it]\rLoading weights:  15%|█▌        | 39/254 [04:31\u003c17:39,  4.93s/it]   \rLoading weights:  17%|█▋        | 42/254 [04:35\u003c16:09,  4.57s/it]\rLoading weights:  17%|█▋        | 44/254 [04:43\u003c15:49,  4.52s/it]\rLoading weights:  18%|█▊        | 45/254 [04:45\u003c15:09,  4.35s/it]\rLoading weights:  18%|█▊        | 46/254 [04:47\u003c14:28,  4.18s/it]\rLoading weights:  19%|█▉        | 48/254 [04:56\u003c14:27,  4.21s/it]\rLoading weights:  19%|█▉        | 49/254 [05:14\u003c20:02,  5.87s/it]\rLoading weights:  21%|██▏       | 54/254 [05:15\u003c10:52,  3.26s/it]\rLoading weights:  22%|██▏       | 57/254 [05:45\u003c16:49,  5.13s/it]\rLoading weights:  25%|██▍       | 63/254 [06:06\u003c14:12,  4.46s/it]\rLoading weights:  26%|██▌       | 66/254 [06:16\u003c12:58,  4.14s/it]\rLoading weights:  26%|██▋       | 67/254 [06:19\u003c12:39,  4.06s/it]\rLoading weights:  27%|██▋       | 68/254 [06:22\u003c12:14,  3.95s/it]\rLoading weights:  28%|██▊       | 71/254 [06:29\u003c10:19,  3.38s/it]\rLoading weights:  28%|██▊       | 72/254 [06:36\u003c11:39,  3.85s/it]\rLoading weights:  30%|██▉       | 75/254 [06:50\u003c12:31,  4.20s/it]\rLoading weights:  30%|██▉       | 76/254 [06:56\u003c13:14,  4.46s/it]\rLoading weights:  31%|███▏      | 80/254 [07:00\u003c08:02,  2.77s/it]\rLoading weights:  32%|███▏      | 81/254 [07:07\u003c09:43,  3.37s/it]\rLoading weights:  33%|███▎      | 84/254 [07:18\u003c10:08,  3.58s/it]\rLoading weights:  33%|███▎      | 85/254 [07:29\u003c13:18,  4.72s/it]\rLoading weights:  34%|███▍      | 86/254 [07:33\u003c12:28,  4.45s/it]\rLoading weights:  35%|███▌      | 89/254 [07:37\u003c08:31,  3.10s/it]\rLoading weights:  35%|███▌      | 90/254 [07:39\u003c07:56,  2.91s/it]\rLoading weights:  37%|███▋      | 93/254 [07:59\u003c12:18,  4.59s/it]\rLoading weights:  37%|███▋      | 94/254 [08:04\u003c12:26,  4.67s/it]\rLoading weights:  39%|███▉      | 99/254 [08:08\u003c06:38,  2.57s/it]\rLoading weights:  39%|███▉      | 100/254 [08:10\u003c06:25,  2.50s/it]\rLoading weights:  40%|████      | 102/254 [08:32\u003c12:03,  4.76s/it]\rLoading weights:  41%|████      | 103/254 [08:40\u003c13:30,  5.37s/it]\rLoading weights:  43%|████▎     | 108/254 [08:50\u003c08:36,  3.54s/it]\rLoading weights:  44%|████▎     | 111/254 [09:11\u003c10:53,  4.57s/it]\rLoading weights:  44%|████▍     | 112/254 [09:13\u003c10:08,  4.28s/it]\rLoading weights:  44%|████▍     | 113/254 [09:17\u003c10:03,  4.28s/it]\rLoading weights:  46%|████▌     | 117/254 [09:18\u003c05:23,  2.36s/it]\rLoading weights:  47%|████▋     | 119/254 [09:21\u003c04:51,  2.16s/it]\rLoading weights:  47%|████▋     | 120/254 [09:50\u003c13:47,  6.17s/it]\rLoading weights:  48%|████▊     | 122/254 [09:54\u003c10:46,  4.90s/it]\rLoading weights:  50%|████▉     | 126/254 [09:55\u003c05:58,  2.80s/it]\rLoading weights:  50%|█████     | 128/254 [09:58\u003c05:03,  2.41s/it]\rLoading weights:  51%|█████     | 129/254 [10:18\u003c10:43,  5.15s/it]\rLoading weights:  51%|█████     | 130/254 [10:25\u003c11:27,  5.54s/it]\rLoading weights:  53%|█████▎    | 135/254 [10:33\u003c06:25,  3.24s/it]\rLoading weights:  54%|█████▍    | 138/254 [10:54\u003c08:44,  4.52s/it]\rLoading weights:  55%|█████▍    | 139/254 [10:55\u003c07:43,  4.03s/it]\rLoading weights:  55%|█████▌    | 140/254 [10:59\u003c07:33,  3.98s/it]\rLoading weights:  57%|█████▋    | 144/254 [11:15\u003c07:21,  4.01s/it]\rLoading weights:  58%|█████▊    | 147/254 [11:29\u003c07:40,  4.30s/it]\rLoading weights:  58%|█████▊    | 148/254 [11:33\u003c07:25,  4.20s/it]\rLoading weights:  59%|█████▊    | 149/254 [11:36\u003c07:00,  4.01s/it]\rLoading weights:  60%|█████▉    | 152/254 [11:42\u003c05:20,  3.14s/it]\rLoading weights:  61%|██████▏   | 156/254 [12:05\u003c06:58,  4.27s/it]\rLoading weights:  62%|██████▏   | 157/254 [12:11\u003c07:17,  4.52s/it]\rLoading weights:  64%|██████▍   | 162/254 [12:17\u003c04:30,  2.94s/it]\rLoading weights:  64%|██████▍   | 163/254 [12:21\u003c04:37,  3.05s/it]\rLoading weights:  65%|██████▍   | 165/254 [12:28\u003c04:45,  3.20s/it]\rLoading weights:  65%|██████▌   | 166/254 [12:42\u003c07:04,  4.82s/it]\rLoading weights:  66%|██████▌   | 167/254 [12:48\u003c07:12,  4.97s/it]\rLoading weights:  68%|██████▊   | 172/254 [12:49\u003c03:11,  2.34s/it]\rLoading weights:  69%|██████▊   | 174/254 [13:08\u003c05:23,  4.05s/it]\rLoading weights:  69%|██████▉   | 175/254 [13:17\u003c06:23,  4.86s/it]\rLoading weights:  70%|███████   | 179/254 [13:18\u003c03:21,  2.68s/it]\rLoading weights:  71%|███████   | 180/254 [13:24\u003c03:57,  3.21s/it]\rLoading weights:  72%|███████▏  | 183/254 [13:29\u003c03:07,  2.64s/it]\rLoading weights:  72%|███████▏  | 184/254 [13:40\u003c04:33,  3.91s/it]\rLoading weights:  73%|███████▎  | 185/254 [13:46\u003c04:54,  4.27s/it]\rLoading weights:  74%|███████▍  | 189/254 [13:49\u003c02:35,  2.40s/it]\rLoading weights:  76%|███████▌  | 192/254 [14:08\u003c03:56,  3.82s/it]\rLoading weights:  76%|███████▌  | 193/254 [14:12\u003c03:56,  3.88s/it]\rLoading weights:  78%|███████▊  | 198/254 [14:17\u003c02:12,  2.36s/it]\rLoading weights:  79%|███████▉  | 201/254 [14:40\u003c03:31,  3.98s/it]\rLoading weights:  80%|███████▉  | 202/254 [14:42\u003c03:18,  3.81s/it]\rLoading weights:  81%|████████▏ | 207/254 [14:55\u003c02:29,  3.18s/it]\rLoading weights:  83%|████████▎ | 210/254 [15:05\u003c02:24,  3.27s/it]\rLoading weights:  83%|████████▎ | 211/254 [15:06\u003c02:05,  2.91s/it]\rLoading weights:  85%|████████▍ | 215/254 [15:12\u003c01:33,  2.41s/it]\rLoading weights:  85%|████████▌ | 216/254 [15:15\u003c01:33,  2.45s/it]\rLoading weights:  86%|████████▌ | 219/254 [15:21\u003c01:19,  2.28s/it]\rLoading weights:  87%|████████▋ | 220/254 [15:39\u003c02:36,  4.60s/it]\rLoading weights:  89%|████████▊ | 225/254 [15:41\u003c01:11,  2.47s/it]\rLoading weights:  89%|████████▉ | 226/254 [15:43\u003c01:05,  2.33s/it]\rLoading weights:  90%|████████▉ | 228/254 [16:04\u003c01:57,  4.53s/it]\rLoading weights:  90%|█████████ | 229/254 [16:08\u003c01:50,  4.43s/it]\rLoading weights:  92%|█████████▏| 234/254 [16:13\u003c00:53,  2.67s/it]\rLoading weights:  93%|█████████▎| 235/254 [16:16\u003c00:50,  2.68s/it]\rLoading weights:  93%|█████████▎| 237/254 [16:35\u003c01:17,  4.53s/it]\rLoading weights:  94%|█████████▍| 239/254 [16:39\u003c00:58,  3.88s/it]\rLoading weights:  95%|█████████▌| 242/254 [16:40\u003c00:29,  2.50s/it]\rLoading weights:  96%|█████████▋| 245/254 [16:44\u003c00:19,  2.13s/it]\rLoading weights:  97%|█████████▋| 246/254 [17:01\u003c00:33,  4.13s/it]\rLoading weights:  98%|█████████▊| 248/254 [17:03\u003c00:19,  3.29s/it]\rLoading weights:  99%|█████████▉| 251/254 [17:05\u003c00:06,  2.26s/it]\rLoading weights:  99%|█████████▉| 252/254 [17:05\u003c00:03,  1.98s/it]\rLoading weights: 100%|██████████| 254/254 [17:05\u003c00:00,  4.04s/it]\n"}
+,{"stream_name":"stdout","time":1049.43555557,"data":"02:30:19 windows {'web': 8, 'iid': 12, 'math_fit': 8, 'math': 12, 'code_fit': 8, 'code': 12, 'code_source': 'codeparrot/codeparrot-clean-valid(asset)'}\n"}
+,{"stream_name":"stdout","time":1088.199346573,"data":"02:30:58 E05 fit layer 0 bits 6 (1083s)\n"}
+,{"stream_name":"stdout","time":1112.859125903,"data":"02:31:22 E05 fit layer 0 bits 8 (1107s)\n"}
+,{"stream_name":"stdout","time":1284.164203006,"data":"02:34:14 E05 fit layer 4 bits 6 (1279s)\n"}
+,{"stream_name":"stdout","time":1308.826942295,"data":"02:34:38 E05 fit layer 4 bits 8 (1303s)\n"}
+,{"stream_name":"stdout","time":1481.309703549,"data":"02:37:31 E05 fit layer 8 bits 6 (1476s)\n"}
+,{"stream_name":"stdout","time":1505.836882305,"data":"02:37:55 E05 fit layer 8 bits 8 (1500s)\n"}
+,{"stream_name":"stdout","time":1678.250775457,"data":"02:40:48 E05 fit layer 12 bits 6 (1673s)\n"}
+,{"stream_name":"stdout","time":1702.729644831,"data":"02:41:12 E05 fit layer 12 bits 8 (1697s)\n"}
+,{"stream_name":"stdout","time":1875.1555497,"data":"02:44:05 E05 fit layer 16 bits 6 (1870s)\n"}
+,{"stream_name":"stdout","time":1899.776120493,"data":"02:44:29 E05 fit layer 16 bits 8 (1894s)\n"}
+,{"stream_name":"stdout","time":2072.147602574,"data":"02:47:22 E05 fit layer 20 bits 6 (2067s)\n"}
+,{"stream_name":"stdout","time":2096.784780667,"data":"02:47:46 E05 fit layer 20 bits 8 (2091s)\n"}
+,{"stream_name":"stdout","time":2268.980974298,"data":"02:50:39 E05 fit layer 24 bits 6 (2263s)\n"}
+,{"stream_name":"stdout","time":2293.575149075,"data":"02:51:03 E05 fit layer 24 bits 8 (2288s)\n"}
+,{"stream_name":"stdout","time":2439.138257329,"data":"02:53:29 E05 fp_layers [1]\n"}
+,{"stream_name":"stdout","time":2439.138288419,"data":"02:53:29 E05 fp_layers_mix [1]\n"}
+,{"stream_name":"stdout","time":2463.923747138,"data":"02:53:54 E05 identity W6A6 static done (2458s)\n"}
+,{"stream_name":"stdout","time":2476.52771657,"data":"02:54:06 E05 identity W6A6 dyn done (2471s)\n"}
+,{"stream_name":"stdout","time":2489.014987569,"data":"02:54:19 E05 smooth05 W6A6 static done (2483s)\n"}
+,{"stream_name":"stdout","time":2501.62107866,"data":"02:54:31 E05 smooth05 W6A6 dyn done (2496s)\n"}
+,{"stream_name":"stdout","time":2514.108567659,"data":"02:54:44 E05 smoothT W6A6 static done (2508s)\n"}
+,{"stream_name":"stdout","time":2526.71438798,"data":"02:54:56 E05 smoothT W6A6 dyn done (2521s)\n"}
+,{"stream_name":"stdout","time":2539.199664351,"data":"02:55:09 E05 cg_web W6A6 static done (2534s)\n"}
+,{"stream_name":"stdout","time":2551.801228334,"data":"02:55:21 E05 cg_web W6A6 dyn done (2546s)\n"}
+,{"stream_name":"stdout","time":2568.573200719,"data":"02:55:38 E05 rot W6A6 static done (2563s)\n"}
+,{"stream_name":"stdout","time":2585.449056854,"data":"02:55:55 E05 rot W6A6 dyn done (2580s)\n"}
+,{"stream_name":"stdout","time":2602.22009852,"data":"02:56:12 E05 rot_smoothT W6A6 static done (2597s)\n"}
+,{"stream_name":"stdout","time":2619.088838079,"data":"02:56:29 E05 rot_smoothT W6A6 dyn done (2613s)\n"}
+,{"stream_name":"stdout","time":2635.846845882,"data":"02:56:45 E05 rot_cg W6A6 static done (2630s)\n"}
+,{"stream_name":"stdout","time":2652.71761015,"data":"02:57:02 E05 rot_cg W6A6 dyn done (2647s)\n"}
+,{"stream_name":"stdout","time":2665.199965546,"data":"02:57:15 E05 identity_mix W6A6 static done (2660s)\n"}
+,{"stream_name":"stdout","time":2677.77806743,"data":"02:57:27 E05 identity_mix W6A6 dyn done (2672s)\n"}
+,{"stream_name":"stdout","time":2690.260401689,"data":"02:57:40 E05 smoothT_mix W6A6 static done (2685s)\n"}
+,{"stream_name":"stdout","time":2702.838288492,"data":"02:57:52 E05 smoothT_mix W6A6 dyn done (2697s)\n"}
+,{"stream_name":"stdout","time":2715.321166951,"data":"02:58:05 E05 cg_mix W6A6 static done (2710s)\n"}
+,{"stream_name":"stdout","time":2727.898985005,"data":"02:58:18 E05 cg_mix W6A6 dyn done (2722s)\n"}
+,{"stream_name":"stdout","time":2740.383738802,"data":"02:58:30 E05 identity W8A8 static done (2735s)\n"}
+,{"stream_name":"stdout","time":2752.963819674,"data":"02:58:43 E05 identity W8A8 dyn done (2747s)\n"}
+,{"stream_name":"stdout","time":2765.447729843,"data":"02:58:55 E05 smooth05 W8A8 static done (2760s)\n"}
+,{"stream_name":"stdout","time":2778.027754085,"data":"02:59:08 E05 smooth05 W8A8 dyn done (2772s)\n"}
+,{"stream_name":"stdout","time":2790.512208973,"data":"02:59:20 E05 smoothT W8A8 static done (2785s)\n"}
+,{"stream_name":"stdout","time":2803.092471745,"data":"02:59:33 E05 smoothT W8A8 dyn done (2797s)\n"}
+,{"stream_name":"stdout","time":2815.577218813,"data":"02:59:45 E05 cg_web W8A8 static done (2810s)\n"}
+,{"stream_name":"stdout","time":2828.157546095,"data":"02:59:58 E05 cg_web W8A8 dyn done (2823s)\n"}
+,{"stream_name":"stdout","time":2844.934518949,"data":"03:00:15 E05 rot W8A8 static done (2839s)\n"}
+,{"stream_name":"stdout","time":2861.814858303,"data":"03:00:31 E05 rot W8A8 dyn done (2856s)\n"}
+,{"stream_name":"stdout","time":2878.595134085,"data":"03:00:48 E05 rot_smoothT W8A8 static done (2873s)\n"}
+,{"stream_name":"stdout","time":2895.47258386,"data":"03:01:05 E05 rot_smoothT W8A8 dyn done (2890s)\n"}
+,{"stream_name":"stdout","time":2912.251066044,"data":"03:01:22 E05 rot_cg W8A8 static done (2907s)\n"}
+,{"stream_name":"stdout","time":2929.130022908,"data":"03:01:39 E05 rot_cg W8A8 dyn done (2924s)\n"}
+,{"stream_name":"stdout","time":2941.6257352,"data":"03:01:51 E05 identity_mix W8A8 static done (2936s)\n"}
+,{"stream_name":"stdout","time":2954.216570045,"data":"03:02:04 E05 identity_mix W8A8 dyn done (2949s)\n"}
+,{"stream_name":"stdout","time":2966.712658947,"data":"03:02:16 E05 smoothT_mix W8A8 static done (2961s)\n"}
+,{"stream_name":"stdout","time":2979.303132513,"data":"03:02:29 E05 smoothT_mix W8A8 dyn done (2974s)\n"}
+,{"stream_name":"stdout","time":2991.800514953,"data":"03:02:41 E05 cg_mix W8A8 static done (2986s)\n"}
+,{"stream_name":"stdout","time":3004.391240669,"data":"03:02:54 E05 cg_mix W8A8 dyn done (2999s)\n"}
+,{"stream_name":"stdout","time":3004.402067573,"data":"03:02:54 DONE 2998.8\n"}
+,{"stream_name":"stdout","time":3007.090669425,"data":"KQ_EXIT 0\n"}
+,{"stream_name":"stderr","time":3008.216143388,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3008.216157168,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3008.362262003,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3008.362274013,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3008.793707161,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3009.329963368,"data":"[NbConvertApp] Writing 309571 bytes to __results__.html\n"}
+]
