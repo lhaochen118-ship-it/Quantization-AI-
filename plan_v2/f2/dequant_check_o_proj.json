@@ -1,0 +1,298 @@
+{
+ "proj": "o_proj",
+ "results": {
+  "gptq": {
+   "bits": 4,
+   "variants": {
+    "default": [
+     0.1491,
+     0.9893,
+     0.9814
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.1491,
+   "cos": 0.9893
+  },
+  "gptq-redhat": {
+   "bits": 4,
+   "variants": {
+    "default": [
+     0.1513,
+     0.98904,
+     0.9807
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.1513,
+   "cos": 0.98904
+  },
+  "gptq-modelcloud": {
+   "bits": 4,
+   "variants": {
+    "default": [
+     0.1829,
+     0.98413,
+     0.9703
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.1829,
+   "cos": 0.98413
+  },
+  "autoround-4b-sym": {
+   "bits": 4,
+   "variants": {
+    "default": [
+     0.1165,
+     0.99382,
+     0.9892
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.1165,
+   "cos": 0.99382
+  },
+  "autoround-2b": {
+   "bits": 2,
+   "variants": {
+    "default": [
+     0.3661,
+     0.9331,
+     0.9391
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.3661,
+   "cos": 0.9331
+  },
+  "awq-gs64": {
+   "bits": 4,
+   "variants": {
+    "default": [
+     0.0999,
+     0.99582,
+     0.9953
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.0999,
+   "cos": 0.99582
+  },
+  "awq": {
+   "bits": 4,
+   "variants": {
+    "default": [
+     0.1056,
+     0.99502,
+     0.9896
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.1056,
+   "cos": 0.99502
+  },
+  "nvfp4-modelopt": {
+   "bits": 4,
+   "variants": {
+    "default": [
+     0.0948,
+     0.99729,
+     0.9948
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.0948,
+   "cos": 0.99729
+  },
+  "nvfp4-ct": {
+   "bits": 4,
+   "variants": {
+    "default": [
+     0.0884,
+     0.99756,
+     1.0052
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.0884,
+   "cos": 0.99756
+  },
+  "bnb-nf4": {
+   "bits": 4,
+   "variants": {
+    "default": [
+     0.0939,
+     0.99694,
+     0.9955
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.0939,
+   "cos": 0.99694
+  },
+  "hqq": {
+   "bits": 4,
+   "variants": {
+    "default": [
+     0.0905,
+     0.99696,
+     0.9925
+    ]
+   },
+   "chosen": "default",
+   "rel": 0.0905,
+   "cos": 0.99696
+  },
+  "aqlm-2x8": {
+   "bits": 2,
+   "variants": {
+    "offset0": [
+     0.7594,
+     0.71858,
+     0.7029
+    ],
+    "offset128": [
+     1.4716,
+     -0.021,
+     -0.0198
+    ]
+   },
+   "chosen": "offset0",
+   "rel": 0.7594,
+   "cos": 0.71858
+  },
+  "aqlm-1x16": {
+   "bits": 2,
+   "variants": {
+    "offset0": [
+     0.6172,
+     0.81428,
+     0.7981
+    ],
+    "offset128": [
+     1.4617,
+     0.00278,
+     0.0026
+    ]
+   },
+   "chosen": "offset0",
+   "rel": 0.6172,
+   "cos": 0.81428
+  },
+  "mxfp4-fpquant": {
+   "bits": 4,
+   "variants": {
+    "fwd": [
+     0.1296,
+     0.99458,
+     0.9925
+    ],
+    "fwdT": [
+     0.1296,
+     0.99458,
+     0.9925
+    ],
+    "none": [
+     1.414,
+     -0.00085,
+     -0.0009
+    ]
+   },
+   "chosen": "fwd",
+   "rel": 0.1296,
+   "cos": 0.99458
+  },
+  "gguf-Q4_K_M": {
+   "bits": 4,
+   "ggml_type": 12,
+   "variants": {
+    "raw": [
+     0.0756,
+     0.99859,
+     0.9982
+    ]
+   },
+   "chosen": "raw",
+   "rel": 0.0756,
+   "cos": 0.99859
+  },
+  "gguf-IQ4_XS": {
+   "bits": 4,
+   "ggml_type": 23,
+   "variants": {
+    "raw": [
+     0.0801,
+     0.9982,
+     0.9995
+    ]
+   },
+   "chosen": "raw",
+   "rel": 0.0801,
+   "cos": 0.9982
+  },
+  "gguf-Q3_K_M": {
+   "bits": 3,
+   "ggml_type": 12,
+   "variants": {
+    "raw": [
+     0.0756,
+     0.99859,
+     0.9982
+    ]
+   },
+   "chosen": "raw",
+   "rel": 0.0756,
+   "cos": 0.99859
+  },
+  "gguf-IQ2_M": {
+   "bits": 2,
+   "ggml_type": 21,
+   "variants": {
+    "raw": [
+     0.147,
+     0.99201,
+     0.9623
+    ]
+   },
+   "chosen": "raw",
+   "rel": 0.147,
+   "cos": 0.99201
+  },
+  "gguf-Q2_K": {
+   "bits": 2,
+   "ggml_type": 11,
+   "variants": {
+    "raw": [
+     0.1545,
+     0.98856,
+     0.9944
+    ]
+   },
+   "chosen": "raw",
+   "rel": 0.1545,
+   "cos": 0.98856
+  }
+ },
+ "pass_": {
+  "gptq": true,
+  "gptq-redhat": true,
+  "gptq-modelcloud": true,
+  "autoround-4b-sym": true,
+  "autoround-2b": true,
+  "awq-gs64": true,
+  "awq": true,
+  "nvfp4-modelopt": true,
+  "nvfp4-ct": true,
+  "bnb-nf4": true,
+  "hqq": true,
+  "aqlm-2x8": false,
+  "aqlm-1x16": false,
+  "mxfp4-fpquant": true,
+  "gguf-Q4_K_M": true,
+  "gguf-IQ4_XS": true,
+  "gguf-Q3_K_M": true,
+  "gguf-IQ2_M": true,
+  "gguf-Q2_K": true
+ }
+}
