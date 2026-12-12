@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
 release/
+# Large dumps are NOT in git. V17 copies: public Kaggle datasets qlab-v17-fisher-seqz, qlab-v17-curves-fisher-alt
+# (restore: experiments/ops_v17/fetch_v17_dumps.sh). New runs: upload them the same way (quy_tac_van_hanh/01 §6, QL-A74).
 results/**/dr_curves*.pt
 results/**/fisher_seqZ*.pt
 results/v17-*/**/fisher_alt.pt

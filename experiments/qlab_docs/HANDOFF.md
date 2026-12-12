@@ -290,6 +290,7 @@ Mức độ chắc chắn ghi trong ngoặc. [Đo] = có số liệu trực ti�
   - File `dr_curves*.pt` bị gitignore vì lớn (66–350 MB).
 - **Kaggle:**
   - Dataset công khai `acc21/qlab-assets` (**không sửa**) và `acc21/qlab-shared-v14`.
+  - V17 (12/12/2026): dump lớn ngoài git ở 2 dataset public `qlab-v17-fisher-seqz` (≈ 25 GB, `fisher_seqZ__*.pt`) và `qlab-v17-curves-fisher-alt` (≈ 20 GB, `dr_curves.pt` + `fisher_alt.pt` mọi job V17). Xem `HANDOFF_V17.md` §9.
   - Trọng số Llama và Qwen chỉ nằm trong kernel **private** của từng tài khoản: `qlab-m-llama3-70b-p0..p9`, `qlab-m-llama3-8b`, `qlab-m-qwen25-3b`, `qlab-zs-data`; tạo bằng `assets_kernel.py` và `reshard_kernel.py`.
 - **Bảo mật:**
   - Token Kaggle và HF nằm ngoài repo; không bao giờ commit (`grep -r KGAT` phải rỗng).

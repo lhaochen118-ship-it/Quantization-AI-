@@ -81,7 +81,8 @@ VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-devel
 
 - Mọi dataset và kết quả có thể tái sử dụng (vector đã encode, GT, token đã tokenize, model offline, wheel, kết quả trung gian) phải lưu thành **Kaggle dataset public trên `acc66`**. Nếu tài khoản này bận thì lưu sang **`yuan1103`**. Các tài khoản khác chỉ việc gắn dataset vào (`dataset_sources`), không tải hay tính lại.
 - Model có giấy phép hạn chế (Llama, Qwen2.5…) không đăng public được: giữ trong kernel tài sản private của từng tài khoản (QL-A21).
-- Danh sách dataset hiện có: ghi ở `experiments/qlab_docs/HANDOFF.md`.
+- Danh sách dataset hiện có: V10–V14 ở `experiments/qlab_docs/HANDOFF.md`; V17 ở `experiments/qlab_docs/HANDOFF_V17.md` §9.
+- **Dump kết quả lớn bị `.gitignore` loại** (`dr_curves*.pt`, `fisher_seqZ*.pt`, `fisher_alt.pt`) phải lưu thành Kaggle dataset **public** ngay khi tải kết quả về, kèm `MANIFEST.csv` (tên file → đường dẫn trong repo), và ghi slug vào handoff (chủ dự án quyết 12/12/2026, QL-A74). V17: `qlab-v17-fisher-seqz` (≈ 25 GB, `fisher_seqZ__*.pt`) và `qlab-v17-curves-fisher-alt` (≈ 20 GB, `dr_curves.pt` + `fisher_alt.pt` mọi job V17); khôi phục bằng `experiments/ops_v17/fetch_v17_dumps.sh`.
 
 ## 7. Các quy tắc cũ vẫn giữ nguyên
 

@@ -69,7 +69,7 @@
   - DARQ-K2 không đủ để thay bộ chọn đầy đủ.
 
 ### V17-N7 — H-E02b (Prop. 1) "đạt" theo chữ nhưng là phép thử suy biến; chỉ phần độ lớn mang thông tin, và yếu
-- **Nguồn:** `experiments/analysis/v17/e02b_cpu.py` → `e02b_cpu.json` (12/12/2026, CPU, đọc dump bằng `ptload.py`, không cần torch). 24 ô W3 có dump u_s: `v17-t-*` (L8, L32, Q17B, Q25, Q4B) và `v17-h-*-w3g128-*` (M7, Q7, L31), mỗi ô 3 seed. Chênh NLL trên A khớp đúng `results_v17.json` (kiểm chéo 6/6 ô).
+- **Nguồn:** `experiments/analysis/v17/e02b_cpu.py` → `e02b_cpu.json` (12/12/2026, CPU, đọc dump bằng `ptload.py`, không cần torch). 24 ô W3 có dump u_s: `v17-t-*` (L8, L32, Q17B, Q25, Q4B) và `v17-h-*-w3g128-*` (M7, Q7, L31), mỗi ô 3 seed. Chênh NLL trên A khớp đúng `results_v17.json` (kiểm chéo 6/6 ô). Dump đầu vào không nằm trong git: tải từ Kaggle dataset public `qlab-v17-fisher-seqz` + `qlab-v17-curves-fisher-alt` (`experiments/ops_v17/fetch_v17_dumps.sh`).
 - **Phép thử đăng ký** (PROTOCOL_V17_W1 §4): dấu của proj = Σ_r c_r·(D_r(a_seqnorm) − D_r(a_tier)), với c_r = Cov_s(T_s, u_{s,r})/E[T], dự báo dấu của NLL_A(tier) − NLL_A(seqnorm) ở ≥ 80% ô có |chênh| > 0,005.
 - **Kết quả:**
   - 6/6 ô lớn đúng dấu → **gate đạt theo chữ**. Dump fit và dump held-out `_s1000+seed` cho cùng kết quả.

@@ -47,7 +47,7 @@ Chạy orchestrator: `QLAB_ACCOUNTS=<file tài khoản ngoài repo> QLAB_ACCOUNT
 | `qlab/analyze_v17.py`, `analyze_v17_w2.py`, `analyze_v17_e12.py`, `analyze_v17_e18.py`, `analyze_v17_e02.py` | Phân tích, gate E12/E18 → `results_v17*.json` |
 | `analysis/v17/` | Phân tích CPU: `a0_proxy_vs_actual.py` (A0), `darq_cpu.py` (DARQ), `e02b_cpu.py` (H-E02b), `ptload.py` (đọc `.pt` không cần torch) |
 | `qlab/test_v17.py` | Smoke test V17 (họ β trùng bit V16, FAR `w3_far`, E06) |
-| `ops_v17/` | Script vận hành đã làm sạch: khởi động orchestrator, ẩn danh, commit có chặn, watcher, đăng ký model stage |
+| `ops_v17/` | Script vận hành đã làm sạch: khởi động orchestrator, ẩn danh, commit có chặn, watcher, đăng ký model stage. Khôi phục dump lớn ngoài git (2 Kaggle dataset public): `fetch_v17_dumps.sh` (QL-A74). |
 | `results/v17-*` | Dữ liệu thô 131 job V17 |
 
 ## Kết quả đã rút gọn

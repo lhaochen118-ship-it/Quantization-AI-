@@ -437,13 +437,14 @@ Nếu không đạt thì ghi âm.
 
 **Tài khoản:**
 - **Đã bàn giao toàn bộ cho chủ dự án** (12/12/2026). Phiên này không còn giữ token nào; các bản sao trong scratchpad đã xoá.
+- Sau bàn giao, theo yêu cầu chủ dự án, dùng **một lần** token của tài khoản đang giữ 2 kernel `qlab-m-mistral7b-v03-c`/`qlab-m-qwen25-7b-c` (token chỉ qua biến môi trường, không ghi file) để tạo 2 dataset public `qlab-v17-fisher-seqz` (≈ 25 GB, `fisher_seqZ__*.pt`) và `qlab-v17-curves-fisher-alt` (≈ 20 GB, `dr_curves.pt` + `fisher_alt.pt` mọi job V17). Không phải tài khoản dataset dùng chung trong quy tắc §6 (`acc66`), vì phiên này không giữ tài khoản đó. **Khi dọn tài khoản này, không xoá 2 dataset.**
 - Không còn job nào chạy; lịch kiểm tra mỗi giờ `trig_015VDn4VbCjn2kwx9sBhDpQj` đã tắt.
 - Có một tài khoản chủ dự án yêu cầu không dùng nữa (tên không ghi vào repo public; hỏi chủ dự án).
 
 **Rủi ro còn lại trên Kaggle (cần chủ dự án xử lý vì đã bàn giao tài khoản):**
 - Các bản copy model **public** do V17 stage vẫn còn trên 2 tài khoản đã bàn giao: `qlab-m-mistral7b-v03-c`, `qlab-m-qwen25-7b-c` (cùng một tài khoản) và `qlab-m-llama31-8b-c` (tài khoản khác). Tên tài khoản không ghi vào repo; tra bằng `kaggle kernels list --mine` trên từng tài khoản.
 - Llama-3.1 có giấy phép hạn chế: QL-A21 yêu cầu giữ bản copy Llama ở chế độ private. V17 public hoá theo tiền lệ L8 để RTX offline đọc được.
-- Nên chuyển các kernel đó sang private hoặc xoá khi không cần nữa (xoá là quyết định của chủ dự án).
+- Nên chuyển các kernel đó sang private hoặc xoá khi không cần nữa (xoá là quyết định của chủ dự án). Riêng 2 dataset dump V17 thì **giữ public** (chủ dự án quyết 12/12; chỉ chứa thống kê Fisher/lỗi, không chứa trọng số model).
 
 **Câu hỏi treo:** có force-push xoá các file lớn `fisher_alt.pt` và một tên tài khoản thật bị lộ (xem QL-A55) khỏi lịch sử git không (QL-A55, QL-A64)? Cần chủ dự án quyết; chưa làm.
 
