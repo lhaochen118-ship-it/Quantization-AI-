@@ -414,3 +414,8 @@ Excess NLL vs FP, iid:
 
 - W4A4 with static per-tensor scales collapses without rotation. Rotation brings it to +1.1, and the gauge brings it down to +0.37.
 - At low bits the absolute gain (0.74 nats) is far larger than at W6/W8. That's where the gauge on top of rotation matters most.
+
+### Llama, seed 20 (E06b)
+- **W4A4 static iid:** rot +4.12 (collapsed) → **rot_cg +0.43 (−90%)**. rot_smoothT +2.17. Math +0.21, code +0.32.
+- **W5A5:** rot +0.350 → rot_cg +0.090 (−74%).
+- → At W4, the gauge pulls Llama out of collapse when rotation alone can't.
