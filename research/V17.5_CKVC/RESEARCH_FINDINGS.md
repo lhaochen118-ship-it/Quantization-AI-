@@ -245,3 +245,24 @@ Ratio vs RTN on the far set:
 - **Hypothesis:** the compensation targets the average readout (prefix + dictionary + key probes). It moves V codes in a way that blurs rare, sharp retrieval readouts.
 - The NLL gain still holds (CI excludes 0).
 - **Risk for G3:** the task-level claim must be "NLL and reasoning no worse; retrieval gets worse on Qwen3-1.7B". Waiting on Qwen3-4B.
+
+### Qwen3-4B, seeds 0+1
+| Task | bf16 | K2V2 rtn → ckvc_mix (diff, 95% CI) | K2V3 rtn → ckvc_mix |
+|---|---|---|---|
+| NIAH acc, n=36 | 0.97 | 0.944 → 0.917 (−0.028 [−0.08, 0]) | 0.889 → 0.889 (0) |
+| GSM8K acc, n=80 | 0.775 | 0.625 → **0.738** (+0.113 [+0.01, +0.21]) | 0.738 → 0.713 (−0.025 [−0.13, +0.06]) |
+| wiki dNLL, n=16 | — | **−0.011** [−0.020, −0.002] | **−0.018** [−0.026, −0.009] |
+
+### E05 pooled over 3 models × 2 seeds (paired items)
+| | K2V2 | K2V3 |
+|---|---|---|
+| NIAH, n=108 | **−6.5 pp [−12.0, −0.9]** | −2.8 pp [−8.3, +1.9] |
+| GSM8K, n=240 | **+6.3 pp [+0.4, +12.1]** | −1.3 pp [−6.7, +4.2] |
+| wiki dNLL | −0.009 to −0.012, CI < 0 on all 3 models | −0.010 to −0.018, CI < 0 on all 3 models |
+
+### Against the G3 gate
+- **NLL:** ΔNLL ≤ −0.01 on Llama and Qwen3-4B → meets the NLL condition on 2 families.
+- **Task non-inferiority (1 pp, CI):**
+  - K2V2: NIAH drops clearly (CI upper bound −0.9 pp). The plan says "if PPL is good but tasks drop clearly: kill/defer."
+  - K2V3: NIAH and GSM8K CIs both cross −1 pp → not shown non-inferior (n too small).
+- GSM8K K2V2 gains +6 pp. That suggests the compensation helps diffuse readouts (reasoning, LM) and hurts sharp ones (exact retrieval). This matches MI-175-5.
