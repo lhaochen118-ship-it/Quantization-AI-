@@ -674,3 +674,21 @@ Zero-shot n = 500 per task (ARC-e/c, HellaSwag, PIQA, BoolQ, WinoGrande); GSM8K 
   - rot_cg − rot: zero-shot +1.5 pp [+0.0, +3.0] (borderline); **GSM8K +12 pp [+2, +22]**.
   - **flat_cg − flat: zero-shot +3.3 pp [+1.7, +4.9]**; GSM8K +16 pp.
 - **This is the clearest downstream effect so far.** W6 rot loses 24 pp of GSM8K vs FP, and the gauge recovers half of it.
+
+### Qwen3-4B, seed 50 (E10), and the E10 summary
+- **Qwen3-4B, zs-avg:** FP 0.723, rot 0.676, flat 0.680, **rot_cg 0.703**, lrot_cg 0.709, flat_cg 0.699.
+- **Paired comparisons:**
+  - **rot_cg − rot: +2.7 pp [+1.3, +4.1]** (BoolQ +7.2).
+  - flat_cg − flat: +1.9 pp [+0.6, +3.3]; GSM8K +13 pp [+3, +23].
+
+| E10 W6A6 all-linear, pooled zero-shot (n = 2999) | rot_cg − rot | flat_cg − flat |
+|---|---|---|
+| Qwen3-1.7B | +0.5 [−0.8, +1.9] | **+2.4 [+1.0, +3.9]** |
+| Qwen3-4B | **+2.7 [+1.3, +4.1]** | **+1.9 [+0.6, +3.3]** |
+| Qwen2.5-3B | +1.5 [+0.0, +3.0] | **+3.3 [+1.7, +4.9]** |
+| Llama | **+1.7 [+0.4, +2.9]** | **+2.3 [+0.7, +3.8]** |
+
+- **Gauge on flat:** significant on 4/4 models.
+- **Gauge on rot:** significant on 2/4 models, borderline on 1, n.s. on Qwen3-1.7B. The sign is positive on all 4.
+- **GSM8K (n = 100, underpowered):** gains are significant only on Qwen2.5 (rot_cg +12, flat_cg +16) and Qwen3-4B (flat_cg +13). The others are n.s.
+- The downstream evidence matches the NLL story. One seed per model; E12 needs larger n and more seeds.

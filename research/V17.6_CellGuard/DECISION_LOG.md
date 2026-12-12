@@ -45,3 +45,8 @@
 ## D-176-33 — mix-calibration instability explained (2026-12-12)
 - E05e: the mix setting needs its own FP-layer pick. That layer depends on the subsample (16 or 6 across seeds). With the per-setting rule, 4/4 runs are stable.
 - The earlier note "cause unknown" is superseded. Setting B stays appendix-only; E12 primary = setting A.
+
+## D-176-34 — E10 closed (2026-12-12)
+- Downstream confirms the NLL result. Pooled zero-shot: flat_cg > flat on 4/4 models (significant); rot_cg > rot on 4/4 by sign, 2/4 significant.
+- E12 secondary endpoint: pooled zero-shot accuracy, n = 500 per task, 3 seeds.
+- All wave-2 jobs are done; the launcher is idle. Next: freeze PREREG_E12 (comparator = best of {rot, lrot, flat} per model on dev; primary W6A6 all-linear; held-out models). Held-out model assets are needed — waiting for the owner's choice of models.
