@@ -16,6 +16,7 @@ JOBS = [  # (ref, repo_dest, files_to_copy)
     ("v1acc1/qv1-sdvf-llama32-3b", "plan_v1/w2/W2-SDVF/llama32-3b", ["summary.json", "run.log"]),
     ("v1acc1/qv1-w004-probe-rtx", "plan_v1/w0/W0-04", ["runtime_probe.json", "pip_freeze.txt"]),
     ("v1acc6/qv1-f2-eval", "plan_v2/f2/results", ["f2_results.jsonl", "run.log"]),
+    ("v1acc5/qv1-b1r-qwen35", "plan_v2/b1/r1", ["b1_Qwen3.5-2B.json", "b1_Qwen3.5-9B.json", "run.log"]),
     ("v1acc5/qv1-b1-kvppl", "plan_v2/b1", ["b1_Qwen3-1.7B.json", "b1_Llama-3.2-3B.json", "b1_Qwen3.5-4B.json", "run.log"]),
 ]
 only = set(sys.argv[1:])
