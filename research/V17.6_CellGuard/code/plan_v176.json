@@ -1879,6 +1879,353 @@
   ],
   "datasets": [
    "@SHARED",
+   "@EXTRA",
+   "@EVAL"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e10-q17b-w6",
+  "prio": 1,
+  "est_h": 5,
+  "cfg": {
+   "package": "e10",
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "device": "cuda",
+   "seed": 50,
+   "item_seed": 0,
+   "bits": [
+    6
+   ],
+   "fp_k": 1,
+   "n_fit_windows": 8,
+   "n_eval_windows": 1,
+   "methods": [
+    "fp",
+    "identity",
+    "smoothT",
+    "rot",
+    "rot_cg",
+    "lrot",
+    "lrot_cg",
+    "flat",
+    "flat_cg",
+    "omni"
+   ],
+   "strong": {
+    "steps": 100,
+    "block": 256
+   },
+   "zs_n": 500,
+   "gsm_n": 100,
+   "gsm_new": 256,
+   "time_budget_s": 39600
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA",
+   "@EVAL"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e10-q4b-w6",
+  "prio": 1,
+  "est_h": 5,
+  "cfg": {
+   "package": "e10",
+   "model": "Qwen/Qwen3-4B-Base",
+   "device": "cuda",
+   "seed": 50,
+   "item_seed": 0,
+   "bits": [
+    6
+   ],
+   "fp_k": 1,
+   "n_fit_windows": 8,
+   "n_eval_windows": 1,
+   "methods": [
+    "fp",
+    "identity",
+    "smoothT",
+    "rot",
+    "rot_cg",
+    "lrot",
+    "lrot_cg",
+    "flat",
+    "flat_cg",
+    "omni"
+   ],
+   "strong": {
+    "steps": 100,
+    "block": 256
+   },
+   "zs_n": 500,
+   "gsm_n": 100,
+   "gsm_new": 256,
+   "time_budget_s": 39600
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA",
+   "@EVAL"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e10-q25-w6",
+  "prio": 1,
+  "est_h": 5,
+  "cfg": {
+   "package": "e10",
+   "model": "Qwen/Qwen2.5-3B",
+   "device": "cuda",
+   "seed": 50,
+   "item_seed": 0,
+   "bits": [
+    6
+   ],
+   "fp_k": 1,
+   "n_fit_windows": 8,
+   "n_eval_windows": 1,
+   "methods": [
+    "fp",
+    "identity",
+    "smoothT",
+    "rot",
+    "rot_cg",
+    "lrot",
+    "lrot_cg",
+    "flat",
+    "flat_cg",
+    "omni"
+   ],
+   "strong": {
+    "steps": 100,
+    "block": 256
+   },
+   "zs_n": 500,
+   "gsm_n": 100,
+   "gsm_new": 256,
+   "time_budget_s": 39600
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA",
+   "@EVAL"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e10-l32-w6",
+  "prio": 1,
+  "est_h": 5,
+  "cfg": {
+   "package": "e10",
+   "model": "unsloth/Llama-3.2-3B",
+   "device": "cuda",
+   "seed": 50,
+   "item_seed": 0,
+   "bits": [
+    6
+   ],
+   "fp_k": 1,
+   "n_fit_windows": 8,
+   "n_eval_windows": 1,
+   "methods": [
+    "fp",
+    "identity",
+    "smoothT",
+    "rot",
+    "rot_cg",
+    "lrot",
+    "lrot_cg",
+    "flat",
+    "flat_cg",
+    "omni"
+   ],
+   "strong": {
+    "steps": 100,
+    "block": 256
+   },
+   "zs_n": 500,
+   "gsm_n": 100,
+   "gsm_new": 256,
+   "time_budget_s": 39600
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e11.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e11-rtx",
+  "prio": 1,
+  "est_h": 0.3,
+  "cfg": {
+   "tokens": [
+    1,
+    8,
+    32,
+    2048
+   ]
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05e-q4b-s0",
+  "prio": 2,
+  "est_h": 0.7,
+  "cfg": {
+   "package": "e05",
+   "model": "Qwen/Qwen3-4B-Base",
+   "seed": 0,
+   "device": "cuda",
+   "bits": [
+    8
+   ],
+   "modes": [
+    "static"
+   ],
+   "fp_k": 1,
+   "pa": 1.0,
+   "pw": 1.0,
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05e-q4b-s2",
+  "prio": 2,
+  "est_h": 0.7,
+  "cfg": {
+   "package": "e05",
+   "model": "Qwen/Qwen3-4B-Base",
+   "seed": 2,
+   "device": "cuda",
+   "bits": [
+    8
+   ],
+   "modes": [
+    "static"
+   ],
+   "fp_k": 1,
+   "pa": 1.0,
+   "pw": 1.0,
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.6_CellGuard/results",
+  "track": "V17.6",
+  "kind": "gpu",
+  "pip": [],
+  "accel": "rtx",
+  "deps": [],
+  "id": "v176-e05e-q4b-s3",
+  "prio": 2,
+  "est_h": 0.7,
+  "cfg": {
+   "package": "e05",
+   "model": "Qwen/Qwen3-4B-Base",
+   "seed": 3,
+   "device": "cuda",
+   "bits": [
+    8
+   ],
+   "modes": [
+    "static"
+   ],
+   "fp_k": 1,
+   "pa": 1.0,
+   "pw": 1.0,
+   "n_fit_windows": 8,
+   "n_eval_windows": 12,
+   "time_budget_s": 28800
+  }
+ },
+ {
+  "entry": "research/V17.6_CellGuard/code/cellguard/e2.py",
+  "code_dirs": [
+   "research/V17.6_CellGuard/code"
+  ],
+  "datasets": [
+   "@SHARED",
    "@EXTRA"
   ],
   "results_dir": "research/V17.6_CellGuard/results",

@@ -81,12 +81,31 @@ def capture_all(model, wins, layers, per_window, gen, dev):
 
 
 def run_eall(cfg, model, tok, meta, out, dev, t0):
+    w, src = windows(cfg, tok, cfg["seed"])
+    meta["data"] = {k: len(v) for k, v in w.items()}
+    plan = fit_all(cfg, model, w["web"], meta, out, dev, t0)
+    evaluate(cfg, model, w, plan, meta, out, t0)
+
+
+def install_all(model, per, L):
+    hooks = []
+    for (l, g), (d, sa, sw, R, T) in per.items():
+        rows = 0
+        for m in mods(model, l, g):
+            n_out = m.weight.shape[0]
+            hooks.append(QLin(m, d, sa, sw[rows:rows + n_out], L, R=R, T=T))
+            rows += n_out
+    for h in hooks:
+        h.install()
+    return hooks
+
+
+def fit_all(cfg, model, web, meta, out, dev, t0, methods=None):
+    """returns plan[(method, bits)][(layer, group)] = (d, sa, sw, R|None, T|None); methods=None -> all"""
     seed = cfg["seed"]
     gen = torch.Generator().manual_seed(seed)
     layers = list(range(model.config.num_hidden_layers))
-    w, src = windows(cfg, tok, seed)
-    meta["data"] = {k: len(v) for k, v in w.items()}
-    S = capture_all(model, w["web"], layers, cfg["fit_per_window"], gen, dev)
+    S = capture_all(model, web, layers, cfg["fit_per_window"], gen, dev)
     amax = {l: float(S[(l, "down")].float().abs().max()) for l in layers}
     fp_layers = sorted(sorted(amax, key=lambda q: -amax[q])[:int(cfg.get("fp_k", 1))])
     meta["fp_layers"], meta["amax_down"] = fp_layers, {str(k): v for k, v in amax.items()}
@@ -141,6 +160,12 @@ def run_eall(cfg, model, tok, meta, out, dev, t0):
                 log(f"EALL fit W{bits} layer {l} ({time.time() - t0:.0f}s)")
     del S
     json.dump(fitlog, open(os.path.join(out, "eall_fit.json"), "w"))
+    if methods is not None:
+        plan = {k: v for k, v in plan.items() if k[0] in methods}
+    return plan
+
+
+def evaluate(cfg, model, w, plan, meta, out, t0):
     ev = {k: w[k] for k in ("iid", "math", "code") if w[k]}
     recs = []
     for setn, wins in ev.items():
@@ -150,16 +175,7 @@ def run_eall(cfg, model, tok, meta, out, dev, t0):
         if time.time() - t0 > cfg["time_budget_s"]:
             meta["truncated"] = f"time budget at {mname} W{bits}"
             break
-        L = (1 << (bits - 1)) - 1
-        hooks = []
-        for (l, g), (d, sa, sw, R, T) in per.items():
-            rows = 0
-            for m in mods(model, l, g):
-                n_out = m.weight.shape[0]
-                hooks.append(QLin(m, d, sa, sw[rows:rows + n_out], L, R=R, T=T))
-                rows += n_out
-        for h in hooks:
-            h.install()
+        hooks = install_all(model, per, (1 << (bits - 1)) - 1)
         try:
             for setn, wins in ev.items():
                 for i, v in enumerate(nll_windows(model, wins)):

@@ -154,7 +154,8 @@ def build(job, owner, shape):
     meta = {"id": f"{owner}/{slug(job['id'])}", "title": slug(job["id"]), "code_file": "script.py",
             "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": gpu,
             "enable_tpu": False, "enable_internet": shape != "rtx",
-            "dataset_sources": [SHARED_DS if x == "@SHARED" else os.environ.get("QR_EXTRA_DS", "") if x == "@EXTRA" else x
+            "dataset_sources": [SHARED_DS if x == "@SHARED" else os.environ.get("QR_EXTRA_DS", "") if x == "@EXTRA"
+                                else os.environ.get("QR_EVAL_DS", "") if x == "@EVAL" else x
                                 for x in job.get("datasets", [])],
             "kernel_sources": job.get("kernel_sources", []), "model_sources": [],
             "competition_sources": ["generalist-gaming-agent"] if shape == "rtx" else []}

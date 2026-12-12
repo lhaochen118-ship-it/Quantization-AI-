@@ -73,6 +73,25 @@ for mk in MODELS:
                  "cfg": {**base, "seed": 40, "bits": [4, 6, 8]}})
     plan.append({**E2, "id": f"v176-e07b-{mk}-s0", "prio": 1, "est_h": 5,
                  "cfg": {**base, "seed": 41, "bits": [4, 6], "strong": {"steps": 100, "block": 256}}})
+# E10 (D-176-29): behavioural eval of the all-linear W6A6 model: 6 zero-shot tasks (500 items each, fixed subsample)
+# + GSM8K 4-shot (100 q), every method on the same items. Prompts locked in e10.py.
+for mk in MODELS:
+    plan.append({**E2, "id": f"v176-e10-{mk}-w6", "prio": 1, "est_h": 5, "datasets": ["@SHARED", "@EXTRA", "@EVAL"],
+                 "cfg": {"package": "e10", "model": MODELS[mk], "device": "cuda", "seed": 50, "item_seed": 0,
+                         "bits": [6], "fp_k": 1, "n_fit_windows": 8, "n_eval_windows": 1,
+                         "methods": ["fp", "identity", "smoothT", "rot", "rot_cg", "lrot", "lrot_cg", "flat", "flat_cg",
+                                     "omni"], "strong": {"steps": 100, "block": 256},
+                         "zs_n": 500, "gsm_n": 100, "gsm_new": 256, "time_budget_s": 11 * 3600}})
+# E11 (D-176-29): online-transform latency microbench on the RTX job GPU (no model download).
+plan.append({**E2, "id": "v176-e11-rtx", "entry": "research/V17.6_CellGuard/code/cellguard/e11.py", "prio": 1,
+             "est_h": 0.3, "datasets": [], "cfg": {"tokens": [1, 8, 32, 2048]}})
+# E05e (D-176-30): mixed-calibration instability diagnosis. Rerun q4b k1 seed 0 (the bad case) + seeds 2, 3 with
+# per-layer scale / pool-absmax dumps; W8 static only (where setting B blew up).
+for sd in (0, 2, 3):
+    plan.append({**E2, "id": f"v176-e05e-q4b-s{sd}", "prio": 2, "est_h": 0.7,
+                 "cfg": {"package": "e05", "model": MODELS["q4b"], "seed": sd, "device": "cuda", "bits": [8],
+                         "modes": ["static"], "fp_k": 1, "pa": 1.0, "pw": 1.0, "n_fit_windows": 8,
+                         "n_eval_windows": 12, "time_budget_s": 8 * 3600}})
 # E05d extension (D-176-21): k1 rescued q17b -> same protocol on q4b / q25, second seed for q17b
 for mk, sd in [("q4b", 0), ("q25", 0), ("q17b", 1), ("q4b", 1)]:   # q4b s1: per-setting FP layer (D-176-23)
     plan.append({**E2, "id": f"v176-e05d-{mk}-k1-s{sd}", "prio": 1, "est_h": 1.0,

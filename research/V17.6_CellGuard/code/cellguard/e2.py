@@ -363,7 +363,10 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
         dm, _ = G.coord_scan(Xm, W, sa, sw, L, grid_of(cfg["grid"], dev), sweeps=cfg["sweeps"])
         for k, d in {"identity_mix": ones, "smoothT_mix": dT, "cg_mix": dm}.items():      # minimax dropped (E04: no gain)
             plan.setdefault((k, bits), {})[l] = (d.cpu(), sa, sw.cpu())
-        fitlog.append({"layer": l, "bits": bits, "alpha_web": stT["alpha"], "alpha_mix": stTm["alpha"]})
+        fitlog.append({"layer": l, "bits": bits, "alpha_web": stT["alpha"], "alpha_mix": stTm["alpha"],
+                       "sa_web": float(G.scales(Xw, W, L, cfg["pa"], cfg["pw"])[0]), "sa_mix": float(sa),
+                       "amax_pool": {k: float(v.abs().max()) for k, v in pools.items()},
+                       "amax_mix": float(Xm.abs().max()), "n_mix": int(Xm.shape[0])})       # D-176-30 diagnosis
         del pools, Xw, Xm
         if l % 4 == 0:
             log(f"E05 fit layer {l} bits {bits} ({time.time() - t0:.0f}s)")
@@ -421,6 +424,9 @@ def run(cfg):
         if cfg["package"] == "eall":
             from cellguard.eall import run_eall
             run_eall(cfg, model, tok, meta, out, dev, t0)
+        elif cfg["package"] == "e10":
+            from cellguard.e10 import run_e10
+            run_e10(cfg, model, tok, meta, out, dev, t0)
         else:
             {"e24": run_e24, "e05": run_e05}[cfg["package"]](cfg, model, tok, meta, out, dev, t0)
     finally:
