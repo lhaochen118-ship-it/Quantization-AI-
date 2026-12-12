@@ -301,6 +301,7 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
     fpw = cfg["fit_per_window"]
     S = {k: capture(model, w[k], layers, fpw, gen, store=torch.float16, to=dev) for k in ("web", "math_fit", "code_fit")
          if w[k]}
+    amax = {}     # layer -> max |x| of down_proj input (web): massive-activation ranking (D-176-20 pivot)
     plan = {}     # (method, bits) -> layer -> (d, sa, sw)   [bit sweep: W4A4 collapses the model, D-176-14]
     fitlog = []
     for l, bits in [(l, b) for l in layers for b in cfg["bits"]]:
@@ -311,6 +312,7 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
         pools = {"web": Xw, "math": S["math_fit"][l].to(dev).float(), "code": S["code_fit"][l].to(dev).float()}
         n = Xw.shape[0]
         Xm = mix_of(pools, n, gen)
+        amax[l] = max(amax.get(l, 0.0), float(Xw.abs().max()))
         # setting A: calibration = web
         sa, sw = G.scales(Xw, W, L, cfg["pa"], cfg["pw"])
         dT, stT = smooth_tuned(Xw, W, sa, sw, L)
@@ -327,6 +329,11 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
         del pools, Xw, Xm
         if l % 4 == 0:
             log(f"E05 fit layer {l} bits {bits} ({time.time() - t0:.0f}s)")
+    fpk = int(cfg.get("fp_k", 0))
+    fp_layers = sorted(sorted(amax, key=lambda q: -amax[q])[:fpk])
+    meta["fp_layers"] = fp_layers; meta["amax"] = {str(k): v for k, v in amax.items()}
+    qlayers = [q for q in layers if q not in fp_layers]
+    log("E05 fp_layers", fp_layers)
     del S
     torch.cuda.empty_cache() if dev == "cuda" else None
     json.dump(fitlog, open(os.path.join(out, "e05_fit.json"), "w"))
@@ -342,7 +349,7 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
                 meta["truncated"] = f"time budget at {mname} {mode}"
                 break
             hooks = [DownQ(fold.mlp_of(model, l).down_proj, per[l][0].to(dev), per[l][1], per[l][2].to(dev), L, mode)
-                     for l in layers]
+                     for l in qlayers]
             for h in hooks:
                 h.install()
             try:

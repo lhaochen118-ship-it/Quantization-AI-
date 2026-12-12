@@ -42,6 +42,13 @@ for mk, mid in MODELS.items():
         plan.append({**E2, "id": f"v176-e05-{mk}-s{sd}", "prio": 2, "est_h": 1.5,
                      "cfg": {"package": "e05", "model": mid, "seed": sd, "device": "cuda", "bits": [4],
                              "n_fit_windows": 8, "n_eval_windows": 12, "time_budget_s": 8 * 3600}})
+# E05d PIVOT (D-176-20): keep the fp_k largest-|x| down_proj layers in FP; W6/W8 only (W4 collapses everywhere)
+for mk, mid in [("l32", MODELS["l32"]), ("q17b", MODELS["q17b"])]:
+    for fk in (1, 2):
+        plan.append({**E2, "id": f"v176-e05d-{mk}-k{fk}-s0", "prio": 1, "est_h": 1.0,
+                     "cfg": {"package": "e05", "model": mid, "seed": 0, "device": "cuda", "bits": [6, 8], "fp_k": fk,
+                             "pa": 1.0, "pw": 1.0, "n_fit_windows": 8, "n_eval_windows": 12,
+                             "time_budget_s": 8 * 3600}})
 json.dump(plan, open(os.path.join(HERE, "plan_v176.json"), "w"), indent=1)
 print(len(plan), "jobs")
 # E05b (D-176-14): W4A4 down-only collapses Qwen3-1.7B (+6.8 nats, every method) -> bit sweep W6A6 / W8A8, seed 0.
