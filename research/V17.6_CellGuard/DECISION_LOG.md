@@ -56,3 +56,4 @@
 - Primary: W6A6 all-linear static excess NLL. rot_cg is compared against the best of {rot, lrot, flat}, chosen on the test windows (conservative). Seeds 100/101/102; 6 jobs plus 2 downstream jobs.
 - Frozen code: `eall.py`, `baselines.py`, `geometry.coord_scan`, `analyze_e12.py`, `analyze_e10.py` at `e6f75850`. Any later change to these is a deviation and gets its own entry.
 - The OLMo jobs are added to the plan once its asset upload completes (the same frozen config, env `E12_OLMO_READY`).
+- **Asset note (before any E12 job; not a deviation):** the official OLMo-2-1124-7B checkpoint is stored in fp32 (29 GB). The asset is a shard-wise bf16 cast (14 GB), recorded in its manifest. FP reference = this checkpoint, loaded as fp32 like every other model. Mistral-7B-v0.3 is the official bf16 HF shards; the duplicate `consolidated.safetensors` was dropped.
