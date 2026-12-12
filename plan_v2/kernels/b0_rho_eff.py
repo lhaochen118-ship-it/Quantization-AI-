@@ -4,6 +4,7 @@
 # Methods: RTN vs position-seeded SUBTRACTIVE dither (3 seeds; zero storage). K side also reports the EXACT read-out
 # error through softmax. Preregistered gate G-B0 in plan_v2/PLAN_V2.md. Env: B0_MODEL=[name, repo, rev]
 import base64, json, math, os, random, subprocess, sys, time, zlib
+_B = os.environ.pop("B0_DOCS_B64", None)          # 150 KB: keep it out of child-process environments (E2BIG)
 try:
     import transformers; assert transformers.__version__ == "5.27.1"
 except Exception:
@@ -18,7 +19,7 @@ def log(*a):
 NAME, REPO, REV = json.loads(os.environ["B0_MODEL"])
 CTX, NQ = int(os.environ.get("B0_CTX", 4096)), int(os.environ.get("B0_NQ", 256))
 G, BITS, SEEDS = 128, (2, 3, 4), (0, 1, 2)
-_b = open(os.environ["B0_DOCS_FILE"]).read() if os.environ.get("B0_DOCS_FILE") else os.environ["B0_DOCS_B64"]
+_b = open(os.environ["B0_DOCS_FILE"]).read() if os.environ.get("B0_DOCS_FILE") else _B
 DOCS = json.loads(zlib.decompress(base64.b64decode(_b)))
 
 def q_groups(x, bits, u=None):
