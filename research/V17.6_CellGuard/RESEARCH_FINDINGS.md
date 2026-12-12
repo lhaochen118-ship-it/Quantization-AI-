@@ -588,3 +588,20 @@ Median time relative to the plain fp16 GEMM, over 4 models × 4 linear groups:
 - **W6:** best comparator rot +0.146 (lrot +0.148, flat +0.283) → **rot_cg +0.037 (−74%)**.
 - **W4:** rot +6.30 → rot_cg +2.35 (−63%). flat_cg is +2.60.
 - With seed 40 (E07a), Llama gave only −43% at W6 and −15% at W4. The gain is strongly seed-dependent on Llama all-linear. The E12 multi-seed design is required; do not quote single-seed Llama numbers.
+
+### Qwen3-4B, seed 41 (E07b), and the E07 summary
+- **Qwen3-4B:**
+  - W6: best comparator rot +0.135 → rot_cg +0.091 (−33%). flat_cg +0.079 is the best overall.
+  - W4: rot +3.42 → rot_cg +2.02 (−41%).
+
+| E07 all-linear, iid, rot → rot_cg | W8 (s40) | W6 (s40 / s41) | W4 (s40 / s41) |
+|---|---|---|---|
+| Qwen3-1.7B | −29% | −42% / −42% | −52% / −43% |
+| Qwen3-4B | −71% | −30% / −33% | −45% / −41% |
+| Qwen2.5-3B | −88% | −83% / −80% | −72% / −70%* |
+| Llama | **+34%** | −43% / −74% | −15% / −63% |
+
+\*Qwen2.5 W4 s41 is measured against the best comparator, flat. In every E07b cell, rot is the best comparator or within 5% of it.
+
+- **All-linear claim holds at W6 and W4: 16/16 cells.** At W8 it holds in 3/4 cells; Llama W8 loses (+0.005 nats absolute).
+- **The learned lite baselines never beat a random rotation by more than 5% in the all-linear scope.** The gauge stacks on them.

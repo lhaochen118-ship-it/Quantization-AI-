@@ -37,3 +37,7 @@
 - rot_cg beats the strongest standalone comparator in 8/8 cells (4 models × W4/W6, down_proj). The gauge stacks on lrot and flat.
 - The OmniQuant-lite and SpinQuant-lite re-implementations are weak: lite lrot is often worse than its random init. The paper must label them "lite". flat is the credible strong baseline.
 - **E12 comparator:** max-strength of {rot, lrot, flat}, picked per model on the dev split before the test runs.
+
+## D-176-32 — E07 closed (2026-12-12)
+- The gauge-on-rotation gain transfers to all-linear W6/W4 in 16/16 cells. W8 is 3/4; Llama is worse by +0.005 nats.
+- The Llama gain varies strongly by seed: −15% vs −63% at W4. E12 primary = **W6A6 all-linear**, as already drafted. W4 is secondary. W8 is reported, not claimed.
