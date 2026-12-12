@@ -3,11 +3,12 @@ Usage: python analyze_e24.py <result dirs...>   [env BITS=4 MODE=static]"""
 import sys, os, glob, json, random
 
 BITS, MODE = int(os.environ.get("BITS", 4)), os.environ.get("MODE", "static")
+EXCL = {int(x) for x in os.environ.get("EXCL_LAYERS", "").split()}   # E05d protocol: layers kept FP (post-hoc, D-176-22)
 recs = []
 for i, d in enumerate(sys.argv[1:]):
     f = glob.glob(f"{d}/**/e24_records.json", recursive=True)
     if f:
-        recs += [dict(r, run=i) for r in json.load(open(f[0])) if r["bits"] == BITS and r["mode"] == MODE]
+        recs += [dict(r, run=i) for r in json.load(open(f[0])) if r["bits"] == BITS and r["mode"] == MODE and r["layer"] not in EXCL]
 cells = {}      # (pkg, set, method) -> {(run, layer): mse}
 for r in recs:
     cells.setdefault((r["pkg"], r["set"], r["method"]), {})[(r["run"], r["layer"])] = r["mse"]

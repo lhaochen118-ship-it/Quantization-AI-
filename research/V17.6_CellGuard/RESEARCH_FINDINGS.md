@@ -315,3 +315,25 @@ Excess NLL vs FP, iid:
 - W8 static iid: cg_web +0.050 vs identity +0.057 → only −12% and 0.007 nats, below the 0.02-nat bar. Math +0.18 vs +0.22 (−18%).
 - W6 static: +0.15 vs +1.17 (−87%).
 - **Reading:** with k=2 the W8 margin shrinks. Most of CellGuard's W8 gain on this model comes through the last layer (27). The W6 gain is robust. Conclusions use k=1 as the main protocol; k=2 is an ablation.
+
+### Llama, fp_k=1 (auto-picked layer 1), seed 0
+| Cell (iid) | identity | smoothT | identity_mix | cg_web | cg_mix |
+|---|---|---|---|---|---|
+| W8A8 static | +0.344 | +0.371 | +0.302 | **+0.150** (−56%) | **+0.115** (−62% vs identity_mix) |
+| W6A6 static | +1.41 | +1.49 | +1.36 | **+0.49** (−65%) | +0.49 |
+| W8 dyn identity (sanity) | +0.0025 | | | | |
+
+- The collapse is gone. W8 static identity drops from +2.6 (E05c) to +0.34.
+- CellGuard wins by 0.19 nats; math and code go the same direction (+0.09 vs +0.18, +0.07 vs +0.19).
+- → **G4 PASS on Llama** under the k=1 protocol (< 0.3, ≥ 10%, ≥ 0.02 nats).
+
+### Llama, fp_k=2 (layers 1, 27)
+- W8 static iid: +0.064 vs +0.080 (−20%), but math is worse (+0.033 vs identity +0.013).
+- W6 static: +0.19 vs +0.86 (−78%).
+- **Same pattern as Qwen3-1.7B:** once the last layer is also kept in FP, the W8 margin mostly disappears. **CellGuard's W8 value is concentrated in one or two outlier layers**, while the W6 gain is spread across layers.
+- **Honest claim:** "CellGuard matters most where per-tensor static quantization is hard: low bits, or outlier layers."
+
+### Re-checking G3 Llama under the E05d protocol (post-hoc, not pre-registered)
+- `analyze_e24` with `EXCL_LAYERS="1"` drops the layer that E05d keeps in FP.
+- E02 solver/strongest control: 0.962 → **0.950** [0.923, 0.991] (right at the threshold).
+- E04 worst-domain: mix257 0.862 vs smoothT_mix 0.948 → −9% vs the control (−14% vs identity).
