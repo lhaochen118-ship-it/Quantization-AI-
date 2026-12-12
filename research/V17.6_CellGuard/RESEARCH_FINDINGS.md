@@ -377,3 +377,16 @@ Excess NLL vs FP, iid:
 - **W6 static iid:** rot +0.097 → **rot_cg +0.019 (−81%, −0.078 nats)**. Math −83%, code −78%. rot_smoothT +0.099 (no gain).
 - **W8 static:** rot +0.0043 → rot_cg +0.0007 (both ≈ FP).
 - → Gauge-on-rotation now holds on **2 families**, and the effect is even larger on Llama.
+
+### Llama seed 11 + Qwen3-4B seed 10 (E06a)
+| Model | W6 static iid: rot → rot_cg | W8 static iid: rot → rot_cg | rot_smoothT |
+|---|---|---|---|
+| Llama s11 | +0.117 → **+0.026 (−77%)**; math −75%, code −81% | +0.0073 → +0.0011 | no gain |
+| Qwen3-4B s10 | +0.114 → **+0.072 (−37%)**; math only −15%, code −37% | +0.053 → **+0.0135 (−75%)**; math −74% | no gain |
+
+- Qwen3-4B is the hardest case: even with rotation, W8 is still +0.05. The gauge removes three quarters of that.
+- So far gauge-on-rotation wins on **every cell × 3 models × 2 families**. The gain is smallest on Qwen3-4B math W6 (−15%).
+
+### Correction to D-176-23 (E05d q4b k1 seed 1)
+- With the per-setting FP-layer fix, setting B picks **the same layer (16) as web**, and cg_mix +0.254 vs identity_mix +0.413 (−38%) is back to normal.
+- So the bad setting-B result on seed 0 **was not caused by the layer choice** (both settings would have picked layer 16 anyway). It's seed-specific instability of the mixed calibration with absmax scales; cause not yet identified. Keep the fix (it's still more correct) and record this as an open risk of the mixed setting.
