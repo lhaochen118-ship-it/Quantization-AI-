@@ -583,3 +583,8 @@ Median time relative to the plain fp16 GEMM, over 4 models × 4 linear groups:
 ## E05e — mix-calibration diagnosis (Qwen3-4B, W8 static)
 - **Seed 2: no blowup.** cg_mix iid +0.077 vs cg_web +0.099. identity_mix is worse than identity (+0.297 vs +0.191).
 - On the mix subsample (n_mix = 4095), sa_mix is often far above sa_web (layer 1: 0.350 vs 0.112), and amax_mix is below the pool's max. The mix scale is dominated by which extreme rows enter the subsample. Seeds 0 and 3 are pending.
+
+### Llama, seed 41 (E07b, all-linear + learned baselines)
+- **W6:** best comparator rot +0.146 (lrot +0.148, flat +0.283) → **rot_cg +0.037 (−74%)**.
+- **W4:** rot +6.30 → rot_cg +2.35 (−63%). flat_cg is +2.60.
+- With seed 40 (E07a), Llama gave only −43% at W6 and −15% at W4. The gain is strongly seed-dependent on Llama all-linear. The E12 multi-seed design is required; do not quote single-seed Llama numbers.
