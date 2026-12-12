@@ -344,3 +344,9 @@ Excess NLL vs FP, iid:
 - **Code:** cg_web +0.071 is worse than identity +0.058. cg_mix is on par (+0.053), so the web-only calibration hurts this domain.
 - W6 static: +0.15 vs +1.27 (−88%).
 - → seed 0 replicates. In wave 2, use mixed calibration (cg_mix) as the main method to avoid domain regressions.
+
+### Qwen2.5-3B, fp_k=1 (layer 2), seed 0
+- W8 static iid: cg_web +0.129 / cg_mix +0.133 vs identity +0.228 / smoothT +0.240 → −43%. Math −47%, code −40 to −45%.
+- W6 static: +0.36–0.40 vs smoothT +1.85 (−79%).
+- Sanity +0.018.
+- → Consistent with E05c (no pivot): the k=1 protocol keeps the gain on Qwen2.5. G4 PASS under k=1 on 3/4 models; Qwen3-4B k1 is still running.
