@@ -233,3 +233,15 @@ Ratio vs RTN on the far set:
 - GSM8K at K2V2 gains +10 pp, recovering 35% of the bf16→RTN gap; the CI just touches 0.
 - NIAH is still ceiling-bound and noisy.
 - Waiting on Qwen3-4B (2 seeds) and Qwen3-1.7B s0.
+
+### Qwen3-1.7B, seeds 0+1 pooled
+| Task | bf16 | K2V2 rtn → ckvc_mix (diff, 95% CI) | K2V3 rtn → ckvc_mix |
+|---|---|---|---|
+| NIAH acc, n=36 | 0.89 | 0.972 → 0.861 (**−0.111 [−0.22, −0.03]**) | 0.972 → 0.917 (−0.056 [−0.14, 0]) |
+| GSM8K acc, n=80 | 0.575 | 0.525 → 0.500 (−0.025 [−0.11, +0.06]) | 0.55 → 0.50 (−0.05 [−0.15, +0.05]) |
+| wiki dNLL, n=16 | — | −0.0089 [−0.016, −0.001] | −0.0104 [−0.013, −0.008] |
+
+- **NEGATIVE (MI-175-5 candidate):** NIAH K2V2 disagreements go 4–0 against ckvc_mix (3 at depth 0.9, 1 at 0.1). The ckvc output is a fluent paraphrase ("a secret code that is used to…") instead of the digits.
+- **Hypothesis:** the compensation targets the average readout (prefix + dictionary + key probes). It moves V codes in a way that blurs rare, sharp retrieval readouts.
+- The NLL gain still holds (CI excludes 0).
+- **Risk for G3:** the task-level claim must be "NLL and reasoning no worse; retrieval gets worse on Qwen3-1.7B". Waiting on Qwen3-4B.
