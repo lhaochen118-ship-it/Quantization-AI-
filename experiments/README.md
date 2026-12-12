@@ -22,7 +22,7 @@ Chỉ còn dòng thực nghiệm GPU (các hướng chỉ chạy CPU đã tách 
 
 Chạy orchestrator: `QLAB_ACCOUNTS=<file tài khoản ngoài repo> QLAB_ACCOUNT_RULES=<account_rules.json> QLAB_SRC_DIR=qlab/release python qlab/orchestrate.py`. Biến tuỳ chỉnh: `QLAB_TIER_TRIES` (5), `QLAB_QUEUE_TIMEOUT` (900 s), `QLAB_MAX_GPU_PER_ACC` (2), `QLAB_MAX_CPU_PER_ACC` (5). Đánh dấu `t4_ok: true` cho job chạy được trên T4 ×2.
 
-## 2. Dòng qlab V15–V16 (mới nhất, 10–11/12/2026): ước lượng Fisher bền vững (seqnorm)
+## 2. Dòng qlab V15–V16 (10–11/12/2026): ước lượng Fisher bền vững (seqnorm)
 
 | Đường dẫn | Nội dung |
 |---|---|
@@ -34,6 +34,20 @@ Chạy orchestrator: `QLAB_ACCOUNTS=<file tài khoản ngoài repo> QLAB_ACCOUNT
 | `qlab/test_v15.py`, `test_v16.py` | Test (release.py chạy hết) |
 | `qlab/ops/` | `start_orch.sh`, `account_rules.anon.json`, `assets.anon.json` (đã ẩn danh accNN; token chỉ qua biến môi trường `QLAB_ACC_ENV`) |
 | `results/v15-*`, `results/v16*` | Dữ liệu thô 128 job V16 (gồm V15) |
+
+## 3. Dòng qlab V17 (mới nhất, 11–12/12/2026): decision-aware allocation, họ mới
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `qlab_docs/HANDOFF_V17.md` | **Điểm vào.** Chuyển giao đầy đủ: giả thuyết, suy luận, M1–M6, I01–I40, kết quả +/−, novelty, kế hoạch A0–A4, vận hành |
+| `qlab_docs/PIPELINE_V17.md`, `PROTOCOL_V17_W1.md`, `_W2.md`, `_W3.md` | Pipeline; protocol và gate đóng băng trước khi chạy |
+| `qlab_docs/RESULTS_V17.md`, `RESULTS_V17_W2.md` | Bảng số tự sinh (W1; W2 + W3) |
+| `qlab/make_plan_v17.py`, `plan_v17.json` | 131 job (t, w2, c, e05, e06, e08, e09, e11, far, h) |
+| `qlab/analyze_v17.py`, `analyze_v17_w2.py`, `analyze_v17_e12.py`, `analyze_v17_e18.py` | Phân tích, gate E12/E18 → `results_v17*.json` |
+| `analysis/v17/` | Phân tích CPU: `a0_proxy_vs_actual.py` (A0), `darq_cpu.py` (DARQ) |
+| `qlab/test_v17.py` | Smoke test V17 (họ β trùng bit V16, FAR `w3_far`, E06) |
+| `ops_v17/` | Script vận hành đã làm sạch: khởi động orchestrator, ẩn danh, commit có chặn, watcher, đăng ký model stage |
+| `results/v17-*` | Dữ liệu thô 131 job V17 |
 
 ## Kết quả đã rút gọn
 Đọc `../positive_findings/` và `../negative_findings/` trước. Chỉ mở file kết quả thô khi cần kiểm số.

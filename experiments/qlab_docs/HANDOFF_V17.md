@@ -147,6 +147,65 @@ Kế hoạch gốc: `handoff/V17/Quantization_AI_V17_NeurIPS_Research_Breakthrou
 - Lợi ích trên tập dùng để chọn/fit thường không sống sót trên tập xác nhận (FAR, bộ chọn trên họ mới).
 - Mọi claim phải có split chọn/xác nhận tách biệt, gate đóng băng trước và kiểm định theo cụm.
 
+
+### 3b. Trạng thái 6 method của PDF (M1–M6)
+
+| Method | Nội dung (PDF §06) | Trạng thái V17 | ID |
+|---|---|---|---|
+| M1 DARQ | Chọn plan có upper regret thấp theo bootstrap document, xác nhận trên B | Chạy CPU (15 ô W1) + E18. Giữ 84% lợi ở W1 nhưng 68% ở E18; **không thắng bộ chọn đơn giản → kill theo gate PDF** | V17-A5, V17-N6 |
+| M2 CIR | Fit w(T,u) bằng dự báo contrast held-out, co rút theo nhóm layer | **Chưa làm bản đầy đủ.** Mới chạy các estimator cố định gần nó (trimT90, clipT4med, dirmed…) và tất cả trượt gate. Bản fit w(T,u) chưa viết | V17-N4 |
+| M3 FAR | Đo signed loss của swap hợp lệ cùng byte, chọn move theo finite difference, re-anchor ≤ 2 vòng | Đã chạy (E12) → **kill**. Sai lệch: không re-anchor giữa vòng, không thêm interaction low-rank | V17-N5 |
+| M4 SGR | Minimax regret theo kịch bản (domain, độ dài, bin năng lượng) | **Chưa làm** (E15). Gần nhất là UCB max_β của DARQ | – |
+| M5 R2D | tier × SliM × group size hợp lệ, sổ byte đầy đủ + kernel | **Chưa làm trong V17.** Nền có sẵn: `tier_slim` V14 (H-2D thắng SliM 4/4), kernel H-SPEED | H-2D, H-SPEED |
+| M6 PRESERVE | Phân bổ theo rủi ro hành vi (teacher KL, GSM8K) có guard NLL | **Chưa làm** (E16) | – |
+
+### 3c. Trạng thái 40 ý tưởng (I01–I40, `handoff/V17/ideas.csv`)
+
+Ký hiệu: ✔ đã kiểm (có kết luận), ◐ làm một phần, ✘ chưa làm.
+
+| ID | Ý tưởng | TT | Kết quả / chỗ tìm |
+|---|---|---|---|
+| I01 | Hiệp phương sai năng lượng–hướng Cov(T,u) | ◐ | A0 chẩn đoán (V17-A0); H-E02b chưa kiểm chính thức (§7) |
+| I02 | Tách nguồn đuôi (sink / non-sink theo vị trí) | ✘ | E07 chưa chạy; liên quan V15-N2, V16-N1 (loại sink hại) |
+| I03 | Tín hiệu hiếm hay nhiễm bẩn | ✔ | E04 drop/dup: đúng ở Q4B, ngược ở L8 W2 (V17-A3, V17-N2) |
+| I04 | Scaling cỡ mẫu lồng nhau | ✔ | E05 (V17-A6) |
+| I05 | Họ lũy thừa β + chọn trên A | ✔ | E03 (V17-A2), E18 (V17-N6) |
+| I06 | Chuẩn hoá theo contrast (fit β trên phép chiếu swap) | ✘ | Phần lõi của M2 CIR, chưa làm |
+| I07 | Cắt năng lượng có điều kiện | ◐ | Chỉ cắt không điều kiện (trimT90, clipT4med) → trượt (V17-N4); bản theo cụm hướng chưa làm |
+| I08 | Trung vị theo hướng | ✔ | dirmed/coordmed trượt (V17-N4) |
+| I09 | Đơn vị document so với chunk | ✘ | Chưa làm |
+| I10 | ESS | ◐ | ESS đã tính trong bảng E03 (`RESULTS_V17.md`); so sánh dự báo (H-E02) chưa làm |
+| I11 | Lệch target Fisher (nhãn thật / lấy mẫu / teacher) | ✔ | E06: nhãn thật ≈ lấy mẫu (Spearman 0,88) (V17-A1) |
+| I12 | Số hạng chéo gradient token | ✔ | E06: không tổng quát (V17-N3) |
+| I13 | Can thiệp sink | ✘ | E07 chưa chạy |
+| I14 | Cơ chế chuẩn Q/K (Qwen3) | ✘ | Chưa làm |
+| I15 | Chuyển Fisher xuyên miền | ◐ | E08 chỉ C4 ↔ WikiText (V17-A7); đa ngôn ngữ/code/toán chưa làm |
+| I16 | Giai thừa Fisher × Hessian | ◐ | E08 (V17-A7); V16 `fis_alt` (QL-G-V16-1) |
+| I17 | Thứ hạng gần biên quyết định | ◐ | E09 có dữ liệu; gate regret vs Spearman chưa tính (§7) |
+| I18 | Đường ổn định plan theo ngân sách | ✔ | E09 mô tả (V17-A8) |
+| I19 | Chứng chỉ khoảng cách solver | ✘ | Chưa làm (V14 T2: tối ưu cho proxy) |
+| I20 | Bất định đường cong E_r(b) | ✘ | Chưa làm |
+| I21 | Thang nhiễu hữu hạn α | ✔ | E11 (V17-A4) |
+| I22 | Sửa bằng swap có dấu | ✔ | E12 FAR → kill (V17-N5) |
+| I23 | Tương tác thưa giữa hàng | ✘ | Chưa làm (FAR không có low-rank interaction); V14 T1 (−): cross-row 0,32 |
+| I24 | Trôi activation xuyên lớp (tính lại E sau lớp trên) | ✘ | Chưa làm; MixQuant làm hướng này |
+| I25 | Tier hai chiều | ◐ | V14 H-2D (`tier_slim`); E13 sổ byte chính xác chưa chạy |
+| I26 | β theo module, co rút phân cấp | ✘ | Chưa làm |
+| I27 | Codebook không đều | ✘ | E14 chưa chạy; A4 sẽ so QuIP#/AQLM/QTIP |
+| I28 | Bất biến với rotation | ✘ | Không làm trong V17; V13 H-ORTH-ROT (tier cộng thêm trên rotation) |
+| I29 | Fallback có guard rủi ro | ✔ | Bộ chọn có tier dự phòng: tỉ lệ chọn tier 11% (W3) / 44% (W2), 1 chấp nhận sai (M7 W3 s0) (V17-N6) |
+| I30 | Minimax regret theo kịch bản | ◐ | Chỉ UCB max_β của DARQ (V17-A5); M4 chưa làm |
+| I31 | Contrast hành vi | ✘ | E16 chưa chạy |
+| I32 | Flip theo margin | ✘ | V15-P8 (vách 2,5–3 bit); E17 chưa chạy |
+| I33 | Hệ quả sinh dài | ✘ | Chưa làm (V10 SEA) |
+| I34 | Rủi ro đa ngôn ngữ | ✘ | Chưa làm |
+| I35 | MoE routing | ✘ | E22 chưa chạy |
+| I36 | VLM | ✘ | E22 chưa chạy |
+| I37 | Hồi sinh noise shaping KV | ✘ | Không làm; MP-N1 (âm) |
+| I38 | Phân bổ theo kernel | ✘ | E20 chưa chạy; V14 H-SPEED |
+| I39 | Biên chi phí calibration | ◐ | E05 (theo n), DARQ (số eval); chưa có frontier GPU-h |
+| I40 | Luật chuyển checkpoint (họ mới, 70B) | ◐ | E18 họ mới (V17-A9, N6); 70B (E19) chưa chạy |
+
 ---
 
 ## 4. Kết quả V17 chi tiết (theo thí nghiệm)
@@ -217,6 +276,8 @@ Số liệu đầy đủ:
 | q4b s2 | +0,028 | +0,024 | +0,007 | **0,001** | b25 (+0,021) |
 
 Fit-gain (tập 32 window, âm = cải thiện): far −0,005…−0,036, dswap −0,012…−0,089 → không chuyển sang B.
+
+**Sai lệch E12 so với PDF (ghi trong `PROTOCOL_V17_W3.md`):** không re-anchor giữa các vòng (0 lượt GPTQ trung gian), không thêm interaction low-rank, không so CASA/CoopQ/MixQuant. Mỗi thủ tục dùng 64 query; khối hàng ≈ 1e-4 ngân sách. Plan cuối được GPTQ lại toàn bộ rồi mới chấm.
 
 ---
 
@@ -345,7 +406,7 @@ Nếu không đạt thì ghi âm.
 - Cách chạy: `experiments/README.md`. Quy tắc Kaggle: `quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md`.
 - Phân tích phải chạy bằng Python có torch. Python hệ thống của container không có torch: tạo venv rồi cài torch CPU.
 
-**Script vận hành trong scratchpad đã mất cùng phiên.** Phiên mới cần dựng lại:
+**Script vận hành:** bản làm sạch (không token, không tên thật, đường dẫn qua biến môi trường) đã lưu ở **`experiments/ops_v17/`** (xem README ở đó). Bản gốc trong scratchpad sẽ mất. Tóm tắt:
 - `start_v17.sh`: chạy `orchestrate.py` với `QLAB_WORK`, danh sách tài khoản từ biến môi trường, `keep_users`.
 - `commit_results.sh`:
   - ẩn danh tên tài khoản thành `accNN` (QL-A55, A68);
@@ -373,6 +434,11 @@ Nếu không đạt thì ghi âm.
 - Không còn job nào chạy; lịch kiểm tra mỗi giờ `trig_015VDn4VbCjn2kwx9sBhDpQj` đã tắt.
 - Có một tài khoản chủ dự án yêu cầu không dùng nữa (tên không ghi vào repo public; hỏi chủ dự án).
 
+**Rủi ro còn lại trên Kaggle (cần chủ dự án xử lý vì đã bàn giao tài khoản):**
+- Các bản copy model **public** do V17 stage vẫn còn trên 2 tài khoản đã bàn giao: `qlab-m-mistral7b-v03-c`, `qlab-m-qwen25-7b-c` (cùng một tài khoản) và `qlab-m-llama31-8b-c` (tài khoản khác). Tên tài khoản không ghi vào repo; tra bằng `kaggle kernels list --mine` trên từng tài khoản.
+- Llama-3.1 có giấy phép hạn chế: QL-A21 yêu cầu giữ bản copy Llama ở chế độ private. V17 public hoá theo tiền lệ L8 để RTX offline đọc được.
+- Nên chuyển các kernel đó sang private hoặc xoá khi không cần nữa (xoá là quyết định của chủ dự án).
+
 **Câu hỏi treo:** có force-push xoá các file lớn `fisher_alt.pt` và một tên tài khoản thật bị lộ (xem QL-A55) khỏi lịch sử git không (QL-A55, QL-A64)? Cần chủ dự án quyết; chưa làm.
 
 ---
@@ -381,7 +447,7 @@ Nếu không đạt thì ghi âm.
 
 | ID | Tóm tắt | Quy tắc |
 |---|---|---|
-| QL-A55, A68 | Tên tài khoản thật lọt vào file public; race ghi meta sau khi ẩn danh | Ẩn danh trước commit, quét phải **chặn** |
+| QL-A55, QL-A68 | Tên tài khoản thật lọt vào file public; race ghi meta sau khi ẩn danh | Ẩn danh trước commit, quét phải **chặn** |
 | QL-A56 | "Sửa một chỗ, quên chỗ tương tự" | Sửa lỗi thì grep mọi chỗ cùng mẫu |
 | QL-A57 | Container khởi động lại giết orchestrator | Có lịch dự phòng mỗi giờ tự khởi động lại |
 | QL-A58 | Thiếu asset per-layer, lỗi lặp ở job anh em | NEEDS_FIX giữ job anh em |
