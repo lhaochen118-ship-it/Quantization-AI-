@@ -97,7 +97,7 @@ def run(cfg):
     model, tok, prov = lmio.load_model(cfg["model"], dtype="float32", device=dev, attn=attn)
     meta["model"] = prov
     methods = cfg["methods"]
-    if "ckvc_mix" in methods:
+    if any(m.startswith("ckvc_mix") for m in methods):
         dd = lmio.concat_docs("train", cfg["n_dict_docs"], cfg["dict_len"], tok, seed + 7)
         e4._BANK["bank"] = e4.build_bank(model, [(x[0], x[1]) for x in dd], cfg["dict_per_doc"], seed)
     runs = [(m, None) for m in methods if m == "bf16"] + [(m, tuple(b)) for m in methods if m != "bf16"
@@ -143,6 +143,9 @@ def run(cfg):
                 if m == "bf16":
                     ref = rec["nll_closed"]
                 rec["dnll_closed"] = rec["nll_closed"] - ref if ref is not None else None
+            fz = [float(r["frozen"].mean()) for r in st.tile_log if r.get("frozen") is not None]
+            if fz:
+                rec["frozen_frac"] = round(sum(fz) / len(fz), 4)
             rec["wall_s"] = round(time.time() - tr, 2)
             recs.append(rec)
         if ti % 5 == 4:

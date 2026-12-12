@@ -34,9 +34,10 @@ _G = torch.Generator().manual_seed(5)
 BANK = {l: torch.randn(4, 40, 16, generator=_G, dtype=torch.float64) * 3 for l in range(2)}   # [hq, Nd, d]
 
 
-def _stream(method, bits=(2, 2), keep_codes=False):
+def _stream(method, bits=(2, 2), keep_codes=False, tau=None):
     return e4.Stream(method, None if method == "bf16" else bits, tile=B, vgroup=VG, n_prefix=NPRE, window=1,
-                     sweeps=3, keep_codes=keep_codes, bank=BANK if method == "ckvc_mix" else None, n_dict=12)
+                     sweeps=3, keep_codes=keep_codes, bank=BANK if method.startswith("ckvc_mix") else None, n_dict=12,
+                     guard_tau=tau)
 
 
 @torch.no_grad()
@@ -212,6 +213,26 @@ def test_build_bank():
     bank = e4.build_bank(m, docs, 10, 0)
     assert set(bank) == {0, 1} and bank[0].shape == (4, 20, 16)
     assert torch.isfinite(bank[0]).all() and float(bank[0].abs().sum()) > 0
+
+
+def test_guard_limits():
+    """tau=0 freezes every token (== rtn codes exactly); tau>1 freezes none (== ckvc_mix); mid tau in between."""
+    m = _tiny("llama")
+    ids = torch.randint(0, 97, (6 * B,)).tolist()
+    st_r, st_m = _stream("rtn", keep_codes=True), _stream("ckvc_mix", keep_codes=True)
+    st_g0, st_g1 = _stream("ckvc_mixg", keep_codes=True, tau=0.0), _stream("ckvc_mixg", keep_codes=True, tau=1.01)
+    st_gm = _stream("ckvc_mixg", keep_codes=True, tau=0.05)
+    for st in (st_r, st_m, st_g0, st_g1, st_gm):
+        _logits(m, ids, st)
+    for l in st_r.L:
+        for a, b in zip(st_r.L[l].vcodes, st_g0.L[l].vcodes):
+            assert torch.equal(a, b)
+        for a, b in zip(st_m.L[l].vcodes, st_g1.L[l].vcodes):
+            assert torch.equal(a, b)
+    fr = [float(r["frozen"].mean()) for r in st_gm.tile_log]
+    assert 0 < sum(fr) / len(fr) < 1, fr
+    for r in st_gm.tile_log:
+        assert (r["obj_new"] <= r["obj_rtn"] * (1 + 1e-9) + 1e-12).all()
 
 
 if __name__ == "__main__":

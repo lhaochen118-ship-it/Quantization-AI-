@@ -70,5 +70,14 @@ for mk in ("l32i", "q4", "q17b"):
                      "est_h": 2, "kind": "gpu", "accel": "rtx",
                      "datasets": ["@SHARED"] + (["@EXTRA"] if mk == "l32i" else []), "pip": [],
                      "cfg": {"model": MODELS[mk], "seed": sd, "device": "cuda", "time_budget_s": 8 * 3600}})
+# E05g-dev (D-175-19): retrieval guard, ONE tuning pass on dev (seed 100: fresh keys/offsets, never the test seeds 0/1).
+# K2V2 only (where NIAH regressed), NIAH x6 keys + wiki; tau grid fixed in advance.
+for mk in ("q17b", "l32i"):
+    plan.append({**BASE, "id": f"v175-e05gdev-{mk}", "entry": "research/V17.5_CKVC/code/ckvc/e5.py", "prio": 0,
+                 "est_h": 1.5, "kind": "gpu", "accel": "rtx",
+                 "datasets": ["@SHARED"] + (["@EXTRA"] if mk == "l32i" else []), "pip": [],
+                 "cfg": {"model": MODELS[mk], "seed": 100, "device": "cuda", "time_budget_s": 8 * 3600,
+                         "methods": ["bf16", "rtn", "ckvc_mix"] + [f"ckvc_mixg@{t}" for t in (0.02, 0.05, 0.1, 0.2, 0.4)],
+                         "bitpairs": [[2, 2]], "tasks": ["niah", "wiki"], "niah_keys": 6, "wiki_n": 6}})
 json.dump(plan, open(os.path.join(HERE, "plan_v175.json"), "w"), indent=1)
 print(len(plan), "jobs (with E05)")

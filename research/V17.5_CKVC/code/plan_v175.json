@@ -1537,5 +1537,96 @@
    "device": "cuda",
    "time_budget_s": 28800
   }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e5.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e05gdev-q17b",
+  "prio": 0,
+  "est_h": 1.5,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "Qwen/Qwen3-1.7B-Base",
+   "seed": 100,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix",
+    "ckvc_mixg@0.02",
+    "ckvc_mixg@0.05",
+    "ckvc_mixg@0.1",
+    "ckvc_mixg@0.2",
+    "ckvc_mixg@0.4"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ]
+   ],
+   "tasks": [
+    "niah",
+    "wiki"
+   ],
+   "niah_keys": 6,
+   "wiki_n": 6
+  }
+ },
+ {
+  "entry": "research/V17.5_CKVC/code/ckvc/e5.py",
+  "code_dirs": [
+   "research/V17.5_CKVC/code"
+  ],
+  "datasets": [
+   "@SHARED",
+   "@EXTRA"
+  ],
+  "results_dir": "research/V17.5_CKVC/results",
+  "track": "V17.5",
+  "kind": "gpu",
+  "id": "v175-e05gdev-l32i",
+  "prio": 0,
+  "est_h": 1.5,
+  "accel": "rtx",
+  "pip": [],
+  "cfg": {
+   "model": "unsloth/Llama-3.2-3B-Instruct",
+   "seed": 100,
+   "device": "cuda",
+   "time_budget_s": 28800,
+   "methods": [
+    "bf16",
+    "rtn",
+    "ckvc_mix",
+    "ckvc_mixg@0.02",
+    "ckvc_mixg@0.05",
+    "ckvc_mixg@0.1",
+    "ckvc_mixg@0.2",
+    "ckvc_mixg@0.4"
+   ],
+   "bitpairs": [
+    [
+     2,
+     2
+    ]
+   ],
+   "tasks": [
+    "niah",
+    "wiki"
+   ],
+   "niah_keys": 6,
+   "wiki_n": 6
+  }
  }
 ]

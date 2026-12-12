@@ -47,7 +47,7 @@ class TileReadout:
         return BT, R
 
 
-def cd_search(BT, target, codes0, step, zero, Vt, qmax, window, codes_rtn, sweeps=3):
+def cd_search(BT, target, codes0, step, zero, Vt, qmax, window, codes_rtn, sweeps=3, frozen=None):
     """Batched coordinate descent over integer V codes. Shapes: BT [P,m,B], target [P,m,dv], codes/step/zero/Vt/
     codes_rtn [P,B,dv]. Objective per problem ||BT dV - target||_F^2 is separable over value channels, so each
     token-row step updates all channels at once. Moves are +-1 code, kept in [0,qmax] and |code-rtn|<=window.
@@ -70,6 +70,8 @@ def cd_search(BT, target, codes0, step, zero, Vt, qmax, window, codes_rtn, sweep
             for sg in (-1.0, 1.0):
                 nc = codes[:, i] + sg
                 ok = (nc >= 0) & (nc <= qmax) & ((nc - codes_rtn[:, i]).abs() <= window)
+                if frozen is not None:                          # retrieval guard: token keeps its RTN code
+                    ok = ok & ~frozen[:, i:i + 1]
                 d = sg * st
                 dl = 2 * d * g + d * d * c2
                 better = ok & (dl < best - 1e-12 * (1 + best.abs()))

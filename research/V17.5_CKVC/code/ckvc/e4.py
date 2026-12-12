@@ -37,7 +37,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "..", "..", "shared"))
 from ckvc import quant, solve  # noqa: E402
 import lmio  # noqa: E402
 
-METHODS = ("bf16", "rtn", "ckvc_prefix", "vonly_prefix", "ckvc_mix")
+METHODS = ("bf16", "rtn", "ckvc_prefix", "vonly_prefix", "ckvc_mix", "ckvc_mixg")
 ATTN_NAME = "ckvc_stream"
 _RUN = {"stream": None, "mode": "stream"}     # mode 'sdpa' -> plain SDPA (parity reference)
 
@@ -60,14 +60,15 @@ class Stream:
     tile, which in true streaming were processed before it closed (one-pass mode computes them in the same call)."""
 
     def __init__(self, method, bits=None, tile=64, vgroup=32, n_prefix=64, window=1, sweeps=3, keep_codes=False,
-                 bank=None, n_dict=64, dict_seed=0, capture_q=False):
+                 bank=None, n_dict=64, dict_seed=0, capture_q=False, guard_tau=None):
         assert method in METHODS, method
         assert method == "bf16" or bits is not None
         self.method, self.B, self.vgroup = method, tile, vgroup
         self.bk, self.bv = (bits if bits is not None else (None, None))
         self.n_prefix, self.window, self.sweeps, self.keep_codes = n_prefix, window, sweeps, keep_codes
         self.bank, self.n_dict, self.dict_seed, self.capture_q = bank, n_dict, dict_seed, capture_q
-        assert method != "ckvc_mix" or bank is not None, "ckvc_mix needs a query bank"
+        self.guard_tau = guard_tau      # ckvc_mixg: freeze tokens whose max proxy attention prob > tau (D-175-19)
+        assert not method.startswith("ckvc_mix") or bank is not None, "ckvc_mix needs a query bank"
         self.n = 0
         self.L = {}
         self.tile_log = []      # per (layer, tile): obj_rtn/obj_new/moves per KV head (proxy objective)
@@ -76,7 +77,7 @@ class Stream:
 
     @property
     def needs_q(self):
-        return self.capture_q or self.method in ("ckvc_prefix", "vonly_prefix", "ckvc_mix")
+        return self.capture_q or self.method in ("ckvc_prefix", "vonly_prefix", "ckvc_mix", "ckvc_mixg")
 
     def truncate(self, n):
         """Roll back to the first n tokens. Exact: a tile closed at e <= n depends only on positions < e."""
@@ -130,14 +131,14 @@ class Stream:
             e = s + B
             pre = torch.arange(max(0, e - self.n_prefix), e, device=st.q.device)
             BT, R = [], []
-            if self.method == "ckvc_mix":
+            if self.method in ("ckvc_mix", "ckvc_mixg"):
                 g = torch.Generator().manual_seed(self.dict_seed * 1_000_003 + l * 100_003 + s)
                 bk = self.bank[l]
                 gsel = torch.randint(0, bk.shape[1], (self.n_dict,), generator=g).to(bk.device)
             for h in range(hkv):
                 qh = st.q[h * gq:(h + 1) * gq]
                 rows = qh[:, pre].reshape(-1, d)
-                if self.method == "ckvc_mix":
+                if self.method in ("ckvc_mix", "ckvc_mixg"):
                     kt = st.kf[h, s:e]
                     rn = qh[:, pre].norm(dim=-1).median(dim=1).values                         # [gq]
                     kr = (kt / kt.norm(dim=-1, keepdim=True).clamp_min(1e-6))[None] * rn[:, None, None]
@@ -152,12 +153,14 @@ class Stream:
             BT, R = torch.stack(BT), torch.stack(R)
             target = torch.zeros_like(R) if self.method == "vonly_prefix" else R
             step, zero, Vt, crtn = vs[:, i], vz[:, i], st.vf[:, s:e], vc[:, i]
+            frozen = (BT.amax(1) > self.guard_tau) if self.method == "ckvc_mixg" else None    # [hkv, B]
             codes, _, moves = solve.cd_search(BT, target, crtn, step, zero, Vt, qmax, self.window, crtn,
-                                              sweeps=self.sweeps)
+                                              sweeps=self.sweeps, frozen=frozen)
             o0 = ((torch.bmm(BT, crtn * step + zero - Vt) - target) ** 2).sum((1, 2))
             o1 = ((torch.bmm(BT, codes * step + zero - Vt) - target) ** 2).sum((1, 2))
             self.tile_log.append({"layer": l, "s": s, "e": e, "obj_rtn": o0.cpu(), "obj_new": o1.cpu(),
-                                  "moves": moves.cpu()})
+                                  "moves": moves.cpu(),
+                                  "frozen": None if frozen is None else frozen.float().mean(1).cpu()})
             st.km[:, s:e] = khat[:, i]
             st.vm[:, s:e] = codes * step + zero
             if self.keep_codes:
@@ -339,9 +342,14 @@ _BANK = {}
 
 
 def _mk(cfg, method, bits, keep_codes=False):
-    return Stream(method, bits, tile=cfg["tile"], vgroup=cfg["vgroup"], n_prefix=cfg["n_prefix"],
+    tau = None
+    if "@" in method:                       # "ckvc_mixg@0.1": guard threshold in the method name (dev sweep)
+        method, tau = method.split("@")[0], float(method.split("@")[1])
+    elif method == "ckvc_mixg":
+        tau = cfg["guard_tau"]
+    return Stream(method, bits, guard_tau=tau, tile=cfg["tile"], vgroup=cfg["vgroup"], n_prefix=cfg["n_prefix"],
                   window=cfg["window"], sweeps=cfg["sweeps"], keep_codes=keep_codes,
-                  bank=_BANK.get("bank") if method == "ckvc_mix" else None, n_dict=cfg.get("n_dict", 64),
+                  bank=_BANK.get("bank") if method.startswith("ckvc_mix") else None, n_dict=cfg.get("n_dict", 64),
                   dict_seed=cfg["seed"])
 
 
