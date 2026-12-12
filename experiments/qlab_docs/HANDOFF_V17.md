@@ -372,7 +372,7 @@ Nguồn: [MixLLM](https://arxiv.org/pdf/2412.14590), [SliM-LLM](https://arxiv.or
 2. **Gate E09** ("dự báo regret ≥ 15% so với Spearman trên 2 họ held-out"): **không tính được đúng như đăng ký**. E09 chỉ có Q4B/L8 s0, và job không dump λ. Thiết kế thay thế (trong mẫu, dùng `alloc_*.pt` + `dr_curves.pt` có sẵn) ở DIRECTIONS_V17 C2. Chưa tính.
 3. **Bộ chọn có biên an toàn** (từ V17-N6): DIRECTIONS_V17 C3. Đổi hướng nhỏ, chủ dự án chưa duyệt.
 4. **Thí nghiệm PDF chưa chạy:** E07, E13, E14, E15, E16, E17, E19 (= A5), E20 (= A6), E21 (≈ A1 + A4), E22, E23, E24. Bảng gate và thứ tự ưu tiên ở DIRECTIONS_V17 §4; E23 và E24 bắt buộc trước khi nộp.
-5. **Dữ liệu lớn ngoài git:** **Dump lớn KHÔNG nằm trong git, đã lưu lên 2 Kaggle dataset PUBLIC (12/12/2026)** (QL-A74): `qlab-v17-fisher-seqz` (72 file `fisher_seqZ__*.pt`, ≈ 25 GB, 24 ô W3) và `qlab-v17-curves-fisher-alt` (230 file `dr_curves.pt` + `fisher_alt.pt` của mọi job V17, ≈ 20 GB). Tài khoản nào cũng tải được. Khôi phục về đúng chỗ: `REPO=$PWD bash experiments/ops_v17/fetch_v17_dumps.sh` (tìm dataset theo slug bằng `kaggle datasets list -s <slug>`; tên chủ dataset không ghi trong repo, QL-A55). Trong kernel Kaggle: thêm dataset làm input, đường dẫn `/kaggle/input/<slug>/`; `MANIFEST.csv` ánh xạ tên file → `experiments/results/...`.
+5. **Dữ liệu lớn ngoài git:** **Dump lớn KHÔNG nằm trong git, đã lưu lên 2 Kaggle dataset PUBLIC (12/12/2026)** (QL-A74): `qlab-v17-fisher-seqz` (72 file `fisher_seqZ__*.pt`, ≈ 25 GB, 24 ô W3) và `qlab-v17-curves-fisher-alt` (230 file `dr_curves.pt` + `fisher_alt.pt` của mọi job V17, ≈ 20 GB). Tài khoản nào cũng tải được. Khôi phục về đúng chỗ: `REPO=$PWD bash experiments/ops_v17/fetch_v17_dumps.sh` (tìm dataset theo slug bằng `kaggle datasets list -s <slug>`; tên chủ dataset không ghi trong repo, QL-A55). **Đã xác minh 12/12:** `qlab-v17-fisher-seqz` 72/72 file và `qlab-v17-curves-fisher-alt` 230/230 file, kích thước khớp `MANIFEST.csv`; một tài khoản khác tìm và đọc được (public); script khôi phục chạy thử thật cho mỗi dataset, file tải về trùng từng byte với bản gốc. Trong kernel Kaggle: thêm dataset làm input, đường dẫn `/kaggle/input/<slug>/`; `MANIFEST.csv` ánh xạ tên file → `experiments/results/...`.
 
 ---
 
@@ -438,7 +438,7 @@ Nếu không đạt thì ghi âm.
 - CPU: `experiments/analysis/v17/` (`a0_proxy_vs_actual.py`, `darq_cpu.py`, `e02b_cpu.py`, `ptload.py`, `v17lib.py`).
 - Cách chạy: `experiments/README.md`. Quy tắc Kaggle: `quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md`.
 - Phân tích cũ (`analyze_v17*.py`, `darq_cpu.py`) cần torch. Python hệ thống của container không có torch, và `download.pytorch.org` bị proxy chặn. Nếu đĩa đủ chỗ thì `pip install --no-cache-dir torch`; nếu không, đọc `.pt` bằng `experiments/analysis/v17/ptload.py` (numpy, QL-G-V17-7) như `e02b_cpu.py`.
-- **Dump lớn KHÔNG nằm trong git, đã lưu lên 2 Kaggle dataset PUBLIC (12/12/2026)** (QL-A74): `qlab-v17-fisher-seqz` (72 file `fisher_seqZ__*.pt`, ≈ 25 GB, 24 ô W3) và `qlab-v17-curves-fisher-alt` (230 file `dr_curves.pt` + `fisher_alt.pt` của mọi job V17, ≈ 20 GB). Tài khoản nào cũng tải được. Khôi phục về đúng chỗ: `REPO=$PWD bash experiments/ops_v17/fetch_v17_dumps.sh` (tìm dataset theo slug bằng `kaggle datasets list -s <slug>`; tên chủ dataset không ghi trong repo, QL-A55). Trong kernel Kaggle: thêm dataset làm input, đường dẫn `/kaggle/input/<slug>/`; `MANIFEST.csv` ánh xạ tên file → `experiments/results/...`. Kiểm còn file nào chỉ ở local: `git status --ignored --short experiments/results | head`.
+- **Dump lớn KHÔNG nằm trong git, đã lưu lên 2 Kaggle dataset PUBLIC (12/12/2026)** (QL-A74): `qlab-v17-fisher-seqz` (72 file `fisher_seqZ__*.pt`, ≈ 25 GB, 24 ô W3) và `qlab-v17-curves-fisher-alt` (230 file `dr_curves.pt` + `fisher_alt.pt` của mọi job V17, ≈ 20 GB). Tài khoản nào cũng tải được. Khôi phục về đúng chỗ: `REPO=$PWD bash experiments/ops_v17/fetch_v17_dumps.sh` (tìm dataset theo slug bằng `kaggle datasets list -s <slug>`; tên chủ dataset không ghi trong repo, QL-A55). **Đã xác minh 12/12:** `qlab-v17-fisher-seqz` 72/72 file và `qlab-v17-curves-fisher-alt` 230/230 file, kích thước khớp `MANIFEST.csv`; một tài khoản khác tìm và đọc được (public); script khôi phục chạy thử thật cho mỗi dataset, file tải về trùng từng byte với bản gốc. Trong kernel Kaggle: thêm dataset làm input, đường dẫn `/kaggle/input/<slug>/`; `MANIFEST.csv` ánh xạ tên file → `experiments/results/...`. Kiểm còn file nào chỉ ở local: `git status --ignored --short experiments/results | head`.
 - Bảng trạng thái 131 job của orchestrator (ẩn danh, không tên tài khoản): `experiments/ops_v17/state_v17_anon.json`.
 
 **Script vận hành:** bản làm sạch (không token, không tên thật, đường dẫn qua biến môi trường) đã lưu ở **`experiments/ops_v17/`** (xem README ở đó). Bản gốc trong scratchpad sẽ mất. Tóm tắt:
@@ -500,6 +500,7 @@ Nếu không đạt thì ghi âm.
 | QL-A70 | Hàng đợi T4/CPU kẹt hàng giờ; kernel T4 QUEUED chiếm slot GPU | Stage sớm, qua CPU; xoá T4 QUEUED khi đã có asset |
 | QL-A72, QL-A73 | Trả tài khoản tách CPU/GPU lộn xộn; trả chậm, thiếu token | Quy tắc vận hành §8: giữ đúng số cần, trả nguyên tài khoản ngay kèm tên + token |
 | QL-A71 | Đánh giá novelty mà chưa rà findings cũ (bỏ sót SliM/2-D/kernel/70B) | Grep findings và code trước khi đánh giá hay lập kế hoạch |
+| QL-A75 | `datasets create` báo 499 nhưng dataset vẫn tạo; liệt kê file cắt ở 200 | Kiểm `list --mine` + so MANIFEST có phân trang trước khi tải lại; kiểm public bằng tài khoản khác |
 | QL-A74 | Dump lớn bị gitignore chỉ nằm trong container; handoff ghi như luôn có sẵn và sai đường dẫn | Ghi rõ file chỉ có ở local; phân tích ngay khi dump còn; kiểm đường dẫn bằng `test -e` |
 
 **Cách làm hay đã chứng minh trong V17** (QL-G-V17-1 tách A/B + gate đóng băng, QL-G-V17-2 một lượt backward cho cả họ estimator, QL-G-V17-3 nội suy W(α), QL-G-V17-4 stage model qua kernel CPU, QL-G-V17-5 watcher nền + lịch dự phòng, QL-G-V17-6 handoff theo phiên bản, QL-G-V17-7 đọc `.pt` không cần torch; chi tiết trong `experience_good/`):
@@ -645,7 +646,7 @@ Mỗi dòng = một mục, tra chi tiết bằng `grep -rn "<ID>" positive_findi
   - V17-N6 — E18 Gate C (bộ chọn β trên A đóng băng, họ mới) **không đạt**; DARQ-K2 không đạt ngưỡng giữ lợi ích
   - V17-N7 — H-E02b (Prop. 1) "đạt" theo chữ nhưng là phép thử suy biến; chỉ phần độ lớn mang thông tin, và yếu
 
-### Kinh nghiệm sinh ra trong V17 (QL-A55…A74, QL-G-V17-1…7)
+### Kinh nghiệm sinh ra trong V17 (QL-A55…A75, QL-G-V17-1…7)
 - `experience_faults/experiences_CPU.md`: QL-A65 — E06 (job CPU) cache sai số RTN của mọi tier ở fp32 → OOM trên CPU Kaggle với Qwen3-1.7B
 - `experience_faults/experiences_accounts.md`: QL-A55 — Tên tài khoản Kaggle thật lọt vào ~512 file public (kết quả/log V15–V16)
 - `experience_faults/experiences_accounts.md`: QL-A62 — Tài khoản mới chưa chấp nhận luật cuộc thi cấp RTX → PUSHFAIL, chỉ còn T4
@@ -673,3 +674,4 @@ Mỗi dòng = một mục, tra chi tiết bằng `grep -rn "<ID>" positive_findi
 - `experience_good/experiences_research_method.md`: QL-G-V17-2 — Một lượt backward cho cả họ estimator, kèm test trùng bit với phiên bản cũ
 - `experience_good/experiences_research_method.md`: QL-G-V17-3 — Nội suy W(α) = W_fp + α(W_q − W_fp) để tách phần bậc hai khỏi phần finite-bit
 - `experience_good/experiences_threads.md`: QL-G-V17-5 — Watcher nền gom sự kiện theo đợt + lịch dự phòng mỗi giờ
+- `experience_faults/experiences_kaggle_platform.md`: QL-A75 — `kaggle datasets create` báo `499 … CreateDataset` sau khi tải xong mọi file, nhưng dataset vẫn được tạo; liệt kê file bị cắt ở 200

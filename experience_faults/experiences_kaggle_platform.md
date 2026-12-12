@@ -1,9 +1,9 @@
 # Lỗi đã mắc — Cơ chế nền tảng Kaggle: metadata, API, rate limit, logs, dataset, offline
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 40 mục.
+> Tổng: 41 mục.
 
-## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (18 mục)
+## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (19 mục)
 
 ### HMMREF-L6 — Kernel Kaggle lỗi ở dòng cuối script sau khi đã chạy xong phần chính
 - **Nguồn:** `sources/hmm_develop/hmm_ref/docs/ENGINEERING_LESSONS.md` Bài học kỹ thuật 6 · 27/11/2026
@@ -106,6 +106,11 @@
 - **Nguyên nhân:** Không kiểm phụ thuộc có sẵn trên image Kaggle trước khi đẩy.
 - **Quy tắc:** Kiểm mọi phụ thuộc ngoài torch/numpy trên image đích; script kernel tự cài (hoặc đóng gói wheel) phụ thuộc thiếu trước khi chạy phần chính.
 - Xem thêm: VQ-2
+
+### QL-A75 — `kaggle datasets create` báo `499 … CreateDataset` sau khi tải xong mọi file, nhưng dataset vẫn được tạo; liệt kê file bị cắt ở 200
+- **Nguồn:** 12/12/2026, dataset `qlab-v17-curves-fisher-alt` (231 file, ≈ 20 GB). Mọi file báo "Upload successful", bước CreateDataset trả 499, CLI thoát mã 1. `kaggle datasets files --page-size 500 --csv` chỉ trả 200 dòng.
+- **Thiệt hại:** suýt tải lại 20 GB và suýt kết luận thiếu 30 file.
+- **Quy tắc:** sau lỗi 499 ở CreateDataset thì **không tải lại ngay**: kiểm `kaggle datasets list --mine` và so danh sách file với `MANIFEST.csv`. Liệt kê file phải phân trang (lấy `Next Page Token` từ output không `--csv`, rồi gọi lại với `--page-token`). Kiểm public bằng một tài khoản **khác**: một `curl` không đăng nhập trả 404 dù dataset đã public.
 
 ## Kế thừa từ HMM-Develop — vận hành (16 mục)
 
