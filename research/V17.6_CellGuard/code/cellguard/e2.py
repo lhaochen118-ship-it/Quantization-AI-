@@ -301,6 +301,7 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
     fpw = cfg["fit_per_window"]
     S = {k: capture(model, w[k], layers, fpw, gen, store=torch.float16, to=dev) for k in ("web", "math_fit", "code_fit")
          if w[k]}
+    amax_m = {}   # same on the mixture pool: setting B picks its own FP layers (D-176-23)
     amax = {}     # layer -> max |x| of down_proj input (web): massive-activation ranking (D-176-20 pivot)
     plan = {}     # (method, bits) -> layer -> (d, sa, sw)   [bit sweep: W4A4 collapses the model, D-176-14]
     fitlog = []
@@ -313,6 +314,7 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
         n = Xw.shape[0]
         Xm = mix_of(pools, n, gen)
         amax[l] = max(amax.get(l, 0.0), float(Xw.abs().max()))
+        amax_m[l] = float(Xm.abs().max())
         # setting A: calibration = web
         sa, sw = G.scales(Xw, W, L, cfg["pa"], cfg["pw"])
         dT, stT = smooth_tuned(Xw, W, sa, sw, L)
@@ -334,6 +336,10 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
     meta["fp_layers"] = fp_layers; meta["amax"] = {str(k): v for k, v in amax.items()}
     qlayers = [q for q in layers if q not in fp_layers]
     log("E05 fp_layers", fp_layers)
+    fp_m = sorted(sorted(amax_m, key=lambda q: -amax_m[q])[:fpk])
+    meta["fp_layers_mix"] = fp_m
+    qlayers_m = [q for q in layers if q not in fp_m]
+    log("E05 fp_layers_mix", fp_m)
     del S
     torch.cuda.empty_cache() if dev == "cuda" else None
     json.dump(fitlog, open(os.path.join(out, "e05_fit.json"), "w"))
@@ -349,7 +355,7 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
                 meta["truncated"] = f"time budget at {mname} {mode}"
                 break
             hooks = [DownQ(fold.mlp_of(model, l).down_proj, per[l][0].to(dev), per[l][1], per[l][2].to(dev), L, mode)
-                     for l in qlayers]
+                     for l in (qlayers_m if mname in ("identity_mix", "smoothT_mix", "cg_mix") else qlayers)]
             for h in hooks:
                 h.install()
             try:

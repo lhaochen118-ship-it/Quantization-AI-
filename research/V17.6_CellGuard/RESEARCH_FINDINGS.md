@@ -350,3 +350,10 @@ Excess NLL vs FP, iid:
 - W6 static: +0.36–0.40 vs smoothT +1.85 (−79%).
 - Sanity +0.018.
 - → Consistent with E05c (no pivot): the k=1 protocol keeps the gain on Qwen2.5. G4 PASS under k=1 on 3/4 models; Qwen3-4B k1 is still running.
+
+### Qwen3-4B, fp_k=1 (layer 16), seed 0
+- **W8 static iid:** cg_web +0.103 vs identity +0.200 / smoothT +0.223 (−48%). Math +0.23 vs +0.42, code +0.05 vs +0.08. → **G4 PASS** (setting A).
+- **W6 static:** +0.35 vs smoothT +2.30 (−85%).
+- **Protocol bug (D-176-23):** setting B got worse (identity_mix +0.57, cg_mix +0.83 vs E05c +0.22 / +0.13). The FP layer was picked on the web pool (layer 16). The mix pool's absmax-scaled outlier layer is a different one, and that layer stays quantized with a scale inflated by math/code activations.
+- **Fix in e2.py:** setting B picks its own FP layer from the mix pool (`fp_layers_mix`). Earlier E05d setting-B numbers are only valid where the two picks coincide. Seed 1 is rerunning with the fix.
+- **G4 summary under k=1 (setting A, web):** PASS on all 4 models (Qwen3-1.7B ×2 seeds, Qwen3-4B, Qwen2.5, Llama), at W8 −30 to −56% and W6 −65 to −88%.

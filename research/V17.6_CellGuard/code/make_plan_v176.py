@@ -43,7 +43,7 @@ for mk, mid in MODELS.items():
                      "cfg": {"package": "e05", "model": mid, "seed": sd, "device": "cuda", "bits": [4],
                              "n_fit_windows": 8, "n_eval_windows": 12, "time_budget_s": 8 * 3600}})
 # E05d extension (D-176-21): k1 rescued q17b -> same protocol on q4b / q25, second seed for q17b
-for mk, sd in [("q4b", 0), ("q25", 0), ("q17b", 1)]:
+for mk, sd in [("q4b", 0), ("q25", 0), ("q17b", 1), ("q4b", 1)]:   # q4b s1: per-setting FP layer (D-176-23)
     plan.append({**E2, "id": f"v176-e05d-{mk}-k1-s{sd}", "prio": 1, "est_h": 1.0,
                  "cfg": {"package": "e05", "model": MODELS[mk], "seed": sd, "device": "cuda", "bits": [6, 8], "fp_k": 1,
                          "pa": 1.0, "pw": 1.0, "n_fit_windows": 8, "n_eval_windows": 12, "time_budget_s": 8 * 3600}})
