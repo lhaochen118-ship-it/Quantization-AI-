@@ -286,6 +286,14 @@ Excess NLL vs FP, iid:
 | Qwen2.5-3B | PASS (+0.17 vs +0.31) | −84% |
 | Qwen3-1.7B | no difference, ≈ +0.95, collapsed | −60% |
 | Llama | collapsed for every method | −35%, still collapsed |
-| Qwen3-4B | waiting | waiting |
+| Qwen3-4B (s1) | PASS (web +0.55 vs smoothT +0.67, −19%; mix +0.11 vs +0.19, −45%) | −78% (+0.87 vs +3.97) |
 
 **Pattern:** CellGuard always cuts a large share of excess NLL in the static regime (35–84%). It only rescues a model from collapse where identity is not already collapsed (Qwen2.5 W8).
+
+### Qwen3-4B, seed 1 (s0 still running)
+- W8A8 static, iid: cg_web +0.546 vs identity +0.747 / smoothT +0.673 / smooth05 +0.943 → −19% vs the strongest control (−0.13 nats). math/code same direction.
+- Setting B (mix): cg_mix +0.107 vs smoothT_mix +0.194 / identity_mix +0.181 → −41 to −45%, no collapse.
+- W6A6 static: cg_web +0.87 vs smoothT +3.97 / identity +5.05.
+- W4: everything collapses (+9 to +14).
+- Sanity W8 dyn identity +0.015.
+- → **G4 PASS on Qwen3-4B** (single seed; s0 pending).
