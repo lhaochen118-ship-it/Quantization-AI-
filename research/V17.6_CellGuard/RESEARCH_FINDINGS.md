@@ -470,3 +470,16 @@ Excess NLL vs FP, iid:
   - Math moves the same way: −19% at W6, −53% at W4.
   - Code moves the same way: −39% at W6, −53% at W4.
 - The all-linear error is roughly 2× the down_proj-only error (W6 rot_cg +0.045 vs +0.017).
+
+### Llama, seed 30 (E06c)
+
+| iid excess NLL | rot | lrot | flat | omni | rot_cg | lrot_cg | flat_cg |
+|---|---|---|---|---|---|---|---|
+| W6 | +0.113 | +0.159 | +0.170 | +1.96 | **+0.021** | +0.028 | +0.027 |
+| W4 | +0.866 | +1.21 | +1.00 | +7.85 | **+0.383** | +0.448 | +0.504 |
+
+- **Here the strongest standalone comparator is plain random rotation.** The lite learned baselines are worse than it; their per-layer objective overfits.
+- **rot_cg beats every comparator:**
+  - against rot: −81% at W6, −56% at W4;
+  - the gauge stacks on flat (−84% / −49%) and on lrot (−83% / −63%).
+- **Seed note:** W4 rot was +4.12 at seed 20 (E06b) but +0.87 at seed 30. That spread comes from the random rotation itself, so W4 claims need several seeds (E12).
