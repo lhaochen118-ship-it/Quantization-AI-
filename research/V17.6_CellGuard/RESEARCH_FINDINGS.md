@@ -514,3 +514,14 @@ Excess NLL vs FP, iid:
 - **First loss for the gauge:** at Llama W8 all-linear iid, rot_cg is worse than rot. Math and code are within noise there (math is even below FP).
 - **At W4 the gain shrinks to −15%.** Math is −20% and code −28%.
 - → All-linear on Llama is weaker than down_proj-only (−81% at W6). A likely cause: the gauge is objective-fit per layer and its errors compound across 7 quantized modules per block. Not tested yet.
+
+### Qwen2.5-3B, seed 40 (E07a, all-linear)
+
+| iid excess NLL | rot | rot_cg | change |
+|---|---|---|---|
+| W8 | +0.0154 | +0.0019 | −88% |
+| W6 | +0.251 | +0.043 | −83% |
+| W4 | +5.68 | +1.58 | −72% |
+
+- Math and code move the same way.
+- This is a strong win. On all-linear, Llama is the weak case so far.

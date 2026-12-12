@@ -1,0 +1,102 @@
+{
+ "cfg": {
+  "package": "eall",
+  "seqlen": 2048,
+  "n_layers": 8,
+  "n_fit_windows": 8,
+  "fit_per_window": 512,
+  "n_eval_windows": 12,
+  "eval_per_window": 512,
+  "bits": [
+   4,
+   6,
+   8
+  ],
+  "n_fit": 8192,
+  "sweeps": 2,
+  "grid": 257,
+  "mm_rounds": 4,
+  "mm_eta": 4.0,
+  "ste_min_s": 5.0,
+  "pa": 0.985,
+  "pw": 0.98,
+  "modes": [
+   "static",
+   "dyn"
+  ],
+  "time_budget_s": 39600,
+  "model": "Qwen/Qwen2.5-3B",
+  "device": "cuda",
+  "fp_k": 1,
+  "seed": 40,
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-12T04:52:27Z",
+ "model": {
+  "model_id": "Qwen/Qwen2.5-3B",
+  "source": "asset",
+  "load_s": 1022.3,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "9b74dc46955eea61"
+ },
+ "data": {
+  "web": 8,
+  "iid": 12,
+  "math_fit": 8,
+  "math": 12,
+  "code_fit": 8,
+  "code": 12
+ },
+ "fp_layers": [
+  2
+ ],
+ "amax_down": {
+  "0": 22.171875,
+  "1": 33.0,
+  "2": 4348.0,
+  "3": 369.25,
+  "4": 99.125,
+  "5": 36.15625,
+  "6": 43.5,
+  "7": 49.5,
+  "8": 61.875,
+  "9": 46.625,
+  "10": 34.84375,
+  "11": 35.3125,
+  "12": 42.6875,
+  "13": 26.0,
+  "14": 20.09375,
+  "15": 32.4375,
+  "16": 41.875,
+  "17": 61.0,
+  "18": 21.484375,
+  "19": 15.359375,
+  "20": 20.40625,
+  "21": 26.921875,
+  "22": 19.578125,
+  "23": 37.65625,
+  "24": 49.21875,
+  "25": 34.375,
+  "26": 63.84375,
+  "27": 45.53125,
+  "28": 57.21875,
+  "29": 171.25,
+  "30": 2038.0,
+  "31": 132.25,
+  "32": 112.8125,
+  "33": 145.25,
+  "34": 172.5,
+  "35": 2370.0
+ },
+ "elapsed_s": 5390.4
+}
