@@ -483,3 +483,22 @@ Excess NLL vs FP, iid:
   - against rot: −81% at W6, −56% at W4;
   - the gauge stacks on flat (−84% / −49%) and on lrot (−83% / −63%).
 - **Seed note:** W4 rot was +4.12 at seed 20 (E06b) but +0.87 at seed 30. That spread comes from the random rotation itself, so W4 claims need several seeds (E12).
+
+## E07b — all-linear + learned baselines (100 steps)
+### Qwen3-1.7B, seed 41
+
+| iid excess NLL | rot | lrot | flat | omni | rot_cg | lrot_cg | flat_cg |
+|---|---|---|---|---|---|---|---|
+| W6 | +0.082 | +0.091 | +0.085 | +5.05 | +0.048 | +0.048 | **+0.043** |
+| W4 | +3.50 | +3.58 | +3.70 | +12.9 | **+1.99** | +2.00 | +1.99 |
+
+- In the all-linear scope, the lite learned baselines do **not** beat a random rotation. The strongest comparator is rot.
+- **The gauge stacks on every transform:**
+
+  | Gauge added to | W6 | W4 |
+  |---|---|---|
+  | rot | −42% | −43% |
+  | lrot | −48% | −44% |
+  | flat | −49% | −46% |
+
+  Math and code move the same way.
