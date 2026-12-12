@@ -310,3 +310,8 @@ Excess NLL vs FP, iid:
 - Keeping one layer FP removes the collapse: W8 static identity drops from ≈+0.95 (E05c) to +0.074.
 - CellGuard then wins by 0.022 nats (−30%) at W8 and is the only method under +0.2 at W6.
 - → Qwen3-1.7B passes G4 (≥ 0.02 nats, ≥ 10%, no collapse) under the pivot protocol. Llama (k1/k2) pending.
+
+### Qwen3-1.7B, fp_k=2 (layers 2, 27), seed 0
+- W8 static iid: cg_web +0.050 vs identity +0.057 → only −12% and 0.007 nats, below the 0.02-nat bar. Math +0.18 vs +0.22 (−18%).
+- W6 static: +0.15 vs +1.17 (−87%).
+- **Reading:** with k=2 the W8 margin shrinks. Most of CellGuard's W8 gain on this model comes through the last layer (27). The W6 gain is robust. Conclusions use k=1 as the main protocol; k=2 is an ablation.
