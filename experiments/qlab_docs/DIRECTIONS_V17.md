@@ -100,7 +100,7 @@ B1 có thể làm trên CPU ngay, không cần tài khoản.
 - **Hướng tiếp nếu muốn giữ Prop. 1:** đăng ký lại phép thử dạng độ lớn **trước** khi có dữ liệu mới, rồi kiểm trên các ô A1/A2:
   - Spearman giữa proj_rel và chênh NLL trên A ≥ 0,5;
   - đạt ở ≥ 2 họ held-out.
-  - Cần dump `fisher_seqZ` cho các ô đó. Xem §5 về việc các dump hiện có sắp mất.
+  - Cần dump `fisher_seqZ` cho các ô đó. Dump hiện có đã lưu public, xem §5.
 
 ### C2 — Gate E09 ("cải thiện dự báo regret ≥ 15% trên 2 họ held-out"): **chưa tính, và không tính được đúng như đăng ký**
 - **Vì sao:**
@@ -150,13 +150,9 @@ Làm được ngay trên CPU, không phụ thuộc A.
 
 ---
 
-## 5. Rủi ro dữ liệu cần chủ dự án quyết (phát hiện 12/12)
+## 5. Dữ liệu lớn ngoài git (đã xử lý 12/12, theo yêu cầu chủ dự án: lưu PUBLIC)
 
-- 72 file `fisher_seqZ__*.pt` (≈ 25 GB, 24 ô W3: `v17-t-*` và `v17-h-*-w3g128-*`) **chỉ nằm trong container** của phiên này, vì bị `experiments/.gitignore` loại khỏi git.
-  - Container bị thu hồi thì mất.
-  - Cần cho C1 mở rộng, cho DARQ và cho mọi phân tích Prop. 1–3 về sau.
-  - Muốn giữ thì phải tải lên một Kaggle dataset **private**. Việc này cần một tài khoản và sự đồng ý của chủ dự án; không đẩy lên GitHub (repo public, mỗi file 0,15–1,4 GB).
-  - Nếu không giữ, muốn có lại thì phải chạy lại job t/h (~24 job GPU).
-- Các quyết định còn treo (chi tiết ở HANDOFF_V17 §9):
-  - force-push để xoá `fisher_alt.pt` lớn và một tên tài khoản thật bị lộ khỏi lịch sử git;
-  - 3 bản sao model public trên Kaggle (giấy phép Llama).
+- **Dump lớn KHÔNG nằm trong git, đã lưu lên 2 Kaggle dataset PUBLIC (12/12/2026)** (QL-A74): `qlab-v17-fisher-seqz` (72 file `fisher_seqZ__*.pt`, ≈ 25 GB, 24 ô W3) và `qlab-v17-curves-fisher-alt` (230 file `dr_curves.pt` + `fisher_alt.pt` của mọi job V17, ≈ 20 GB). Tài khoản nào cũng tải được. Khôi phục về đúng chỗ: `REPO=$PWD bash experiments/ops_v17/fetch_v17_dumps.sh` (tìm dataset theo slug bằng `kaggle datasets list -s <slug>`; tên chủ dataset không ghi trong repo, QL-A55). Trong kernel Kaggle: thêm dataset làm input, đường dẫn `/kaggle/input/<slug>/`; `MANIFEST.csv` ánh xạ tên file → `experiments/results/...`.
+- Hai loại dump này cần cho C1 mở rộng, C2 (E09 thay thế: cần `dr_curves.pt` + `alloc_*.pt`; `fisher_alt.pt` cho Spearman f_β), DARQ, và mọi phân tích Prop. 1–3.
+- Job mới (A0–A4, …) phải tự lưu dump lớn theo cách này **ngay khi tải kết quả về**, không đợi cuối đợt.
+- Quyết định còn treo (chi tiết HANDOFF_V17 §9): force-push xoá `fisher_alt.pt` V16 lớn và một tên tài khoản thật khỏi lịch sử git; 3 bản sao model public trên Kaggle (giấy phép Llama).

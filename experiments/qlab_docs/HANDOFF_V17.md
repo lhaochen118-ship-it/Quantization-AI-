@@ -343,7 +343,7 @@ Nguồn: [MixLLM](https://arxiv.org/pdf/2412.14590), [SliM-LLM](https://arxiv.or
 2. **Gate E09** ("dự báo regret ≥ 15% so với Spearman trên 2 họ held-out"): **không tính được đúng như đăng ký**. E09 chỉ có Q4B/L8 s0, và job không dump λ. Thiết kế thay thế (trong mẫu, dùng `alloc_*.pt` + `dr_curves.pt` có sẵn) ở DIRECTIONS_V17 C2. Chưa tính.
 3. **Bộ chọn có biên an toàn** (từ V17-N6): DIRECTIONS_V17 C3. Đổi hướng nhỏ, chủ dự án chưa duyệt.
 4. **Thí nghiệm PDF chưa chạy:** E07, E13, E14, E15, E16, E17, E19 (= A5), E20 (= A6), E21 (≈ A1 + A4), E22, E23, E24. Bảng gate và thứ tự ưu tiên ở DIRECTIONS_V17 §4; E23 và E24 bắt buộc trước khi nộp.
-5. **Rủi ro dữ liệu:** 72 file `fisher_seqZ__*.pt` (≈ 25 GB) bị gitignore, **chỉ có trong container** phiên 12/12 (QL-A74). Cần chủ dự án quyết lưu sang Kaggle dataset private hay chấp nhận chạy lại ~24 job nếu cần.
+5. **Dữ liệu lớn ngoài git:** **Dump lớn KHÔNG nằm trong git, đã lưu lên 2 Kaggle dataset PUBLIC (12/12/2026)** (QL-A74): `qlab-v17-fisher-seqz` (72 file `fisher_seqZ__*.pt`, ≈ 25 GB, 24 ô W3) và `qlab-v17-curves-fisher-alt` (230 file `dr_curves.pt` + `fisher_alt.pt` của mọi job V17, ≈ 20 GB). Tài khoản nào cũng tải được. Khôi phục về đúng chỗ: `REPO=$PWD bash experiments/ops_v17/fetch_v17_dumps.sh` (tìm dataset theo slug bằng `kaggle datasets list -s <slug>`; tên chủ dataset không ghi trong repo, QL-A55). Trong kernel Kaggle: thêm dataset làm input, đường dẫn `/kaggle/input/<slug>/`; `MANIFEST.csv` ánh xạ tên file → `experiments/results/...`.
 
 ---
 
@@ -409,7 +409,8 @@ Nếu không đạt thì ghi âm.
 - CPU: `experiments/analysis/v17/` (`a0_proxy_vs_actual.py`, `darq_cpu.py`, `e02b_cpu.py`, `ptload.py`, `v17lib.py`).
 - Cách chạy: `experiments/README.md`. Quy tắc Kaggle: `quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md`.
 - Phân tích cũ (`analyze_v17*.py`, `darq_cpu.py`) cần torch. Python hệ thống của container không có torch, và `download.pytorch.org` bị proxy chặn. Nếu đĩa đủ chỗ thì `pip install --no-cache-dir torch`; nếu không, đọc `.pt` bằng `experiments/analysis/v17/ptload.py` (numpy, QL-G-V17-7) như `e02b_cpu.py`.
-- **Dump chỉ có ở local:** `fisher_seqZ__*.pt` (gitignore, ≈ 25 GB, QL-A74). Kiểm bằng `git status --ignored --short experiments/results | head`.
+- **Dump lớn KHÔNG nằm trong git, đã lưu lên 2 Kaggle dataset PUBLIC (12/12/2026)** (QL-A74): `qlab-v17-fisher-seqz` (72 file `fisher_seqZ__*.pt`, ≈ 25 GB, 24 ô W3) và `qlab-v17-curves-fisher-alt` (230 file `dr_curves.pt` + `fisher_alt.pt` của mọi job V17, ≈ 20 GB). Tài khoản nào cũng tải được. Khôi phục về đúng chỗ: `REPO=$PWD bash experiments/ops_v17/fetch_v17_dumps.sh` (tìm dataset theo slug bằng `kaggle datasets list -s <slug>`; tên chủ dataset không ghi trong repo, QL-A55). Trong kernel Kaggle: thêm dataset làm input, đường dẫn `/kaggle/input/<slug>/`; `MANIFEST.csv` ánh xạ tên file → `experiments/results/...`. Kiểm còn file nào chỉ ở local: `git status --ignored --short experiments/results | head`.
+- Bảng trạng thái 131 job của orchestrator (ẩn danh, không tên tài khoản): `experiments/ops_v17/state_v17_anon.json`.
 
 **Script vận hành:** bản làm sạch (không token, không tên thật, đường dẫn qua biến môi trường) đã lưu ở **`experiments/ops_v17/`** (xem README ở đó). Bản gốc trong scratchpad sẽ mất. Tóm tắt:
 - `start_v17.sh`: chạy `orchestrate.py` với `QLAB_WORK`, danh sách tài khoản từ biến môi trường, `keep_users`.

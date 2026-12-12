@@ -18,6 +18,8 @@ Bản gốc nằm trong scratchpad của phiên và sẽ mất. Đây là bản 
 | `anon.sh` | Thay tên tài khoản thật bằng `accNN` trong `experiments/results/v17-*` | QL-A55, A68 |
 | `commit_results.sh "msg"` | Ẩn danh, chạy analyzer, chỉ add thư mục có `orchestrator_meta.json`. **Chặn** commit nếu có file > 40 MB, tên thật, `KGAT_` hoặc `hf_`. Push lên các nhánh trong `BRANCHES` | QL-A64, A68, A69 |
 | `watch.sh` | Chờ nền: sự kiện orchestrator mới (gom theo đợt, đợi 10 phút yên), kernel stage xong hoặc kẹt, orchestrator chết. Kiểm 5 phút/lần | QL-A60, A70, QL-G-V17-5 |
+| `fetch_v17_dumps.sh` | Khôi phục dump V17 ngoài git (`fisher_seqZ`, `dr_curves`, `fisher_alt`) từ 2 Kaggle dataset public về đúng `experiments/results/...`, kiểm kích thước theo `MANIFEST.csv` | QL-A74 |
+| `state_v17_anon.json` | Trạng thái 131 job lúc kết thúc (đã bỏ owner/slug/log): loại máy, est_h, retries, release | — |
 | `stage_ready.py owner slug...` | Đăng ký model kernel public đã stage vào `assets.json` | QL-G-V17-4 |
 
 **Stage model mới:**

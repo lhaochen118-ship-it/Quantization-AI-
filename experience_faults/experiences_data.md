@@ -44,8 +44,9 @@
 - **Quy tắc:**
   1. Trước khi chuyển giao, chạy `git status --ignored --short experiments/results | head` và `find … -name '<pattern>' | wc -l`. Ghi rõ trong handoff file nào **chỉ có ở local** và kích thước.
   2. Phân tích CPU cần dump lớn thì làm **ngay khi dump còn**, không để lại cho phiên sau.
-  3. Hỏi chủ dự án có lưu dump sang Kaggle dataset private không.
+  3. Lưu ngay lên Kaggle dataset (chủ dự án chọn **public** 12/12 để mọi tài khoản dùng được), ghi slug + script khôi phục vào repo. Đã làm: `qlab-v17-fisher-seqz`, `qlab-v17-curves-fisher-alt`, `experiments/ops_v17/fetch_v17_dumps.sh`.
   4. Kiểm mọi đường dẫn trong handoff bằng `test -e`, không kiểm bằng mắt.
+  5. Audit lần 2 phát hiện thêm: không chỉ `fisher_seqZ` mà cả 115 `dr_curves.pt` (≈ 7 GB, **bắt buộc** cho mọi phân tích CPU) và 115 `fisher_alt.pt` V17 (≈ 13 GB) cũng chỉ ở local. Kiểm theo **pattern trong `.gitignore`**, không theo tên file mình nhớ.
 
 ## Kế thừa từ HMM-Develop — vận hành (10 mục)
 
