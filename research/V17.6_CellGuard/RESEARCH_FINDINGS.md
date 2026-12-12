@@ -642,3 +642,19 @@ Zero-shot n = 500 per task (ARC-e/c, HellaSwag, PIQA, BoolQ, WinoGrande); GSM8K 
   - **flat_cg − flat = +2.4 pp [+1.0, +3.9]**. PIQA +4.4 pp [+1.6, +7.2].
 - flat_cg recovers FP-level downstream accuracy: 0.654 vs 0.657 zero-shot, GSM8K 0.72 = FP.
 - **Honest reading:** at W6 all-linear on this model, the NLL gain of rot_cg over rot (−42%) is too small in absolute terms (+0.08 → +0.05 nats) to show at n = 500. Stacked on flat, the gain is significant. GSM8K n = 100 is underpowered (CI ±9 pp).
+
+### Llama, seed 50 (E10)
+| method | zs-avg | GSM8K |
+|---|---|---|
+| FP | 0.689 | 0.33 |
+| rot | 0.660 | 0.25 |
+| lrot | 0.658 | 0.28 |
+| flat | 0.647 | 0.32 |
+| **rot_cg** | **0.677** | 0.24 |
+| lrot_cg | 0.673 | 0.28 |
+| flat_cg | 0.670 | 0.32 |
+
+- **Paired, pooled zero-shot:**
+  - **rot_cg − rot = +1.7 pp [+0.4, +2.9]** (HellaSwag +3.4 [+0.8, +6.0]).
+  - **flat_cg − flat = +2.3 pp [+0.7, +3.8]**.
+- rot_cg closes 59% of the rot → FP zero-shot gap. GSM8K is flat and underpowered (n = 100).
