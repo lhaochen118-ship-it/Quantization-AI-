@@ -50,3 +50,9 @@
 - Downstream confirms the NLL result. Pooled zero-shot: flat_cg > flat on 4/4 models (significant); rot_cg > rot on 4/4 by sign, 2/4 significant.
 - E12 secondary endpoint: pooled zero-shot accuracy, n = 500 per task, 3 seeds.
 - All wave-2 jobs are done; the launcher is idle. Next: freeze PREREG_E12 (comparator = best of {rot, lrot, flat} per model on dev; primary W6A6 all-linear; held-out models). Held-out model assets are needed — waiting for the owner's choice of models.
+
+## D-176-35 — PREREG_E12 frozen at commit `e6f75850` (2026-12-12)
+- Held-out models: Mistral-7B-v0.3 and OLMo-2-1124-7B. Both are Apache-2.0, non-gated, from two new families, and uploaded as public Kaggle assets `qr-ho-mistral7b` and `qr-ho-olmo7b`.
+- Primary: W6A6 all-linear static excess NLL. rot_cg is compared against the best of {rot, lrot, flat}, chosen on the test windows (conservative). Seeds 100/101/102; 6 jobs plus 2 downstream jobs.
+- Frozen code: `eall.py`, `baselines.py`, `geometry.coord_scan`, `analyze_e12.py`, `analyze_e10.py` at `e6f75850`. Any later change to these is a deviation and gets its own entry.
+- The OLMo jobs are added to the plan once its asset upload completes (the same frozen config, env `E12_OLMO_READY`).
