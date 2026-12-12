@@ -64,6 +64,15 @@ for mk in MODELS:
                  "cfg": {"package": "e05", "model": MODELS[mk], "seed": 30, "device": "cuda", "bits": [4, 6],
                          "modes": ["static"], "fp_k": 1, "rot": True, "strong": {"steps": 150, "block": 256},
                          "pa": 1.0, "pw": 1.0, "n_fit_windows": 8, "n_eval_windows": 12, "time_budget_s": 8 * 3600}})
+# E07all (D-176-28): ALL linears quantized (q/k/v, o, gate/up, down), shared transform per shared input.
+# a: identity/smoothT/cg/rot/rot_cg at W4/W6/W8; b: + learned baselines (lrot/flat/omni, gauge on top) at W4/W6.
+for mk in MODELS:
+    base = {"package": "eall", "model": MODELS[mk], "device": "cuda", "fp_k": 1, "n_fit_windows": 8,
+            "n_eval_windows": 12, "time_budget_s": 11 * 3600}
+    plan.append({**E2, "id": f"v176-e07a-{mk}-s0", "prio": 1, "est_h": 3,
+                 "cfg": {**base, "seed": 40, "bits": [4, 6, 8]}})
+    plan.append({**E2, "id": f"v176-e07b-{mk}-s0", "prio": 1, "est_h": 5,
+                 "cfg": {**base, "seed": 41, "bits": [4, 6], "strong": {"steps": 100, "block": 256}}})
 # E05d extension (D-176-21): k1 rescued q17b -> same protocol on q4b / q25, second seed for q17b
 for mk, sd in [("q4b", 0), ("q25", 0), ("q17b", 1), ("q4b", 1)]:   # q4b s1: per-setting FP layer (D-176-23)
     plan.append({**E2, "id": f"v176-e05d-{mk}-k1-s{sd}", "prio": 1, "est_h": 1.0,

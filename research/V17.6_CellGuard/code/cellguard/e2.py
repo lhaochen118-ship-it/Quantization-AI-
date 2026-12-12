@@ -418,7 +418,11 @@ def run(cfg):
     model, tok, prov = lmio.load_model(cfg["model"], dtype="float32", device=dev)
     meta["model"] = prov
     try:
-        {"e24": run_e24, "e05": run_e05}[cfg["package"]](cfg, model, tok, meta, out, dev, t0)
+        if cfg["package"] == "eall":
+            from cellguard.eall import run_eall
+            run_eall(cfg, model, tok, meta, out, dev, t0)
+        else:
+            {"e24": run_e24, "e05": run_e05}[cfg["package"]](cfg, model, tok, meta, out, dev, t0)
     finally:
         meta["elapsed_s"] = round(time.time() - t0, 1)
         json.dump(meta, open(os.path.join(out, "meta.json"), "w"), indent=1, default=str)
