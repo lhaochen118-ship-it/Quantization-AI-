@@ -605,3 +605,16 @@ Median time relative to the plain fp16 GEMM, over 4 models × 4 linear groups:
 
 - **All-linear claim holds at W6 and W4: 16/16 cells.** At W8 it holds in 3/4 cells; Llama W8 loses (+0.005 nats absolute).
 - **The learned lite baselines never beat a random rotation by more than 5% in the all-linear scope.** The gauge stacks on them.
+
+### E05e closed — diagnosis of the mix-calibration seed instability
+| Qwen3-4B W8 static iid | fp_layers (web) | fp_layers_mix | cg_web | cg_mix | identity_mix |
+|---|---|---|---|---|---|
+| E05d s0 (old code: the mix used the web FP pick) | 16 | (not logged) | +0.103 | **+0.825** | +0.567 |
+| E05e s0 (per-setting FP pick) | 16 | 16 | +0.103 | +0.109 | +0.201 |
+| E05e s2 | 16 | **6** | +0.099 | +0.077 | +0.297 |
+| E05e s3 | 16 | 16 | +0.222 | +0.187 | +0.257 |
+
+- **Setting A reproduces bit-exactly** from E05d to E05e for the same seed (cg_web +0.1033, identity +0.1999). Only the mix pathway changed.
+- **The mix pool's outlier layer moves with the subsample.** In s2 it is layer 6, not 16. sa_mix/sa_web reaches 26× on some layers. It is an extreme-value statistic of which rows enter n_mix = 4095.
+- **Diagnosis:** the old code kept the *web*-picked layer in FP for the mix setting too. When the mix subsample's outlier layer differed, that layer was quantized with an inflated absmax scale and blew up. With the per-setting pick (D-176-23 fix), 4/4 post-fix runs are normal: E05d s1 rerun and E05e s0/s2/s3.
+- **Residual caveat:** E05d s0 did not log its mix pick, so the cause is strongly supported but not directly observed. The paper uses setting A only (PREREG_E12). Setting B goes in the appendix with the per-setting FP rule.

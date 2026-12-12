@@ -41,3 +41,7 @@
 ## D-176-32 — E07 closed (2026-12-12)
 - The gauge-on-rotation gain transfers to all-linear W6/W4 in 16/16 cells. W8 is 3/4; Llama is worse by +0.005 nats.
 - The Llama gain varies strongly by seed: −15% vs −63% at W4. E12 primary = **W6A6 all-linear**, as already drafted. W4 is secondary. W8 is reported, not claimed.
+
+## D-176-33 — mix-calibration instability explained (2026-12-12)
+- E05e: the mix setting needs its own FP-layer pick. That layer depends on the subsample (16 or 6 across seeds). With the per-setting rule, 4/4 runs are stable.
+- The earlier note "cause unknown" is superseded. Setting B stays appendix-only; E12 primary = setting A.
