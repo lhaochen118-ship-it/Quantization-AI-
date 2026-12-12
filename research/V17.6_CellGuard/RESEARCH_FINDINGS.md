@@ -419,3 +419,7 @@ Excess NLL vs FP, iid:
 - **W4A4 static iid:** rot +4.12 (collapsed) → **rot_cg +0.43 (−90%)**. rot_smoothT +2.17. Math +0.21, code +0.32.
 - **W5A5:** rot +0.350 → rot_cg +0.090 (−74%).
 - → At W4, the gauge pulls Llama out of collapse when rotation alone can't.
+
+### Qwen2.5-3B, seed 20 (E06b)
+- **W4 static iid:** rot +0.82 → rot_cg +0.47 (−42%). Math −19%, code −41%.
+- **W5:** rot +0.44 → rot_cg +0.12 (−73%). rot_smoothT ≈ rot.
