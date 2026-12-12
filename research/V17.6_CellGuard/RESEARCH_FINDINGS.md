@@ -395,11 +395,11 @@ Excess NLL vs FP, iid:
 - **W6 static iid:** rot +0.202 / +0.211 → **rot_cg +0.027 / +0.033 (−87% / −84%)**. Math −79 to −82%, code −81 to −83%. rot_smoothT −8 to −13% only.
 - **W8 static:** rot +0.012 → rot_cg +0.002.
 
-### E06a summary (7/8 runs; Qwen3-4B seed 11 pending): W6A6 static per-tensor, iid
+### E06a summary (8/8 runs): W6A6 static per-tensor, iid
 | Model | rot | rot_cg | reduction |
 |---|---|---|---|
 | Qwen3-1.7B (2 seeds) | +0.041 / +0.046 | +0.020 / +0.018 | −52 / −61% |
-| Qwen3-4B (1 seed) | +0.114 | +0.072 | −37% |
+| Qwen3-4B (2 seeds) | +0.114 / +0.098 | +0.072 / +0.069 | −37 / −30% (W8: −75 / −73%) |
 | Qwen2.5-3B (2 seeds) | +0.202 / +0.211 | +0.027 / +0.033 | −87 / −84% |
 | Llama (2 seeds) | +0.097 / +0.117 | +0.019 / +0.026 | −81 / −77% |
 
