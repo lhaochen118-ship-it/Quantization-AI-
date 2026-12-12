@@ -104,7 +104,7 @@ Chi tiết: `positive_findings/tier_quant_V10_V14.md`, `tier_quant_V15.md`, `tie
 
 ## 3. V17: câu hỏi nghiên cứu, giả thuyết và suy luận
 
-Kế hoạch gốc: `handoff/V17/Quantization_AI_V17_NeurIPS_Research_Breakthrough.pdf` (40 ý tưởng I01–I40 trong `ideas.csv`, 24 thí nghiệm E01–E24 trong `experiments.csv`, 6 method M1–M6). Pipeline: `PIPELINE_V17.md`. Protocol đóng băng trước khi chạy: `PROTOCOL_V17_W1.md`, `_W2.md`, `_W3.md`.
+Kế hoạch gốc: `handoff/V17/Quantization_AI_V17_NeurIPS_Research_Breakthrough.pdf` (40 ý tưởng I01–I40 trong `ideas.csv`, 24 thí nghiệm E01–E24 trong `experiments.csv`, 6 method M1–M6). Pipeline: `PIPELINE_V17.md`. Protocol đóng băng trước khi chạy: `PROTOCOL_V17_W1.md`, `PROTOCOL_V17_W2.md`, `PROTOCOL_V17_W3.md`.
 
 **Câu hỏi gốc:** vì sao estimator Fisher pooled (tier) đôi khi chọn sai phương án (Qwen3-4B s0), và vì sao seqnorm, thứ sửa được lỗi đó, lại hại ở W2 (L8 W2 s0 +0,19 nats)? Có quy tắc "decision-aware" nào chọn đúng estimator theo từng ô không?
 
@@ -416,7 +416,7 @@ Nếu không đạt thì ghi âm.
   - chờ sự kiện COMPLETE/NEEDS_FIX/FAILED mới trong `orch.out`, gom theo đợt (đợi 10 phút yên);
   - theo dõi kernel stage theo cặp `user/slug`;
   - kiểm ≥ 5 phút một lần để tránh 429.
-- `stage_ready.py`: ghi `model_kernels` vào `assets.json` với `public_refs = owner/slug`, `public_ready = True`.
+- `experiments/ops_v17/stage_ready.py`: ghi `model_kernels` vào `assets.json` với `public_refs = owner/slug`, `public_ready = True`.
 
 **Stage model mới:**
 - RTX offline, nên model phải là **public model kernel**.
@@ -462,6 +462,7 @@ Nếu không đạt thì ghi âm.
 | QL-A67 | Job T4 ×2 chia `w0/`, `w1/` | Script phân tích đọc cả thư mục con |
 | QL-A69 | Commit lúc đang tải → file dở | Chỉ commit thư mục có meta, không có partial |
 | QL-A70 | Hàng đợi T4/CPU kẹt hàng giờ; kernel T4 QUEUED chiếm slot GPU | Stage sớm, qua CPU; xoá T4 QUEUED khi đã có asset |
+| QL-A72, QL-A73 | Trả tài khoản tách CPU/GPU lộn xộn; trả chậm, thiếu token | Quy tắc vận hành §8: giữ đúng số cần, trả nguyên tài khoản ngay kèm tên + token |
 | QL-A71 | Đánh giá novelty mà chưa rà findings cũ (bỏ sót SliM/2-D/kernel/70B) | Grep findings và code trước khi đánh giá hay lập kế hoạch |
 
 **Cách làm hay đã chứng minh trong V17** (QL-G-V17-1…6 trong `experience_good/`):

@@ -96,3 +96,21 @@ VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-devel
 - **Token Kaggle không bao giờ ghi ra file, repo hay memory.** Chỉ truyền qua biến môi trường cho từng lệnh.
 - **Repo này đang public:** không commit token. Tên tài khoản trong log hoặc kết quả tải về thì ẩn danh thành `accNN` (QL-A31).
 - **Vòng lặp nền chết khi turn của Claude kết thúc.** Dùng lịch đánh thức (`send_later`) để theo dõi, không `sleep` hay poll trong turn.
+
+## 8. Giữ và trả tài khoản (chủ dự án yêu cầu, 11–12/12/2026)
+- **Giữ đúng số tài khoản cần.** Tính từ tổng GPU-h còn lại / (30 h/tuần) và số slot song song cần để kịp hạn. Báo luôn mức "thêm tài khoản cũng không nhanh hơn".
+- **Trả theo cả tài khoản, không tách CPU/GPU lộn xộn.**
+  - Gom việc CPU lên chính các tài khoản đang giữ GPU, lấp đầy chúng (2 GPU + 5 CPU).
+  - Trả nguyên tài khoản dư, không giữ CPU của tài khoản đã trả GPU (QL-A72).
+- **Khi trả:**
+  - Gửi ngay **tên + token** trong chat, chia hai nhóm "chỉ CPU" và "CPU + GPU".
+  - Trả ngay khi biết là dư; job đang chạy trên đó thì nói rõ khi nào xong (QL-A73).
+  - Tài khoản trả nguyên: ngắt hẳn mọi phiên CPU và GPU của mình trên đó.
+  - Tài khoản chỉ trả CPU: ngắt hẳn phiên CPU, để GPU chạy tiếp.
+  - Xác minh không còn kernel RUNNING/QUEUED của mình. Kernel QUEUED cũng chiếm slot (QL-A70).
+- **Bàn giao toàn bộ khi tạm dừng:**
+  - Dừng orchestrator, watcher và lịch tự chạy.
+  - Gửi danh sách tên + token, xoá mọi bản sao token trong scratchpad.
+  - Nhắc các kernel public còn lại trên tài khoản (ví dụ bản copy model) để chủ dự án chuyển private hoặc xoá.
+- **Tài khoản chủ dự án đã bảo "đừng chạy nữa"** thì loại khỏi mọi danh sách ngay, không hỏi lại.
+

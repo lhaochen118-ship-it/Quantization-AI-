@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Tài khoản: chia acc, quota, quyền cuộc thi, ẩn danh, token
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 10 mục.
+> Tổng: 12 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (1 mục)
 
@@ -58,3 +58,15 @@
 ### QL-A68 — Tên thật lọt lại vì race: `orchestrator_meta.json` được ghi sau khi đã ẩn danh; bước quét chỉ cảnh báo, không chặn commit
 - **Nguồn:** V17, 11/12/2026 ~12:00 UTC, `results/v17-t-l32-w3g128-s2/orchestrator_meta.json` (`"owner"`). Đã chạy lại `anon.sh` và commit bản sửa; bản cũ còn trong lịch sử (không viết lại lịch sử khi chưa được chủ dự án cho phép).
 - **Quy tắc:** chỉ commit thư mục kết quả khi orchestrator đã ghi xong (có `orchestrator_meta.json`). Thứ tự bắt buộc: ẩn danh → `git add` → quét tên thật/token **trên phần staged** → có kết quả thì `git reset` và dừng, không commit. Xem QL-A55.
+
+### QL-A72 — Trả GPU nhưng giữ CPU của cùng tài khoản: chủ dự án phải gỡ rối ("lộn xộn")
+- **Nguồn:** chat 11/12/2026 15:43 UTC (V17 E06 đang chạy 14 job CPU trên tài khoản định trả GPU).
+- **Chuyện gì xảy ra:** đề xuất "trả GPU, mình giữ CPU" cho 2 tài khoản, trong khi các tài khoản đang giữ GPU còn trống slot CPU. Chủ dự án phải yêu cầu dồn job CPU sang tài khoản đang giữ GPU và trả nguyên tài khoản. 14 job CPU bị kẹt QUEUED trên tài khoản cũ, phải xoá và đẩy lại.
+- **Nguyên nhân:** chia tài nguyên theo loại máy thay vì theo tài khoản; không tính tới việc lấp đầy tài khoản đang giữ.
+- **Quy tắc:** xem `quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md` §8. Gom CPU lên tài khoản giữ GPU, trả nguyên tài khoản dư.
+
+### QL-A73 — Trả tài khoản thừa chậm và thiếu token
+- **Nguồn:** chat 11/12/2026 08:46 ("chưa gửi lại 10 acc… lề mề") và 12:28 ("gửi cả tên và token").
+- **Chuyện gì xảy ra:** đã biết tài khoản thừa nhưng không gửi trả ngay; lần đầu chỉ gửi tên. Chủ dự án phải nhắc hai lần, mất thời gian chạy ở khung chat khác.
+- **Quy tắc:** biết tài khoản dư thì trả ngay trong cùng lượt, gửi tên + token, chia "chỉ CPU" / "CPU + GPU" (§8 quy tắc vận hành).
+
