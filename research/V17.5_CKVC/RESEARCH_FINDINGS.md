@@ -221,3 +221,15 @@ Ratio vs RTN on the far set:
 - NLL gain replicates the E04 direction. The task accuracies point the other way, but every CI covers 0 (one NIAH item, 2–3 GSM8K questions).
 - NIAH is at ceiling: RTN 18/18 is above bf16 15/18, so NIAH can't separate the methods at this length.
 - **No G3 decision yet.** Waiting for the remaining 5 runs (pooled n: NIAH 108, GSM8K 240 per bitpair).
+
+### Llama, seeds 0+1
+| Task | bf16 | K2V2 rtn → ckvc_mix (diff, 95% CI) | K2V3 rtn → ckvc_mix |
+|---|---|---|---|
+| NIAH acc, n=36 | 0.92 | 0.944 → 0.889 (−0.056 [−0.17, +0.06]) | 0.972 → 0.944 (−0.028 [−0.14, +0.06]) |
+| GSM8K acc, n=80 | 0.65 | 0.363 → **0.463** (+0.100 [−0.01, +0.20]) | 0.475 → 0.513 (+0.038 [−0.05, +0.13]) |
+| wiki dNLL, n=16 | — | +0.153 → +0.141 (**−0.012** [−0.023, −0.001]) | +0.129 → +0.111 (**−0.018** [−0.026, −0.011]) |
+
+- On Llama, where E04 NLL was HOLD, ckvc_mix now clearly lowers wikitext NLL at both bitpairs (CI excludes 0).
+- GSM8K at K2V2 gains +10 pp, recovering 35% of the bf16→RTN gap; the CI just touches 0.
+- NIAH is still ceiling-bound and noisy.
+- Waiting on Qwen3-4B (2 seeds) and Qwen3-1.7B s0.
