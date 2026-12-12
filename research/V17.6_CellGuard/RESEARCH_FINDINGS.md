@@ -404,3 +404,13 @@ Excess NLL vs FP, iid:
 | Llama (2 seeds) | +0.097 / +0.117 | +0.019 / +0.026 | −81 / −77% |
 
 **New main claim (after narrowing):** an objective-driven per-channel gauge, applied after rotation, removes 37–87% of the remaining W6A6 error. A tuned smoothing gauge removes ≈ 0–13%. It holds on 4 models, 2 families, and in/out-of-domain (math, code). E06b (W4/W5) is pending.
+
+## E06b — rotation + W4/W5 (D-176-25)
+### Qwen3-1.7B, seed 20
+| Cell (static, iid) | identity | cg_web | rot | rot_smoothT | **rot_cg** |
+|---|---|---|---|---|---|
+| W4A4 | +7.27 | +4.77 | +1.11 | +1.10 | **+0.37 (−67%, −0.74 nats)**; math −40%, code −51% |
+| W5A5 | +3.30 | +0.63 | +0.204 | +0.193 | **+0.080 (−61%)**; math −38%, code −47% |
+
+- W4A4 with static per-tensor scales collapses without rotation. Rotation brings it to +1.1, and the gauge brings it down to +0.37.
+- At low bits the absolute gain (0.74 nats) is far larger than at W6/W8. That's where the gauge on top of rotation matters most.
