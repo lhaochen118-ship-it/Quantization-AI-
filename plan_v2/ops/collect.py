@@ -9,11 +9,14 @@ W = Path(os.environ["QV1_WORK"]) / "out"
 JOBS = [  # (ref, repo_dest, files_to_copy)
     ("v1acc2/qv1-b0-qwen317b", "plan_v2/b0/qwen3-17b", ["b0_summary.json", "b0_acc.json", "run.log"]),
     ("v1acc3/qv1-b0-llama323b", "plan_v2/b0/llama32-3b", ["b0_summary.json", "b0_acc.json", "run.log"]),
+    ("v1acc5/qv1-b0-qwen317b-r", "plan_v2/b0/qwen3-17b", ["b0_summary.json", "b0_acc.json", "run.log"]),
+    ("v1acc5/qv1-b0-llama323b-r", "plan_v2/b0/llama32-3b", ["b0_summary.json", "b0_acc.json", "run.log"]),
     ("v1acc4/qv1-b0-qwen354b", "plan_v2/b0/qwen35-4b", ["b0_summary.json", "b0_acc.json", "run.log"]),
     ("v1acc1/qv1-sdvf-qwen35-4b", "plan_v1/w2/W2-SDVF/qwen35-4b", ["summary.json", "run.log"]),
     ("v1acc1/qv1-sdvf-llama32-3b", "plan_v1/w2/W2-SDVF/llama32-3b", ["summary.json", "run.log"]),
     ("v1acc1/qv1-w004-probe-rtx", "plan_v1/w0/W0-04", ["runtime_probe.json", "pip_freeze.txt"]),
-    ("v1acc1/qv1-f2-eval", "plan_v2/f2/results", ["f2_results.jsonl", "run.log"]),
+    ("v1acc6/qv1-f2-eval", "plan_v2/f2/results", ["f2_results.jsonl", "run.log"]),
+    ("v1acc5/qv1-b1-kvppl", "plan_v2/b1", ["b1_Qwen3-1.7B.json", "b1_Llama-3.2-3B.json", "b1_Qwen3.5-4B.json", "run.log"]),
 ]
 only = set(sys.argv[1:])
 for ref, dest, files in JOBS:
