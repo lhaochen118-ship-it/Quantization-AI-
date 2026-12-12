@@ -10,7 +10,7 @@
 | W1-02 packer / ledger / SDV state | DONE | 25 tests green (+6 qlab_v1 smoke tests) | `code/qv1/`, `tests/` |
 | W1-03 preregistration | PARTIAL | only the SDV falsifier is preregistered (other directions pruned) | `w1/W1-03/` |
 | W2-01 … W4-04 | **PRUNED** (D-V1-03) | — | — |
-| SDV falsifier (plan §9 diagnostic) | Qwen3-1.7B DONE; Qwen3.5-4B running; Llama-3.2-3B pushed | **revival rule FAILS on Qwen3-1.7B → SDV-KV stays killed** (D-V1-06) | `w2/W2-SDVF/` |
+| SDV falsifier (plan §9 diagnostic) | Qwen3-1.7B, Qwen3.5-4B DONE (both fail); Llama-3.2-3B running | **revival rule FAILS on Qwen3-1.7B → SDV-KV stays killed** (D-V1-06) | `w2/W2-SDVF/` |
 | F1 bytes audit (post-plan) | DONE | gate PASS → F2 in plan V2 (D-V1-08) | `../plan_v2/f1/` |
 
 GPU-hours used by plan V1: 0 (probe only, minutes).

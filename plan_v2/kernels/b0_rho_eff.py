@@ -5,9 +5,12 @@
 # error through softmax. Preregistered gate G-B0 in plan_v2/PLAN_V2.md. Env: B0_MODEL=[name, repo, rev]
 import base64, json, math, os, random, subprocess, sys, time, zlib
 _B = os.environ.pop("B0_DOCS_B64", None)          # 150 KB: keep it out of child-process environments (E2BIG)
+import importlib.metadata as _md
 try:
-    import transformers; assert transformers.__version__ == "5.27.1"
+    _tv = _md.version("transformers")
 except Exception:
+    _tv = None
+if _tv != "5.27.1":   # install BEFORE any transformers import (mixing versions breaks imports)
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers==5.27.1", "huggingface_hub>=0.34", "hf_transfer"], check=True)
 os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
 import torch
