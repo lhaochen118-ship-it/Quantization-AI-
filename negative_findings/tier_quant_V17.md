@@ -24,6 +24,14 @@
 - **Số liệu (NLL eval):** Qwen3-0.6B: seqcoh < tokdiag < proxy (≈ −0,10 nats, 3 seed). Llama-3.2-1B s0: tokdiag 3,769 < proxy 3,799 < seqcoh_true 3,801 < seqcoh 3,837. Qwen3-1.7B s0: **proxy 3,756** < tokdiag 3,772 < seqcoh 3,778 < seqcoh_true 3,785.
 - **Đọc:** thứ tự các estimator đổi theo model; không có estimator ngữ nghĩa nào luôn tốt hơn proxy f·E. V17-A1 chỉ đúng cho Qwen3-0.6B. Khớp V17-N2/V17-A4: ở bit thấp, sai khác giữa các estimator nhỏ hơn sai số finite-bit của chính phương án.
 - **Đang chờ:** seed 1–2 của Llama-1B/Qwen3-1.7B và 3 họ thêm (Qwen2.5-0.5B/1.5B, SmolLM2-360M) trên CPU Kaggle để xác nhận.
+- **Cập nhật 12/12/2026 (E06 đủ 19 job, 6 model):** NLL ứng viên − proxy, trung bình seed:
+  - Qwen3-0.6B (5 seed): seqcoh −0,115, thắng 5/5.
+  - Llama-3.2-1B: tokdiag −0,003, seqcoh +0,035.
+  - Qwen2.5-0.5B: +0,004 / +0,014.
+  - Qwen2.5-1.5B: +0,012 / +0,040.
+  - Qwen3-1.7B: +0,012 / +0,020.
+  - SmolLM2-360M: +0,016 / +0,021.
+  - Ở 5/6 model, proxy f·E tốt nhất hoặc ngang. **Kết luận: bác bỏ tổng quát, đóng hướng E06.** Bảng đầy đủ ở `experiments/qlab_docs/HANDOFF_V17.md` §4.
 
 ### V17-N4 — E10 hoàn tất (18 ô, 3 họ, W2/W3): không estimator bền cố định nào thắng bộ chọn β trên A → dừng hướng "estimator cố định" (kill theo gate PDF)
 - **Nguồn:** `experiments/qlab_docs/RESULTS_V17_W2.md`, `results_v17_w2.json` (11/12/2026 15:00 UTC); tier trong job trùng bit-exact W1 ở 18/18 ô. Holm trong từng job.
