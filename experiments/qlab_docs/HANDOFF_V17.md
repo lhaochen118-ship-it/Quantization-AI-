@@ -1,6 +1,6 @@
 # HANDOFF V17 — Phân bổ bit theo hàng bằng Fisher (tier), "Beyond Robust Fisher"
 
-_Viết 12/12/2026 sau khi V17 chạy xong 131/131 job. Tài liệu này là điểm vào cho phiên kế tiếp: đọc file này trước, rồi tra chi tiết theo ID (`grep -rn "<ID>" experience_* positive_findings negative_findings`)._
+_Viết 12/12/2026 sau khi V17 chạy xong 131/131 job; cập nhật lần cuối 12/12/2026 tối (thêm H-E02 = V17-A10, H-E02b = V17-N7, gate E09, `DIRECTIONS_V17.md`, 2 Kaggle dataset dump công khai). Tài liệu này là điểm vào cho phiên kế tiếp: đọc file này trước, rồi tra chi tiết theo ID (`grep -rn "<ID>" experience_* positive_findings negative_findings`)._
 
 **Mọi hướng phát triển đề xuất** (A0–A6, B1–B5, việc CPU C1–C4, thí nghiệm PDF chưa chạy, rủi ro dữ liệu) gom ở **`experiments/qlab_docs/DIRECTIONS_V17.md`**.
 
@@ -27,10 +27,14 @@ Nhánh: `claude/trusting-euler-xidv0f` = `17` = `tier-row-fisher-mixed-precision
 | Bộ chọn β trên A: tốt ở W1 nhưng **trượt Gate C** trên họ mới (1 ô thua có ý nghĩa) | Cao | V17-A2, V17-N6 |
 | FAR (tìm kiếm cục bộ bằng NLL thật) không đạt gate → kill | Cao | V17-N5 |
 | DARQ (lọc ứng viên bằng UCB proxy) rẻ nhưng không đủ giữ lợi ích | Trung bình | V17-A5, V17-N6 |
+| Δ_dec chỉ là chỉ báo tốt ở Qwen (Q4B ρ 0,95, Q25 0,93); vô dụng hoặc ngược dấu ở Llama và họ mới (L8 −0,29, M7 −0,54) → không phải decision law | Trung bình (hồi cứu) | V17-A10 |
+| Prop. 1 (Cov(T,u) chiếu lên contrast) chưa được kiểm thật: phép thử dấu đăng ký là suy biến; độ lớn chỉ tương quan 0,50 (bỏ Q4B 0,36) | Trung bình | V17-N7 |
 
 **Kết luận chiến lược:** tier (β = 0, pooled row Fisher) là phương pháp lõi đã được kiểm chứng. Mọi lớp tinh chỉnh estimator/selector trên tier ở V16–V17 đều có lợi trung bình nhỏ (≤ 0,002 nats ở W3) và rủi ro thật. Đóng góp mạnh nhất ở 2 bit là **2-D (`tier_slim`)**, không phải estimator.
 
 **Việc tiếp theo chủ dự án đã chọn (12/12):** chỉ làm **A0–A4** (so với baseline frontier). Xem §8. Đang chờ tài khoản. Toàn bộ tài khoản đã được bàn giao lại chủ dự án.
+
+**Mọi hướng phát triển đã đề xuất** (A0–A6, B1–B5, việc CPU C1–C4, 12 thí nghiệm PDF chưa chạy, kèm trạng thái duyệt): `DIRECTIONS_V17.md`. **Dump lớn ngoài git** (`fisher_seqZ`, `dr_curves`, `fisher_alt`, ≈ 45 GB): 2 Kaggle dataset public, khôi phục bằng `experiments/ops_v17/fetch_v17_dumps.sh` (§9).
 
 ---
 
@@ -57,7 +61,7 @@ Nhánh: `claude/trusting-euler-xidv0f` = `17` = `tier-row-fisher-mixed-precision
 
 ## 2. Lịch sử V10–V16 (đã xác lập trước V17)
 
-Chi tiết: `positive_findings/tier_quant_V10_V14.md`, `positive_findings/tier_quant_V15.md` (gồm cả V16); `negative_findings/tier_quant_V10_V14.md`, `negative_findings/tier_quant_V15.md`, `negative_findings/tier_quant_V16.md`. Handoff cũ: `HANDOFF.md` (V10–V14), `HANDOFF_V16.md`, `REPORT_V15_V16.md`.
+Chi tiết: `positive_findings/tier_quant_V10_V14.md`, `positive_findings/tier_quant_V15.md`, `positive_findings/tier_quant_V16.md`; `negative_findings/tier_quant_V10_V14.md`, `negative_findings/tier_quant_V15.md` (gồm cả V16-N1…N5). Handoff cũ: `HANDOFF.md` (V10–V14), `HANDOFF_V16.md`, `REPORT_V15_V16.md`.
 
 **Dương (giữ):**
 - **TQ-P1/P2, H-70B, H-70B-ZS, V15-P6:** tier thắng GPTQ cùng byte ở 2–3 bit, kể cả Llama-3-70B (4/4 cặp; zero-shot +2,70 điểm).
@@ -130,9 +134,10 @@ Kế hoạch gốc: `handoff/V17/Quantization_AI_V17_NeurIPS_Research_Breakthrou
 | H-E11 | Phần dư finite-bit ở W2 lớn hơn W3 và giải thích V17-N1 | **Xác nhận trên 2 họ** (V17-A4: trung vị 0,120 so với 0,006) |
 | E05 | Tăng n calibration có giải quyết lỗi không? | Seqnorm không mất lợi khi tăng n; pooled n = 32 mới hại (V17-A6) |
 | E08 | Miền calib so với β | Khớp miền quan trọng hơn β (0,01–0,02 nats) (V17-A7) |
-| E09 | Ngân sách bit | Lợi/hại của β co về 0 khi ngân sách rộng; MoM8 duy nhất không thua (V17-A8) |
+| E09 | Ngân sách bit; gate PDF "dự báo regret tốt hơn Spearman ≥ 15% trên 2 họ held-out" | Mô tả: lợi/hại của β co về 0 khi ngân sách rộng; MoM8 duy nhất không thua (V17-A8). **Gate không tính được như đăng ký** (chỉ Q4B/L8 s0, không dump λ); thiết kế thay thế: `DIRECTIONS_V17.md` C2 |
 | H-E12 | FAR (đo NLL thật) thắng dswap ≥ 1,15× và thắng a0 ở ≥ 3/6 ô | **Bác bỏ** → kill (V17-N5) |
 | E18 Gate C | Bộ chọn đóng băng không thua tier > +0,002 ở mọi ô họ mới; DARQ-K2 giữ ≥ 80% | **Bác bỏ** (V17-N6); kèm dương V17-A9 |
+| Gate B (PDF/W1/W3) | Thủ tục phức tạp (DARQ/CIR, FAR) phải thắng bộ chọn đơn giản trên A | **Không đạt:** DARQ-K2 giữ 84% lợi ở W1 nhưng không thắng bộ chọn (V17-A5), chỉ 68% ở E18 (V17-N6); FAR ≈ 0 trong khi bộ chọn trên A lấy +0,26/+0,36 ở L8 s1/Q4B s0 (V17-N5) |
 | E06 | Estimator có số hạng chéo theo chuỗi tốt hơn proxy f·E | **Bác bỏ tổng quát:** chỉ đúng Qwen3-0.6B (V17-A1, V17-N3 cập nhật) |
 
 **Chuỗi suy luận chính của V17:**
@@ -144,6 +149,10 @@ Kế hoạch gốc: `handoff/V17/Quantization_AI_V17_NeurIPS_Research_Breakthrou
 6. Bộ chọn trên A (đo thật, 6 ứng viên) đạt ở W1 (thua tối đa +0,0006) → phương pháp đề xuất W3 (V17-A2). DARQ lọc rẻ (V17-A5).
 7. FAR (đo thật ở mức khối hàng) thắng trên tập fit nhưng mất khi re-GPTQ và chấm trên B → tìm kiếm cục bộ overfit / không tính bù lỗi GPTQ lan sang hàng sau (V17-N5).
 8. E18 (holdout họ mới, quy tắc đóng băng): bộ chọn có 1 ô thua có ý nghĩa (+0,0024), lợi trung bình W3 chỉ −0,0015 → **không đạt**. Còn tier so với GPTQ: 18/18 thắng (V17-A9).
+9. Kiểm lại hai giả thuyết cơ chế trên toàn bộ ô (CPU, 12/12):
+   - **H-E02:** Δ_dec chỉ dự báo tốt ở Qwen, nơi có chuỗi năng lượng lớn (khớp bước 1 và V17-A3). Ở Llama và họ mới thì không, khớp bước 2–3 (lỗi W2 là finite-bit, proxy mù) (V17-A10).
+   - **H-E02b:** phép thử dấu của Prop. 1 suy biến về mặt toán học. Nếu hai plan đều tối ưu cho objective của mình ở cùng byte, thì phép chiếu luôn ≥ 0, nên Prop. 1 chưa được kiểm. Độ lớn phép chiếu chỉ tương quan vừa phải với chênh NLL (V17-N7).
+   - → Cơ chế "Cov(T,u)" mô tả đúng Q4B nhưng **không cho luật chọn tổng quát**. Điều này củng cố kết luận chiến lược: giữ tier làm lõi; tinh chỉnh estimator không đáng.
 
 **Bài học phương pháp luận:**
 - Lợi ích trên tập dùng để chọn/fit thường không sống sót trên tập xác nhận (FAR, bộ chọn trên họ mới).
@@ -229,8 +238,26 @@ Số liệu đầy đủ:
 | E08 giai thừa miền | `v17-e08-*` (18) | Q4B, L8, Q25 × 3 | Khớp miền lấy 0,01–0,02; b100 không thua trong cùng miền | V17-A7 |
 | E09 ngân sách | `v17-e09-*` (12) | Q4B, L8 s0, 6 ngân sách | Ngân sách chật: Q4B lợi lớn, L8 W2 hại lớn; MoM8 an toàn | V17-A8 |
 | DARQ (CPU) | – | 15 ô W3 | K2: 84% lợi oracle, 40% eval; không thắng bộ chọn | V17-A5 |
+| H-E02 (CPU) | – | 75 ô E03/E05/E08/E09/E11/E18 | Δ_dec Spearman 0,58 / AUC 0,71 toàn bộ (1/ESS 0,37, top-1 0,35); theo họ bảng dưới | V17-A10 |
+| H-E02b (CPU) | – | 24 ô W3 có dump u_s | Đúng dấu 6/6 ô lớn nhưng proj > 0 ở 24/24 (suy biến); Spearman độ lớn 0,50 (held-out 0,51; bỏ Q4B 0,36) | V17-N7 |
 | E12 FAR | `v17-far-*` (6) | L8, Q4B W2g64 × 3 | far −0,004; dswap −0,023/−0,041; 1/6 ô có ý nghĩa | V17-N5 |
 | E18 họ mới | `v17-h-*` (18) | M7, Q7, L31 × W3/W2 × 3 | Bộ chọn: W3 −0,0015, W2 −0,022, ô tệ nhất +0,0024 (có ý nghĩa); DARQ-K2 68%; tier > GPTQ 18/18 | V17-N6, A9 |
+
+**H-E02 theo họ** (Spearman giữa chỉ báo và g = NLL_A(tier) − NLL_A(seqnorm); `experiments/results_v17_e02.json`):
+
+| Họ | n ô | seqnorm tốt hơn | Δ_dec | 1/ESS | top-1 mass |
+|---|---|---|---|---|---|
+| Q4B | 22 | 20 | **0,95** | 0,68 | 0,68 |
+| Q25 | 9 | 6 | **0,93** | 0,26 | 0,26 |
+| L8 | 20 | 8 | −0,29 | −0,24 | −0,24 |
+| M7 | 6 | 3 | **−0,54** | 0,24 | 0,24 |
+| L31 | 6 | 3 | 0,03 | −0,36 | −0,36 |
+| Q7 | 6 | 4 | 0,03 | −0,24 | −0,24 |
+| L32, Q17B | 3 mỗi họ | – | ±0,5 (n quá nhỏ) | | |
+
+**H-E02b theo ô** (`experiments/analysis/v17/e02b_cpu.json`; chênh = NLL_A(tier) − NLL_A(seqnorm); proj_rel = Σ c_r·ΔD_r / J(tier)):
+- Ô có |chênh| > 0,005 (6 ô): Q4B s0 (+0,109; proj 0,47), Q4B s1 (+0,015; 0,17), L32 s1 (+0,016; 0,051), L32 s2 (+0,009; 0,045), L8 s2 (+0,005; 0,035), L31 s2 (+0,009; 0,020). Tất cả tier thua, tất cả proj > 0.
+- 18 ô còn lại: |chênh| ≤ 0,004, proj 0,005–0,064, vẫn luôn dương.
 
 **E06 tổng hợp cuối (19 job; NLL ứng viên − proxy f·E, âm = tốt hơn):**
 
@@ -292,6 +319,8 @@ Fit-gain (tập 32 window, âm = cải thiện): far −0,005…−0,036, dswap 
 | Bộ chọn β trên A làm phương pháp chính | Gate C trượt, lợi W3 rất nhỏ | V17-N6 |
 | DARQ thay bộ chọn đầy đủ | Giữ 68% < 80% | V17-N6 |
 | Estimator có số hạng chéo theo chuỗi (seqcoh/tokdiag) | Chỉ 1/6 model | V17-N3 |
+| Δ_dec làm "decision law" chọn estimator theo ô | Ngược dấu ở L8/M7, vô dụng ở L31/Q7 | V17-A10 |
+| Phép thử **dấu** của Prop. 1 | Suy biến (luôn dương do tối ưu). Muốn giữ Prop. 1 thì đăng ký phép thử độ lớn trên ô mới (`DIRECTIONS_V17.md` C1) | V17-N7 |
 | Định hình Fisher, loại sink, tập bit rộng, tỉa hàng | V16 | V16-N1..N3 |
 | Noise shaping KV, chọn calib theo Fisher | V10 | MP-N1, V10-FORQ |
 
@@ -349,7 +378,7 @@ Nguồn: [MixLLM](https://arxiv.org/pdf/2412.14590), [SliM-LLM](https://arxiv.or
 
 ## 8. Kế hoạch tiếp theo chủ dự án ĐÃ CHỌN: A0–A4 (chưa code, chưa chạy)
 
-Chủ dự án chọn **A0–A4**, bỏ A5 (70B), A6 (tốc độ) và toàn bộ phần B. Cần chủ dự án đồng ý lần cuối và cấp tài khoản.
+Chủ dự án chọn **A0–A4**, bỏ A5 (70B), A6 (tốc độ) và toàn bộ phần B. Cần chủ dự án đồng ý lần cuối và cấp tài khoản. Nội dung A5, A6, B1–B5 (đã đề xuất, không chọn, giữ làm dự phòng) ở `DIRECTIONS_V17.md` §1–§2.
 
 - **Model:** L8, L31, M7, Q7. A0 dùng thêm Llama-2-7B.
 - **Ô:** W3g128 và W2g64, 3 seed. Mọi phương pháp ở **cùng bpw thực**, tính cả scale và codebook.
@@ -473,9 +502,174 @@ Nếu không đạt thì ghi âm.
 | QL-A71 | Đánh giá novelty mà chưa rà findings cũ (bỏ sót SliM/2-D/kernel/70B) | Grep findings và code trước khi đánh giá hay lập kế hoạch |
 | QL-A74 | Dump lớn bị gitignore chỉ nằm trong container; handoff ghi như luôn có sẵn và sai đường dẫn | Ghi rõ file chỉ có ở local; phân tích ngay khi dump còn; kiểm đường dẫn bằng `test -e` |
 
-**Cách làm hay đã chứng minh trong V17** (QL-G-V17-1…7 trong `experience_good/`; G-V17-7 = đọc `.pt` không cần torch):
+**Cách làm hay đã chứng minh trong V17** (QL-G-V17-1 tách A/B + gate đóng băng, QL-G-V17-2 một lượt backward cho cả họ estimator, QL-G-V17-3 nội suy W(α), QL-G-V17-4 stage model qua kernel CPU, QL-G-V17-5 watcher nền + lịch dự phòng, QL-G-V17-6 handoff theo phiên bản, QL-G-V17-7 đọc `.pt` không cần torch; chi tiết trong `experience_good/`):
 - Một lượt backward cho mọi β/estimator, kiểm trùng bit bằng test.
 - Gộp E01 vào cùng job với E02/E03.
 - Gate đóng băng trước khi chạy, ghi cả kết quả âm.
 - Commit kết quả theo đợt có quét bảo mật.
 - Watcher gom sự kiện để giảm số lượt.
+
+---
+
+## Phụ lục A. Danh mục ĐẦY ĐỦ findings dòng tier V10–V17 (sinh tự động từ tiêu đề `### ` của các file finding, 12/12/2026)
+
+Mỗi dòng = một mục, tra chi tiết bằng `grep -rn "<ID>" positive_findings negative_findings`. Tiêu đề được rút gọn ở 160 ký tự.
+
+### Kết quả dương
+- **`positive_findings/tier_quant_V10_V14.md`** (39 mục):
+  - TQ-P1 — tier thắng GPTQ ở cùng byte trong dải 2–3 bit, trên nhiều họ mô hình
+  - TQ-P2 — Lợi thế không giảm khi lên 70B; ở W3 còn lớn hơn ở 13B
+  - V10-WQ — Pilot V10: tier thắng best-GPTQ ở 2–3 bit trên Qwen3-1.7B (7/7) và Qwen3-4B (5 thắng, 2 hòa)
+  - V10-CNRG — (phần dương) Tổn hại lượng tử giữa các block phần lớn cộng tính; block cuối chi phối
+  - V10-FORQ — (phần dương) Calibration cùng miền tăng mạnh độ chính xác GSM8K
+  - TQ-X1 — Điểm rẽ nhánh đầu tiên sau lượng tử rơi vào token entropy cao
+  - V10-KV — (phần dương) Key nhạy hơn value nhiều; K per-channel (kiểu KIVI) tốt nhất; sai số K tăng theo vị trí
+  - V11-C2 — HOLDS: trung vị ΔNLL gộp < 0 trên 18 ô xác nhận
+  - V11-C1 — (phần dương) Qwen2.5-3B và Phi-3.5 đạt C1: 5/6 ô thắng có ý nghĩa, 0 thua
+  - V11-C4 — Metric phụ C4 cùng dấu với WikiText2 ở mọi ô W2/W3 của V11
+  - V11-AUDIT — Không có bug làm đổi số; tái phân tích có tương quan giữ nguyên C1/C2; bất đối xứng sổ byte không đáng kể
+  - V12-HZ — HOLDS: lợi thế PPL chuyển thành độ chính xác zero-shot (7/8 ô)
+  - V12-H8 — (phần dương) Llama-3-8B: tier thắng lớn ở W2g64 và W3g128
+  - H-ORTH-ROT — HOLDS: tier cộng thêm được trên nền rotation (5/5)
+  - H-ORTH-RTN — HOLDS: tier_rtnq thắng AWQ-RTN (5/5; 13B W4 hòa)
+  - H-ORTH-AWQ — (phần dương) tier trên nền AWQ-GPTQ thắng 5/6 ô
+  - T4 — Độ phân tán Fisher đầu ra mà tier khai thác còn nguyên sau rotation và tăng sau AWQ
+  - H-13B — HOLDS: Llama-2-13B tier thắng best GPTQ (2/2)
+  - H-DET — HOLDS: Fisher tất định trùng từng bit
+  - VAL — Tái lập được số công bố của Llama-3-8B (V13) và Llama-3-70B (VAL-70B, V14); bộ chấm zero-shot trùng lm-eval
+  - H-70B — HOLDS: Llama-3-70B W3g128, tier thắng 4/4 cặp, 0 thua
+  - H-70B-ZS — HOLDS: zero-shot 70B tier hơn GPTQ +2,70 điểm, thắng 6/6 tác vụ
+  - H-SEED8B — HOLDS: Llama-3-8B, 3 seed gộp
+  - H-2D — HOLDS: `tier_slim` (tier × SliM, 2-D) vượt SliM-LLM ở cả 4 ô
+  - H-2D-b — (phần dương) `tier_slim` thắng tier đơn 4/4; ở W3g128 thắng dù dùng ít byte hơn
+  - H-SPEED — (phần dương, sau khi khóa) Kernel bit trộn ngang uniform ở M = 1
+  - T1 — (phần dương) Thứ hạng ΔL đo được khớp với ½ Σ f_r E_r
+  - T2 — Bộ phân bổ tối ưu chứng minh được cho mục tiêu proxy của nó
+  - T3 — (phần dương) Proxy rời rạc dự đoán được thứ hạng mức lợi giữa các job
+  - H-A2 — (gián tiếp) Proxy phân bổ dự đoán được sai số
+  - H-A3 — (phần dương) 2-D thu hẹp ≥ 30% khoảng cách tới FP16 so với GPTQ ở 2 bit
+  - H-A5 — (phần dương) Ở 70B W3, tier không rotation thắng rotation + tier và rotation + GPTQ
+  - V11-DEV1 — (thăm dò, phần dương) Trong cùng chế độ act-order, tier thắng gần như mọi ô; `tier_noact` thắng best-GPTQ 6/6 ô SmolLM2
+  - V11-TG — (thăm dò, phần dương) Nhóm tier = nhóm lượng tử cho lợi lớn ở W2 với Llama và Qwen
+  - SMOL-H4c — Nguyên nhân SmolLM2 thua: tier bị cố định act-order trong khi baseline là best-of {act, noact}
+  - TQ-X2 — Mẫu phân bổ bit ở 70B rất ổn định giữa các nền: v_proj ~4 bit, q_proj ~2,2 bit
+  - TQ-X3 — Chi phí tier chấp nhận được: thời gian GPTQ bằng GPTQ, phụ phí D-R + Fisher 1,5–3 phút ở 3B–8B
+  - TQ-X4 — Offload engine và nạp theo lớp cho kết quả trùng từng bit, đủ chạy 70B trên một GPU
+  - TQ-X5 — Baseline: AWQ giúp GPTQ rất mạnh ở Llama-3-8B W2g64; SliM thắng GPTQ lớn ở W2; rotation giúp GPTQ ở 8B/13B
+- **`positive_findings/tier_quant_V15.md`** (8 mục):
+  - V15-P1 — E00: pipeline tái lập chính xác số V12
+  - V15-P2 — K1 và H-CTL đạt: Fisher theo hàng mang thông tin thật, rõ nhất ở 2 bit
+  - V15-P3 — K2-a đạt: tier thắng 4 quy tắc phân bổ khác cùng backend, cùng byte
+  - V15-P4 — H-BE2 (Llama-3-8B): tập bit dịch lên {3,4,5,6} thắng GPTQ ở W4
+  - V15-P5 — E17: engine offload cho kết quả trùng tuyệt đối với chạy resident
+  - V15-P6 — H-70B-S đạt (E02): tier thắng GPTQ ở Llama-3-70B seed 1 và 2
+  - V15-P7 — E19 (H-AO): tier thắng best-GPTQ ở mọi ô W3 đã có
+  - V15-P8 — E09: "vách" flip top-1 giữa 2,5 và 3 bit
+- **`positive_findings/tier_quant_V16.md`** (7 mục):
+  - V16-P1 — Lỗi của tier trên Qwen3 là do LỆCH MIỀN của Fisher, không do phương sai; Fisher từ WikiText-2 train sửa được
+  - V16-P2 — AWQ làm base cứu tier trên Qwen3-4B-Base W3 (seed 0, là seed xấu)
+  - V16-P3 — Công bằng (D24): khi MỌI phương pháp calib cùng miền (WikiText-2 train), tier thắng GPTQ ở mọi ô, kể cả Qwen3
+  - V16-P4 — Zero-shot (D12/D25, Qwen3-4B-Base W3g128 seed 0, là seed xấu): median-of-means Fisher trên C4 cứu được tác vụ
+  - V16-P5 — HEADLINE: Fisher chuẩn hoá theo chuỗi (seqnorm) trên C4, không cần dữ liệu cùng miền, sửa được Qwen3 và không làm hại mô hình khác
+  - V16-P6 — Xác nhận seqnorm (wave 4): zero-shot 3 seed, GSM8K instruct, Llama-3-8B W3
+  - V16-P7 — Llama-3.2-3B W3g128 (seed 0, T4 fp16): seqnorm tốt nhất
+- **`positive_findings/tier_quant_V17.md`** (12 mục):
+  - V17-A0 — Proxy pooled xếp hạng phương án NGƯỢC với NLL thật đúng ở các ô tier thất bại (CPU, 0 GPU-h, thăm dò)
+  - V17-A0b — Các lần chạy lại V16 cùng cấu hình khớp bit-exact (tiền đề của E01)
+  - V17-A1 — E06 (CPU, Qwen3-0.6B-Base, RTN 3 bit trung bình, g128): proxy f·E thua các cách tính có số hạng chéo
+  - V17-A2 — E03 (W1, 19 ô): bộ chọn β trên A không bao giờ thua tier trên B quá +0,001 nats; seqnorm cố định thua tới +0,19
+  - V17-A3 — E04 can thiệp xác nhận cơ chế "một vài chuỗi năng lượng lớn" (sơ bộ, 6/18 job c)
+  - V17-A4 — E11: toàn bộ thất bại của seqnorm ở L8 W2 s0 (V17-N1) là phần finite-bit, không phải lỗi estimator
+  - V17-A5 — DARQ trên CPU (15 ô W3, 5 họ): xếp hạng ứng viên bằng UCB proxy trên tập fit độc lập giảm chi phí eval mà giữ phần lớn lợi ích; không thắng bộ chọn …
+  - V17-A6 — E05: lợi ích seqnorm (β = 1) không mất đi khi tăng số chuỗi calibration 32 → 2048; pooled (β = 0) cỡ nhỏ mới là thứ hại
+  - V17-A7 — E08 (giai thừa calib × eval): khớp miền calibration quan trọng hơn β; trong cùng miền, β = 1 thường không thua
+  - V17-A8 — E09 (ngân sách bit ±): lợi ích/thiệt hại của β lớn nhất ở ngân sách chật và co về 0 khi ngân sách rộng
+  - V17-A9 — E18: phân bổ tier (row Fisher × E GPTQ, knapsack {2,3,4}) tổng quát sang 3 họ mới, không chỉnh gì
+  - V17-A10 — H-E02: Δ_dec dự báo "seqnorm thắng tier trên A" tốt hơn ESS và top-1 mass; đạt gate đã đăng ký nhưng **không tổng quát sang họ mới**
+
+### Kết quả âm / null
+- **`negative_findings/tier_quant_V10_V14.md`** (35 mục):
+  - TQ-N1 — SmolLM2-1.7B: tier thua best-GPTQ ở W2g64 (+0,51) và W3g64 (+0,008)
+  - QL-C4 — GPTQ act-order hỏng trên SmolLM2: GPTQ W3g128 kém cả RTN
+  - SMOL-H1 — Bị bác: SmolLM2 thua vì thiếu độ phân tán Fisher khai thác được
+  - SMOL-H3-H4a-H4b-H5 — Bị bác: phân bổ bệnh lý, bug sổ byte g64, outlier trong hàng, đuôi cửa sổ
+  - SMOL-H2 — Proxy theo lớp đoán sai dấu tác động của act-order so với end-to-end
+  - TQ-N2 — Không có lợi ở 4 bit
+  - TQ-N3 — W2g128 là chế độ sụp; thắng ở đây vô nghĩa và WikiText2/C4 ngược chiều
+  - TQ-N4 — Trọng số MSE thay Fisher thì sụp; phân bổ theo lớp kém theo hàng; `kcal` không thắng ô nào
+  - V11-C1 — (phần âm) Llama-3.2-3B không đạt C1: 2/6 ô thắng
+  - V11-AUDIT — (phần âm) Với Student-t k = 3 seed, đa số ô mất ý nghĩa thống kê
+  - V12-H8 — (phần âm) Llama-3-8B không đạt ≥ 3/4 ô; seed 0 phóng đại mức lợi
+  - V12-HZ — (phần âm) Ngoại lệ zero-shot: Phi-3.5 W3g128 không cải thiện; Llama-3-8B W3 giảm trên ARC
+  - TQ-X6 — PPL không phản ánh độ chính xác lập luận
+  - H-ORTH-AWQ — (phần âm) Không đạt: thua ở Llama-2-13B AWQ W4
+  - H-SLIM — Không đạt: tier đơn thua SliM-LLM ở Qwen2.5-3B W2g64
+  - H-2D-b — (phần âm) Ở W2g64, so sánh tier_slim vs tier đơn chưa cùng byte; tier đơn ở byte của SliM vẫn thua SliM trên Qwen
+  - TQ-N14 — Nhóm tier 64 không khả thi ở W2g64
+  - H-SPEED — (phần âm) Lần đăng ký trước trượt ở W2g64; ở M ≥ 8 tier chậm hơn uniform
+  - T1 — (phần âm) Xấp xỉ các hàng độc lập sai về độ lớn: cross-row 0,32 > 0,2
+  - T3 — (phần âm) Dạng đóng liên tục log(AM/GM) không dự đoán được mức lợi
+  - TQ-X7 — Proxy Fisher đường chéo + hàng độc lập thất bại trên smoke calibration nhỏ
+  - H-A4 — Ngược giả thuyết: tier 0 bit không đóng góp phần lớn lợi ích
+  - H-A3 — (phần âm) tier đơn không đạt ngưỡng thu hẹp 30% khoảng cách tới FP16
+  - H-A5 — (phần âm) Ở Llama-3-8B W2g64, rotation + tier thắng tier không rotation
+  - H-70B — (phần âm) Cặp AWQ-RTN ngược chiều trên C4 và có mức lợi nhỏ nhất
+  - TQ-X8 — Ở 70B, AWQ và rotation không cộng thêm lợi cho tier
+  - TQ-N15 — Fisher 70B sau AWQ lệch nhiều trên hàng q/k/gate (chưa giải thích)
+  - TQ-N16 — GPTQ trên nền rotation ở 70B kém bất thường
+  - TQ-X9 — Mô thức WikiText2 và C4 ngược chiều ở chế độ sụp hoặc trên nền AWQ
+  - V11-DEV1 — (thăm dò, phần âm) Cố định no-act làm hỏng tier ở Llama-3.2-3B
+  - V11-TG — (thăm dò, phần âm) Nhóm tier = nhóm lượng tử làm Phi-3.5 W2 sụp
+  - V10-FORQ — NULL: chọn calibration theo Fisher-output không hơn ngẫu nhiên, margin hay on-policy
+  - V10-KV — Âm: sigma-delta (noise shaping) cho KV làm K sụp, trên V không thắng per-token
+  - V10-CNRG — (phần âm) Giả thuyết cộng tính chỉ đúng một phần: tương tác cặp có hệ thống và dương
+  - MP-N1 — D-VNS: noise shaping cho V cache (TV-NS, từ V10-PROPOSAL) làm HẠI trên LLM thật
+- **`negative_findings/tier_quant_V15.md`** (11 mục):
+  - V15-N1 — Qwen3: tier thua GPTQ ở W3g128 (base và instruct); Fisher calibration lệch xa oracle
+  - V15-N2 — H-K0 không đạt: tỉ trọng gradient token 0 của k/v phụ thuộc họ mô hình
+  - V15-N3 — E07 lát cắt sớm: H-RS chưa có tín hiệu dương
+  - V15-N4 — Tính cộng tính của proxy Fisher×E gãy ở Qwen3-4B-Base W3g128 seed 0
+  - V16-N1 — Loại token sink khỏi Fisher (skip1/skip4) làm HẠI trên Qwen3
+  - V16-N2 — Định hình Fisher (f^α, co rút, winsorize, chỉ dùng trung bình ma trận) và Fisher vòng kín không tổng quát
+  - V16-N3 — Tập bit rộng hơn và cho tỉa hàng không sửa được seed xấu của Qwen3; SliM thắng tier ở seed đó
+  - V16-N4 — seqnorm không phải lúc nào cũng tốt hơn tier ở W2 (2 bit, cực thấp)
+  - V15-N5 — H-C1 không đạt theo tiêu chí chặt (E11), dù gần
+  - V15-N6 — H-AW không đạt: AWQ chạy offload lệch PPL so với resident (E17)
+  - V16-N5 — MoM và true_seqnorm hỏng trên Llama-3.2-3B W3 (seed 0)
+- **`negative_findings/tier_quant_V17.md`** (7 mục):
+  - V17-N1 — Lỗi của seqnorm trên Llama-3-8B W2 KHÔNG nhìn thấy được trong proxy pooled: không phải lỗi bộ ước lượng (CPU, thăm dò)
+  - V17-N2 — E10: cắt năng lượng / estimator bền **không** đạt gate keep ở L8 W2 s0; ở L8 W2 cả can thiệp ngẫu nhiên cũng đổi NLL ~0,07 nats
+  - V17-N3 — E06: lợi thế của estimator có số hạng chéo theo chuỗi (V17-A1) không tổng quát; 2/3 model ngược dấu
+  - V17-N4 — E10 hoàn tất (18 ô, 3 họ, W2/W3): không estimator bền cố định nào thắng bộ chọn β trên A → dừng hướng "estimator cố định" (kill theo gate PDF)
+  - V17-N5 — E12 FAR (đo thật, khối hàng ±1 bit) **không** đạt gate ở W2g64 (L8, Q4B × 3 seed) → kill FAR
+  - V17-N6 — E18 Gate C (bộ chọn β trên A đóng băng, họ mới) **không đạt**; DARQ-K2 không đạt ngưỡng giữ lợi ích
+  - V17-N7 — H-E02b (Prop. 1) "đạt" theo chữ nhưng là phép thử suy biến; chỉ phần độ lớn mang thông tin, và yếu
+
+### Kinh nghiệm sinh ra trong V17 (QL-A55…A74, QL-G-V17-1…7)
+- `experience_faults/experiences_CPU.md`: QL-A65 — E06 (job CPU) cache sai số RTN của mọi tier ở fp32 → OOM trên CPU Kaggle với Qwen3-1.7B
+- `experience_faults/experiences_accounts.md`: QL-A55 — Tên tài khoản Kaggle thật lọt vào ~512 file public (kết quả/log V15–V16)
+- `experience_faults/experiences_accounts.md`: QL-A62 — Tài khoản mới chưa chấp nhận luật cuộc thi cấp RTX → PUSHFAIL, chỉ còn T4
+- `experience_faults/experiences_accounts.md`: QL-A68 — Tên thật lọt lại vì race: `orchestrator_meta.json` được ghi sau khi đã ẩn danh; bước quét chỉ cảnh báo, không chặn commit
+- `experience_faults/experiences_accounts.md`: QL-A72 — Trả GPU nhưng giữ CPU của cùng tài khoản: chủ dự án phải gỡ rối ("lộn xộn")
+- `experience_faults/experiences_accounts.md`: QL-A73 — Trả tài khoản thừa chậm và thiếu token
+- `experience_faults/experiences_code.md`: QL-A63 — Tag GPTQ không có hậu tố `_at_`: tách tag theo `_at_` bỏ sót baseline
+- `experience_faults/experiences_code.md`: QL-A67 — Job T4 ×2 chia biến thể ra `w0/`, `w1/`: script phân tích chỉ đọc thư mục gốc nên bỏ sót cả job
+- `experience_faults/experiences_data.md`: QL-A74 — Dữ liệu phân tích lớn bị gitignore, chỉ nằm trong container, mà tài liệu chuyển giao ghi như thể luôn có sẵn
+- `experience_faults/experiences_data.md`: QL-A64 — V17 `fisher_alt.pt` chứa 30 estimator → 53 MB (Q1.7B), vượt 100 MB với 8B: push GitHub sẽ bị chặn
+- `experience_faults/experiences_data.md`: QL-A66 — Llama-3 chỉ cho 252 window C4 (không phải 256): bộ lọc `len >= 256` bỏ lặng lẽ cả 6 ô Llama-8B khỏi E03
+- `experience_faults/experiences_kaggle_platform.md`: QL-A58 — Job offload 8B (E17) chết vì thiếu asset per-layer; cùng lỗi lặp ở 3 job anh em trước khi sửa
+- `experience_faults/experiences_kaggle_platform.md`: QL-A59 — 25 lần PUSHFAIL "Maximum batch GPU session count of 2": orchestrator đếm slot lệch với Kaggle
+- `experience_faults/experiences_kaggle_platform.md`: QL-A70 — Hàng đợi T4 và CPU của Kaggle kẹt QUEUED hàng giờ trên mọi tài khoản, trong khi RTX vẫn chạy
+- `experience_faults/experiences_process.md`: QL-A56 — Lỗi tổng quát phiên V15–V16: "sửa một chỗ, quên chỗ tương tự" (bao trùm QL-A52–A55, A58–A60)
+- `experience_faults/experiences_process.md`: QL-A57 — Container khởi động lại giết orchestrator và vòng auto-commit; slot trống, kết quả không commit
+- `experience_faults/experiences_process.md`: QL-A60 — Dùng `sleep` tiền cảnh để chờ kết quả trong turn: bị chặn 4 lần, phí lượt
+- `experience_faults/experiences_process.md`: QL-A61 — Thêm job vào plan trong lúc orchestrator đang chạy với release cũ → job loại mới lỗi CODE ngay
+- `experience_faults/experiences_process.md`: QL-A69 — Commit lúc orchestrator đang tải kết quả: file `.kaggle-partial` và thư mục job dở dang lọt vào commit
+- `experience_faults/experiences_research_method.md`: QL-A71 — Đánh giá novelty/vị thế cho chủ dự án mà chưa rà lại findings cũ trong repo
+- `experience_good/experiences_code.md`: QL-G-V17-7 — Đọc file `torch.save` bằng numpy khi container không có torch
+- `experience_good/experiences_kaggle_platform.md`: QL-G-V17-4 — Stage model cần internet qua kernel CPU, slug có thể đổi tên
+- `experience_good/experiences_process.md`: QL-G-V17-6 — Tài liệu chuyển giao theo phiên bản, một file đầu vào
+- `experience_good/experiences_research_method.md`: QL-G-V17-1 — Tách tập chọn (A) và tập xác nhận (B), gate đóng băng trước khi chạy, ghi cả kết quả âm
+- `experience_good/experiences_research_method.md`: QL-G-V17-2 — Một lượt backward cho cả họ estimator, kèm test trùng bit với phiên bản cũ
+- `experience_good/experiences_research_method.md`: QL-G-V17-3 — Nội suy W(α) = W_fp + α(W_q − W_fp) để tách phần bậc hai khỏi phần finite-bit
+- `experience_good/experiences_threads.md`: QL-G-V17-5 — Watcher nền gom sự kiện theo đợt + lịch dự phòng mỗi giờ

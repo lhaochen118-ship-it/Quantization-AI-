@@ -3,11 +3,13 @@
 > **AI agent:** đọc [`CLAUDE.md`](CLAUDE.md) trước. File đó có các quy tắc bắt buộc và bảng tra cứu nhanh.
 > **Người mới:** đọc [`docs/08_nhap_mon_quantization.md`](docs/08_nhap_mon_quantization.md) ([PDF](docs/08_nhap_mon_quantization.pdf)).
 
-## Trạng thái (10/12/2026)
+## Trạng thái (12/12/2026)
 
 | Dòng nghiên cứu | Trạng thái | Kết luận chính | Đọc |
 |---|---|---|---|
 | **qlab V10–V14 — PTQ LLM phân bổ bit theo tier** (GPU) | Đã chạy xong V14 | Xem findings | `experiments/qlab_docs/HANDOFF.md` |
+| **qlab V15–V16 — kiểm định đa mô hình, estimator Fisher bền (seqnorm)** (GPU) | Xong | Tier thắng GPTQ nhiều họ; seqnorm sửa Qwen3 nhưng hại W2 | `experiments/qlab_docs/HANDOFF_V16.md`, `REPORT_V15_V16.md` |
+| **qlab V17 — decision-aware allocation (họ β, bộ chọn, DARQ, FAR, họ mới)** (GPU) | **Xong 131/131 job** (12/12) | Tier thắng GPTQ 18/18 ô ở 3 họ mới (V17-A9); mọi lớp tinh chỉnh estimator/selector không qua được held-out (V17-N4…N7). Bước tiếp chủ dự án chọn: **A0–A4** (so MixLLM, SliM-LLM, CMPQ, QuIP#/AQLM/QTIP), chờ tài khoản | `experiments/qlab_docs/HANDOFF_V17.md`, `DIRECTIONS_V17.md` |
 | **Lộ trình 12 bước (handoff V9.0)** | Bước 1–5 | Nền tảng khảo sát, ý tưởng, pilot CPU | `integration/INTEGRATED_MASTER_PLAN.md` |
 
 > **Chỉ giữ hướng chạy GPU.** Các hướng chạy hoàn toàn bằng CPU (vector search query-aware, Tiered Waterfilling → c_Q, GPTQ = Babai) đã gỡ khỏi repo này từ 10/12/2026; một khung chat khác xử lý riêng (code còn trong lịch sử git, nhánh `claude/clever-gauss-lbmp49`).
