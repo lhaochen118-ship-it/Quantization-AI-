@@ -32,3 +32,8 @@
 | D-176-28 | 12/12 04:15 | E07all: lượng tử **toàn bộ linear** (q/k/v, o, gate/up, down) W/A static; transform chung cho linear cùng input, fit trên input của nhóm; luật FP k=1 chỉ cho down_proj. Kiểm: 16-bit ≡ FP (sai 1e-4), hỗ trợ bias qkv (Qwen2.5). e07a: W4/6/8 identity/smoothT/cg/rot/rot_cg; e07b: + lrot/flat/omni (+gauge) W4/6. 4 model | code eall.py, plan v176-e07* |
 | D-176-29 | 12/12 04:20 | E10: đánh giá hành vi mô hình all-linear W6 — 6 task zero-shot (ARC-e/c, HellaSwag, PIQA, WinoGrande, BoolQ; 500 item cố định) + GSM8K 4-shot (100 câu), 10 phương pháp, 4 model; dữ liệu offline qua dataset công khai mới (alias @EVAL, chỉ chứa split benchmark công khai). E11: microbench độ trễ transform online (gauge, xoay dense, block-Hadamard, Kronecker, int8 GEMM; INT4/NVFP4 native báo unsupported) trên GPU RTX | code e10.py, e11.py |
 | D-176-30 | 12/12 04:20 | Chẩn đoán calib trộn: giả thuyết = scale absmax tĩnh tính trên mẫu con ngẫu nhiên của pool trộn (n/3 mỗi pool) là thống kê cực trị, phụ thuộc token cực trị có được rút hay không → bất ổn theo seed. E05e chạy lại q4b seed 0 + seed 2,3 có dump sa_web/sa_mix/absmax từng pool. PREREG_E12.md (DRAFT): luật FP k=1 ghi rõ là một phần phương pháp; chỉ setting A; so sánh chính duy nhất; chốt trước khi chạy E12 | PREREG_E12.md |
+
+## D-176-31 — E06c closed (2026-12-12)
+- rot_cg beats the strongest standalone comparator in 8/8 cells (4 models × W4/W6, down_proj). The gauge stacks on lrot and flat.
+- The OmniQuant-lite and SpinQuant-lite re-implementations are weak: lite lrot is often worse than its random init. The paper must label them "lite". flat is the credible strong baseline.
+- **E12 comparator:** max-strength of {rot, lrot, flat}, picked per model on the dev split before the test runs.

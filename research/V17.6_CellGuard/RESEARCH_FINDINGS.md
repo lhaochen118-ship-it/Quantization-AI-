@@ -536,3 +536,28 @@ Excess NLL vs FP, iid:
 - At W4, lrot slightly beats rot — the only case so far where the lite learned rotation helps.
 - The best comparator is lrot at W4 and rot at W6. rot_cg beats both: −36% at W4 and −84% at W6.
 - omni collapses again (+4.6 at W6).
+
+### Qwen3-4B, seed 30 (E06c), and the E06c summary
+- **Qwen3-4B:**
+  - W6: rot +0.088, lrot +0.102, flat +0.105 → rot_cg +0.064 (−27% vs rot). flat_cg +0.060 is the best here.
+  - W4: lrot +1.02, rot +1.07, flat +1.48 → rot_cg **+0.378** (−63% vs lrot).
+
+| E06c iid (down_proj, static) | best comparator W6 → rot_cg | best comparator W4 → rot_cg |
+|---|---|---|
+| Qwen3-1.7B | flat +0.0198 → +0.0169 (−15%) | flat +0.558 → +0.367 (−34%) |
+| Qwen3-4B | rot +0.088 → +0.064 (−27%) | lrot +1.02 → +0.378 (−63%) |
+| Qwen2.5-3B | rot +0.168 → +0.027 (−84%) | lrot +0.744 → +0.474 (−36%) |
+| Llama | rot +0.113 → +0.021 (−81%) | rot +0.866 → +0.383 (−56%) |
+
+- **rot_cg beats the strongest standalone comparator in 8/8 cells.** The gauge stacks on every learned transform.
+- The strongest comparator varies by model (flat, lrot or rot). The E12 prereg therefore compares against **the best of {rot, lrot, flat}, chosen per model on dev**.
+
+### Qwen3-4B, seed 40 (E07a, all-linear)
+
+| iid excess NLL | rot | rot_cg | change |
+|---|---|---|---|
+| W8 | +0.057 | +0.017 | −71% |
+| W6 | +0.136 | +0.095 | −30% |
+| W4 | +3.47 | +1.92 | −45% |
+
+- Math and code move the same way.
