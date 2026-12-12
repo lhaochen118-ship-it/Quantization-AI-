@@ -286,7 +286,7 @@ Excess NLL vs FP, iid:
 | Qwen2.5-3B | PASS (+0.17 vs +0.31) | −84% |
 | Qwen3-1.7B | no difference, ≈ +0.95, collapsed | −60% |
 | Llama | collapsed for every method | −35%, still collapsed |
-| Qwen3-4B (s1) | PASS (web +0.55 vs smoothT +0.67, −19%; mix +0.11 vs +0.19, −45%) | −78% (+0.87 vs +3.97) |
+| Qwen3-4B (s0+s1) | PASS (s0: web +0.33 vs smoothT +0.46, −29%; mix +0.13 vs +0.22, −40%) | −78 to −81% |
 
 **Pattern:** CellGuard always cuts a large share of excess NLL in the static regime (35–84%). It only rescues a model from collapse where identity is not already collapsed (Qwen2.5 W8).
 
@@ -297,3 +297,16 @@ Excess NLL vs FP, iid:
 - W4: everything collapses (+9 to +14).
 - Sanity W8 dyn identity +0.015.
 - → **G4 PASS on Qwen3-4B** (single seed; s0 pending).
+- Qwen3-4B seed 0 confirms: W8 static cg_web +0.326 vs smoothT +0.458 / identity +0.483 (−29%); mix cg_mix +0.134 vs identity_mix +0.225 (−40%); W6 static +0.63 vs +3.22. Sanity +0.014. → **G4 PASS on Qwen3-4B, 2 seeds.**
+
+## E05d PIVOT — keep the top-|x| down_proj layer(s) in FP (D-176-20)
+### Qwen3-1.7B, fp_k=1 (auto-picked layer 2), seed 0
+| Cell (iid) | identity | smoothT | cg_web | cg_mix |
+|---|---|---|---|---|
+| W8A8 static | +0.074 | +0.077 | **+0.052** (−30%; math +0.18 vs +0.22) | +0.062 |
+| W6A6 static | +1.22 | +1.54 | **+0.17** (−86%) | +0.19 |
+| W8 dyn identity (sanity) | +0.018 | | | |
+
+- Keeping one layer FP removes the collapse: W8 static identity drops from ≈+0.95 (E05c) to +0.074.
+- CellGuard then wins by 0.022 nats (−30%) at W8 and is the only method under +0.2 at W6.
+- → Qwen3-1.7B passes G4 (≥ 0.02 nats, ≥ 10%, no collapse) under the pivot protocol. Llama (k1/k2) pending.
