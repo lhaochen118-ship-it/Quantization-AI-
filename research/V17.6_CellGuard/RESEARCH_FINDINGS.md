@@ -436,3 +436,23 @@ Excess NLL vs FP, iid:
 
 - **Gauge-on-rotation wins in 8/8 cells.** rot_smoothT is ≈ rot everywhere, except Llama W4 (+2.17).
 - Limits: down_proj only, random rotation, 1 seed each. E06c (learned baselines) and E07 (all-linear) are the next tests.
+
+## E06c — learned baselines (D-176-27)
+### Qwen3-1.7B, seed 30 (static, down_proj, setting A)
+
+| iid excess NLL | W4 | W6 |
+|---|---|---|
+| rot (random) | +0.869 | +0.0440 |
+| lrot (SpinQuant-style, Cayley from the same R0) | +0.988 | +0.0507 |
+| flat (FlatQuant-lite, Kronecker + clips) | +0.558 | +0.0198 |
+| omni (OmniQuant-lite, smoothT init) | +7.59 | +1.89 |
+| rot_cg | +0.367 | +0.0169 |
+| lrot_cg | +0.403 | +0.0214 |
+| **flat_cg** | **+0.271** | **+0.0112** |
+
+- **Strongest standalone comparator: flat.** rot_cg beats it alone (W6 −15%, W4 −34%).
+- **The gauge stacks on every transform:** flat → flat_cg is −43% at W6 and −51% at W4; lrot → lrot_cg is −58% / −59%. Math and code move the same way.
+- **Baseline-quality caveat (honest):**
+  - lrot keeps the best *calibration layer error* and starts from rot, yet its NLL is worse than rot. The layer-MSE objective transfers poorly to NLL (150 steps).
+  - omni starts from smoothT, which already hurts this model; it is not a faithful OmniQuant.
+  - flat is the credible strong baseline. lrot and omni must be reported as "lite" re-implementations.
