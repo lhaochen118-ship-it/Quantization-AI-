@@ -390,3 +390,17 @@ Excess NLL vs FP, iid:
 ### Correction to D-176-23 (E05d q4b k1 seed 1)
 - With the per-setting FP-layer fix, setting B picks **the same layer (16) as web**, and cg_mix +0.254 vs identity_mix +0.413 (−38%) is back to normal.
 - So the bad setting-B result on seed 0 **was not caused by the layer choice** (both settings would have picked layer 16 anyway). It's seed-specific instability of the mixed calibration with absmax scales; cause not yet identified. Keep the fix (it's still more correct) and record this as an open risk of the mixed setting.
+
+### Qwen2.5-3B, seeds 10+11 (E06a)
+- **W6 static iid:** rot +0.202 / +0.211 → **rot_cg +0.027 / +0.033 (−87% / −84%)**. Math −79 to −82%, code −81 to −83%. rot_smoothT −8 to −13% only.
+- **W8 static:** rot +0.012 → rot_cg +0.002.
+
+### E06a summary (7/8 runs; Qwen3-4B seed 11 pending): W6A6 static per-tensor, iid
+| Model | rot | rot_cg | reduction |
+|---|---|---|---|
+| Qwen3-1.7B (2 seeds) | +0.041 / +0.046 | +0.020 / +0.018 | −52 / −61% |
+| Qwen3-4B (1 seed) | +0.114 | +0.072 | −37% |
+| Qwen2.5-3B (2 seeds) | +0.202 / +0.211 | +0.027 / +0.033 | −87 / −84% |
+| Llama (2 seeds) | +0.097 / +0.117 | +0.019 / +0.026 | −81 / −77% |
+
+**New main claim (after narrowing):** an objective-driven per-channel gauge, applied after rotation, removes 37–87% of the remaining W6A6 error. A tuned smoothing gauge removes ≈ 0–13%. It holds on 4 models, 2 families, and in/out-of-domain (math, code). E06b (W4/W5) is pending.
