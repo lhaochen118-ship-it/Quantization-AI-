@@ -525,3 +525,14 @@ Excess NLL vs FP, iid:
 
 - Math and code move the same way.
 - This is a strong win. On all-linear, Llama is the weak case so far.
+
+### Qwen2.5-3B, seed 30 (E06c)
+
+| iid excess NLL | rot | lrot | flat | rot_cg | lrot_cg | flat_cg |
+|---|---|---|---|---|---|---|
+| W6 | +0.168 | +0.175 | +0.174 | +0.027 | +0.028 | **+0.026** |
+| W4 | +0.775 | **+0.744** | +0.900 | **+0.474** | +0.579 | +0.572 |
+
+- At W4, lrot slightly beats rot — the only case so far where the lite learned rotation helps.
+- The best comparator is lrot at W4 and rot at W6. rot_cg beats both: −36% at W4 and −84% at W6.
+- omni collapses again (+4.6 at W6).
