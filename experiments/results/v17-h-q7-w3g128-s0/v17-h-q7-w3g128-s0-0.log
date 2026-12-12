@@ -1,0 +1,77 @@
+[{"stream_name":"stdout","time":0.966406406,"data":"BOOT 2026-12-11T23:34:06Z\n"}
+,{"stream_name":"stdout","time":0.981508931,"data":"NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB\n"}
+,{"stream_name":"stdout","time":0.981524511,"data":"\n"}
+,{"stream_name":"stdout","time":3.284104973,"data":"offline assets: ['/kaggle/input/datasets/acc66/qlab-assets', '/kaggle/input/datasets/acc66/qlab-shared-v14', '/kaggle/input/notebooks/acc92/qlab-m-qwen25-7b-c']\n"}
+,{"stream_name":"stdout","time":12.93378561,"data":"pip rc 0  ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":12.93381339,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":12.93381551,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":12.93381677,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":12.93381776,"data":"\n"}
+,{"stream_name":"stdout","time":18.943917109,"data":"[     0.8s] device: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"torch\": \"2.11.0+cu130\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"cpu_count\": 48, \"transformers\": \"5.26.0\", \"cuda\": \"13.0\", \"gpus\": [\"NVIDIA RTX PRO 6000 Blackwell Server Edition\"], \"gpu_mem_gb\": [95.0], \"nvidia_smi\": \"GPU 0: NVIDIA RTX PRO 6000 Blackwell Server Edition (UUID: GPU-4dbe4560-d7c3-7aaa-f9a1-4c7fb6cd3a1c)\\n\"}\n"}
+,{"stream_name":"stderr","time":41.262577744,"data":"\rLoading weights:   0%|          | 0/339 [00:00\u003c?, ?it/s]\rLoading weights:   1%|          | 3/339 [00:00\u003c00:19, 17.57it/s]\rLoading weights:   2%|▏         | 8/339 [00:00\u003c00:23, 14.04it/s]\rLoading weights:   4%|▍         | 14/339 [00:00\u003c00:16, 19.31it/s]\rLoading weights:   6%|▌         | 19/339 [00:01\u003c00:22, 14.16it/s]\rLoading weights:   8%|▊         | 26/339 [00:01\u003c00:16, 19.36it/s]\rLoading weights:   9%|▊         | 29/339 [00:01\u003c00:24, 12.75it/s]\rLoading weights:  11%|█         | 38/339 [00:02\u003c00:16, 18.63it/s]\rLoading weights:  14%|█▍        | 48/339 [00:02\u003c00:11, 24.66it/s]\rLoading weights:  15%|█▌        | 52/339 [00:02\u003c00:12, 22.82it/s]\rLoading weights:  17%|█▋        | 56/339 [00:02\u003c00:11, 24.56it/s]\rLoading weights:  18%|█▊        | 62/339 [00:03\u003c00:10, 25.84it/s]\rLoading weights:  19%|█▉        | 65/339 [00:03\u003c00:10, 25.58it/s]\rLoading weights:  20%|██        | 68/339 [00:03\u003c00:18, 14.55it/s]\rLoading weights:  21%|██        | 71/339 [00:03\u003c00:17, 15.48it/s]\rLoading weights:  22%|██▏       | 74/339 [00:03\u003c00:15, 17.39it/s]\rLoading weights:  23%|██▎       | 77/339 [00:04\u003c00:14, 17.59it/s]\rLoading weights:  24%|██▎       | 80/339 [00:04\u003c00:13, 19.44it/s]\rLoading weights:  24%|██▍       | 83/339 [00:04\u003c00:13, 19.27it/s]\rLoading weights:  25%|██▌       | 86/339 [00:04\u003c00:21, 11.77it/s]\rLoading weights:  27%|██▋       | 90/339 [00:05\u003c00:20, 12.20it/s]\rLoading weights:  27%|██▋       | 92/339 [00:05\u003c00:19, 12.97it/s]\rLoading weights:  29%|██▉       | 99/339 [00:05\u003c00:13, 18.27it/s]\rLoading weights:  31%|███       | 104/339 [00:05\u003c00:13, 17.95it/s]\rLoading weights:  31%|███▏      | 106/339 [00:06\u003c00:15, 14.95it/s]\rLoading weights:  34%|███▍      | 115/339 [00:06\u003c00:11, 20.35it/s]\rLoading weights:  36%|███▌      | 121/339 [00:07\u003c00:16, 13.10it/s]\rLoading weights:  36%|███▋      | 123/339 [00:07\u003c00:17, 12.55it/s]\rLoading weights:  37%|███▋      | 127/339 [00:07\u003c00:14, 14.99it/s]\rLoading weights:  40%|████      | 136/339 [00:07\u003c00:08, 24.14it/s]\rLoading weights:  43%|████▎     | 146/339 [00:07\u003c00:06, 29.42it/s]\rLoading weights:  44%|████▍     | 150/339 [00:08\u003c00:09, 20.28it/s]\rLoading weights:  47%|████▋     | 159/339 [00:08\u003c00:07, 22.85it/s]\rLoading weights:  49%|████▊     | 165/339 [00:08\u003c00:07, 23.29it/s]\rLoading weights:  50%|████▉     | 168/339 [00:08\u003c00:07, 23.67it/s]\rLoading weights:  50%|█████     | 171/339 [00:09\u003c00:06, 24.30it/s]\rLoading weights:  54%|█████▎    | 182/339 [00:09\u003c00:04, 33.64it/s]\rLoading weights:  57%|█████▋    | 194/339 [00:09\u003c00:03, 43.22it/s]\rLoading weights:  59%|█████▊    | 199/339 [00:09\u003c00:04, 31.92it/s]\rLoading weights:  60%|█████▉    | 203/339 [00:09\u003c00:04, 30.66it/s]\rLoading weights:  62%|██████▏   | 210/339 [00:10\u003c00:04, 31.50it/s]\rLoading weights:  63%|██████▎   | 214/339 [00:10\u003c00:05, 22.03it/s]\rLoading weights:  64%|██████▍   | 218/339 [00:10\u003c00:06, 18.34it/s]\rLoading weights:  66%|██████▌   | 223/339 [00:11\u003c00:07, 14.51it/s]\rLoading weights:  68%|██████▊   | 230/339 [00:11\u003c00:05, 18.73it/s]\rLoading weights:  69%|██████▉   | 235/339 [00:11\u003c00:06, 16.32it/s]\rLoading weights:  72%|███████▏  | 243/339 [00:12\u003c00:04, 22.25it/s]\rLoading weights:  73%|███████▎  | 247/339 [00:12\u003c00:04, 21.44it/s]\rLoading weights:  74%|███████▎  | 250/339 [00:12\u003c00:04, 19.28it/s]\rLoading weights:  76%|███████▌  | 256/339 [00:12\u003c00:03, 22.90it/s]\rLoading weights:  77%|███████▋  | 262/339 [00:12\u003c00:02, 26.39it/s]\rLoading weights:  80%|███████▉  | 270/339 [00:13\u003c00:02, 34.09it/s]\rLoading weights:  81%|████████  | 274/339 [00:13\u003c00:01, 33.96it/s]\rLoading weights:  87%|████████▋ | 295/339 [00:13\u003c00:00, 48.22it/s]\rLoading weights:  90%|████████▉ | 305/339 [00:13\u003c00:00, 56.00it/s]\rLoading weights:  92%|█████████▏| 311/339 [00:14\u003c00:01, 21.46it/s]\rLoading weights:  93%|█████████▎| 316/339 [00:15\u003c00:01, 17.28it/s]\rLoading weights: 100%|██████████| 339/339 [00:15\u003c00:00, 22.53it/s]\n"}
+,{"stream_name":"stderr","time":164.389210696,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":174.24241319,"data":"[   156.1s] model=Qwen/Qwen2.5-7B wt=146 c4=256 calib=128 [maxrss 5.2 GB, cgroup 19.4 GB {'anon': 2.1, 'file': 17.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":177.340761017,"data":"[   159.2s] target W3g128: bpw=3.153991\n"}
+,{"stream_name":"stdout","time":187.107260926,"data":"[   168.9s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":243.900265868,"data":"[   225.7s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":300.982648165,"data":"[   282.8s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":358.034371851,"data":"[   339.9s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":406.984722055,"data":"[   388.8s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":447.260461278,"data":"[   429.1s] RESULT gptq_w3g128: wt2=8.0169 c4=13.0802 {\"method\": \"gptq\", \"bpw\": 3.1539914932508437}\n"}
+,{"stream_name":"stdout","time":447.260568448,"data":"[   429.1s]   host mem after gptq_w3g128: [maxrss 15.9 GB, cgroup 33.2 GB {'anon': 15.7, 'file': 17.3, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":654.272699831,"data":"[   636.1s] pass1 done in 206.5s\n"}
+,{"stream_name":"stdout","time":721.892324529,"data":"[   703.7s] fisher done in 67.6s\n"}
+,{"stream_name":"stderr","time":806.468273264,"data":"/kaggle/src/script.py:873: UserWarning: median CUDA with indices output does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:160.)\n"}
+,{"stream_name":"stderr","time":806.468303584,"data":"  out[f\"mom{ngrp}\"] = {k: torch.stack([g[k] for g in grp]).median(0).values for k in mkeys}\n"}
+,{"stream_name":"stdout","time":806.591069525,"data":"[   788.4s] fisher[c4_multi] done in 84.7s\n"}
+,{"stream_name":"stdout","time":891.115996066,"data":"[   873.0s] fisher[c4_multi_s1000] done in 84.5s\n"}
+,{"stream_name":"stdout","time":903.169932537,"data":"[   885.0s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":960.254118363,"data":"[   942.1s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":1017.376666197,"data":"[   999.2s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":1074.546350447,"data":"[  1056.4s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":1123.586644172,"data":"[  1105.4s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":1163.735760142,"data":"[  1145.6s] RESULT tier_row_fisher_234_at_w3g128: wt2=7.6944 c4=12.7250 {\"method\": \"tier_row_fisher_234\", \"bpw\": 3.1539392258296073}\n"}
+,{"stream_name":"stdout","time":1163.735917442,"data":"[  1145.6s]   host mem after tier_row_fisher_234_at_w3g128: [maxrss 17.6 GB, cgroup 36.1 GB {'anon': 16.7, 'file': 19.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":1174.862897222,"data":"[  1156.7s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":1232.054977506,"data":"[  1213.9s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":1289.2082554,"data":"[  1271.0s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":1346.382408598,"data":"[  1328.2s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":1395.447494716,"data":"[  1377.3s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":1435.498500642,"data":"[  1417.3s] RESULT tierF__c4_multi__b25_at_w3g128: wt2=7.6711 c4=12.7238 {\"method\": \"tierF__c4_multi__b25\", \"bpw\": 3.1539394630604995}\n"}
+,{"stream_name":"stdout","time":1435.498631742,"data":"[  1417.3s]   host mem after tierF__c4_multi__b25_at_w3g128: [maxrss 17.6 GB, cgroup 36.1 GB {'anon': 16.7, 'file': 19.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":1446.591831202,"data":"[  1428.4s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":1503.741149247,"data":"[  1485.6s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":1560.873000207,"data":"[  1542.7s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":1618.045862386,"data":"[  1599.9s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":1667.081121433,"data":"[  1648.9s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":1707.140815998,"data":"[  1689.0s] RESULT tierF__c4_multi__b50_at_w3g128: wt2=7.6595 c4=12.7473 {\"method\": \"tierF__c4_multi__b50\", \"bpw\": 3.1539392258296073}\n"}
+,{"stream_name":"stdout","time":1707.140945088,"data":"[  1689.0s]   host mem after tierF__c4_multi__b50_at_w3g128: [maxrss 17.6 GB, cgroup 36.1 GB {'anon': 16.7, 'file': 19.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":1718.244494229,"data":"[  1700.1s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":1775.522898712,"data":"[  1757.4s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":1832.802882184,"data":"[  1814.6s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":1890.091977534,"data":"[  1871.9s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":1939.271378187,"data":"[  1921.1s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":1979.30472451,"data":"[  1961.1s] RESULT tierF__c4_multi__b75_at_w3g128: wt2=7.6993 c4=12.7174 {\"method\": \"tierF__c4_multi__b75\", \"bpw\": 3.1539394630604995}\n"}
+,{"stream_name":"stdout","time":1979.304855779,"data":"[  1961.1s]   host mem after tierF__c4_multi__b75_at_w3g128: [maxrss 17.6 GB, cgroup 36.1 GB {'anon': 16.7, 'file': 19.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":1990.379339849,"data":"[  1972.2s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":2047.577693996,"data":"[  2029.4s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":2104.772078975,"data":"[  2086.6s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":2161.960589225,"data":"[  2143.8s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":2211.012581357,"data":"[  2192.9s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":2251.033037414,"data":"[  2232.9s] RESULT tierF__c4_multi__b100_at_w3g128: wt2=7.6726 c4=12.7164 {\"method\": \"tierF__c4_multi__b100\", \"bpw\": 3.1539393839835355}\n"}
+,{"stream_name":"stdout","time":2251.033166084,"data":"[  2232.9s]   host mem after tierF__c4_multi__b100_at_w3g128: [maxrss 17.6 GB, cgroup 36.1 GB {'anon': 16.7, 'file': 19.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":2262.107035363,"data":"[  2243.9s]   seq-quant layer 0 done\n"}
+,{"stream_name":"stdout","time":2319.27353391,"data":"[  2301.1s]   seq-quant layer 7 done\n"}
+,{"stream_name":"stdout","time":2376.416194115,"data":"[  2358.3s]   seq-quant layer 14 done\n"}
+,{"stream_name":"stdout","time":2433.597208638,"data":"[  2415.4s]   seq-quant layer 21 done\n"}
+,{"stream_name":"stdout","time":2482.644357601,"data":"[  2464.5s]   seq-quant layer 27 done\n"}
+,{"stream_name":"stdout","time":2522.738824361,"data":"[  2504.6s] RESULT tierF__c4_multi__mom8_at_w3g128: wt2=7.6942 c4=12.7445 {\"method\": \"tierF__c4_multi__mom8\", \"bpw\": 3.1539392258296073}\n"}
+,{"stream_name":"stdout","time":2522.738971721,"data":"[  2504.6s]   host mem after tierF__c4_multi__mom8_at_w3g128: [maxrss 17.6 GB, cgroup 36.1 GB {'anon': 16.7, 'file': 19.2, 'shmem': 0.0, 'file_dirty': 0.0, 'file_writeback': 0.0, 'unevictable': 0.0}]\n"}
+,{"stream_name":"stdout","time":2592.342298055,"data":"[  2574.2s] DONE\n"}
+,{"stream_name":"stderr","time":2596.601590802,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2596.601610532,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2596.765996083,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2596.766009493,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2597.139497441,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2598.587186108,"data":"[NbConvertApp] Writing 3099158 bytes to __results__.html\n"}
+]
