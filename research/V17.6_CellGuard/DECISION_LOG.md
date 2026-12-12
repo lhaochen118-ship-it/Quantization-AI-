@@ -57,3 +57,9 @@
 - Frozen code: `eall.py`, `baselines.py`, `geometry.coord_scan`, `analyze_e12.py`, `analyze_e10.py` at `e6f75850`. Any later change to these is a deviation and gets its own entry.
 - The OLMo jobs are added to the plan once its asset upload completes (the same frozen config, env `E12_OLMO_READY`).
 - **Asset note (before any E12 job; not a deviation):** the official OLMo-2-1124-7B checkpoint is stored in fp32 (29 GB). The asset is a shard-wise bf16 cast (14 GB), recorded in its manifest. FP reference = this checkpoint, loaded as fp32 like every other model. Mistral-7B-v0.3 is the official bf16 HF shards; the duplicate `consolidated.safetensors` was dropped.
+
+## D-176-36 — E12 result (preregistered held-out test)
+- The primary criterion is met: W6A6 all-linear static, rot_cg beats the strongest comparator on 2/2 held-out models from two new families. Mistral shows −92% excess, CI [−0.185, −0.119]. OLMo shows −29% excess, CI [−0.087, −0.064], on 2 of 3 seeds; s100 is still running and will be appended without changing the rule.
+- The W4A4 secondary fails on the collapse rule for every method, including rot_cg, even though rot_cg roughly halves the excess. The paper claim is scoped to W6A6/W8 static; W4A4 is reported as a limitation.
+- Downstream confirms the gain: pooled zero-shot +2.1 / +5.9 pp, GSM8K +17 / +46 pp.
+- No deviations from `e6f75850`; analysis scripts were run unchanged.

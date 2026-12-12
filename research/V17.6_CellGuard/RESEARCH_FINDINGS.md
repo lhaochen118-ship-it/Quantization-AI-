@@ -692,3 +692,27 @@ Zero-shot n = 500 per task (ARC-e/c, HellaSwag, PIQA, BoolQ, WinoGrande); GSM8K 
 - **Gauge on rot:** significant on 2/4 models, borderline on 1, n.s. on Qwen3-1.7B. The sign is positive on all 4.
 - **GSM8K (n = 100, underpowered):** gains are significant only on Qwen2.5 (rot_cg +12, flat_cg +16) and Qwen3-4B (flat_cg +13). The others are n.s.
 - The downstream evidence matches the NLL story. One seed per model; E12 needs larger n and more seeds.
+
+## E12 — preregistered held-out test (PREREG_E12, frozen `e6f75850`), all-linear static
+Status: 7/8 jobs complete. `v176-e12-olmo7-s100` is still running; OLMo numbers below use seeds 101/102 (n=24) and are updated when s100 lands.
+
+Primary (W6A6, iid excess NLL vs FP, comparator = best of {rot, lrot, flat} on the test windows):
+
+| Model | comparator | comp. excess | rot_cg excess | diff [95% CI] | reduction | verdict |
+|---|---|---|---|---|---|---|
+| Mistral-7B-v0.3 (3 seeds, n=36) | rot | +0.164 | +0.013 | −0.151 [−0.185, −0.119] | 92% | PASS |
+| OLMo-2-7B (2/3 seeds, n=24) | rot | +0.260 | +0.184 | −0.076 [−0.087, −0.064] | 29% | PASS |
+
+All methods W6 — Mistral: rot_cg 0.013, rot 0.164, lrot 0.351, flat 0.522; OLMo: rot_cg 0.184, rot 0.260, lrot 0.291, flat 0.344.
+**E12 primary: 2/2 held-out models from 2 new families pass.**
+
+Secondary W4A4 (reported per prereg, not part of the primary claim): rot_cg cuts excess by 40% (Mistral, vs flat, 5.01→2.98) and 51% (OLMo, vs rot, 4.91→2.43), CI well below 0, but every method is above the 0.5-nat collapse line → FAIL by the prereg rule. W4A4 static per-tensor is not usable for any method at 7B.
+
+Downstream W6A6 (E10 protocol, seed 100), rot_cg − rot, paired item bootstrap:
+
+| Model | zs-pooled (n=2999) | GSM8K (n=100) | zs-avg: fp / rot / rot_cg / lrot / flat |
+|---|---|---|---|
+| Mistral-7B | +2.1 pp [+1.0, +3.2] | +17 pp [+7, +27] (0.28→0.45; FP 0.43) | 0.755 / 0.732 / 0.752 / 0.730 / 0.701 |
+| OLMo-2-7B | +5.9 pp [+4.2, +7.7] | +46 pp [+36, +57] (0.12→0.58; FP 0.79) | 0.751 / 0.621 / 0.680 / 0.563 / 0.563 |
+
+On Mistral, rot_cg W6A6 is within 0.3 pp of FP on zero-shot and matches FP on GSM8K. On OLMo, a gap to FP remains (−7 pp zs, −21 pp GSM8K), but rot_cg recovers most of what rot loses.

@@ -1,0 +1,107 @@
+{
+ "cfg": {
+  "package": "eall",
+  "seqlen": 2048,
+  "n_layers": 8,
+  "n_fit_windows": 8,
+  "fit_per_window": 512,
+  "n_eval_windows": 12,
+  "eval_per_window": 512,
+  "bits": [
+   6,
+   4
+  ],
+  "n_fit": 8192,
+  "sweeps": 2,
+  "grid": 257,
+  "mm_rounds": 4,
+  "mm_eta": 4.0,
+  "ste_min_s": 5.0,
+  "pa": 0.985,
+  "pw": 0.98,
+  "modes": [
+   "static",
+   "dyn"
+  ],
+  "time_budget_s": 39600,
+  "model": "mistralai/Mistral-7B-v0.3",
+  "device": "cuda",
+  "seed": 101,
+  "fp_k": 1,
+  "methods": [
+   "rot",
+   "rot_cg",
+   "lrot",
+   "flat"
+  ],
+  "strong": {
+   "steps": 100,
+   "block": 256
+  },
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-12T13:25:48Z",
+ "model": {
+  "model_id": "mistralai/Mistral-7B-v0.3",
+  "source": "asset",
+  "load_s": 2498.5,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "65034cc02464cb89"
+ },
+ "data": {
+  "web": 8,
+  "iid": 12,
+  "math_fit": 8,
+  "math": 12,
+  "code_fit": 8,
+  "code": 12
+ },
+ "fp_layers": [
+  1
+ ],
+ "amax_down": {
+  "0": 25.34375,
+  "1": 1207.0,
+  "2": 3.318359375,
+  "3": 3.115234375,
+  "4": 3.515625,
+  "5": 4.5859375,
+  "6": 5.3671875,
+  "7": 7.9375,
+  "8": 7.44140625,
+  "9": 20.171875,
+  "10": 5.62890625,
+  "11": 7.8125,
+  "12": 8.0546875,
+  "13": 7.86328125,
+  "14": 39.9375,
+  "15": 11.390625,
+  "16": 14.71875,
+  "17": 23.15625,
+  "18": 26.390625,
+  "19": 54.8125,
+  "20": 34.53125,
+  "21": 40.9375,
+  "22": 51.46875,
+  "23": 50.65625,
+  "24": 46.03125,
+  "25": 42.96875,
+  "26": 56.0625,
+  "27": 58.0625,
+  "28": 53.875,
+  "29": 69.3125,
+  "30": 401.25,
+  "31": 175.5
+ },
+ "elapsed_s": 14875.3
+}

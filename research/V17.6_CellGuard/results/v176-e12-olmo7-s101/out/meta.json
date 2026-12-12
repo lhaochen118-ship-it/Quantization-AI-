@@ -1,0 +1,107 @@
+{
+ "cfg": {
+  "package": "eall",
+  "seqlen": 2048,
+  "n_layers": 8,
+  "n_fit_windows": 8,
+  "fit_per_window": 512,
+  "n_eval_windows": 12,
+  "eval_per_window": 512,
+  "bits": [
+   6,
+   4
+  ],
+  "n_fit": 8192,
+  "sweeps": 2,
+  "grid": 257,
+  "mm_rounds": 4,
+  "mm_eta": 4.0,
+  "ste_min_s": 5.0,
+  "pa": 0.985,
+  "pw": 0.98,
+  "modes": [
+   "static",
+   "dyn"
+  ],
+  "time_budget_s": 39600,
+  "model": "allenai/OLMo-2-1124-7B",
+  "device": "cuda",
+  "seed": 101,
+  "fp_k": 1,
+  "methods": [
+   "rot",
+   "rot_cg",
+   "lrot",
+   "flat"
+  ],
+  "strong": {
+   "steps": 100,
+   "block": 256
+  },
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-12T13:25:39Z",
+ "model": {
+  "model_id": "allenai/OLMo-2-1124-7B",
+  "source": "asset",
+  "load_s": 1978.7,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "c06184ea1337b4e8"
+ },
+ "data": {
+  "web": 8,
+  "iid": 12,
+  "math_fit": 8,
+  "math": 12,
+  "code_fit": 8,
+  "code": 12
+ },
+ "fp_layers": [
+  31
+ ],
+ "amax_down": {
+  "0": 2.76171875,
+  "1": 4.2578125,
+  "2": 2.849609375,
+  "3": 1.6845703125,
+  "4": 2.095703125,
+  "5": 3.0078125,
+  "6": 3.748046875,
+  "7": 5.19921875,
+  "8": 23.15625,
+  "9": 57.3125,
+  "10": 47.84375,
+  "11": 26.1875,
+  "12": 21.625,
+  "13": 14.2265625,
+  "14": 8.6484375,
+  "15": 7.61328125,
+  "16": 13.1015625,
+  "17": 9.9921875,
+  "18": 13.75,
+  "19": 19.796875,
+  "20": 23.78125,
+  "21": 24.625,
+  "22": 46.65625,
+  "23": 56.59375,
+  "24": 59.625,
+  "25": 53.875,
+  "26": 100.3125,
+  "27": 77.75,
+  "28": 74.375,
+  "29": 80.1875,
+  "30": 101.125,
+  "31": 159.75
+ },
+ "elapsed_s": 13172.4
+}
