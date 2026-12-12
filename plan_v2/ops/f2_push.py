@@ -30,8 +30,8 @@ CKPTS = [["gptq-hq", "gptq", {}], ["awq-hq", "awq", {}], ["autoround-4b", "gptq"
          ["aqlm-2x8", "aqlm", {}], ["aqlm-1x16", "aqlm", {}], ["autoround-2b", "gptq", {"bits": 2}],
          ["gguf-Q4_K_M", "gguf", {}], ["gguf-Q4_K_S", "gguf", {}], ["gguf-IQ4_XS", "gguf", {}], ["gguf-Q3_K_M", "gguf", {}],
          ["gguf-IQ2_M", "gguf", {}], ["gguf-Q2_K", "gguf", {}]]
-ACC = "v1acc1"
-SP = Path(os.environ["QV1_WORK"]) / "f2_state.json"
+ACC = os.environ.get("F2_ACC", "v1acc6")
+SP = Path(os.environ["QV1_WORK"]) / f"f2_state_{ACC}.json"
 st = json.load(open(SP)) if SP.exists() else {}
 def save(): json.dump(st, open(SP, "w"), indent=1)
 cmd = sys.argv[1]
