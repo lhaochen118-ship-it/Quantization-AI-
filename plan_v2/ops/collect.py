@@ -11,6 +11,7 @@ JOBS = [  # (ref, repo_dest, files_to_copy)
     ("v1acc3/qv1-b0-llama323b", "plan_v2/b0/llama32-3b", ["b0_summary.json", "b0_acc.json", "run.log"]),
     ("v1acc5/qv1-b0-qwen317b-r", "plan_v2/b0/qwen3-17b", ["b0_summary.json", "b0_acc.json", "run.log"]),
     ("v1acc5/qv1-b0-llama323b-r", "plan_v2/b0/llama32-3b", ["b0_summary.json", "b0_acc.json", "run.log"]),
+    ("v1acc5/qv1-b0-qwen352b", "plan_v2/b0/qwen35-2b", ["b0_summary.json", "b0_acc.json", "run.log"]),
     ("v1acc4/qv1-b0-qwen354b", "plan_v2/b0/qwen35-4b", ["b0_summary.json", "b0_acc.json", "run.log"]),
     ("v1acc1/qv1-sdvf-qwen35-4b", "plan_v1/w2/W2-SDVF/qwen35-4b", ["summary.json", "run.log"]),
     ("v1acc1/qv1-sdvf-llama32-3b", "plan_v1/w2/W2-SDVF/llama32-3b", ["summary.json", "run.log"]),
