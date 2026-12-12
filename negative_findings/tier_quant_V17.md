@@ -42,3 +42,20 @@
 - **Quy tắc rút ra:**
   - Tìm kiếm cục bộ bằng NLL đo thật ở mức khối hàng, với ~64 query, không cạnh tranh được với việc chọn β trên A.
   - Không dùng cải thiện trên tập fit của các swap tại chỗ làm bằng chứng. Phải đánh giá sau khi GPTQ lại toàn bộ trên split held-out.
+
+### V17-N6 — E18 Gate C (bộ chọn β trên A đóng băng, họ mới) **không đạt**; DARQ-K2 không đạt ngưỡng giữ lợi ích
+- **Nguồn:** `experiments/results_v17_e18.json`, `qlab/analyze_v17_e18.py`, gate trong `PROTOCOL_V17_W3.md`. Có 18 ô, cùng bộ ứng viên với V17-A2 (tier, b25…b100, mom8).
+- **Kết quả:**
+  - Trung bình bộ chọn − tier trên B ≤ 0 ở cả hai độ rộng (**đạt**):
+    - W3: −0,0015 nats, chọn tier 1/9 ô.
+    - W2: −0,022 nats, chọn tier 4/9 ô.
+  - Lợi W2 gần như chỉ đến từ 1 ô: L3.1 s1, mom8 −0,185. Bỏ ô đó ra, trung bình W2 còn ≈ −0,0014.
+  - Ngưỡng ≤ +0,002 ở mọi ô **trượt**:
+    - Mistral W3 s0: b25 +0,0024, tệ hơn tier **có ý nghĩa sau Holm** (p = 0,005). Đây là phản ví dụ ghi theo protocol.
+    - Mistral W2 s2: +0,00202, sát ngưỡng.
+  - Oracle trên B (thông tin): −0,0023 ở W3 và −0,025 ở W2. Trần lợi ích của họ β ở W3 rất nhỏ.
+  - DARQ-K2 (W3) giữ 68% lợi ích của bộ chọn, tốn 33% số eval. Cần ≥ 80% nên **trượt**. DARQ-K2 còn chọn b25 ở L3.1 s0 (+0,0037 so với tier).
+- **Quy tắc rút ra:**
+  - Bộ chọn A-NLL không được bảo đảm "không tệ hơn tier" ở W3 trên họ mới. Rủi ro +0,002…+0,004 nats/ô là thật, trong khi lợi trung bình W3 chỉ ~0,001–0,002.
+  - Nếu dùng bộ chọn, phải giữ tier làm mặc định và chỉ đổi khi chênh trên A vượt một biên đóng băng trước. Biên này cần một gate mới, chưa kiểm.
+  - DARQ-K2 không đủ để thay bộ chọn đầy đủ.

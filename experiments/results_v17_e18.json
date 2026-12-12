@@ -24,6 +24,18 @@
    "gptq_minus_tier_B": 0.40973987587507793,
    "p_worse_holm": 1.0
   },
+  "v17-h-l31-w2g64-s2": {
+   "pick": "tier_row_fisher_234",
+   "sel_minus_tier_B": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p_worse": 1.0,
+   "oracle_B": -0.006243204552548176,
+   "gptq_minus_tier_B": 0.5799568404127468,
+   "p_worse_holm": 1.0
+  },
   "v17-h-l31-w3g128-s0": {
    "pick": "tierF__c4_multi__b50",
    "sel_minus_tier_B": 0.00034514473532742056,
@@ -60,6 +72,29 @@
    "darq_K2": {
     "pick": "tierF__c4_multi__b25",
     "B_minus_tier": -0.007079663389101052,
+    "forwards": 2
+   },
+   "darq_K1": {
+    "pick": "tier_row_fisher_234",
+    "B_minus_tier": 0.0,
+    "forwards": 0
+   },
+   "selector_forwards": 6,
+   "p_worse_holm": 1.0
+  },
+  "v17-h-l31-w3g128-s2": {
+   "pick": "tierF__c4_multi__b100",
+   "sel_minus_tier_B": -0.008163881151288223,
+   "ci95": [
+    -0.011808292947000594,
+    -0.004491168479313533
+   ],
+   "p_worse": 1.0,
+   "oracle_B": -0.009435267427593416,
+   "gptq_minus_tier_B": 0.04572691174401594,
+   "darq_K2": {
+    "pick": "tierF__c4_multi__b25",
+    "B_minus_tier": -0.008632094379341235,
     "forwards": 2
    },
    "darq_K1": {
@@ -127,7 +162,7 @@
     "forwards": 0
    },
    "selector_forwards": 6,
-   "p_worse_holm": 0.0047995200479952005
+   "p_worse_holm": 0.0053994600539946005
   },
   "v17-h-m7-w3g128-s1": {
    "pick": "tier_row_fisher_234",
@@ -283,23 +318,23 @@
  },
  "by_width": {
   "w3g128": {
-   "n": 8,
-   "mean": -0.0006132387969448069,
+   "n": 9,
+   "mean": -0.0014521990585385199,
    "worst": 0.0023710666772054773,
-   "tier_pick_rate": 0.125
+   "tier_pick_rate": 0.1111111111111111
   },
   "w2g64": {
-   "n": 8,
-   "mean": -0.024769933658078905,
+   "n": 9,
+   "mean": -0.022017718807181248,
    "worst": 0.002018624088730607,
-   "tier_pick_rate": 0.375
+   "tier_pick_rate": 0.4444444444444444
   }
  },
  "darq": {
-  "n": 8,
-  "selector_gain_sum": 0.004905910375558455,
-  "darqK2_gain_sum": 0.00023549838411171444,
-  "gain_retained": 0.04800299354936889,
+  "n": 9,
+  "selector_gain_sum": 0.013069791526846678,
+  "darqK2_gain_sum": 0.00886759276345295,
+  "gain_retained": 0.6784800465438194,
   "eval_ratio": 0.3333333333333333
  },
  "gate": {
@@ -309,7 +344,7 @@
   "counterexamples": [
    "v17-h-m7-w3g128-s0"
   ],
-  "n_cells": 16,
+  "n_cells": 18,
   "pass_selector": false
  }
 }

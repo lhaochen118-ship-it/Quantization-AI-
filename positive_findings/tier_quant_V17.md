@@ -74,3 +74,10 @@ Kế hoạch: `handoff/V17/`. Protocol: `experiments/qlab_docs/PROTOCOL_V17_W1.m
 - **Nguồn:** `RESULTS_V17_W2.md` (E09), 12 job `v17-e09-{q4b,l8}-*` (s0). Ngân sách W3 −0,35 / +0,25 / +0,5 / +1,0 bit, W2 +0,15 / +0,4.
 - **Số liệu (B − tier, b100 / mom8):** Q4B W3: −0,35 bit −0,333 / −0,322; +0,25 −0,036 / −0,033; +0,5 −0,013 / −0,011; +1,0 +0,001 / +0,0003. Q4B W2 +0,15 −0,358 / −0,374, +0,4 −0,361 / −0,355. L8 W3: mọi ngân sách |d| ≤ 0,012. **L8 W2 +0,15: b100 +0,112, b25 +0,075 (tệ hơn có ý nghĩa), mom8 −0,0007**; +0,4: mọi ứng viên ≤ +0,010 (ns).
 - **Đọc:** biên quyết định co lại khi ngân sách tăng (ít hàng phải xuống 2 bit) nên mọi estimator hội tụ về cùng phương án. Ở ngân sách chật, chiều ảnh hưởng theo họ: Q4B lợi lớn, L8 W2 hại lớn (đúng vùng finite-bit của V17-A4). MoM8 là ứng viên duy nhất không thua có ý nghĩa ở cả 12 ô → nên có trong tập ứng viên của bộ chọn trên A. Gate "dự báo regret vs Spearman ≥ 15%" chưa tính (cần phân tích decision-margin riêng).
+
+### V17-A9 — E18: phân bổ tier (row Fisher × E GPTQ, knapsack {2,3,4}) tổng quát sang 3 họ mới, không chỉnh gì
+- **Nguồn:** `experiments/results/v17-h-*` (18 ô: Mistral-7B-v0.3, Qwen2.5-7B, Llama-3.1-8B × W3g128/W2g64 × seed 0–2). Kiểm bằng paired cluster bootstrap trên B, Holm trên 18 ô.
+- **Kết quả:** tier tốt hơn GPTQ đồng đều có ý nghĩa ở **18/18 ô** (p_Holm = 0,002 ở mọi ô). GPTQ − tier trên B trung bình:
+  - W3: +0,033 nats (từng ô +0,020 … +0,054)
+  - W2: +0,315 nats (+0,145 … +0,72)
+- **Quy tắc:** tier là anchor an toàn trên họ mới. Bộ chọn β chỉ là lớp tinh chỉnh nhỏ bên trên (xem V17-N6).
