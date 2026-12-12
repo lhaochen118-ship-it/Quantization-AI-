@@ -658,3 +658,19 @@ Zero-shot n = 500 per task (ARC-e/c, HellaSwag, PIQA, BoolQ, WinoGrande); GSM8K 
   - **rot_cg − rot = +1.7 pp [+0.4, +2.9]** (HellaSwag +3.4 [+0.8, +6.0]).
   - **flat_cg − flat = +2.3 pp [+0.7, +3.8]**.
 - rot_cg closes 59% of the rot → FP zero-shot gap. GSM8K is flat and underpowered (n = 100).
+
+### Qwen2.5-3B, seed 50 (E10)
+| method | zs-avg | GSM8K |
+|---|---|---|
+| FP | 0.695 | 0.85 |
+| rot | 0.664 | 0.61 |
+| lrot | 0.661 | 0.61 |
+| flat | 0.653 | 0.63 |
+| rot_cg | 0.679 | 0.73 |
+| lrot_cg | 0.684 | 0.77 |
+| **flat_cg** | **0.685** | **0.79** |
+
+- **Paired comparisons:**
+  - rot_cg − rot: zero-shot +1.5 pp [+0.0, +3.0] (borderline); **GSM8K +12 pp [+2, +22]**.
+  - **flat_cg − flat: zero-shot +3.3 pp [+1.7, +4.9]**; GSM8K +16 pp.
+- **This is the clearest downstream effect so far.** W6 rot loses 24 pp of GSM8K vs FP, and the gauge recovers half of it.

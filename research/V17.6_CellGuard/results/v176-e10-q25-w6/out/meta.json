@@ -1,0 +1,121 @@
+{
+ "cfg": {
+  "package": "e10",
+  "seqlen": 2048,
+  "n_layers": 8,
+  "n_fit_windows": 8,
+  "fit_per_window": 512,
+  "n_eval_windows": 1,
+  "eval_per_window": 512,
+  "bits": [
+   6
+  ],
+  "n_fit": 8192,
+  "sweeps": 2,
+  "grid": 257,
+  "mm_rounds": 4,
+  "mm_eta": 4.0,
+  "ste_min_s": 5.0,
+  "pa": 0.985,
+  "pw": 0.98,
+  "modes": [
+   "static",
+   "dyn"
+  ],
+  "time_budget_s": 39600,
+  "model": "Qwen/Qwen2.5-3B",
+  "device": "cuda",
+  "seed": 50,
+  "item_seed": 0,
+  "fp_k": 1,
+  "methods": [
+   "fp",
+   "identity",
+   "smoothT",
+   "rot",
+   "rot_cg",
+   "lrot",
+   "lrot_cg",
+   "flat",
+   "flat_cg",
+   "omni"
+  ],
+  "strong": {
+   "steps": 100,
+   "block": 256
+  },
+  "zs_n": 500,
+  "gsm_n": 100,
+  "gsm_new": 256,
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-12T06:41:52Z",
+ "model": {
+  "model_id": "Qwen/Qwen2.5-3B",
+  "source": "asset",
+  "load_s": 1055.1,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "9b74dc46955eea61"
+ },
+ "n_items": {
+  "arc_easy": 500,
+  "arc_challenge": 500,
+  "hellaswag": 500,
+  "piqa": 500,
+  "boolq": 500,
+  "winogrande": 500,
+  "gsm8k": 100
+ },
+ "fp_layers": [
+  2
+ ],
+ "amax_down": {
+  "0": 21.96875,
+  "1": 22.265625,
+  "2": 4256.0,
+  "3": 366.5,
+  "4": 99.25,
+  "5": 38.09375,
+  "6": 34.5625,
+  "7": 40.09375,
+  "8": 45.5,
+  "9": 54.625,
+  "10": 42.59375,
+  "11": 44.4375,
+  "12": 36.15625,
+  "13": 30.078125,
+  "14": 26.203125,
+  "15": 18.484375,
+  "16": 41.53125,
+  "17": 60.65625,
+  "18": 18.265625,
+  "19": 18.390625,
+  "20": 20.421875,
+  "21": 21.71875,
+  "22": 25.21875,
+  "23": 44.90625,
+  "24": 56.59375,
+  "25": 32.375,
+  "26": 65.3125,
+  "27": 43.90625,
+  "28": 49.875,
+  "29": 170.75,
+  "30": 2023.0,
+  "31": 193.375,
+  "32": 175.0,
+  "33": 119.4375,
+  "34": 121.1875,
+  "35": 2338.0
+ },
+ "elapsed_s": 11729.7
+}
