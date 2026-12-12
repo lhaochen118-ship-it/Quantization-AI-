@@ -266,3 +266,20 @@ Ratio vs RTN on the far set:
   - K2V2: NIAH drops clearly (CI upper bound −0.9 pp). The plan says "if PPL is good but tasks drop clearly: kill/defer."
   - K2V3: NIAH and GSM8K CIs both cross −1 pp → not shown non-inferior (n too small).
 - GSM8K K2V2 gains +6 pp. That suggests the compensation helps diffuse readouts (reasoning, LM) and hurts sharp ones (exact retrieval). This matches MI-175-5.
+
+## E05g-dev — retrieval guard (D-175-19), seed 100, K2V2, NIAH 36 items + wiki 6 windows per model
+| method | Qwen3-1.7B NIAH | Qwen3-1.7B wiki NLL | Qwen3-1.7B frozen | Llama NIAH | Llama wiki NLL | Llama frozen |
+|---|---|---|---|---|---|---|
+| bf16 | 35 | 2.1589 | – | 36 | 2.4476 | – |
+| rtn | 34 | 2.2438 | – | 36 | 2.6096 | – |
+| ckvc_mix | 32 | **2.2546 (+0.011 vs rtn)** | – | 35 | **2.6114 (+0.002)** | – |
+| mixg τ=0.02 | 32 | 2.2439 | 94% | 36 | 2.6126 | 99.6% |
+| mixg τ=0.05 | 33 | 2.2434 | 83% | 35 | 2.6108 | 99% |
+| mixg τ=0.1 | 31 | 2.2405 | 71% | 36 | 2.6100 | 96% |
+| mixg τ=0.2 | 31 | 2.2402 | 57% | 35 | 2.6077 | 92% |
+| mixg τ=0.4 | 33 | 2.2456 | 43% | 35 | 2.6110 | 83% |
+
+- **No τ passes the pre-fixed rule.** On this fresh seed, ckvc_mix has *no* wiki NLL gain over RTN on either model: it is worse by +0.011 and +0.002. "Keep ≥ 50% of the gain" is therefore undefined.
+- NIAH differences are 1–3 items out of 36, which is noise.
+- **New negative evidence:** the E05 wiki gain (−0.009, seeds 0/1, 8 windows, item-bootstrap CI < 0) **flips sign on seed 100**. The item bootstrap over 8 windows understated the seed-to-seed variance. The wiki NLL claim at K2V2 is **not robust**.
+- **The guard is a near-no-op.** It freezes 43–99.6% of tokens, so most V codes stay RTN.

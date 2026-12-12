@@ -1,0 +1,78 @@
+{
+ "cfg": {
+  "seqlen": 2048,
+  "tile": 64,
+  "vgroup": 32,
+  "n_prefix": 64,
+  "window": 1,
+  "sweeps": 3,
+  "n_dict": 64,
+  "n_dict_docs": 4,
+  "dict_len": 1024,
+  "dict_per_doc": 64,
+  "methods": [
+   "bf16",
+   "rtn",
+   "ckvc_mix",
+   "ckvc_mixg@0.02",
+   "ckvc_mixg@0.05",
+   "ckvc_mixg@0.1",
+   "ckvc_mixg@0.2",
+   "ckvc_mixg@0.4"
+  ],
+  "bitpairs": [
+   [
+    2,
+    2
+   ]
+  ],
+  "tasks": [
+   "niah",
+   "wiki"
+  ],
+  "niah_lengths": [
+   2048,
+   4096
+  ],
+  "niah_depths": [
+   0.1,
+   0.5,
+   0.9
+  ],
+  "niah_keys": 6,
+  "niah_new": 12,
+  "niah_filler_windows": 6,
+  "gsm_shots": 4,
+  "gsm_n": 40,
+  "gsm_new": 200,
+  "wiki_n": 6,
+  "device": "cuda",
+  "time_budget_s": 28800,
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "seed": 100,
+  "out": "/kaggle/working/out"
+ },
+ "env": {
+  "python": "3.13.16",
+  "host_cpus": 48,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "cuda": true,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+ },
+ "started": "2026-12-12T04:37:19Z",
+ "model": {
+  "model_id": "Qwen/Qwen3-1.7B-Base",
+  "source": "asset",
+  "load_s": 686.9,
+  "dtype": "float32",
+  "device": "cuda",
+  "revision": null,
+  "config_sha": "d647ec9be21b1df4"
+ },
+ "n_prompts": {
+  "niah": 36,
+  "wiki": 6
+ },
+ "elapsed_s": 20222.4
+}
