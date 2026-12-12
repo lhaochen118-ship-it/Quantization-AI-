@@ -252,14 +252,18 @@ def run_e24(cfg, model, tok, meta, out, dev, t0):
 class DownQ:
     """replaces down_proj forward with Q(x d) Q(W/d)^T (static sa or per-token dyn)"""
 
-    def __init__(self, mod, d, sa, sw, L, mode):
+    def __init__(self, mod, d, sa, sw, L, mode, R=None):
         self.mod, self.orig = mod, mod.forward
         W = mod.weight.detach().float()
+        self.R = R
+        if R is not None:                       # online rotation of the down_proj input (QuaRot/SpinQuant-style)
+            W = W @ R
         self.d, self.sa, self.L, self.mode = d.to(W), sa, L, mode
         self.Wq = G.qsym(W / self.d[None, :], sw.to(W), L)
 
     def __call__(self, x):
-        xd = x.float() * self.d
+        xf = x.float() if self.R is None else x.float() @ self.R
+        xd = xf * self.d
         if self.mode == "static":
             xq = G.qsym(xd, self.sa, self.L)
         else:
@@ -305,6 +309,12 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
     amax = {}     # layer -> max |x| of down_proj input (web): massive-activation ranking (D-176-20 pivot)
     plan = {}     # (method, bits) -> layer -> (d, sa, sw)   [bit sweep: W4A4 collapses the model, D-176-14]
     fitlog = []
+    Rot = None
+    if cfg.get("rot"):
+        n_in = fold.mlp_of(model, 0).down_proj.weight.shape[1]
+        g = torch.Generator().manual_seed(seed + 77)
+        Rot = torch.linalg.qr(torch.randn(n_in, n_in, generator=g))[0].to(dev)     # one shared random rotation
+        meta["rot_dim"] = n_in
     for l, bits in [(l, b) for l in layers for b in cfg["bits"]]:
         L = (1 << (bits - 1)) - 1
         W = fold.mlp_of(model, l).down_proj.weight.detach().float().to(dev)
@@ -321,6 +331,14 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
         dg, _ = G.coord_scan(Xw, W, sa, sw, L, grid_of(cfg["grid"], dev), sweeps=cfg["sweeps"])
         for k, d in {"identity": ones, "smooth05": G.smooth_d(Xw, W, 0.5, LO, HI), "smoothT": dT, "cg_web": dg}.items():
             plan.setdefault((k, bits), {})[l] = (d.cpu(), sa, sw.cpu())
+        if Rot is not None:                     # E06 strong baseline: random orthogonal rotation, then gauge on top
+            Xr, Wr = Xw @ Rot, W @ Rot
+            sar, swr = G.scales(Xr, Wr, L, cfg["pa"], cfg["pw"])
+            dTr, _ = smooth_tuned(Xr, Wr, sar, swr, L)
+            dgr, _ = G.coord_scan(Xr, Wr, sar, swr, L, grid_of(cfg["grid"], dev), sweeps=cfg["sweeps"])
+            for k, d in {"rot": ones, "rot_smoothT": dTr, "rot_cg": dgr}.items():
+                plan.setdefault((k, bits), {})[l] = (d.cpu(), sar, swr.cpu())
+            del Xr, Wr
         # setting B: calibration = mixture
         sa, sw = G.scales(Xm, W, L, cfg["pa"], cfg["pw"])
         dT, stTm = smooth_tuned(Xm, W, sa, sw, L)
@@ -354,7 +372,8 @@ def run_e05(cfg, model, tok, meta, out, dev, t0):
             if time.time() - t0 > cfg["time_budget_s"]:
                 meta["truncated"] = f"time budget at {mname} {mode}"
                 break
-            hooks = [DownQ(fold.mlp_of(model, l).down_proj, per[l][0].to(dev), per[l][1], per[l][2].to(dev), L, mode)
+            hooks = [DownQ(fold.mlp_of(model, l).down_proj, per[l][0].to(dev), per[l][1], per[l][2].to(dev), L, mode,
+                           R=Rot if mname.startswith("rot") else None)
                      for l in (qlayers_m if mname in ("identity_mix", "smoothT_mix", "cg_mix") else qlayers)]
             for h in hooks:
                 h.install()
