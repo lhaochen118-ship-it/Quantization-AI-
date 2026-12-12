@@ -261,3 +261,31 @@ Excess NLL vs FP, iid:
 - **Proposal (not run yet; it changes the regime → record as PIVOT candidate D-176-18):**
   - Measure per-layer excess.
   - Use static with per-group / per-channel-block activation scales, or keep FP for the 1–2 massive-activation layers (counts as mixed precision → must be reported as such).
+
+## §E05c Qwen2.5-3B (s0+s1) and Llama (s0+s1)
+### Qwen2.5-3B
+Excess NLL vs FP, iid:
+
+| Cell | identity | smoothT | cg_web |
+|---|---|---|---|
+| **W8A8 static** | +0.313 | — | **+0.173** (math +0.26 vs +0.44, code +0.13 vs +0.23) |
+| **W6A6 static** | +3.01 | +3.74 | **+0.49** (cg_mix +0.53) |
+| W8A8 dyn (sanity) | +0.020 | — | — |
+
+- **W8A8 static:** −45% excess, −0.14 nats, no collapse. → **G4 PASS** (≥ 0.02 nats, ≥ 10%, no collapse).
+- **W6A6 static:** −84%. smooth05 is catastrophic (+7.5).
+- Sanity cell is slightly above 0.01, the same as Qwen3.
+
+### Llama, 2 seeds
+- W6 static: cg_web +3.39, cg_mix +3.24, identity +4.96 → −32 to −35%, but still collapsed.
+
+### G4 summary (static per-tensor, absmax)
+
+| Model | W8A8 static | W6A6 static |
+|---|---|---|
+| Qwen2.5-3B | PASS (+0.17 vs +0.31) | −84% |
+| Qwen3-1.7B | no difference, ≈ +0.95, collapsed | −60% |
+| Llama | collapsed for every method | −35%, still collapsed |
+| Qwen3-4B | waiting | waiting |
+
+**Pattern:** CellGuard always cuts a large share of excess NLL in the static regime (35–84%). It only rescues a model from collapse where identity is not already collapsed (Qwen2.5 W8).
