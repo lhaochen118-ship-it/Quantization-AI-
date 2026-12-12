@@ -239,3 +239,25 @@ Excess NLL vs FP on iid / math / code:
 - **dyn mode:** the gauge was fitted for static, so it hurts at W8 dyn (+0.09 vs +0.019). It must not be used with a dynamic quantizer. This is a boundary of the claim.
 - **Sanity cell:** W8A8 dyn identity is +0.019 / +0.050 (math), slightly above the 0.01 QR-R01 threshold. Down_proj has massive activations, so per-token 8-bit is not quite lossless here. Recorded, not blocking.
 - Waiting for s1 and the 3 other models.
+
+## §E05c Llama-3.2-3B s0: CellGuard helps but **the static per-tensor regime collapses even at W8A8**
+Excess NLL vs FP, iid:
+
+| Cell | identity | cg_web | Note |
+|---|---|---|---|
+| W8A8 dyn | **+0.004** | — | Protocol OK (QR-R01 sanity cell passes) |
+| W8A8 static | +2.60 | +2.93 | All methods +1.8 to +3.7 |
+| W6A6 static | +5.25 (best control) | **+3.42** (−35%); cg_mix +3.24 | — |
+| W4A4 static | +9.7 | +7.7 | — |
+
+- **Correction to the "dyn hurts" note in §E05c Qwen3-1.7B:**
+  - The gauge methods are evaluated in dyn with a weight scale sw fixed from the un-gauged W. The scan accounts for this clipping in static, but dyn does not.
+  - So the gauge results in dyn mode (+0.09 Qwen, +5.7 Llama) are an **evaluation artefact**, not a boundary of the method.
+  - **Do not use the dyn cells for any claim.**
+- **G4 (full-model gain, no collapse):**
+  - Relative gain passes: 35% on Llama, 60% on Qwen3-1.7B at W6 static.
+  - But even W8A8 static per-tensor collapses on Llama (+2.6). The massive activations at down_proj make a single per-tensor static scale unusable.
+  - → **G4 FAIL under the registered "no collapse" condition.**
+- **Proposal (not run yet; it changes the regime → record as PIVOT candidate D-176-18):**
+  - Measure per-layer excess.
+  - Use static with per-group / per-channel-block activation scales, or keep FP for the 1–2 massive-activation layers (counts as mixed precision → must be reported as such).
