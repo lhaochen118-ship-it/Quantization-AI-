@@ -118,5 +118,18 @@ for mk, mid in MODELS.items():
                      "cfg": {"package": "e05", "model": mid, "seed": sd, "device": "cuda", "bits": [4, 6, 8],
                              "pa": 1.0, "pw": 1.0, "n_fit_windows": 8, "n_eval_windows": 12,
                              "time_budget_s": 8 * 3600}})
+# E12 (PREREG_E12.md, frozen; D-176-35): confirmatory run on held-out models, all-linear, seeds 100-102.
+HO = {"mis7": ("mistralai/Mistral-7B-v0.3", "@OWN:qr-ho-mistral7b"), "olmo7": ("allenai/OLMo-2-1124-7B", "@OWN:qr-ho-olmo7b")}
+for mk, (mid, ds) in [(k, v) for k, v in HO.items() if k != "olmo7" or os.environ.get("E12_OLMO_READY")]:
+    for sd in (100, 101, 102):
+        plan.append({**E2, "id": f"v176-e12-{mk}-s{sd}", "prio": 0, "est_h": 8, "datasets": ["@SHARED", "@EXTRA", ds],
+                     "cfg": {"package": "eall", "model": mid, "device": "cuda", "seed": sd, "fp_k": 1, "bits": [6, 4],
+                             "methods": ["rot", "rot_cg", "lrot", "flat"], "strong": {"steps": 100, "block": 256},
+                             "n_fit_windows": 8, "n_eval_windows": 12, "time_budget_s": 11 * 3600}})
+    plan.append({**E2, "id": f"v176-e12dn-{mk}", "prio": 1, "est_h": 9, "datasets": ["@SHARED", "@EXTRA", ds, "@EVAL"],
+                 "cfg": {"package": "e10", "model": mid, "device": "cuda", "seed": 100, "item_seed": 0, "bits": [6],
+                         "fp_k": 1, "n_fit_windows": 8, "n_eval_windows": 1,
+                         "methods": ["fp", "rot", "rot_cg", "lrot", "flat"], "strong": {"steps": 100, "block": 256},
+                         "zs_n": 500, "gsm_n": 100, "gsm_new": 256, "time_budget_s": 11 * 3600}})
 json.dump(plan, open(os.path.join(HERE, "plan_v176.json"), "w"), indent=1)
 print(len(plan), "jobs (with E05b)")

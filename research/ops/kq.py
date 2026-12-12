@@ -155,7 +155,9 @@ def build(job, owner, shape):
             "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": gpu,
             "enable_tpu": False, "enable_internet": shape != "rtx",
             "dataset_sources": [SHARED_DS if x == "@SHARED" else os.environ.get("QR_EXTRA_DS", "") if x == "@EXTRA"
-                                else os.environ.get("QR_EVAL_DS", "") if x == "@EVAL" else x
+                                else os.environ.get("QR_EVAL_DS", "") if x == "@EVAL"
+                                else os.environ.get("QR_EVAL_DS", "/").split("/")[0] + "/" + x[5:] if x.startswith("@OWN:")
+                                else x
                                 for x in job.get("datasets", [])],
             "kernel_sources": job.get("kernel_sources", []), "model_sources": [],
             "competition_sources": ["generalist-gaming-agent"] if shape == "rtx" else []}

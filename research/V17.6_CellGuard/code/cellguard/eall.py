@@ -83,7 +83,7 @@ def capture_all(model, wins, layers, per_window, gen, dev):
 def run_eall(cfg, model, tok, meta, out, dev, t0):
     w, src = windows(cfg, tok, cfg["seed"])
     meta["data"] = {k: len(v) for k, v in w.items()}
-    plan = fit_all(cfg, model, w["web"], meta, out, dev, t0)
+    plan = fit_all(cfg, model, w["web"], meta, out, dev, t0, methods=set(cfg["methods"]) if cfg.get("methods") else None)
     evaluate(cfg, model, w, plan, meta, out, t0)
 
 
