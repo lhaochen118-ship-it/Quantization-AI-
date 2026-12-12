@@ -30,11 +30,11 @@ def main():
         acc[(r["method"], r["bits"])].setdefault(r["task"], {})[r["id"]] = float(r["correct"])
     tasks = sorted({r["task"] for r in R})
     print("method/bits".ljust(22) + "".join(t[:9].rjust(10) for t in tasks) + "      zs-avg")
-    for k in sorted(acc):
+    for k in sorted(acc, key=lambda k: (k[0], k[1] or 0)):
         a = [sum(acc[k][t].values()) / len(acc[k][t]) if t in acc[k] else float("nan") for t in tasks]
         zs = [x for t, x in zip(tasks, a) if t != "gsm8k"]
         print(f"{k[0]}/W{k[1]}".ljust(22) + "".join(f"{x:10.3f}" for x in a) + f"{sum(zs) / len(zs):12.3f}")
-    for bits in sorted({k[1] for k in acc}):
+    for bits in sorted({k[1] for k in acc if k[1] is not None}):
         A, B = acc.get((ref, bits)), acc.get((cand, bits))
         if not A or not B:
             continue

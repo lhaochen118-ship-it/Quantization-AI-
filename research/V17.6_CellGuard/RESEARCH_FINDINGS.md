@@ -618,3 +618,27 @@ Median time relative to the plain fp16 GEMM, over 4 models × 4 linear groups:
 - **The mix pool's outlier layer moves with the subsample.** In s2 it is layer 6, not 16. sa_mix/sa_web reaches 26× on some layers. It is an extreme-value statistic of which rows enter n_mix = 4095.
 - **Diagnosis:** the old code kept the *web*-picked layer in FP for the mix setting too. When the mix subsample's outlier layer differed, that layer was quantized with an inflated absmax scale and blew up. With the per-setting pick (D-176-23 fix), 4/4 post-fix runs are normal: E05d s1 rerun and E05e s0/s2/s3.
 - **Residual caveat:** E05d s0 did not log its mix pick, so the cause is strongly supported but not directly observed. The paper uses setting A only (PREREG_E12). Setting B goes in the appendix with the per-setting FP rule.
+
+## E10 — downstream zero-shot + GSM8K (D-176-29), W6A6 all-linear static, setting A
+### Qwen3-1.7B, seed 50
+
+Zero-shot n = 500 per task (ARC-e/c, HellaSwag, PIQA, BoolQ, WinoGrande); GSM8K 4-shot n = 100.
+
+| method | zs-avg | GSM8K |
+|---|---|---|
+| FP | 0.657 | 0.72 |
+| identity | 0.406 | 0.00 |
+| smoothT | 0.387 | 0.01 |
+| omni | 0.366 | 0.01 |
+| rot | 0.634 | 0.68 |
+| lrot | 0.644 | 0.67 |
+| flat | 0.630 | 0.67 |
+| rot_cg | 0.639 | 0.69 |
+| lrot_cg | 0.644 | 0.72 |
+| **flat_cg** | **0.654** | **0.72** |
+
+- **Paired item bootstrap, pooled zero-shot (n = 2999):**
+  - rot_cg − rot = +0.5 pp [−0.8, +1.9] (n.s.).
+  - **flat_cg − flat = +2.4 pp [+1.0, +3.9]**. PIQA +4.4 pp [+1.6, +7.2].
+- flat_cg recovers FP-level downstream accuracy: 0.654 vs 0.657 zero-shot, GSM8K 0.72 = FP.
+- **Honest reading:** at W6 all-linear on this model, the NLL gain of rot_cg over rot (−42%) is too small in absolute terms (+0.08 → +0.05 nats) to show at n = 500. Stacked on flat, the gain is significant. GSM8K n = 100 is underpowered (CI ±9 pp).
