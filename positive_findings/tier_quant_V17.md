@@ -81,3 +81,14 @@ Kế hoạch: `handoff/V17/`. Protocol: `experiments/qlab_docs/PROTOCOL_V17_W1.m
   - W3: +0,033 nats (từng ô +0,020 … +0,054)
   - W2: +0,315 nats (+0,145 … +0,72)
 - **Quy tắc:** tier là anchor an toàn trên họ mới. Bộ chọn β chỉ là lớp tinh chỉnh nhỏ bên trên (xem V17-N6).
+
+### V17-A10 — H-E02: Δ_dec dự báo "seqnorm thắng tier trên A" tốt hơn ESS và top-1 mass; đạt gate đã đăng ký nhưng **không tổng quát sang họ mới**
+- **Nguồn:** `experiments/qlab/analyze_v17_e02.py` → `experiments/results_v17_e02.json` (tính 12/12/2026 trên 75 ô E03 trong `results_v17.json`, gồm cả ô E18). Mục tiêu g = NLL_A(tier) − NLL_A(seqnorm); dự báo chỉ dùng dữ liệu fit.
+- **Số liệu (Spearman với g; AUC cho g > 0):**
+  - Gộp 75 ô: Δ_dec 0,58 / 0,71; 1/ESS 0,37 / 0,60; top-1 mass 0,35 / 0,60.
+  - Theo họ: Q4B 0,95 (đối chứng 0,68); Q25 0,93 (0,26); L8 −0,29 (−0,24).
+  - Họ mới E18: M7 **−0,54** (đối chứng +0,24); L31 0,03; Q7 0,03.
+- **Gate H-E02** (Δ_dec thắng cả hai đối chứng ở ≥ 2 họ): **đạt theo chữ** (Q4B, Q25; L31/Q7 chỉ hơn sát 0).
+- **Đọc:** Δ_dec là chỉ báo tốt ở họ Qwen có chuỗi năng lượng lớn (đúng cơ chế V17-A3). Ở Llama và họ mới thì không mang thông tin, thậm chí ngược dấu ở Mistral. Không dùng được làm "decision law" tổng quát. Khớp V17-N6: chọn trên A bằng NLL thật vẫn cần thiết.
+- **Giới hạn:** tính hồi cứu sau khi đã thấy dữ liệu (protocol đăng ký trước nhưng phân tích chạy muộn). Ô cùng họ không độc lập (cùng chuỗi calib theo seed). H-E02b (phép chiếu Cov(T,u) lên contrast) vẫn chưa tính.
+

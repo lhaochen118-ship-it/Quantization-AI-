@@ -121,7 +121,7 @@ Kế hoạch gốc: `handoff/V17/Quantization_AI_V17_NeurIPS_Research_Breakthrou
 | P2 | Bộ chọn trên A đạt cả hai gate | **Xác nhận ở W1** (V17-A2); **trượt** trên họ mới (V17-N6) |
 | P3 | L8 W2: Δ_dec < 1,1 nhưng chênh NLL thật giữa β > 0,05 (proxy không trung thực) | **Xác nhận** (V17-N1, V17-A2: b25 +0,07, b50 +0,21) |
 | P4 | Q4B s0: Δ_dec > 2, β tối ưu ≥ 0,75 | **Xác nhận** (Δ_dec 2,85/2,91; chọn b100) |
-| H-E02 | Δ_dec dự báo "pooled thua seqnorm" tốt hơn ESS và top-1% row mass | **Chưa kiểm chính thức** (dữ liệu đủ trong `results_v17.json`; xem §7) |
+| H-E02 | Δ_dec dự báo "pooled thua seqnorm" tốt hơn ESS và top-1% row mass | **Đạt theo chữ** (Q4B ρ 0,95, Q25 0,93), nhưng **không tổng quát**: L8 −0,29, M7 −0,54 (V17-A10) |
 | H-E02b | Cov(T,u) chiếu lên contrast dự báo dấu chênh NLL trên A ở ≥ 80% ô | **Chưa kiểm chính thức** |
 | H-E04 | Bỏ chuỗi T lớn dịch phương án về seqnorm; bỏ ngẫu nhiên thì không | **Xác nhận ở Q4B** (V17-A3); **ngược ở L8 W2** (V17-N2) |
 | H-E10 | Một estimator bền đạt cả hai gate trên ≥ 2 họ mà không cần chọn | **Bác bỏ** → kill (V17-N4) |
@@ -165,7 +165,7 @@ Ký hiệu: ✔ đã kiểm (có kết luận), ◐ làm một phần, ✘ chưa
 
 | ID | Ý tưởng | TT | Kết quả / chỗ tìm |
 |---|---|---|---|
-| I01 | Hiệp phương sai năng lượng–hướng Cov(T,u) | ◐ | A0 chẩn đoán (V17-A0); H-E02b chưa kiểm chính thức (§7) |
+| I01 | Hiệp phương sai năng lượng–hướng Cov(T,u) | ◐ | A0 (V17-A0); H-E02 qua Δ_dec (V17-A10); H-E02b chưa tính (§7) |
 | I02 | Tách nguồn đuôi (sink / non-sink theo vị trí) | ✘ | E07 chưa chạy; liên quan V15-N2, V16-N1 (loại sink hại) |
 | I03 | Tín hiệu hiếm hay nhiễm bẩn | ✔ | E04 drop/dup: đúng ở Q4B, ngược ở L8 W2 (V17-A3, V17-N2) |
 | I04 | Scaling cỡ mẫu lồng nhau | ✔ | E05 (V17-A6) |
@@ -174,7 +174,7 @@ Ký hiệu: ✔ đã kiểm (có kết luận), ◐ làm một phần, ✘ chưa
 | I07 | Cắt năng lượng có điều kiện | ◐ | Chỉ cắt không điều kiện (trimT90, clipT4med) → trượt (V17-N4); bản theo cụm hướng chưa làm |
 | I08 | Trung vị theo hướng | ✔ | dirmed/coordmed trượt (V17-N4) |
 | I09 | Đơn vị document so với chunk | ✘ | Chưa làm |
-| I10 | ESS | ◐ | ESS đã tính trong bảng E03 (`RESULTS_V17.md`); so sánh dự báo (H-E02) chưa làm |
+| I10 | ESS | ✔ | ESS thua Δ_dec trong dự báo ở Qwen; cả hai vô dụng ở Llama/họ mới (V17-A10) |
 | I11 | Lệch target Fisher (nhãn thật / lấy mẫu / teacher) | ✔ | E06: nhãn thật ≈ lấy mẫu (Spearman 0,88) (V17-A1) |
 | I12 | Số hạng chéo gradient token | ✔ | E06: không tổng quát (V17-N3) |
 | I13 | Can thiệp sink | ✘ | E07 chưa chạy |
@@ -334,7 +334,7 @@ Nguồn: [MixLLM](https://arxiv.org/pdf/2412.14590), [SliM-LLM](https://arxiv.or
 
 ## 7. Việc còn mở trong V17 (chưa làm, có thể làm trên CPU, không cần Kaggle)
 
-1. **H-E02 / H-E02b chính thức:** AUC/Spearman của Δ_dec so với ESS và top-1% mass để dự báo "seqnorm thắng tier trên A". Dữ liệu có sẵn trong `results_v17.json` (cột Δ_dec, ESS, top1 T). Thêm 18 ô E18 W3 (có dump `fisher_seqZ`).
+1. **H-E02b** (phép chiếu Cov(T,u)/E[T] lên contrast D(a1) − D(a0) dự báo dấu chênh NLL trên A ở ≥ 80% ô có |chênh| > 0,005): chưa tính. Cần dump `fisher_seqZ__*` (có ở job t và E18 W3) và vector phương án `alloc_*.pt`, viết theo mẫu `analysis/v17/darq_cpu.py`. **H-E02 đã tính** (V17-A10).
 2. **E09 gate "dự báo regret vs Spearman ≥ 15%"** chưa tính (cần phân tích decision-margin).
 3. **Bộ chọn có biên an toàn** (đề xuất từ V17-N6): giữ tier, chỉ đổi khi chênh trên A vượt biên δ. Có thể **ước lượng hồi cứu** δ trên dữ liệu W1/W2, rồi **kiểm trên E18** như holdout giả. Nhưng E18 đã bị nhìn, nên claim cần ô mới. Đây là đổi hướng, chủ dự án chưa duyệt.
 4. **Thí nghiệm PDF chưa chạy:**
