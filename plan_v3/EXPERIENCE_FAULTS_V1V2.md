@@ -34,7 +34,7 @@
 - **Nguyên nhân:** RTX dùng chung qua grant cuộc thi.
 - **Quy tắc:**
   - Không huỷ RUNNING/UNKNOWN.
-  - ~~Job RTX QUEUED chỉ cân nhắc chuyển khi > 120 phút~~ — **thay bằng quy tắc chủ dự án 2026-12-13 (D-V3-03):** L4 x4 huỷ/đẩy lại khi QUEUED > 20 phút, RTX PRO 6000 khi > 40 phút; 3 lần timeout hoặc 3 lần đẩy lỗi thì đổi tài khoản (`plan_v1/ops/gpu_policy.py`).
+  - ~~Job RTX QUEUED chỉ cân nhắc chuyển khi > 120 phút~~ — **thay bằng quy tắc chủ dự án 2026-12-13 (D-V3-03):** L4 x4 huỷ/đẩy lại khi QUEUED > 30 phút, RTX PRO 6000 khi > 40 phút; 3 lần timeout hoặc 3 lần đẩy lỗi thì đổi tài khoản (`plan_v1/ops/gpu_policy.py`).
   - Vì ngưỡng ngắn hơn thời gian chờ thường gặp, kernel phải resume-safe để đẩy lại không mất công.
   - Gom nhiều mô hình vào một kernel để trả phí hàng đợi một lần.
   - CLI không đọc được log khi RUNNING; kernel giới hạn 12 h. Ghi kết quả nối dần sau mỗi đơn vị.

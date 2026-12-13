@@ -1,7 +1,7 @@
 """GPU launch policy (owner rule, 2026-12-13; supersedes the 35-min/5-try RTX rule and QL "cancel only >120 min").
 
 1. An account that has L4 x4 uses L4 x4 (4 x 24 GB = 96 GB; kernels must use all 4 GPUs, see kernels/multi_gpu.py).
-   Queued > 20 min -> cancel, re-push. A NO_GPU/T4 fallback (infra) -> re-push. 3 such "no-good-GPU" events on one
+   Queued > 30 min -> cancel, re-push (owner 2026-12-13; was 20). A NO_GPU/T4 fallback (infra) -> re-push. 3 such "no-good-GPU" events on one
    account -> switch account. 3 failed pushes on one account -> switch account.
 2. An account without L4 x4 uses RTX PRO 6000, same rules with a 40-min queue limit.
 Before any push: preflight() must pass (no errors, nothing left unoptimised).
@@ -22,7 +22,7 @@ import re
 import time
 from pathlib import Path
 
-QUEUE_LIMIT_MIN = {"l4x4": 20, "rtx": 40}
+QUEUE_LIMIT_MIN = {"l4x4": 30, "rtx": 40}
 MAX_TIMEOUTS, MAX_PUSH_FAILS = 3, 3     # owner rule: 3 "no-good GPU" events (queue timeout OR NO_GPU) -> switch account
 GUARD = {"l4x4": (4, "L4"), "rtx": (1, "RTX PRO 6000")}
 GPU_SLOTS = 2                           # Kaggle allows 2 GPU commit sessions per account (HMM D29 / gpu_dispatch.py)

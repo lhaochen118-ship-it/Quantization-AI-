@@ -53,13 +53,13 @@ def test_prefers_l4():
     assert j["alias"] == "a5" and j["tier"] == "l4x4" and j["phase"] == "queued"
 
 
-def test_l4_timeout_20min_then_switch_after_3():
+def test_l4_timeout_30min_then_switch_after_3():
     reset(["a5"], ["a1"]); be = Fake()
     gp.submit("j", {"slug": "s"}, be, now=0)
-    gp.tick(be, now=19 * 60); assert not be.cancels                     # 19 min: keep waiting
+    gp.tick(be, now=29 * 60); assert not be.cancels                     # 29 min: keep waiting (limit is 30)
     t = 0
     for k in range(3):
-        t += 21 * 60; gp.tick(be, now=t)
+        t += 31 * 60; gp.tick(be, now=t)
     assert len(be.cancels) == 3
     j = gp.state()["jobs"]["j"]
     assert j["alias"] == "a1" and j["tier"] == "rtx", j                 # 3 timeouts -> other account

@@ -129,7 +129,7 @@
   - Nếu **G1 trượt**, W3–W5 bị huỷ. Chỉ còn tối đa ~9 GPU-h đã dùng.
 - Ước lượng thời gian dựa trên V2:
   - B1 3 mô hình mất 0.6 GPU-h; R1 2 mô hình (2B + 9B) mất 0.5 GPU-h; F2 19 checkpoint 8B mất 5.1 GPU-h.
-  - Hàng đợi RTX ~1–1.5 h mỗi lần push (quan sát V1/V2), nên gom nhiều mô hình vào một kernel. Từ 2026-12-13 áp dụng ngưỡng huỷ 20/40 phút ở §5.
+  - Hàng đợi RTX ~1–1.5 h mỗi lần push (quan sát V1/V2), nên gom nhiều mô hình vào một kernel. Từ 2026-12-13 áp dụng ngưỡng huỷ 30/40 phút ở §5.
 
 ## 5. Tài khoản (alias; tên thật chỉ có trong secrets của scratchpad)
 
@@ -142,7 +142,7 @@
 | v3acc1–v3acc5 | GPU (nhận thêm từ pool của chủ 2026-12-13; đều có L4 x4 theo HMM; probe L4 đã đẩy để xác nhận) |
 
 **Quy tắc GPU của chủ dự án (2026-12-13, D-V3-03, thay mọi quy tắc hàng đợi cũ):**
-  1. Tài khoản nào có **L4 x4** thì ưu tiên dùng L4 x4 (4 × 24 GB = 96 GB). Code phải tận dụng cả 4 GPU: mỗi GPU một worker chạy (mô hình, cấu hình) độc lập (`plan_v1/ops/kernels/multi_gpu.py: run_pool`), hoặc chia một mô hình lớn qua 4 GPU (`run_sharded`, `device_map="auto"`). QUEUED **> 20 phút** thì huỷ và đẩy lại. **3 lần** như vậy vẫn không chạy, hoặc **3 lần đẩy lỗi**, thì đổi sang tài khoản khác.
+  1. Tài khoản nào có **L4 x4** thì ưu tiên dùng L4 x4 (4 × 24 GB = 96 GB). Code phải tận dụng cả 4 GPU: mỗi GPU một worker chạy (mô hình, cấu hình) độc lập (`plan_v1/ops/kernels/multi_gpu.py: run_pool`), hoặc chia một mô hình lớn qua 4 GPU (`run_sharded`, `device_map="auto"`). QUEUED **> 30 phút** thì huỷ và đẩy lại (chủ dự án sửa 2026-12-13, trước là 20). **3 lần** như vậy vẫn không chạy, hoặc **3 lần đẩy lỗi**, thì đổi sang tài khoản khác.
   2. Tài khoản không có L4 x4 thì dùng **RTX PRO 6000**, cùng quy tắc nhưng ngưỡng chờ **40 phút**.
   3. Trước khi đẩy phải qua `gpu_policy.preflight()` (compile, metadata đúng một grant, internet tắt, `guard(expect=4, name="L4")` hoặc `guard(expect=1, name="RTX PRO 6000")`, L4x4 bắt buộc dùng `run_pool`/`run_sharded`, không hard-code chỉ số GPU, không chuỗi giống token) và một lần smoke CPU (giả lập 4 GPU bằng stub). Lỗi `config` thì dừng và sửa, không đẩy lại mù.
   - Thực thi: `plan_v1/ops/gpu_policy.py` (`submit`, `tick`), test `plan_v1/ops/test_gpu_policy.py` (12/12 pass). Huỷ qua kagglesdk `cancel_kernel_session` (`kag.cancel`), chỉ huỷ phiên đang thấy QUEUED; không bao giờ huỷ RUNNING/UNKNOWN.
