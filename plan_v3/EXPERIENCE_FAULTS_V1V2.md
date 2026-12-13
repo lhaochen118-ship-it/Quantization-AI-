@@ -97,7 +97,14 @@
 - **Chuyện gì xảy ra:** Regex tìm "rules|accept" báo cả 6 tài khoản "NO" dù output liệt kê file bình thường.
 - **Quy tắc:** xét rc và 403/Forbidden; xác nhận GPU bằng probe kernel, không bằng quyền đọc file.
 
-### NEW-20261213-4: Tài khoản không có grant L4 x4 bị lùi lặng lẽ về 2× T4
-- **Nguồn:** probe `qv3-probe-l4x4` trên v1acc1 · 13/12
-- **Chuyện gì xảy ra:** Push thành công, kernel chạy ngay trên 2× T4 15 GB thay vì 4× L4. Không có lỗi push nào báo trước.
-- **Quy tắc:** mọi kernel L4 x4 gọi `guard(expect=4, name="L4")` đầu tiên (preflight bắt buộc). Kernel L4 x4 mà chạy ngay (không xếp hàng) là dấu hiệu bị lùi. ERROR + `NO_GPU` với T4 thì chuyển tài khoản đó sang danh sách RTX.
+### NEW-20261213-4: Kernel L4 x4 bị lùi lặng lẽ về 2× T4 (hai nguyên nhân)
+- **Nguồn:** probe `qv3-probe-l4x4` v1acc1 · 13/12; repo HMM-Develop `gpu_dispatch.py` A96 (05/12)
+- **Chuyện gì xảy ra:** Push thành công nhưng kernel chạy trên 2× T4 thay vì 4× L4, không có lỗi báo trước.
+- **Hai nguyên nhân:**
+  1. **Trộn grant (A96):** `competition_sources` chứa cả grant tầng khác → Kaggle hạ xuống T4 (HMM thấy 29/29 kernel). → preflight bắt buộc: đúng một grant của tầng.
+  2. **Hết chỗ L4 tạm thời:** trên tài khoản *có* L4, lúc kẹt capacity Kaggle cấp T4. Đây là **infra → đẩy lại**, KHÔNG phải tài khoản thiếu L4.
+- **Quy tắc:** mọi kernel L4 x4 gọi `guard(expect=4, name="L4")` đầu tiên. ERROR có `NO_GPU` trong log = infra → đẩy lại, tính 1 lượt trong 3 lượt. Chỉ loại tài khoản khỏi danh sách L4 nếu nó nằm trong tập đã biết không có L4 ((ext-acc), (ext-acc), (ext-acc)) hoặc lặp lại NO_GPU qua nhiều phiên (`gpu_policy.demote_to_rtx`). (Sửa lại kết luận "v1acc1 không có L4" hôm trước — v1acc1 có L4.)
+
+### NEW-20261213-5: Năng lực GPU từng tài khoản đã có nguồn chuẩn (repo HMM)
+- **Nguồn:** chủ dự án chỉ 2026-12-13; HMM-Develop `hmm-core-localization` `research/sched/accounts.py`, `gpu_dispatch.py`
+- **Quy tắc:** không đoán và không probe mù từng tài khoản. Lấy danh sách L4/RTX/T4 từ HMM, lưu ở `$QV1_WORK/account_rules.json`. Kaggle cho **2 phiên GPU/tài khoản**. Chỉ probe để xác nhận khi nhận tài khoản mới.

@@ -135,19 +135,21 @@
 
 | Alias | Vai trò V3 |
 |---|---|
-| v1acc1 | GPU **RTX** (probe 2026-12-13: không có L4 x4, Kaggle lùi về 2× T4, guard chặn): W1 (7–9B), W4 |
+| v1acc1 | GPU L4/RTX (v1acc1; HMM liệt kê là có L4 — lần probe ra T4 là do hết chỗ L4 tạm thời): W1 (7–9B), W4 |
 | v1acc5 | GPU: W2, W3 phần 1. Probe L4x4 2026-12-13: QUEUED > 20 phút nên đã huỷ theo quy tắc (không lùi về T4, nhưng L4 x4 chưa được xác nhận). Đã có asset Qwen3.5 dàn sẵn (`assets_push.py`) |
 | v1acc6 | GPU: W3 phần 2, W5. Probe L4x4 chưa đẩy được (lúc đó đang có 2 phiên GPU của việc khác). Đã có dàn checkpoint F2 (Llama-3.1-8B) |
 | v1acc2, v1acc3, v1acc4 | CPU: W0 dàn mô hình/wheel, W1 b0v3 ≤ 4B, sửa autoround-2b |
+| v3acc1–v3acc5 | GPU (nhận thêm từ pool của chủ 2026-12-13; đều có L4 x4 theo HMM; probe L4 đã đẩy để xác nhận) |
 
 **Quy tắc GPU của chủ dự án (2026-12-13, D-V3-03, thay mọi quy tắc hàng đợi cũ):**
   1. Tài khoản nào có **L4 x4** thì ưu tiên dùng L4 x4 (4 × 24 GB = 96 GB). Code phải tận dụng cả 4 GPU: mỗi GPU một worker chạy (mô hình, cấu hình) độc lập (`plan_v1/ops/kernels/multi_gpu.py: run_pool`), hoặc chia một mô hình lớn qua 4 GPU (`run_sharded`, `device_map="auto"`). QUEUED **> 20 phút** thì huỷ và đẩy lại. **3 lần** như vậy vẫn không chạy, hoặc **3 lần đẩy lỗi**, thì đổi sang tài khoản khác.
   2. Tài khoản không có L4 x4 thì dùng **RTX PRO 6000**, cùng quy tắc nhưng ngưỡng chờ **40 phút**.
   3. Trước khi đẩy phải qua `gpu_policy.preflight()` (compile, metadata đúng một grant, internet tắt, `guard(expect=4, name="L4")` hoặc `guard(expect=1, name="RTX PRO 6000")`, L4x4 bắt buộc dùng `run_pool`/`run_sharded`, không hard-code chỉ số GPU, không chuỗi giống token) và một lần smoke CPU (giả lập 4 GPU bằng stub). Lỗi `config` thì dừng và sửa, không đẩy lại mù.
-  - Thực thi: `plan_v1/ops/gpu_policy.py` (`submit`, `tick`), test `plan_v1/ops/test_gpu_policy.py` (10/10 pass). Huỷ qua kagglesdk `cancel_kernel_session` (`kag.cancel`), chỉ huỷ phiên đang thấy QUEUED; không bao giờ huỷ RUNNING/UNKNOWN.
+  - Thực thi: `plan_v1/ops/gpu_policy.py` (`submit`, `tick`), test `plan_v1/ops/test_gpu_policy.py` (12/12 pass). Huỷ qua kagglesdk `cancel_kernel_session` (`kag.cancel`), chỉ huỷ phiên đang thấy QUEUED; không bao giờ huỷ RUNNING/UNKNOWN.
   - Năng lực từng tài khoản (L4x4 hay chỉ RTX) lưu ngoài repo ở `$QV1_WORK/account_rules.json`, xác định bằng kernel probe `kernels/probe_l4x4.py`.
 - Luật vận hành khác:
-  - Mỗi tài khoản chỉ 1 job GPU tại một thời điểm.
+  - **2 phiên GPU mỗi tài khoản** (giới hạn Kaggle; theo quyết định D29 của chủ trong repo HMM). `gpu_policy.GPU_SLOTS = 2`; không đẩy trùng cùng một job.
+  - Năng lực L4/RTX từng tài khoản lấy từ HMM-Develop (`hmm-core-localization`): tài khoản không có L4 là 3 tài khoản (theo alias trong account_rules.json; hai chỉ T4). Mỗi kernel chỉ mang đúng grant của tầng (A96).
   - Quota RTX ~30 GPU-h/tuần/tài khoản, làm mới 2026-12-19.
   - Gọi API Kaggle cách nhau ≥ 1.5 s.
   - Không huỷ kernel RUNNING/UNKNOWN.

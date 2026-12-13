@@ -428,6 +428,13 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
 - Probe 2026-12-13: **v1acc1 không có L4 x4** — metadata L4 + grant gemma nhưng Kaggle **lặng lẽ cấp 2× T4** và chạy ngay; `guard(expect=4, name="L4")` chặn (exit 97, ~1 phút GPU). v1acc5 xếp hàng 22 phút (không bị lùi về T4, dấu hiệu có L4 x4 nhưng chưa xác nhận) rồi **bị huỷ đúng quy tắc 20 phút** lúc 12:19 UTC. Không đẩy lại probe (không đáng tốn 3 lượt). v1acc6 chưa probe. Job V3 thật đầu tiên trên v1acc5/v1acc6 sẽ đóng vai probe nhờ `guard`.
 - **Đường huỷ đã kiểm chứng thật** (2026-12-13): `kag.session_id` lấy được session id từ redirect khi kernel còn QUEUED, `kag.cancel` trả `ok`, trạng thái chuyển `CANCEL_ACKNOWLEDGED`. `gpu_policy.tick` coi trạng thái `CANCEL…` là đã huỷ.
 - Huỷ được qua kagglesdk (`cancel_kernel_session`, session id lấy từ redirect của DownloadKernelOutput); CLI 2.2.5 không có lệnh huỷ.
+- **Nguồn chuẩn (chủ dự án chỉ 2026-12-13): repo HMM-Develop nhánh `hmm-core-localization`, `research/sched/gpu_dispatch.py` + `accounts.py`.** Xác nhận và bổ sung:
+  - 3 tầng: RTX = `NvidiaRtxPro6000` + `generalist-gaming-agent` (1 GPU); **L4 x4 = `NvidiaL4` + `gemma-4-developer-agent` (4 GPU)**; T4 x2 = `NvidiaTeslaT4`, không grant (2 GPU).
+  - **A96 (05/12):** nếu `competition_sources` chứa cả grant của tầng khác (vd gemma-4 lẫn generalist-gaming) thì Kaggle **lặng lẽ hạ xuống T4 x2** (29/29 kernel ngày 04/12). Vì vậy mỗi kernel chỉ mang **đúng một** grant của tầng đó — preflight bắt buộc kiểm tra điều này.
+  - Vì A96, **lần probe v1acc1 hôm trước bị T4 nhiều khả năng là do hết chỗ L4 tạm thời (infra), không phải tài khoản thiếu L4** — HMM coi NO_GPU/T4 là infra → đẩy lại, không loại tài khoản. Đã sửa: v1acc1 (v1acc1) vẫn nằm trong danh sách L4.
+  - **2 phiên GPU mỗi tài khoản** (giới hạn Kaggle; HMM D29 chạy 2 phiên L4x4/tài khoản). `gpu_policy.GPU_SLOTS = 2`. (Trước đây ghi 1 phiên/tài khoản theo rule V1 thận trọng — đã nâng theo quyết định D29 của chủ dự án; nói nếu muốn giữ 1.)
+  - **Tài khoản không có L4:** `3 tài khoản (ghi theo alias trong account_rules.json; hai trong số đó chỉ chạy T4). Mọi tài khoản khác trong pool đều có L4 x4.
+  - L4 x4 VM đo được: 48 vCPU, 189 GB RAM (dư CPU để tiền xử lý song song).
 - L4 x4: `machine_shape` là `"NvidiaL4"` cộng grant `gemma-4-developer-agent` (không có `"NvidiaL4X4"`). Cả 6 tài khoản đọc được file của cuộc thi này (kiểm tra lại 2026-12-13; lần kiểm đầu báo "NO" là âm tính giả do regex). Đọc được file chưa chứng minh có GPU; chứng minh bằng probe `kernels/probe_l4x4.py` (đo TFLOPS 4 GPU chạy đồng thời, P2P, VRAM).
 
 #### Lịch sử (trước khi chốt)

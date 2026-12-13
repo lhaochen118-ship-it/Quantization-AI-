@@ -235,3 +235,27 @@ def wrap_gpu(body_path: str) -> str:
     code = "\n\n".join(parts)
     assert 'if __name__ == "__main__":' in parts[2], "GPU body must guard run-time code (spawn re-imports main)"
     return code
+
+
+def log_tail(ref: str, nbytes: int = 4000) -> str:
+    """Persisted session log (tail), via SDK. Empty string on any problem. Anonymised."""
+    from kagglesdk.kernels.types.kernels_api_service import ApiListKernelSessionOutputRequest
+    al, slug = ref.split("/")
+    _gate()
+    try:
+        q = ApiListKernelSessionOutputRequest(); q.user_name = real(ref).split("/")[0]; q.kernel_slug = slug
+        t = _client(al).kernels.kernels_api_client.list_kernel_session_output(q).log or ""
+        return anon(t[-nbytes:])
+    except Exception:
+        return ""
+
+
+def error_kind(ref: str) -> str:
+    """Classify a terminal ERROR from its log: 'no_gpu' (T4 fallback / guard exit 97 -> infra, re-push),
+    'code' (traceback or non-zero after GPU_OK -> stop), or 'unknown' (surface to operator). HMM A-policy."""
+    t = log_tail(ref)
+    if re.search(r"\bNO_GPU\b", t):
+        return "no_gpu"
+    if re.search(r"Traceback \(most recent call last\)|\bError\b|non-zero exit", t):
+        return "code"
+    return "unknown"

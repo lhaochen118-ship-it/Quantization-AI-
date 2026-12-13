@@ -1,15 +1,18 @@
 """GPU launch policy (owner rule, 2026-12-13; supersedes the 35-min/5-try RTX rule and QL "cancel only >120 min").
 
 1. An account that has L4 x4 uses L4 x4 (4 x 24 GB = 96 GB; kernels must use all 4 GPUs, see kernels/multi_gpu.py).
-   Queued > 20 min -> cancel, re-push. 3 such timeouts on one account -> switch account.
-   3 failed pushes on one account -> switch account.
+   Queued > 20 min -> cancel, re-push. A NO_GPU/T4 fallback (infra) -> re-push. 3 such "no-good-GPU" events on one
+   account -> switch account. 3 failed pushes on one account -> switch account.
 2. An account without L4 x4 uses RTX PRO 6000, same rules with a 40-min queue limit.
 Before any push: preflight() must pass (no errors, nothing left unoptimised).
 
 Accounts' capabilities live outside the repo: $QV1_WORK/account_rules.json
-  {"l4x4": ["v1acc1", ...], "rtx": ["v1acc1", "v1acc5", ...]}   (aliases only; filled from probe kernels)
-State: $QV1_WORK/gpu_policy_state.json. One GPU job per account; no speculative duplicates.
-Call tick() from a scheduled check-in; never poll or sleep.
+  {"l4x4": ["v1acc1", ...], "rtx": [...], "cpu": [...]}   (aliases only; source: HMM-Develop hmm-core-localization
+  research/sched, authoritative). Known accounts without L4: 3 accounts listed by alias in account_rules.json (two of them T4-only).
+  A kernel on a no-L4 account with L4 metadata, or one mixing two tier grants (A96), silently runs on T4 x2;
+  a transient T4 fallback on an L4-capable account is infra -> re-push, not a permanent demotion (demote_to_rtx).
+State: $QV1_WORK/gpu_policy_state.json. Up to GPU_SLOTS (=2, Kaggle limit) distinct GPU jobs per account; never a
+  speculative duplicate of the SAME job. Call tick() from a scheduled check-in; never poll or sleep.
 """
 from __future__ import annotations
 
@@ -20,8 +23,12 @@ import time
 from pathlib import Path
 
 QUEUE_LIMIT_MIN = {"l4x4": 20, "rtx": 40}
-MAX_TIMEOUTS, MAX_PUSH_FAILS = 3, 3
+MAX_TIMEOUTS, MAX_PUSH_FAILS = 3, 3     # owner rule: 3 "no-good GPU" events (queue timeout OR NO_GPU) -> switch account
 GUARD = {"l4x4": (4, "L4"), "rtx": (1, "RTX PRO 6000")}
+GPU_SLOTS = 2                           # Kaggle allows 2 GPU commit sessions per account (HMM D29 / gpu_dispatch.py)
+# Per-account capability (which accounts have L4 / RTX / T4-only) is encoded by alias in $QV1_WORK/account_rules.json,
+# built from the authoritative HMM-Develop map; routing uses those alias lists, so no real usernames live in this repo.
+# A TRANSIENT T4 fallback on an L4-capable account is infra (re-push), not a permanent "no L4" (A96, 2026-12).
 
 
 def _work() -> Path:
@@ -56,16 +63,22 @@ def tier_for(alias: str, r: dict | None = None) -> str | None:
     return None
 
 
-def busy_aliases(st: dict) -> set:
-    return {j["alias"] for j in st["jobs"].values() if j["phase"] in ("queued", "running")}
+def slot_load(st: dict) -> dict:
+    """alias -> number of its GPU sessions currently queued/running (Kaggle cap is GPU_SLOTS per account)."""
+    load: dict = {}
+    for j in st["jobs"].values():
+        if j["phase"] in ("queued", "running") and j["alias"]:
+            load[j["alias"]] = load.get(j["alias"], 0) + 1
+    return load
 
 
 def pick_account(st: dict, r: dict, exclude=()) -> str | None:
-    """L4x4 accounts first, then RTX-only accounts; skip busy and excluded ones."""
-    busy = busy_aliases(st)
+    """L4x4 accounts first, then RTX-only accounts; skip excluded and accounts at the GPU_SLOTS cap. Up to GPU_SLOTS
+    distinct jobs may share one account (no speculative duplicate of the SAME job: submit() guards that)."""
+    load = slot_load(st)
     for tier in ("l4x4", "rtx"):
         for a in r.get(tier, []):
-            if a not in busy and a not in exclude and tier_for(a, r) == tier:
+            if a not in exclude and load.get(a, 0) < GPU_SLOTS and tier_for(a, r) == tier:
                 return a
     return None
 
@@ -86,7 +99,9 @@ def preflight(kd: Path, tier: str, smoke=None) -> list[str]:
     if meta.get("machine_shape") != want[0]:
         errs.append(f"machine_shape {meta.get('machine_shape')} != {want[0]}")
     if meta.get("competition_sources") != want[1]:
-        errs.append(f"competition_sources must be exactly {want[1]} (one grant per tier)")
+        # A96 (HMM 05/12): a kernel carrying another tier's grant too (e.g. gemma-4 on an RTX kernel) is silently
+        # downgraded to T4 x2. Exactly the one tier grant, nothing else.
+        errs.append(f"competition_sources must be exactly {want[1]} (one grant per tier; A96)")
     if meta.get("enable_internet") is not False:
         errs.append("internet must be off on GPU tiers")
     if not meta.get("enable_gpu"):
@@ -130,6 +145,9 @@ class Backend:
 
     def cancel(self, ref):
         return self.k.cancel(ref)
+
+    def error_kind(self, ref):
+        return self.k.error_kind(ref)
 
 
 def submit(name: str, job: dict, be=None, now=None) -> dict:
@@ -188,12 +206,22 @@ def tick(be=None, now=None) -> list:
             j["phase"] = "running"
         elif s == "COMPLETE":
             j["phase"] = "complete"
-        elif s.startswith("ERROR") and j["tier"] == "l4x4" and now - j["pushed_at"] < 15 * 60:
-            # NEW-20261213-4: no L4x4 grant -> Kaggle silently gives 2x T4, guard exits 97 within minutes.
-            # Do not guess: the operator confirms NO_GPU in the log, then calls mark_no_l4x4(alias) and tick().
-            j["phase"] = "error_check_l4_fallback"
-        elif s.startswith("ERROR") or s.startswith("CANCEL"):
-            j["phase"] = "error" if s.startswith("ERROR") else "cancelled_external"
+        elif s.startswith("ERROR"):
+            kind = be.error_kind(j["ref"])
+            if kind == "no_gpu":
+                # T4 fallback / guard exit 97 = infra (HMM A96). On an L4-capable account this is transient capacity,
+                # so re-push; it counts as one "no-good-GPU" strike, switching account after MAX_TIMEOUTS.
+                j["timeouts"] += 1
+                j["log"].append([now, "no_gpu_repush", j["alias"], j["tier"], j["timeouts"]])
+                if j["timeouts"] >= MAX_TIMEOUTS:
+                    j["tried"].append(j["alias"]); j["timeouts"] = 0; j["push_fails"] = 0
+                j["phase"] = "pending"; _place(j, st, be, now)
+            else:
+                # 'code' (traceback / non-zero after GPU_OK) -> stop and report; 'unknown' -> operator review.
+                j["phase"] = "error" if kind == "code" else "error_review"
+                j["log"].append([now, "error", j["alias"], kind])
+        elif s.startswith("CANCEL"):
+            j["phase"] = "cancelled_external"
         elif s == "QUEUED" and now - j["pushed_at"] > QUEUE_LIMIT_MIN[j["tier"]] * 60:
             res = be.cancel(j["ref"])
             j["timeouts"] += 1
@@ -207,15 +235,11 @@ def tick(be=None, now=None) -> list:
     return ev
 
 
-def mark_no_l4x4(alias: str, job: str | None = None):
-    """After a confirmed NO_GPU/T4 fallback: drop alias from l4x4 (it stays usable as RTX) and re-queue `job`."""
+def demote_to_rtx(alias: str):
+    """Persistently move an account out of the L4x4 list into RTX-only (e.g. the operator confirms it never gets L4
+    after repeated NO_GPU across sessions). Transient NO_GPU is handled in tick() by re-push, not by this."""
     r = rules()
     r["l4x4"] = [a for a in r.get("l4x4", []) if a != alias]
-    r.setdefault("no_l4x4", []).append(alias)
     if alias not in r.get("rtx", []):
         r.setdefault("rtx", []).append(alias)
     _save(_work() / "account_rules.json", r)
-    if job:
-        st = state(); j = st["jobs"][job]
-        j.update(phase="waiting_account", alias=None, timeouts=0, push_fails=0)
-        _save(_work() / "gpu_policy_state.json", st)
