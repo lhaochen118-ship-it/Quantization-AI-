@@ -188,6 +188,10 @@ def tick(be=None, now=None) -> list:
             j["phase"] = "running"
         elif s == "COMPLETE":
             j["phase"] = "complete"
+        elif s.startswith("ERROR") and j["tier"] == "l4x4" and now - j["pushed_at"] < 15 * 60:
+            # NEW-20261213-4: no L4x4 grant -> Kaggle silently gives 2x T4, guard exits 97 within minutes.
+            # Do not guess: the operator confirms NO_GPU in the log, then calls mark_no_l4x4(alias) and tick().
+            j["phase"] = "error_check_l4_fallback"
         elif s.startswith("ERROR") or s.startswith("CANCEL"):
             j["phase"] = "error" if s.startswith("ERROR") else "cancelled_external"
         elif s == "QUEUED" and now - j["pushed_at"] > QUEUE_LIMIT_MIN[j["tier"]] * 60:
@@ -201,3 +205,17 @@ def tick(be=None, now=None) -> list:
         ev.append((j["name"], j["phase"]))
     _save(_work() / "gpu_policy_state.json", st)
     return ev
+
+
+def mark_no_l4x4(alias: str, job: str | None = None):
+    """After a confirmed NO_GPU/T4 fallback: drop alias from l4x4 (it stays usable as RTX) and re-queue `job`."""
+    r = rules()
+    r["l4x4"] = [a for a in r.get("l4x4", []) if a != alias]
+    r.setdefault("no_l4x4", []).append(alias)
+    if alias not in r.get("rtx", []):
+        r.setdefault("rtx", []).append(alias)
+    _save(_work() / "account_rules.json", r)
+    if job:
+        st = state(); j = st["jobs"][job]
+        j.update(phase="waiting_account", alias=None, timeouts=0, push_fails=0)
+        _save(_work() / "gpu_policy_state.json", st)

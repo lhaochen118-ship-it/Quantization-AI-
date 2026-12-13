@@ -111,6 +111,14 @@ def test_multi_gpu_cpu_pool():
     assert r2 == {}                                                     # resume: finished tasks skipped
 
 
+def test_l4_fallback_reclassify():
+    reset(["a5"], []); be = Fake(statuses={"a5/s": "ERROR"})
+    gp.submit("j", {"slug": "s"}, be, now=0); gp.tick(be, now=120)
+    assert gp.state()["jobs"]["j"]["phase"] == "error_check_l4_fallback"
+    be.st = {}; gp.mark_no_l4x4("a5", "j"); gp.tick(be, now=200)
+    j = gp.state()["jobs"]["j"]; assert j["alias"] == "a5" and j["tier"] == "rtx" and j["phase"] == "queued", j
+
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):

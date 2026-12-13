@@ -96,3 +96,8 @@
 - **Nguồn:** kiểm tra grant L4 x4 · 13/12
 - **Chuyện gì xảy ra:** Regex tìm "rules|accept" báo cả 6 tài khoản "NO" dù output liệt kê file bình thường.
 - **Quy tắc:** xét rc và 403/Forbidden; xác nhận GPU bằng probe kernel, không bằng quyền đọc file.
+
+### NEW-20261213-4: Tài khoản không có grant L4 x4 bị lùi lặng lẽ về 2× T4
+- **Nguồn:** probe `qv3-probe-l4x4` trên v1acc1 · 13/12
+- **Chuyện gì xảy ra:** Push thành công, kernel chạy ngay trên 2× T4 15 GB thay vì 4× L4. Không có lỗi push nào báo trước.
+- **Quy tắc:** mọi kernel L4 x4 gọi `guard(expect=4, name="L4")` đầu tiên (preflight bắt buộc). Kernel L4 x4 mà chạy ngay (không xếp hàng) là dấu hiệu bị lùi. ERROR + `NO_GPU` với T4 thì chuyển tài khoản đó sang danh sách RTX.
