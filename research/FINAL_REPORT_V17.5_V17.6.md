@@ -272,3 +272,9 @@ Thiết kế:
 - **Tài sản Kaggle công khai mới (tài khoản k01):**
   - `qr-ho-mistral7b`, `qr-ho-olmo7b` (model kiểm định, có manifest).
   - `@EVAL` (split benchmark công khai cho E10).
+
+## 4. Trạng thái đóng (13/12 ~06:15 UTC)
+- Không còn job Kaggle nào chạy hoặc chờ. Launcher đã dừng.
+- Tác vụ hẹn giờ đã xoá theo yêu cầu chủ dự án.
+- Checklist bổ sung rút từ khung chat này: `quy_tac_toi_uu/CHECKLIST.md`, mục cuối.
+- Quyết định đóng: D-176-37, D-175-21.

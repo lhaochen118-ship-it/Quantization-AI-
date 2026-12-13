@@ -36,7 +36,7 @@ Owner của mọi dataset là tài khoản k01.
    ```
    Launcher nạp lại state, không đẩy trùng.
 3. **Watcher nền** (timeout tối đa 2 giờ): đợi đến khi số dòng `DONE|CODE_FAIL|INFRA_FAIL|NO_OUTPUT|PUSHFAIL` trong `events.log` tăng lên **hoặc** `pgrep -f "kq.py loop"` thất bại.
-4. **Tác vụ hẹn giờ** đánh thức mỗi 2 giờ (≤ 1 giờ khi có wave chờ gate). Thứ tự: kiểm `pgrep` → đọc DONE mới → chạy `analyze_*` → cập nhật RESEARCH_FINDINGS + DECISION_LOG → commit (QR-P01, QR-P02).
+4. **Tác vụ hẹn giờ** (của phiên 11–13/12 đã xoá ngày 13/12; phiên mới phải tự tạo) đánh thức mỗi 2 giờ (≤ 1 giờ khi có wave chờ gate). Thứ tự: kiểm `pgrep` → đọc DONE mới → chạy `analyze_*` → cập nhật RESEARCH_FINDINGS + DECISION_LOG → commit (QR-P01, QR-P02).
 5. **Commit:**
    - `git add -A research`, rồi kiểm diff không chứa token, username hay owner: grep `KGAT|hf_|<các username>` phải ra 0.
    - Commit có dòng attribution; chỉ push lên branch của phiên.

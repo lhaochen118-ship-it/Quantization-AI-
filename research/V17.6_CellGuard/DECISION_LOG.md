@@ -63,3 +63,8 @@
 - The W4A4 secondary fails on the collapse rule for every method, including rot_cg, even though rot_cg roughly halves the excess. The paper claim is scoped to W6A6/W8 static; W4A4 is reported as a limitation.
 - Downstream confirms the gain: pooled zero-shot +2.1 / +5.9 pp, GSM8K +17 / +46 pp.
 - No deviations from `e6f75850`; analysis scripts were run unchanged.
+
+## D-176-37 — Đóng khung chat V17.5/V17.6 (2026-12-13)
+- Không còn job nào chạy hoặc chờ. Tác vụ hẹn giờ đánh thức đã được **xoá** theo yêu cầu chủ dự án (13/12 ~06:15 UTC). Phiên sau phải tự tạo lại nếu chạy job mới.
+- Tài khoản: k01–k07 + t01 rảnh, k08–k10 đã trả.
+- Bàn giao đầy đủ: `../FINAL_REPORT_V17.5_V17.6.md`. Việc tiếp theo, chờ chủ dự án duyệt: `NEXT_ACTIONS.md`. Ưu tiên 1 là chạy baseline chính thức + "+cg".

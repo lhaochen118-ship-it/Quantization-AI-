@@ -67,3 +67,12 @@
 - [ ] Chia job CPU lớn thành nhiều shard độc lập để lấp đủ slot (ví dụ encode MSMARCO 5 shard × 200K).
 - [ ] Theo dõi slot trống bằng lịch đánh thức. Có slot trống là đẩy job hàng đợi ngay.
 - [ ] CPU của container Claude chỉ để điều phối, git, test nhanh và gộp kết quả nhỏ.
+
+## Bổ sung từ V17.5 / V17.6 (13/12/2026)
+- [ ] Rủi ro mạnh nhất mà audit novelty nêu ra phải có một phép thử rẻ (1–2 job) ngay ở wave 1, trước khi mở các gói đắt (QR-R05).
+- [ ] Claim NLL < 0.02 nats phải được lặp lại trên một seed mới chưa nhìn, với bootstrap theo seed × cửa sổ (QR-R02).
+- [ ] Bước chọn phụ thuộc dữ liệu (lớp FP, scale) phải tính lại theo từng setting calib, và ghi giá trị đã chọn vào kết quả (QR-R03).
+- [ ] Baseline viết lại phải gắn nhãn "lite", và không được thua chính điểm khởi tạo của nó (QR-R04).
+- [ ] Tiền đăng ký: đóng băng code bằng hash commit, chạy thử script phân tích trên kết quả cũ trước khi đóng băng (NEW-20261212-1, QR-C02).
+- [ ] Tài sản model mới: kiểm dtype và kích thước trước khi tải, lọc pattern, chờ dataset `ready` (QR-D01, QR-D02, QR-A05).
+- [ ] Hết job thì xoá tác vụ hẹn giờ đánh thức để không tốn token.
