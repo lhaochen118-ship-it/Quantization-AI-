@@ -96,3 +96,27 @@ VÒNG L4   (L4 ×4, machine_shape NvidiaL4 + competition_sources ["gemma-4-devel
 - **Token Kaggle không bao giờ ghi ra file, repo hay memory.** Chỉ truyền qua biến môi trường cho từng lệnh.
 - **Repo này đang public:** không commit token. Tên tài khoản trong log hoặc kết quả tải về thì ẩn danh thành `accNN` (QL-A31).
 - **Vòng lặp nền chết khi turn của Claude kết thúc.** Dùng lịch đánh thức (`send_later`) để theo dõi, không `sleep` hay poll trong turn.
+
+## Quy tắc chủ dự án đặt trong khung chat V17.5/V17.6 (11–13/12/2026)
+Bắt buộc cho các phiên sau, trừ khi chủ dự án nói khác.
+
+1. **Thời gian của chủ dự án là quan trọng nhất.**
+   - Đã được phép thì làm luôn, không hỏi lại ("Tôi cho phép hết. Đừng hỏi nữa").
+   - Chỉ hỏi khi đổi hướng nghiên cứu, mở PR hoặc xoá dữ liệu.
+2. **Không poll dày.**
+   - Không kiểm tra 5 phút/lần.
+   - Chỉ hành động khi có job trả kết quả: dùng watcher nền theo sự kiện, cộng với lịch đánh thức định kỳ làm lưới an toàn.
+3. **Wave 2 theo gate, ngay lập tức.**
+   - Job wave 1 tương ứng đã PASS → viết code (kiểm kỹ, tối ưu) và đẩy lên GPU trống ngay.
+   - Wave 1 chưa có kết quả → chưa làm gì.
+   - Wave 1 bị loại → loại ngay các job chắc chắn không còn cần.
+4. **Tận dụng GPU triệt để trước khi quota reset.** Chạy được gì thì chạy, nhưng không chạy job thừa (T1–T7).
+5. **Tài khoản bàn giao lại:**
+   - Bàn giao toàn bộ → ngắt hẳn **cả CPU lẫn GPU sessions**. Launcher khoá alias đó bằng `QR_RETIRE` và không nạp token.
+   - Chỉ bàn giao CPU → chỉ ngắt CPU, vẫn dùng GPU.
+   - Phiên V17.5/V17.6: k08–k10 bàn giao toàn bộ; không chạy CPU session trên mọi tài khoản (`QR_NO_CPU=1`).
+6. **Ước tính tài khoản trả lại:** ước tính chính xác số tài khoản thực sự cần, sao cho không làm tăng thời gian hoàn thành. Trả phần thừa sau khi job đang chạy xong.
+7. **Báo ngay bằng thông báo đẩy** khi gặp lỗi môi trường, tài khoản chưa accept rules, cần thêm tài khoản. Vẫn tiếp tục chạy phần không bị chặn.
+8. **Hết token / giới hạn 5 giờ:** tạm dừng; khi reset thì tự chạy tiếp nhờ tác vụ hẹn giờ. Job Kaggle vẫn chạy độc lập.
+9. **Tiết kiệm token nhưng không giảm chất lượng.** Dùng script phân tích có sẵn, cập nhật findings theo lô, nén ngữ cảnh sau khi code xong. Không cắt seed / CI / tiêu chí đã đăng ký.
+10. **Token và tên tài khoản không bao giờ ghi vào repo hay memory.** Gửi cho chủ dự án trong chat khi được yêu cầu là được phép.

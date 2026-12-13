@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Cơ chế nền tảng Kaggle: metadata, API, rate limit, logs, dataset, offline
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 40 mục.
+> Tổng: 41 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (18 mục)
 
@@ -249,3 +249,13 @@
 ### QR-A05 — Dataset Kaggle mới tạo báo size 0 / 403 trong khoảng 1 giờ khi đang xử lý (11 GB)
 - **Nguồn:** `qr-ho-mistral7b` và `qr-ho-olmo7b`, 12/12. Upload xong nhưng `kaggle datasets status` chưa ready. Đẩy job lúc đó thì mount sẽ hỏng.
 - **Quy tắc:** chờ `kaggle datasets status <owner>/<slug>` trả `ready` (poll nền mỗi vài phút) rồi mới thêm job vào plan và khởi động lại launcher. Job của model sau dùng cờ môi trường (ví dụ `E12_OLMO_READY`) để bật vào plan khi tài sản sẵn sàng.
+
+### QR-A06 — 8 job E12 nằm chờ khoảng 1,4 giờ trước khi RUNNING mà launcher không áp quy tắc huỷ RTX sau 35 phút
+- **Nguồn:** `research/ops/events_anon.log`, 12/12. PUSH lúc 11:58, RUNNING lúc 13:23–13:31 UTC (k01–k04). Sau đó chạy khoảng 6,8 giờ mỗi job (ước tính 8 giờ). Có chuỗi 429 xen giữa.
+- **Nguyên nhân:**
+  - `kq.py` chưa cài quy tắc "RTX QUEUED > 35 phút → huỷ → kiểm code → chuyển L4" của `quy_tac_van_hanh/01`.
+  - Thời điểm RUNNING trong log là lúc launcher **phát hiện**; khi bị 429 thì việc phát hiện có thể trễ.
+- **Quy tắc:**
+  - Trước phiên GPU tiếp theo, cài vào `kq.py`: ghi `queued_since`; nếu status xác nhận QUEUED > 35 phút trên RTX thì huỷ và đẩy lại theo vòng RTX/L4.
+  - Job 7B cần ≥ 40 GB thì không chuyển sang L4/T4; chỉ đẩy lại RTX trên tài khoản khác.
+  - Tách thời gian chờ khỏi thời gian chạy trong ledger.

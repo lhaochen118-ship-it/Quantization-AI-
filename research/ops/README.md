@@ -7,6 +7,7 @@ Repo public: **không bao giờ** ghi token Kaggle/HF hay username tài khoản 
 |---|---|
 | `kq.py` | Launcher. `python3 research/ops/kq.py loop <plan...>` lấp mỗi tài khoản 2 GPU (+ CPU nếu cho phép) theo thứ tự, giãn cách API 1,6 s, gặp 429 thì chờ 90 s, phân loại lỗi (CODE_FAIL / INFRA_FAIL / NO_OUTPUT / PUSHFAIL), tải kết quả về `results_dir/<job>`, ghi `events.log` + state. |
 | `start.sh.template` | Script khởi động tách rời (setsid nohup). Bản thật nằm ở scratchpad và chứa owner. |
+| `events_anon.log` | Nhật ký sự kiện launcher 11–12/12 (PUSH / RUNNING / DONE / FAIL / 429), owner đã che. Dùng để đo thời gian xếp hàng (ví dụ E12: 1,4 giờ chờ trước khi RUNNING) và tần suất 429. |
 | `state_anon.json` | Trạng thái job đã ẩn danh. Launcher tự ghi; commit là "ops: state snapshot". |
 | `tools/hf_asset_dl.py` | Tải model HF + viết `qlab_assets_manifest.json` (revision). Xem QR-D01: lọc pattern để không tải `consolidated*`. |
 | `tools/regen_registry.py` | Sinh lại `EXPERIMENT_REGISTRY.csv` + `GPU_RESOURCE_LEDGER.csv` của cả hai track từ state + plan. |
