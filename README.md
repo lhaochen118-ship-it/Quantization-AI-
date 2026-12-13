@@ -10,6 +10,14 @@ Repo này gom **toàn bộ** công việc nghiên cứu Quantization đã có, g
 
 👉 **Đọc trước:** [`integration/INTEGRATED_MASTER_PLAN.md`](integration/INTEGRATED_MASTER_PLAN.md) — bản đồ 12 bước × 3 nguồn, crosswalk landscape/gaps/ý tưởng, mâu thuẫn giữa các nguồn và cách giải quyết, trạng thái hợp nhất, hành động tiếp theo.
 
+## Kế hoạch V1 → V2 → V3 (12–13/12/2026)
+
+| Kế hoạch | Kết quả | Vị trí |
+|---|---|---|
+| V1 (SDV-KV, FRHTQ) | Loại do prior-art; falsifier SDV trượt trên 3 mô hình | [`plan_v1/`](plan_v1/) |
+| V2 (A: Pareto byte-exact; B: tương quan lỗi KV) | F1/F2 → protocol + tool; G-B1 trượt; **R1 PASS**: dither V đóng 20–46% khoảng cách PPL 2-bit trên Qwen3.5 (lai) | [`plan_v2/STATUS_V2.md`](plan_v2/STATUS_V2.md) |
+| **V3** (dither KV trên mô hình lai) | Đã soạn, chưa chạy | [`plan_v3/`](plan_v3/README.md) · tri thức tổng hợp [`plan_v3/KNOWLEDGE_BASE.md`](plan_v3/KNOWLEDGE_BASE.md) |
+
 ## Trạng thái hiện tại (07/12/2026)
 
 | Hạng mục | Trạng thái |

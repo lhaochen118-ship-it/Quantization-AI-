@@ -19,3 +19,6 @@ GPU used: ≈ 6.3 GPU-h of the 36 GPU-h cap (F2 5.1 h, B1 0.6 h, R1 0.5 h, probe
    - explain why the hybrid's attention V errors are token-correlated;
    - read the closest works in full.
 2. Direction A: fix the AutoRound-2bit dequantizer, add EXL2/QTIP, release the byte-accounting tool and table.
+
+## Follow-up
+Plan V3 (hybrid-KV dither) and the full session knowledge base: [`../plan_v3/`](../plan_v3/README.md).
