@@ -136,7 +136,7 @@
 | Alias | Vai trò V3 |
 |---|---|
 | v1acc1 | GPU **RTX** (probe 2026-12-13: không có L4 x4, Kaggle lùi về 2× T4, guard chặn): W1 (7–9B), W4 |
-| v1acc5 | GPU: W2, W3 phần 1. Probe L4x4 đẩy 2026-12-13, đang QUEUED (chưa có kết quả). Đã có asset Qwen3.5 dàn sẵn (`assets_push.py`) |
+| v1acc5 | GPU: W2, W3 phần 1. Probe L4x4 2026-12-13: QUEUED > 20 phút nên đã huỷ theo quy tắc (không lùi về T4, nhưng L4 x4 chưa được xác nhận). Đã có asset Qwen3.5 dàn sẵn (`assets_push.py`) |
 | v1acc6 | GPU: W3 phần 2, W5. Probe L4x4 chưa đẩy được (lúc đó đang có 2 phiên GPU của việc khác). Đã có dàn checkpoint F2 (Llama-3.1-8B) |
 | v1acc2, v1acc3, v1acc4 | CPU: W0 dàn mô hình/wheel, W1 b0v3 ≤ 4B, sửa autoround-2b |
 
