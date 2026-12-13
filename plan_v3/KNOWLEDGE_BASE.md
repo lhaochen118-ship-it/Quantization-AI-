@@ -435,6 +435,10 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
   - **2 phiên GPU mỗi tài khoản** (giới hạn Kaggle; HMM D29 chạy 2 phiên L4x4/tài khoản). `gpu_policy.GPU_SLOTS = 2`. (Trước đây ghi 1 phiên/tài khoản theo rule V1 thận trọng — đã nâng theo quyết định D29 của chủ dự án; nói nếu muốn giữ 1.)
   - **Tài khoản không có L4:** `3 tài khoản (ghi theo alias trong account_rules.json; hai trong số đó chỉ chạy T4). Mọi tài khoản khác trong pool đều có L4 x4.
   - L4 x4 VM đo được: 48 vCPU, 189 GB RAM (dư CPU để tiền xử lý song song).
+- **Kết quả probe L4 thực tế 2026-12-13** (metadata chỉ mang grant gemma, không trộn A96):
+  - v3acc2, v3acc3, v3acc4: **xếp hàng** (dấu hiệu đúng của L4 x4 — không bị lùi về T4); đã huỷ ở mốc 20 phút theo quy tắc, không chạy hết để tiết kiệm.
+  - v3acc1, v3acc5, v1acc1: **chạy ngay trên 2× T4** (NO_GPU, guard chặn). Lặp lại nên có thể không chỉ là hết chỗ L4 tạm thời — khả năng các acc này **chưa chấp nhận luật cuộc thi gemma-4-developer-agent trong trình duyệt** (push vẫn thành công, Kaggle lặng lẽ cấp T4). Chủ dự án nên vào kaggle.com/competitions/gemma-4-developer-agent bấm Join/Accept cho 3 acc này.
+  - Không loại khỏi danh sách L4 (HMM nói các acc này có L4); chỉ **xếp ưu tiên xuống cuối** trong `account_rules.json` → chính sách thử các acc có tín hiệu L4 trước. Khi chạy job V3 thật, `guard` + đẩy-lại-đổi-acc tự xử lý nếu lại bị T4.
 - L4 x4: `machine_shape` là `"NvidiaL4"` cộng grant `gemma-4-developer-agent` (không có `"NvidiaL4X4"`). Cả 6 tài khoản đọc được file của cuộc thi này (kiểm tra lại 2026-12-13; lần kiểm đầu báo "NO" là âm tính giả do regex). Đọc được file chưa chứng minh có GPU; chứng minh bằng probe `kernels/probe_l4x4.py` (đo TFLOPS 4 GPU chạy đồng thời, P2P, VRAM).
 
 #### Lịch sử (trước khi chốt)
