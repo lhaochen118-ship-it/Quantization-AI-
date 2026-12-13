@@ -1,0 +1,103 @@
+# E12 downstream (analyze_e10.py), generated 2026-12-13T11:51:01Z
+## mis7 rot rot_cg
+method/bits            arc_chall  arc_easy     boolq     gsm8k hellaswag      piqa winogrand      zs-avg
+flat/W6                    0.464     0.728     0.764     0.130     0.731     0.810     0.710       0.701
+fp/WNone                   0.536     0.772     0.826     0.430     0.806     0.838     0.754       0.755
+lrot/W6                    0.488     0.748     0.816     0.350     0.776     0.828     0.724       0.730
+rot/W6                     0.480     0.744     0.834     0.280     0.790     0.820     0.722       0.732
+rot_cg/W6                  0.520     0.774     0.830     0.450     0.806     0.834     0.750       0.752
+
+W6: rot_cg - rot (paired, 95% item bootstrap)
+  arc_challenge n= 500    +4.0 pp  [+1.2, +6.8]
+  arc_easy     n= 500    +3.0 pp  [+0.8, +5.6]
+  boolq        n= 500    -0.4 pp  [-3.2, +2.2]
+  gsm8k        n= 100   +17.0 pp  [+7.0, +27.0]
+  hellaswag    n= 499    +1.6 pp  [-0.4, +3.8]
+  piqa         n= 500    +1.4 pp  [-0.4, +3.4]
+  winogrande   n= 500    +2.8 pp  [-0.2, +5.8]
+  zs-pooled    n=2999    +2.1 pp  [+1.0, +3.2]
+## mis7 flat rot_cg
+method/bits            arc_chall  arc_easy     boolq     gsm8k hellaswag      piqa winogrand      zs-avg
+flat/W6                    0.464     0.728     0.764     0.130     0.731     0.810     0.710       0.701
+fp/WNone                   0.536     0.772     0.826     0.430     0.806     0.838     0.754       0.755
+lrot/W6                    0.488     0.748     0.816     0.350     0.776     0.828     0.724       0.730
+rot/W6                     0.480     0.744     0.834     0.280     0.790     0.820     0.722       0.732
+rot_cg/W6                  0.520     0.774     0.830     0.450     0.806     0.834     0.750       0.752
+
+W6: rot_cg - flat (paired, 95% item bootstrap)
+  arc_challenge n= 500    +5.6 pp  [+2.2, +8.8]
+  arc_easy     n= 500    +4.6 pp  [+1.8, +7.4]
+  boolq        n= 500    +6.6 pp  [+2.8, +10.4]
+  gsm8k        n= 100   +32.0 pp  [+21.0, +44.0]
+  hellaswag    n= 499    +7.4 pp  [+4.8, +10.2]
+  piqa         n= 500    +2.4 pp  [+0.0, +4.8]
+  winogrande   n= 500    +4.0 pp  [+0.0, +7.8]
+  zs-pooled    n=2999    +5.1 pp  [+3.8, +6.5]
+## mis7 lrot rot_cg
+method/bits            arc_chall  arc_easy     boolq     gsm8k hellaswag      piqa winogrand      zs-avg
+flat/W6                    0.464     0.728     0.764     0.130     0.731     0.810     0.710       0.701
+fp/WNone                   0.536     0.772     0.826     0.430     0.806     0.838     0.754       0.755
+lrot/W6                    0.488     0.748     0.816     0.350     0.776     0.828     0.724       0.730
+rot/W6                     0.480     0.744     0.834     0.280     0.790     0.820     0.722       0.732
+rot_cg/W6                  0.520     0.774     0.830     0.450     0.806     0.834     0.750       0.752
+
+W6: rot_cg - lrot (paired, 95% item bootstrap)
+  arc_challenge n= 500    +3.2 pp  [+0.6, +5.8]
+  arc_easy     n= 500    +2.6 pp  [+0.4, +5.0]
+  boolq        n= 500    +1.4 pp  [-1.6, +4.4]
+  gsm8k        n= 100   +10.0 pp  [-1.0, +21.0]
+  hellaswag    n= 499    +3.0 pp  [+0.6, +5.6]
+  piqa         n= 500    +0.6 pp  [-1.4, +2.8]
+  winogrande   n= 500    +2.6 pp  [-0.4, +5.8]
+  zs-pooled    n=2999    +2.2 pp  [+1.2, +3.4]
+## olmo7 rot rot_cg
+method/bits            arc_chall  arc_easy     boolq     gsm8k hellaswag      piqa winogrand      zs-avg
+flat/W6                    0.360     0.534     0.612     0.040     0.553     0.716     0.600       0.563
+fp/WNone                   0.552     0.798     0.814     0.790     0.810     0.822     0.708       0.751
+lrot/W6                    0.324     0.568     0.586     0.110     0.595     0.716     0.590       0.563
+rot/W6                     0.422     0.602     0.722     0.120     0.629     0.732     0.616       0.621
+rot_cg/W6                  0.452     0.684     0.728     0.580     0.760     0.786     0.668       0.680
+
+W6: rot_cg - rot (paired, 95% item bootstrap)
+  arc_challenge n= 500    +3.0 pp  [-1.4, +7.4]
+  arc_easy     n= 500    +8.2 pp  [+4.0, +12.4]
+  boolq        n= 500    +0.6 pp  [-3.6, +4.6]
+  gsm8k        n= 100   +46.0 pp  [+36.0, +57.0]
+  hellaswag    n= 499   +13.0 pp  [+9.4, +16.8]
+  piqa         n= 500    +5.4 pp  [+2.0, +8.8]
+  winogrande   n= 500    +5.2 pp  [+0.2, +10.2]
+  zs-pooled    n=2999    +5.9 pp  [+4.2, +7.7]
+## olmo7 flat rot_cg
+method/bits            arc_chall  arc_easy     boolq     gsm8k hellaswag      piqa winogrand      zs-avg
+flat/W6                    0.360     0.534     0.612     0.040     0.553     0.716     0.600       0.563
+fp/WNone                   0.552     0.798     0.814     0.790     0.810     0.822     0.708       0.751
+lrot/W6                    0.324     0.568     0.586     0.110     0.595     0.716     0.590       0.563
+rot/W6                     0.422     0.602     0.722     0.120     0.629     0.732     0.616       0.621
+rot_cg/W6                  0.452     0.684     0.728     0.580     0.760     0.786     0.668       0.680
+
+W6: rot_cg - flat (paired, 95% item bootstrap)
+  arc_challenge n= 500    +9.2 pp  [+4.4, +14.0]
+  arc_easy     n= 500   +15.0 pp  [+10.6, +19.4]
+  boolq        n= 500   +11.6 pp  [+6.2, +16.8]
+  gsm8k        n= 100   +54.0 pp  [+44.0, +63.0]
+  hellaswag    n= 499   +20.6 pp  [+16.4, +24.6]
+  piqa         n= 500    +7.0 pp  [+3.2, +10.8]
+  winogrande   n= 500    +6.8 pp  [+1.2, +12.2]
+  zs-pooled    n=2999   +11.7 pp  [+9.9, +13.5]
+## olmo7 lrot rot_cg
+method/bits            arc_chall  arc_easy     boolq     gsm8k hellaswag      piqa winogrand      zs-avg
+flat/W6                    0.360     0.534     0.612     0.040     0.553     0.716     0.600       0.563
+fp/WNone                   0.552     0.798     0.814     0.790     0.810     0.822     0.708       0.751
+lrot/W6                    0.324     0.568     0.586     0.110     0.595     0.716     0.590       0.563
+rot/W6                     0.422     0.602     0.722     0.120     0.629     0.732     0.616       0.621
+rot_cg/W6                  0.452     0.684     0.728     0.580     0.760     0.786     0.668       0.680
+
+W6: rot_cg - lrot (paired, 95% item bootstrap)
+  arc_challenge n= 500   +12.8 pp  [+8.2, +17.2]
+  arc_easy     n= 500   +11.6 pp  [+6.8, +16.2]
+  boolq        n= 500   +14.2 pp  [+8.4, +20.0]
+  gsm8k        n= 100   +47.0 pp  [+37.0, +57.0]
+  hellaswag    n= 499   +16.4 pp  [+12.6, +20.4]
+  piqa         n= 500    +7.0 pp  [+3.4, +10.6]
+  winogrande   n= 500    +7.8 pp  [+2.8, +13.0]
+  zs-pooled    n=2999   +11.6 pp  [+9.7, +13.6]

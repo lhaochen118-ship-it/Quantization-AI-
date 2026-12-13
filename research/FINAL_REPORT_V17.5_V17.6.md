@@ -184,6 +184,8 @@ Thiết kế:
   | Mistral | +2.1 pp [+1.0, +3.2] | +17 pp (0.28 → 0.45; FP 0.43) |
   | OLMo | +5.9 pp [+4.2, +7.7] | +46 pp (0.12 → 0.58; FP 0.79) |
 
+  - So với lrot và flat, rot_cg còn thắng rõ hơn trên zero-shot gộp: Mistral +2.2 / +5.1 pp; OLMo +11.6 / +11.7 pp; CI > 0 ở mọi cặp.
+  - Output phân tích lưu trong `V17.6_CellGuard/results/ANALYSIS_E12*.txt` và `ANALYSIS_E10.txt`.
   - Mistral W6A6 rot_cg gần như bằng FP: zero-shot 0.752 so với 0.755.
   - OLMo còn cách FP: −7 pp zero-shot, −21 pp GSM8K.
 

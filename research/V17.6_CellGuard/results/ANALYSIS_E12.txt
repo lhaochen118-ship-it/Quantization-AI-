@@ -1,0 +1,15 @@
+# E12 primary analysis (analyze_e12.py, code frozen e6f75850), generated 2026-12-13T11:51:00Z
+## W6
+mis7 W6 iid: n=36 comparator=rot (+0.1642) rot_cg +0.0134 diff -0.1507 [-0.1851, -0.1194] reduction 92% -> PASS
+   all methods: {'rot_cg': 0.0134, 'rot': 0.1642, 'lrot': 0.3514, 'flat': 0.5218}
+olmo7 W6 iid: n=36 comparator=rot (+0.2672) rot_cg +0.1991 diff -0.0682 [-0.0803, -0.0538] reduction 26% -> PASS
+   all methods: {'rot_cg': 0.1991, 'rot': 0.2672, 'lrot': 0.2947, 'flat': 0.3834}
+
+E12 primary: 2/2 held-out models pass (need >= 2, 2 families, no collapse)
+## W4
+mis7 W4 iid: n=36 comparator=flat (+5.0050) rot_cg +2.9797 diff -2.0254 [-2.2556, -1.8231] reduction 40% -> FAIL
+   all methods: {'rot_cg': 2.9797, 'flat': 5.005, 'rot': 5.4856, 'lrot': 5.5805}
+olmo7 W4 iid: n=36 comparator=rot (+4.7433) rot_cg +2.4808 diff -2.2625 [-2.4049, -2.1163] reduction 48% -> FAIL
+   all methods: {'rot_cg': 2.4808, 'rot': 4.7433, 'lrot': 5.0627, 'flat': 5.9326}
+
+E12 primary: 0/2 held-out models pass (need >= 2, 2 families, no collapse)

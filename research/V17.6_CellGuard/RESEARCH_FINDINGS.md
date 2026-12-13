@@ -716,3 +716,13 @@ Downstream W6A6 (E10 protocol, seed 100), rot_cg − rot, paired item bootstrap:
 | OLMo-2-7B | +5.9 pp [+4.2, +7.7] | +46 pp [+36, +57] (0.12→0.58; FP 0.79) | 0.751 / 0.621 / 0.680 / 0.563 / 0.563 |
 
 On Mistral, rot_cg W6A6 is within 0.3 pp of FP on zero-shot and matches FP on GSM8K. On OLMo, a gap to FP remains (−7 pp zs, −21 pp GSM8K), but rot_cg recovers most of what rot loses.
+
+### E12 downstream: rot_cg so với từng comparator (bổ sung 13/12; output đầy đủ ở `results/ANALYSIS_E12_DOWNSTREAM.txt`)
+| Model | so với rot (zs / GSM8K) | so với lrot | so với flat |
+|---|---|---|---|
+| Mistral-7B | +2.1 [+1.0, +3.2] / +17 [+7, +27] | +2.2 [+1.2, +3.4] / +10 [−1, +21] | +5.1 [+3.8, +6.5] / +32 [+21, +44] |
+| OLMo-2-7B | +5.9 [+4.2, +7.7] / +46 [+36, +57] | +11.6 [+9.7, +13.6] / +47 [+37, +57] | +11.7 [+9.9, +13.5] / +54 [+44, +63] |
+
+- rot_cg thắng **cả 3 comparator** trên zero-shot gộp, với CI > 0 trên cả 2 model.
+- GSM8K: chỉ cặp Mistral rot_cg − lrot có CI chạm 0.
+- Output đầy đủ của tiêu chí chính E12: `results/ANALYSIS_E12.txt`. E10 (3–4B): `results/ANALYSIS_E10.txt`.
