@@ -10,6 +10,8 @@ Nguồn handoff: `../handoff/V17.5_V17.6_combined/` (SHA-256 manifest đã kiể
 | `shared/lmio.py` | Hạ tầng dùng chung: tìm asset Kaggle, nạp model, lấy mẫu tài liệu C4/GSM8K/code |
 | `ops/kq.py` | Launcher Kaggle gọn: lấp 2 GPU + 5 CPU mỗi tài khoản theo thứ tự, gap 1,6 s, 429 backoff, phân loại lỗi, ẩn danh `kNN` |
 | `FINAL_REPORT_V17.5_V17.6.md` | **Báo cáo cuối (13/12):** kết quả, giả thuyết, suy luận, giới hạn, hướng tiếp của cả hai track — đọc trước tiên |
+| `ops/README.md` | **Vận hành launcher:** biến môi trường, alias dataset, quy trình khởi động lại / watcher / hẹn giờ / commit; `ops/tools/` (tải asset HF, sinh lại registry) |
+| `shared/eval_dataset/`, `shared/heldout_assets/` | Mô tả dataset Kaggle công khai `@EVAL` và manifest 2 model kiểm định E12 |
 | `ops/state_anon.json` | Trạng thái job (ẩn danh), dùng để khôi phục khi container mất |
 
 Tách track: hai thư mục, hai plan (`code/plan_v175.json`, `code/plan_v176.json`), hai bộ KB/gate/decision log; cùng branch git

@@ -263,7 +263,7 @@ Thiết kế:
   - Lỗi code nhỏ: QR-C02, QR-C03.
   - Tài sản model 7B: QR-D01, QR-D02.
   - Dataset Kaggle đang xử lý: QR-A05.
-  - Cách làm hay: NEW-20261212-1 … 7.
+  - Cách làm hay: NEW-20261212-1 … 8. Vận hành chi tiết: `ops/README.md`. Phân tích novelty sau khi thu hẹp: `V17.6_CellGuard/NOVELTY_ANALYSIS.md` §9.
 - **Tài sản Kaggle công khai mới (tài khoản k01):**
   - `qr-ho-mistral7b`, `qr-ho-olmo7b` (model kiểm định, có manifest).
   - `@EVAL` (split benchmark công khai cho E10).

@@ -1,0 +1,10 @@
+#!/bin/bash
+# start kq loop detached; tokens must come from the caller's env QR_ACC (never stored)
+[ -n "$QR_ACC" ] || { echo "QR_ACC empty"; exit 1; }
+pgrep -f "ops/kq.py loop" >/dev/null && { echo "already running"; exit 0; }
+cd /home/user/Quantization-AI-
+export QR_RETIRE=${QR_RETIRE:-"k08 k09 k10"}
+export QR_EXTRA_DS=${QR_EXTRA_DS:-<owner>/qr-assets-extra}
+export QR_SHARED_DS=nhatlong1103/qlab-assets QR_NO_CPU=1 QR_EVAL_DS=<owner>/qr-eval-tasks
+setsid nohup python3 research/ops/kq.py loop research/*/code/plan_v17*.json >> /tmp/claude-0/s/334961436035/scratchpad/kqwork/loop.out 2>&1 < /dev/null &
+echo "started $!"

@@ -171,3 +171,22 @@ CellMargin · ScenarioCell vs pooled mixture. Optional: SmoothRot (Hadamard + ga
 2. Code availability for PiSO and DRQ not found in the fetched text (U).
 3. The search covered arXiv only (API keyword queries). OpenReview (ICLR/NeurIPS 2026 submissions) and ACL Anthology were not searched.
 4. Background-knowledge references named but not fetched (Group DRO, SAM, noise-injection QAT, EasyQuant) — fetch before citing.
+
+## 9. Cập nhật 13/12: novelty của claim đã thu hẹp ("objective-driven gauge sau rotation", rot_cg)
+Claim sau E06 không còn là "CellGuard thay smoothing". Claim mới là: **gauge đường chéo tối ưu đúng lỗi lượng tử (coord_scan), đặt sau phép quay, gộp được vào trọng số**. Prior art gần nhất cần đối chiếu **full-text trước khi viết paper** (chưa fetch trong phiên này):
+
+| Công trình | Giống | Khác (phải chứng minh bằng thực nghiệm) |
+|---|---|---|
+| SmoothRot (Hadamard + smoothing) | rotation + gauge kênh | gauge heuristic theo công thức α. Đối chứng của mình là `rot_smoothT` (smoothT tuned trên rotation) → ≈ 0 lợi ở mọi model (E06a/E06b), còn rot_cg −30…−90%. **Đây là bằng chứng phân biệt chính.** |
+| OSTQuant (học orthogonal + scaling, KL-Top loss) | học cả quay và scale | học bằng gradient end-to-end. Mình: tìm chính xác theo tọa độ trên lỗi lớp, không cần backprop. Phải so trực tiếp với bản chính thức. |
+| DuQuant (rotation + permutation zigzag) | xử lý outlier sau quay | không có gauge tối ưu. Có thể là baseline. |
+| FlatQuant (Kronecker + per-channel scale + clip) | có scaling học được | flat_cg vẫn giảm −43…−51% (E06c) → gauge của mình vẫn tìm được thêm. Cần bản chính thức. |
+| SpinQuant (R1/R2 học) | rotation học được | lrot-lite + gauge −58%; cần bản chính thức. |
+| AWQ / SmoothQuant / OS+ / PiSO | gauge theo kênh | không đặt sau rotation; CellSweep ≈ PiSO (D-176-07). |
+
+- **Rủi ro novelty:** trung bình–cao. Một reviewer có thể nói "OSTQuant / FlatQuant đã học scaling sau rotation".
+- **Phản biện có sẵn:**
+  1. Scale học được trong flat vẫn để lại phần mà coord_scan lấy được (flat_cg).
+  2. Gauge heuristic trên rotation ≈ 0 → giá trị nằm ở **objective chính xác**, không ở việc có thêm scale.
+  3. Không cần gradient, chi phí calib thấp, gộp được.
+- **Việc bắt buộc:** fetch full-text SmoothRot, OSTQuant, DuQuant; chạy bản chính thức của OSTQuant và FlatQuant cùng biến thể "+cg" (NEXT_ACTIONS 1).

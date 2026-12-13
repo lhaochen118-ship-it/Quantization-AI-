@@ -1,7 +1,7 @@
 # Cách làm hay — Code, test, số học
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 14 mục.
+> Tổng: 15 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (9 mục)
 
@@ -84,3 +84,12 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §1.G L48 (A88)
 - **Cách làm:** HMM chạy canary/known-answer test cho scorer. Quant: MỘT PHẦN.
 - **Quy tắc:** bf16 Qwen3-1.7B PPL wt2 phải bằng số tham chiếu (±0.01); gsm8k scorer chạy trên 5 đáp án chuẩn đã biết; mỗi wave mở đầu bằng canary.
+
+### NEW-20261212-8 — Mutation test cho test suite của code đo lường (cố tình cài lỗi, test phải bắt được)
+- **Nguồn:** V17.5 `research/V17.5_CKVC/code/tools/mutation_test_e4.py`, 11/12.
+- **Cách làm:** cài 3 lỗi có chủ đích vào `ckvc/e4.py` rồi chạy lại `ckvc/test_e4`, xác nhận test bắt được cả 3:
+  - `no_diag_patch`: tắt patch.
+  - `future_proxy`: proxy nhìn trộm 4 vị trí tương lai, tức rò rỉ nhân quả.
+  - `close_early`: đóng tile sớm 1 token.
+- **Quy tắc:** với code đo (streaming NLL, có điều kiện nhân quả), phải viết test chống rò rỉ tương lai, và chạy mutation test cho các lỗi tinh vi (rò rỉ, lệch 1) trước khi chi GPU. Xem thêm QR-C01.
+
