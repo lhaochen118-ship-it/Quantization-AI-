@@ -153,7 +153,7 @@
 
 | Rủi ro | Cách giảm |
 |---|---|
-| Cửa sổ residual FP hấp thụ phần lớn độ lợi | G1 đo trực tiếp. Nếu giữ được 30–50% thì vẫn báo trung thực, kèm biểu đồ theo R |
+| Cửa sổ residual FP hấp thụ phần lớn độ lợi. **Rủi ro số 1**: bằng chứng nội bộ `experiments/qlab_docs/KV_SD_MECHANISM.md` (nhánh khác, B=128) cho thấy khoảng cách V 2-bit chỉ ~1.4% PPL trên Qwen3-1.7B-Base, so với ~14% trong bản mô phỏng V2 (KNOWLEDGE_BASE §9.4) | G1 đo trực tiếp và được chạy **đầu tiên**. Báo cả % khoảng cách đóng lẫn ΔPPL tuyệt đối. Nếu giữ được 30–50% thì vẫn báo trung thực, kèm biểu đồ theo R. Có thêm cấu hình KV thấp hơn (V 1.5–2 bit, R = 32) nơi khoảng cách còn lớn |
 | Độ lợi là do head_dim 256 / cổng, không phải do "lai" | H3b được thiết kế cho việc này. Đổi luận điểm thay vì giấu |
 | Kiến trúc remote-code không chạy offline | Smoke CPU trước. Bỏ mô hình đó và ghi lý do. Cần ≥ 4 mô hình lai không phải Qwen, có 8 ứng viên |
 | Prior-art toàn văn trùng cao hơn abstract | Chạy G0 trước khi tốn GPU |

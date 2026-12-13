@@ -355,3 +355,91 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
    - Dùng ρ_eff làm chỉ báo chọn phép biến đổi KV (dither / xoay / centering) theo từng mô hình.
    - Cân nhắc dither cho trạng thái hồi quy (đã có prior-art 2609.39185, nên chỉ so sánh, không làm hướng chính).
 4. **Không đề xuất lại** các hướng đã loại ở §3.7.
+
+---
+
+## 9. Bổ sung sau rà soát lần 2 (2026-12-13): các mục còn thiếu ở bản đầu
+
+### 9.1 V1: chi tiết W0/W1 (các file gốc nằm ở `plan_v1/`)
+- **W0-01:** đối chiếu 304/304 file của bản handoff, tất cả khớp.
+  - Có một hiệu chỉnh: kế hoạch ghi "0 GPU-h", nhưng điều này chỉ đúng với nhánh `main`. Các nhánh khác đã có kết quả GPU thật của các hướng cũ.
+- **W0-02 (prior-art):** các bài nguy hiểm nhất đã xác minh có thật trên arXiv: SignRoundV2 / AutoRound, OnPTQ, và bài lượng tử KV kèm recurrent state.
+  - SEA / FORQ và CNRG cũng bị loại vì không đủ mới.
+  - Các file: `w0/W0-02/novelty_matrix_v1.csv`, `kill_keep_defer.md`, `closest_work_code_audit.md`.
+- **W0-03 (toán):** đẳng thức và cận của SDV-KV đúng (17/17 kiểm tra).
+  - Nhưng SDV chỉ có lợi khi attention trơn theo trục token, hoặc khi V tương quan.
+  - FRHTQ: thuật toán phân bổ đơn giản đã cách tối ưu chỉ 0–4%. Giả thuyết R_crit không có sức dự báo, nên đã bỏ.
+- **W1:**
+  - Khoá dataset bằng hash, tách dev/test không giao nhau (`w1/W1-01/split_hashes.json`).
+  - Packer chính xác theo byte (INT2/3/4/8, MXFP4, NVFP4), sổ đếm byte, trạng thái SDV (`code/qv1/`). 25 test + 6 smoke test qlab_v1 đều PASS.
+  - W1-03: chỉ falsifier SDV được đăng ký trước.
+- **Trả lời câu hỏi "cần bao nhiêu tài khoản" (tin nhắn 1):**
+  - Kế hoạch V1 gốc cần **5 tài khoản GPU**: Wave 2 có 5 job GPU song song; 120 GPU-h / 30 h mỗi tuần ⇒ tối thiểu 4, cộng dư cho chạy lại.
+  - Sau khi cắt Wave 2–4 thì không cần thêm.
+- **V2 (tin nhắn 3):** cần thêm 1 tài khoản GPU, 2 thì an toàn hơn. Ước lượng dùng 15–20 GPU-h trong 8 h; thực tế dùng 6.3.
+- **Tin nhắn 5:** không cần thêm tài khoản.
+  - Chỉ cần thêm nếu muốn 3 job GPU song song ở B3 (ngữ cảnh dài). B3 đã không chạy.
+- **Một tài khoản mới muốn chạy RTX cần:**
+  - đã xác minh số điện thoại (để bật GPU);
+  - đã tham gia cuộc thi `generalist-gaming-agent` và chấp nhận luật;
+  - có token API mới.
+- Quyền RTX chỉ được xác nhận khi push job GPU đầu tiên.
+
+### 9.2 Asset đã dàn trên Kaggle (private, theo tài khoản)
+
+| Alias | Asset |
+|---|---|
+| v1acc1 | asset V1: Qwen3.5-4B, Qwen3-1.7B, Llama-3.2-3B, data (WikiText-2, C4, LongBench), wheel transformers 5.27.1 offline; probe RTX |
+| v1acc5 | `qv1-asset-data`, `qv1-asset-qwen3-17b`, `qv1-asset-qwen35-4b`, `qv1-asset-llama32-3b`, `qv1-w101-splits`, `qv1-r1s-qwen35-2b`, `qv1-r1s-qwen35-9b` (có wheel) |
+| v1acc6 | `qv1-asset-data`, `qv1-w101-splits`, 7 kernel staging F2 `qv1-f2s-{bf16,a..f}` (19 checkpoint Llama-3.1-8B-Instruct + BF16, manifest sha) |
+
+- **Llama-3.2-3B được tải từ bản mirror unsloth** (không cần gated). Lý do: lúc đó giấy phép meta-llama chưa được chấp nhận. Kết quả là tương đương về trọng số, nhưng cần ghi rõ trong bài.
+- Có thể dùng lại các asset này cho V3: kernel GPU phải chạy trên cùng tài khoản và gắn `kernel_sources` trỏ tới các output đó.
+
+### 9.3 Danh mục kernel đã chạy (alias / slug / tầng)
+
+| Alias | Slug | Tầng |
+|---|---|---|
+| v1acc1 | qv1-w004-probe-rtx | RTX |
+| v1acc1 | qv1-sdvf-{qwen3-17b, qwen35-4b, llama32-3b} | CPU |
+| v1acc2 | qv1-b0-qwen317b | CPU (hàng đợi lâu, bỏ, dùng bản -r) |
+| v1acc3 | qv1-b0-llama323b | CPU (như trên) |
+| v1acc4 | qv1-b0-qwen354b | CPU |
+| v1acc5 | qv1-asset-*, qv1-w101-splits, qv1-b0-{qwen317b-r, llama323b-r, qwen352b}, qv1-r1s-* | CPU |
+| v1acc5 | qv1-b1-kvppl (v2 sau sửa hub kernels), qv1-b1r-qwen35 (R1) | RTX |
+| v1acc6 | qv1-f2s-*, qv1-asset-data, qv1-w101-splits | CPU |
+| v1acc6 | qv1-f2-eval | RTX (≈ 5.1 h; ước lượng ban đầu là 4 h) |
+
+### 9.4 Bằng chứng nội bộ từ các nhánh khác của repo (liên quan trực tiếp V3)
+- **`experiments/qlab_docs/KV_SD_MECHANISM.md`** (commit `9c2427c`, có trên các nhánh `17`, `claude/adoring-knuth-kq9at3`, …). Thiết lập: T4, emulation nhân quả chính xác, **cửa sổ residual FP B=128**, WikiText-2, 146 × 2048 cửa sổ, Qwen3-1.7B-Base.
+  - Sigma-delta phía **K** bùng nổ (PPL 10540 ở 2-bit). Nguyên nhân: "attention hijack" do đuôi dương của sai số score; một vài key nhận score cao hàng chục nat.
+  - Phía **V** thì lành: sd 9.57, sdc 9.56, **per-token 9.52**, **FP 9.39** ở 2-bit.
+  - **Suy luận quan trọng cho V3 (G1):** khi có cửa sổ residual FP, khoảng cách PPL ở V 2-bit trên mô hình dense chỉ ~1.4% (9.52 so với 9.39). Bản mô phỏng V2 không có cửa sổ và cho khoảng cách ~14% (Qwen3-1.7B: 18.63 so với 16.33).
+    - Lưu ý hai phép đo khác nhau ở bản Base/Instruct và số cửa sổ.
+    - Dù vậy, điều này cho thấy **bản mô phỏng phóng đại mạnh khoảng cách**, nên phần độ lợi tuyệt đối của dither trong cache thật có thể nhỏ hơn nhiều. G1 là rủi ro số 1.
+    - Phải báo cả % khoảng cách đóng (tương đối) lẫn ΔPPL tuyệt đối.
+  - Bài học này cũng khớp B0/B2: trên K không được áp nhiễu hay hồi tiếp lỗi, vì softmax khuếch đại đuôi.
+- **V17.5 CKVC** (bản phân tích novelty, nhánh khác): bù sai số KV theo objective (A − B)V. Chưa thấy bài nào làm phần lõi. Liên quan tới việc chọn metric: lỗi đầu ra attention thay vì MSE.
+- **`experience_faults/`** (có trên các nhánh khác, chưa có trên nhánh này). Các lỗi mới của phiên này được ghi theo đúng định dạng của thư mục đó ở [`EXPERIENCE_FAULTS_V1V2.md`](EXPERIENCE_FAULTS_V1V2.md), để gộp vào sau.
+
+### 9.5 Mâu thuẫn quy tắc đã phát hiện (cần chủ dự án chốt)
+- **QUEUED > 35 phút thì huỷ** (QR-A04 ở `experience_faults/experiences_kaggle_platform.md` và note memory "RTX PRO chờ > 35 phút → huỷ…") **so với quan sát của phiên này:**
+  - RTX tầng `generalist-gaming-agent` thường xếp hàng **60–85 phút** rồi chạy bình thường (probe, F2, B1, R1).
+  - Huỷ rồi push lại thì mất chỗ trong hàng.
+  - Wrapper/CLI hiện dùng không có lệnh huỷ.
+  - Phiên này giữ nguyên hàng đợi (D-V1-07) và mọi job đều chạy.
+  - Đề xuất: ngưỡng huỷ của RTX là **> 120 phút**, và chỉ áp dụng khi đã có tài khoản thay thế đang rảnh. Ngưỡng 35 phút chỉ cho CPU/T4.
+- **Quota GPU:** note memory ghi "GPU Kaggle reset theo ngày". Phiên này dùng ~30 h/tuần/tài khoản, làm mới 2026-12-19 (theo ghi nhận trong phiên, chưa đối chiếu lại). Cần xác minh lại khi chạy V3.
+
+### 9.6 Kinh nghiệm vận hành bổ sung
+- CLI không xem được log khi kernel còn RUNNING. Giới hạn thời gian kernel là 12 h.
+  - Vì vậy job dài phải **ghi kết quả nối dần sau mỗi đơn vị** (như F2 ghi sau mỗi checkpoint) để không mất dữ liệu nếu bị dừng.
+- Lịch tự động trong 8 h: một scheduled task mỗi giờ (phút 17) gọi lại phiên.
+  - Mỗi lượt làm theo runbook cố định, output ngắn để tiết kiệm token.
+  - Lượt đầu tiên sau 01:00 thì tổng kết và tắt lịch.
+  - Nếu chạm giới hạn 5 h: dừng, và lượt đầu tiên sau khi reset tự làm tiếp từ state trên đĩa (`qv1_work/*_state*.json`).
+- Luật đảo thứ hạng của F2 đã được kiểm trên dữ liệu tổng hợp có cài một phương pháp kém 3%: bắt đúng 8 cặp, mỗi cặp 3.0%, 0 đảo sai.
+- Nhận xét prior-art bổ sung:
+  - Ý "lỗi tương quan quan trọng hơn độ lớn lỗi" đã có trong các bài về trạng thái hồi quy. Vì vậy ρ_eff chỉ mới **cho KV cache**, không phải nguyên lý mới.
+  - Chưa thấy ai làm dither KV trên Qwen3-Next, Kimi-Linear, Nemotron-H hay Jamba.
+- **Việc chủ dự án còn phải làm:** tạo lại (revoke) **toàn bộ** token Kaggle (6 tài khoản) và token HF đã dán trong chat.
