@@ -32,3 +32,14 @@ Gate (K16V2, both datasets, both models, dither < RTN − 2σ): {'Qwen3.5-2B': [
   - Simulated quantization: all tokens are quantized and there is no full-precision residual window, unlike real KIVI. A real-cache check is needed.
   - Evaluated with 128 windows per dataset.
   - Prior-art check needed for "dither + hybrid KV": WitCert and HyperQuant use dither, but neither reports hybrid models.
+
+## ρ_eff (B0, 2-bit V, RTN) vs PPL gap closed by dither (K16V2)
+| model | ρ_eff V | heads > 1.5 | V read-out dither/RTN | gap closed wiki / c4 |
+|---|---|---|---|---|
+| Llama-3.2-3B (dense) | 1.05 | 2.7% | 0.997 | none (dither slightly worse) |
+| Qwen3-1.7B (dense) | 1.05 | 2.7% | 0.962 | none (within seed noise) |
+| Qwen3.5-2B (hybrid) | 1.74 | 16.7% | 0.735 | 32% / 20% |
+| Qwen3.5-4B (hybrid) | 2.01 | 25% | 0.652 | 46% / 44% |
+| Qwen3.5-9B (hybrid) | n/a (too large for CPU B0) | | | 43% / 40% |
+
+The ordering is monotone across the 4 models with both measurements. That is 4 points, so it is suggestive, not a fitted law.
