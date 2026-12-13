@@ -51,7 +51,7 @@ PPL; dither = mean ± std over 3 seeds. ctx 2048, 128 windows each of WikiText-2
   - Per-layer gain does not track per-layer ρ_eff: pooled Spearman is 0.17.
   - B3 (long-context law) depended on G-B1 and is **not run**. Direction B stops here at the GPU level.
 - **One robust, model-specific positive: the hybrid Qwen3.5-4B.**
-  - At 2-bit V (K in 16-bit), dither lowers PPL from 11.55 to 10.55 on WikiText-2 (−8.7%) and from 16.19 to 15.17 on C4 (−6.3%), 15–36σ beyond seed noise. This closes 46% (wiki) and 44% (c4) of the gap to FP at **zero storage cost**.
+  - At 2-bit V (K in 16-bit), dither lowers PPL from 11.55 to 10.55 on WikiText-2 (−8.7%) and from 16.19 to 15.17 on C4 (−6.3%), 15–36σ beyond seed noise. This closes 46% (wiki) and 43% (c4; corrected 2026-12-13, exact 43.5%) of the gap to FP at **zero storage cost**.
   - The gain persists with 2-bit keys (K2V2: −9.1% wiki, −6.3% c4).
   - It matches B0: this is the only model with strongly correlated V error (ρ_eff 2.0, 25% of heads > 1.5).
   - Within that model the per-layer Spearman is 0.48, from only 8 attention layers. That is suggestive, not significant.

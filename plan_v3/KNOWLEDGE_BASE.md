@@ -158,7 +158,7 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
   - Dither subtractive gieo seed theo vị trí, 3 seed.
   - Ngữ cảnh 4096, 256 truy vấn.
   - Dữ liệu: 8 tài liệu LongBench dev nhúng sẵn (152456 ký tự).
-- Kết quả chung: dither cho ρ ≈ 1.000–1.007, khớp lý thuyết (=1). K linear / exact ở 4-bit là 0.998.
+- Kết quả chung: dither cho ρ pooled trong khoảng 0.9995–1.0008 ở mọi mô hình và số bit, khớp lý thuyết (=1). (Bản cũ ghi nhầm 1.000–1.007.) K linear / exact ở 4-bit là 0.998.
 
 | Mô hình | ρV 2-bit | Đầu > 1.5 | V read-out dither/RTN 2/3/4-bit | K exact dither/RTN |
 |---|---|---|---|---|
@@ -203,7 +203,7 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
   - fp 7.761 / 12.033.
   - K16V2: RTN 9.013 / 13.380, dither 8.477 ± 0.065 / 12.845 ± 0.008 (−5.95% / −3.99%, tức −8.2σ / −68.6σ).
   - K2V2: −6.25% / −4.15%. K3V3: −0.83% / −0.50%.
-- Phần khoảng cách tới fp được dither đóng (wiki / c4): 2B 32% / 20%; 4B 46% / 44%; 9B 43% / 40%.
+- Phần khoảng cách tới fp được dither đóng (wiki / c4): 2B 32% / 20%; 4B 46% / 43% (bản cũ ghi nhầm 44%); 9B 43% / 40%.
 - Thứ tự ρ đồng biến với độ lợi trên 4 mô hình. Mới 4 điểm, nên chỉ là gợi ý.
 
 ### 2.8 Prior-art cho hướng R1 (`plan_v2/b1/r1/prior_art_check.md`; mới đọc abstract/tóm tắt)
@@ -555,3 +555,117 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
   - thời gian của chủ dự án là ưu tiên số 1; chạy CPU + GPU song song;
   - báo ngay các blocker hạ tầng/tài khoản;
   - không lặp lại lỗi cũ (grep `experience_faults/` trước mọi thao tác).
+
+---
+
+## 12. Phụ lục số liệu đầy đủ (sinh tự động từ JSON gốc ngày 2026-12-13, dùng để đối chiếu)
+
+### 12.1 B0: ρ_eff pooled và tỉ số read-out theo số bit (nguồn `plan_v2/b0/*/b0_summary.json`)
+
+| Mô hình | bit | ρV RTN | đầu V>1.5 | ρV dither | V dither/RTN | ρK RTN | đầu K>1.5 | K exact dither/RTN | n đầu |
+|---|---|---|---|---|---|---|---|---|---|
+| llama32-3b | 2 | 1.050 | 2.7% | 0.9999 | 0.996 ± 0.000 | 1.010 | 0.4% | 1.098 ± 0.023 | 224 |
+| llama32-3b | 3 | 1.004 | 0.9% | 0.9998 | 0.993 ± 0.002 | 1.006 | 0.0% | 1.179 ± 0.034 | 224 |
+| llama32-3b | 4 | 1.001 | 0.9% | 0.9999 | 0.997 ± 0.002 | 1.003 | 0.0% | 1.221 ± 0.043 | 224 |
+| qwen3-17b | 2 | 1.053 | 2.7% | 1.0001 | 0.962 ± 0.000 | 1.013 | 0.4% | 1.135 ± 0.071 | 224 |
+| qwen3-17b | 3 | 1.005 | 0.0% | 0.9995 | 1.004 ± 0.001 | 1.000 | 0.0% | 1.209 ± 0.063 | 224 |
+| qwen3-17b | 4 | 1.000 | 0.0% | 0.9997 | 1.011 ± 0.002 | 1.005 | 0.0% | 1.229 ± 0.022 | 224 |
+| qwen35-2b | 2 | 1.742 | 16.7% | 0.9999 | 0.735 ± 0.002 | 1.011 | 0.0% | 0.997 ± 0.018 | 12 |
+| qwen35-2b | 3 | 1.119 | 0.0% | 1.0001 | 0.932 ± 0.001 | 0.991 | 0.0% | 1.044 ± 0.025 | 12 |
+| qwen35-2b | 4 | 1.017 | 0.0% | 0.9999 | 0.976 ± 0.001 | 1.007 | 0.0% | 1.050 ± 0.015 | 12 |
+| qwen35-4b | 2 | 2.014 | 25.0% | 1.0005 | 0.652 ± 0.001 | 1.017 | 0.0% | 1.070 ± 0.047 | 32 |
+| qwen35-4b | 3 | 1.225 | 9.4% | 1.0008 | 0.897 ± 0.001 | 1.010 | 0.0% | 1.084 ± 0.029 | 32 |
+| qwen35-4b | 4 | 1.048 | 3.1% | 0.9999 | 0.989 ± 0.001 | 0.991 | 0.0% | 1.094 ± 0.037 | 32 |
+
+### 12.2 B1 + R1: PPL mọi cấu hình (nguồn `plan_v2/b1/b1_*.json`, `plan_v2/b1/r1/b1_*.json`; ctx 2048, 128 cửa sổ)
+
+| Mô hình | cấu hình | ds | fp | RTN | dither (TB ± sd, 3 seed) | Δ% | % khoảng cách đóng |
+|---|---|---|---|---|---|---|---|
+| Llama-3.2-3B | K16V2 | wiki | 7.674 | 9.687 | 9.822 ± 0.055 | +1.39 | -7% |
+| Llama-3.2-3B | K16V2 | c4 | 10.701 | 14.858 | 15.022 ± 0.118 | +1.10 | -4% |
+| Llama-3.2-3B | K2V2 | wiki | 7.674 | 28.398 | 27.917 ± 1.793 | -1.70 | 2% |
+| Llama-3.2-3B | K2V2 | c4 | 10.701 | 46.370 | 43.707 ± 1.833 | -5.74 | 7% |
+| Llama-3.2-3B | K4V2 | wiki | 7.674 | 9.813 | 10.014 ± 0.069 | +2.06 | -9% |
+| Llama-3.2-3B | K4V2 | c4 | 10.701 | 15.116 | 15.324 ± 0.122 | +1.37 | -5% |
+| Llama-3.2-3B | K3V3 | wiki | 7.674 | 8.314 | 8.366 ± 0.012 | +0.62 | -8% |
+| Llama-3.2-3B | K3V3 | c4 | 10.701 | 12.017 | 12.144 ± 0.034 | +1.06 | -10% |
+| Llama-3.2-3B | K2V16 | wiki | 7.674 | 12.537 | 12.787 ± 0.285 | +1.99 | -5% |
+| Llama-3.2-3B | K2V16 | c4 | 10.701 | 19.450 | 19.903 ± 0.654 | +2.33 | -5% |
+| Qwen3-1.7B | K16V2 | wiki | 16.329 | 18.629 | 19.021 ± 0.618 | +2.10 | -17% |
+| Qwen3-1.7B | K16V2 | c4 | 22.265 | 26.458 | 26.250 ± 0.406 | -0.78 | 5% |
+| Qwen3-1.7B | K2V2 | wiki | 16.329 | 38.233 | 39.280 ± 3.362 | +2.74 | -5% |
+| Qwen3-1.7B | K2V2 | c4 | 22.265 | 48.092 | 50.224 ± 0.587 | +4.43 | -8% |
+| Qwen3-1.7B | K4V2 | wiki | 16.329 | 18.805 | 19.294 ± 0.715 | +2.60 | -20% |
+| Qwen3-1.7B | K4V2 | c4 | 22.265 | 26.812 | 26.604 ± 0.342 | -0.78 | 5% |
+| Qwen3-1.7B | K3V3 | wiki | 16.329 | 16.838 | 17.306 ± 0.400 | +2.78 | -92% |
+| Qwen3-1.7B | K3V3 | c4 | 22.265 | 23.257 | 23.584 ± 0.156 | +1.41 | -33% |
+| Qwen3-1.7B | K2V16 | wiki | 16.329 | 21.148 | 21.786 ± 0.796 | +3.02 | -13% |
+| Qwen3-1.7B | K2V16 | c4 | 22.265 | 28.058 | 29.384 ± 0.324 | +4.73 | -23% |
+| Qwen3.5-4B | K16V2 | wiki | 9.383 | 11.549 | 10.550 ± 0.067 | -8.65 | 46% |
+| Qwen3.5-4B | K16V2 | c4 | 13.840 | 16.187 | 15.167 ± 0.028 | -6.30 | 43% |
+| Qwen3.5-4B | K2V2 | wiki | 9.383 | 12.149 | 11.042 ± 0.124 | -9.11 | 40% |
+| Qwen3.5-4B | K2V2 | c4 | 13.840 | 16.710 | 15.650 ± 0.045 | -6.34 | 37% |
+| Qwen3.5-4B | K4V2 | wiki | 9.383 | 11.576 | 10.572 ± 0.066 | -8.67 | 46% |
+| Qwen3.5-4B | K4V2 | c4 | 13.840 | 16.209 | 15.187 ± 0.033 | -6.31 | 43% |
+| Qwen3.5-4B | K3V3 | wiki | 9.383 | 9.705 | 9.627 ± 0.023 | -0.80 | 24% |
+| Qwen3.5-4B | K3V3 | c4 | 13.840 | 14.163 | 14.120 ± 0.007 | -0.31 | 13% |
+| Qwen3.5-4B | K2V16 | wiki | 9.383 | 9.644 | 9.640 ± 0.008 | -0.04 | 2% |
+| Qwen3.5-4B | K2V16 | c4 | 13.840 | 14.087 | 14.086 ± 0.008 | -0.01 | 1% |
+| Qwen3.5-2B | K16V2 | wiki | 11.811 | 16.616 | 15.090 ± 0.223 | -9.19 | 32% |
+| Qwen3.5-2B | K16V2 | c4 | 17.464 | 23.224 | 22.050 ± 0.234 | -5.05 | 20% |
+| Qwen3.5-2B | K2V2 | wiki | 11.811 | 17.970 | 16.376 ± 0.316 | -8.87 | 26% |
+| Qwen3.5-2B | K2V2 | c4 | 17.464 | 24.693 | 23.884 ± 0.461 | -3.28 | 11% |
+| Qwen3.5-2B | K4V2 | wiki | 11.811 | 16.642 | 15.149 ± 0.224 | -8.97 | 31% |
+| Qwen3.5-2B | K4V2 | c4 | 17.464 | 23.307 | 22.138 ± 0.254 | -5.02 | 20% |
+| Qwen3.5-2B | K3V3 | wiki | 11.811 | 12.473 | 12.382 ± 0.077 | -0.73 | 14% |
+| Qwen3.5-2B | K3V3 | c4 | 17.464 | 18.320 | 18.205 ± 0.096 | -0.63 | 13% |
+| Qwen3.5-2B | K2V16 | wiki | 11.811 | 12.206 | 12.186 ± 0.024 | -0.16 | 5% |
+| Qwen3.5-2B | K2V16 | c4 | 17.464 | 17.864 | 17.846 ± 0.014 | -0.10 | 4% |
+| Qwen3.5-9B | K16V2 | wiki | 7.761 | 9.013 | 8.477 ± 0.065 | -5.95 | 43% |
+| Qwen3.5-9B | K16V2 | c4 | 12.033 | 13.380 | 12.845 ± 0.008 | -3.99 | 40% |
+| Qwen3.5-9B | K2V2 | wiki | 7.761 | 9.394 | 8.807 ± 0.056 | -6.25 | 36% |
+| Qwen3.5-9B | K2V2 | c4 | 12.033 | 13.743 | 13.173 ± 0.009 | -4.15 | 33% |
+| Qwen3.5-9B | K4V2 | wiki | 7.761 | 9.026 | 8.492 ± 0.061 | -5.91 | 42% |
+| Qwen3.5-9B | K4V2 | c4 | 12.033 | 13.394 | 12.860 ± 0.007 | -3.99 | 39% |
+| Qwen3.5-9B | K3V3 | wiki | 7.761 | 7.990 | 7.924 ± 0.013 | -0.83 | 29% |
+| Qwen3.5-9B | K3V3 | c4 | 12.033 | 12.273 | 12.212 ± 0.004 | -0.50 | 25% |
+| Qwen3.5-9B | K2V16 | wiki | 7.761 | 7.930 | 7.917 ± 0.006 | -0.17 | 8% |
+| Qwen3.5-9B | K2V16 | c4 | 12.033 | 12.197 | 12.198 ± 0.002 | +0.01 | -1% |
+
+### 12.3 B1 phần 2: độ lợi theo lớp (V 2-bit chỉ ở một lớp; NLL RTN − NLL dither seed 0; dương = dither tốt hơn)
+
+- Llama-3.2-3B: 28 lớp; tổng +0.0103 nats; lớp lợi nhất L0 +0.0056, L5 +0.0055, L2 +0.0042, L7 +0.0040; số lớp dither tệ hơn: 13
+- Qwen3-1.7B: 28 lớp; tổng +0.0036 nats; lớp lợi nhất L16 +0.0118, L0 +0.0088, L27 +0.0088, L26 +0.0078; số lớp dither tệ hơn: 15
+- Qwen3.5-4B: 8 lớp; tổng +0.0580 nats; lớp lợi nhất L31 +0.0418, L27 +0.0104, L19 +0.0037, L23 +0.0014; số lớp dither tệ hơn: 2
+- Qwen3.5-2B: 6 lớp; tổng +0.0511 nats; lớp lợi nhất L23 +0.0686, L19 +0.0048, L3 +0.0033, L7 +0.0015; số lớp dither tệ hơn: 2
+- Qwen3.5-9B: 8 lớp; tổng +0.0418 nats; lớp lợi nhất L27 +0.0243, L31 +0.0140, L7 +0.0021, L23 +0.0013; số lớp dither tệ hơn: 2
+
+## 13. Quan sát mới rút ra từ phụ lục §12 (rà soát lần 5; chưa có trong mọi báo cáo trước)
+
+1. **Độ lợi tập trung ở (các) lớp full-attention CUỐI.**
+   - Qwen3.5-4B: lớp 31 (lớp attention cuối) đóng góp +0.042 trên tổng +0.058 nats (~72%).
+   - Qwen3.5-2B: lớp 23 (cuối) +0.069, lớn hơn cả tổng +0.051; các lớp khác cộng lại hơi âm.
+   - Qwen3.5-9B: lớp 27 và 31 (hai lớp cuối) +0.038 trên +0.042.
+   - Dense: độ lợi theo lớp rải rác, gần 0, khoảng nửa số lớp âm.
+   - ⇒ Giả thuyết mới **H3c**: tương quan lỗi V (và độ lợi) đến từ lớp attention gần đầu ra. Ở đó V có thể mang một thành phần chung lớn, và attention trải rộng để "tổng hợp" ngữ cảnh.
+   - Dự đoán kiểm được:
+     - chỉ dither lớp cuối đạt ≥ 70% độ lợi;
+     - ρ_eff theo lớp cao nhất ở lớp cuối (đo lại từ `b0_acc.json` ở W1).
+   - Hệ quả thực tế: một chính sách bit "lớp cuối được thêm 1 bit cho V" có thể cạnh tranh với dither. Phải đưa vào ma trận H5.
+   - Lưu ý: Spearman theo lớp bị chi phối bởi đúng một lớp, nên thống kê theo lớp với 6–8 lớp rất mong manh.
+2. **Mô hình lai Qwen3.5 rất bền với K 2-bit, còn dense thì không.** K2V16 (chỉ K 2-bit, KIVI per-channel) tăng PPL wiki:
+   - Qwen3.5-4B +2.8%; 2B +3.3%; 9B +2.2%;
+   - Llama-3.2-3B +63%; Qwen3-1.7B +30%.
+   - Ở K2V2, dense sụp (Llama 28.4, Qwen3-1.7B 38.2 so với fp 7.7 / 16.3), trong khi Qwen3.5 chỉ tệ hơn K16V2 vài %.
+   - Khớp với hybridquant (KV4 gần như miễn phí trên Qwen3.5).
+   - Giải thích ứng viên:
+     - chỉ 1/4 số lớp là attention;
+     - cổng đầu ra;
+     - head_dim 256 làm per-channel K ổn hơn.
+   - Đây là **một hiệu ứng phụ thuộc kiến trúc thứ hai**, đáng báo trong cùng bài: với mô hình lai, ngân sách bit nên dồn sang V. V3 thêm cấu hình K2V3 / K2V2 + dither V vào H5.
+3. **Không dither phía K.** Ở K3V3, dither cả K lẫn V làm dense tệ đi (Qwen3-1.7B +2.8% wiki, Llama +0.6%). Trên Qwen3.5, K3V3 chỉ còn −0.3 đến −0.8%. B0 cho thấy dither K làm read-out chính xác của K tệ hơn 7–23%. V3 chỉ dither V; mọi cấu hình có K lượng tử thì K dùng RTN.
+4. **K4V2 ≈ K16V2**: chênh < 0.3% trên Qwen3.5 (4B +0.23%, 2B +0.16%, 9B +0.14% wiki), và ~1% trên dense (Llama +1.3%, Qwen3-1.7B +0.9%). K 4-bit per-channel mất rất ít. Cấu hình mặc định cho V3: K4 RTN + V2 (RTN hoặc dither).
+5. **ρ_eff ở 3-bit:** Qwen3.5-4B 1.225 (9.4% số đầu > 1.5); 2B 1.119; dense ≈ 1.00. Độ lợi K3V3 nhỏ (−0.3 đến −0.8%) khớp với ρ_eff nhỏ. Thứ tự ρ ↔ độ lợi giữ cả ở 3-bit.
+6. **Trên Qwen3-1.7B, dither V ở 3–4 bit hơi tệ hơn RTN** (read-out 1.004 / 1.011; Llama thì vẫn hơi tốt hơn, 0.993 / 0.997).
+   - Dự đoán của lý thuyết: khi ρ ≈ 1, khử tương quan không được gì. Dither subtractive cho lỗi đều có phương sai Δ²/12. RTN trên phân bố thực có thể có phương sai nhỏ hơn thế, nên dither mất một ít.
+   - ⇒ **Luật chọn:** chỉ bật dither khi ρ_eff đo được > ~1.1.

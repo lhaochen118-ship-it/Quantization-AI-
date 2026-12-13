@@ -20,7 +20,7 @@ Gate (K16V2, both datasets, both models, dither < RTN − 2σ): {'Qwen3.5-2B': [
 ## Reading
 - Gap to FP closed by zero-storage dither at 2-bit V (K16V2):
   - Qwen3.5-2B: 31.8% on wiki, 20.4% on c4.
-  - Qwen3.5-4B (B1): 46% on wiki, 44% on c4.
+  - Qwen3.5-4B (B1): 46% on wiki, 43% on c4 (corrected 2026-12-13; exact 46.1% / 43.5%).
   - Qwen3.5-9B: 42.8% on wiki, 39.7% on c4.
 - Dense controls (Qwen3-1.7B, Llama-3.2-3B): no gain, which agrees with HyperQuant's mixed dither results on dense Llama-3.1-8B.
 - The gain survives 2-bit keys (K2V2) and shrinks at 3 bits (−0.5 to −0.8%), as expected when step noise stops dominating.
@@ -39,7 +39,7 @@ Gate (K16V2, both datasets, both models, dither < RTN − 2σ): {'Qwen3.5-2B': [
 | Llama-3.2-3B (dense) | 1.05 | 2.7% | 0.997 | none (dither slightly worse) |
 | Qwen3-1.7B (dense) | 1.05 | 2.7% | 0.962 | none (within seed noise) |
 | Qwen3.5-2B (hybrid) | 1.74 | 16.7% | 0.735 | 32% / 20% |
-| Qwen3.5-4B (hybrid) | 2.01 | 25% | 0.652 | 46% / 44% |
+| Qwen3.5-4B (hybrid) | 2.01 | 25% | 0.652 | 46% / 43% |
 | Qwen3.5-9B (hybrid) | n/a (too large for CPU B0) | | | 43% / 40% |
 
 The ordering is monotone across the 4 models with both measurements. That is 4 points, so it is suggestive, not a fitted law.
