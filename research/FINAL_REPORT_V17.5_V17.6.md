@@ -82,7 +82,7 @@ Kết luận E05: G3 ở K2V2 = DEFER, K2V3 = HOLD.
 | H175-5 | Cản trở chuyển giao = độ phân tán của ȳ_rest theo query | ỦNG HỘ về cơ chế (MI-175-1, MI-175-4) |
 | H175-6 | MSE cục bộ → ΔNLL ≤ −0.01 hoặc lợi task, không hồi quy task | BÁC BỎ ở K2V2 (NIAH giảm, NLL không ổn định theo seed) |
 
-### 1.4 Suy luận
+### 1.4 Suy luận (MI-175-5 trong `V17.5_CKVC/MATHEMATICAL_INSIGHTS.md`; trạng thái 30 ý tưởng mỗi track: `RESEARCH_IDEA_REGISTRY.csv`)
 - Bù theo trung bình proxy tối ưu cho **readout khuếch tán** (mô hình ngôn ngữ, suy luận). Nó làm mờ **readout nhọn, hiếm** (truy xuất chính xác).
   - Bằng chứng: các mẫu NIAH sai đều là câu diễn đạt lại trơn tru thay vì đúng chuỗi số.
   - Đây là đánh đổi nội tại của mọi objective attention-weighted theo proxy trung bình. Không phải lỗi cài đặt.
@@ -198,7 +198,7 @@ Thiết kế:
 | H176-6 | Gauge tối ưu cho scale tĩnh không chuyển sang per-token động | ỦNG HỘ: ở chế độ động gauge không lợi / có hại → claim chỉ cho chế độ tĩnh |
 | H176-7 (mới) | Gauge đúng mục tiêu bổ sung cho mọi transform (rot / lrot / flat) | ỦNG HỘ (E06c, E07b, E10, E12) |
 
-### 2.5 Suy luận / cơ chế (giả thuyết, chưa chứng minh)
+### 2.5 Suy luận / cơ chế (giả thuyết, chưa chứng minh; bản chính thức: MI-176-3 trong `V17.6_CellGuard/MATHEMATICAL_INSIGHTS.md`)
 - **Rotation và gauge giải hai việc khác nhau.**
   - Rotation trải đều outlier giữa các kênh: một biến đổi trực giao, không nhìn hàm mục tiêu.
   - Gauge (đường chéo, gộp được) tối ưu **chính xác** lỗi lượng tử của lớp, với scale tĩnh cố định, trên dữ liệu thật.

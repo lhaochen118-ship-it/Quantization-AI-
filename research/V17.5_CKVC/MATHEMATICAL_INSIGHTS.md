@@ -28,3 +28,14 @@ Hệ quả cho lattice gap (I03): exact search chỉ cần trên từng cột đ
 - Trọng số của một tile trong NLL tỉ lệ với số query đọc nó, xấp xỉ T − e, và đa số là query xa.
 - Proxy prefix (64 query của chính tile) overfit vào query gần.
 - Dự đoán: sign(ΔNLL) ≈ sign(ratio_far − 1). Khớp 9/9 ô (3 model × 3 bit-pair) đã có.
+
+## MI-175-5 (thực nghiệm + giả thuyết, 12/12): bù theo proxy trung bình đổi readout nhọn lấy readout khuếch tán
+- **Quan sát (E05):**
+  - NIAH K2V2: các ca bất đồng là 4–0 bất lợi cho ckvc_mix (3 ở depth 0.9, 1 ở 0.1). Output là câu diễn đạt lại trơn tru thay vì đúng chuỗi số.
+  - GSM8K K2V2 +6.3 pp; NLL wiki ở seed 0/1 −0.009 (nhưng đảo dấu ở seed 100).
+- **Giả thuyết:** objective ||B ΔV − R||² có trọng số theo phân bố proxy (prefix + dictionary + key-probe). Nó tối ưu sai số trung bình của các readout khuếch tán. Với một query truy xuất, attention dồn vào 1 token, nên readout = V của token đó. Mọi thay đổi mã V của token này để bù cho query khác sẽ trực tiếp làm hỏng readout nhọn.
+- **Hệ quả:**
+  - Muốn không hại truy xuất thì phải đóng băng các token có attention đỉnh cao.
+  - Nhưng E05g-dev cho thấy làm vậy đóng băng 43–99.6% token, tức gần như mất toàn bộ phần bù.
+  - Vậy đánh đổi này là **nội tại**, không sửa được bằng ngưỡng.
+- **Kiểm được:** chỉ bù trên head có entropy attention cao (NEXT_ACTIONS 3).

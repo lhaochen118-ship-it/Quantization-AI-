@@ -61,3 +61,6 @@ sources/
   Ghi cả kết quả null và kết quả âm.
 - Không ghi đè dữ liệu lịch sử. Mọi thay đổi tạo version mới và nối thêm vào decision log.
 - Mọi kinh nghiệm hoặc finding mới phải ghi ngay vào đúng thư mục (xem `CLAUDE.md` §3).
+
+## research/ (V17.5 CKVC, V17.6 CellGuard — 11–13/12/2026)
+Hai track GPU chạy song song: lượng tử KV cache có bù K→V (V17.5, kết quả âm downstream) và gauge W/A sau rotation (V17.6, ĐẠT kiểm định tiền đăng ký trên Mistral-7B / OLMo-2-7B). Đọc trước: [`research/FINAL_REPORT_V17.5_V17.6.md`](research/FINAL_REPORT_V17.5_V17.6.md); vận hành: [`research/ops/README.md`](research/ops/README.md).
