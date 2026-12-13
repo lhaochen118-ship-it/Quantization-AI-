@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Phương pháp nghiên cứu: protocol, thống kê, baseline, novelty
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 35 mục.
+> Tổng: 36 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (10 mục)
 
@@ -202,3 +202,10 @@
   - Comparator chính = mạnh nhất trong nhóm, chọn trên dữ liệu test (thận trọng).
   - Trước khi nộp paper phải chạy **bản chính thức** (SpinQuant / FlatQuant / QuaRot / OmniQuant) ít nhất trên 2 model.
   - Kiểm sanity: baseline học được phải không thua điểm khởi tạo của nó; nếu thua, ghi rõ thay vì im lặng.
+
+### QR-R05 — Audit prior art đã chỉ ra rủi ro mạnh nhất nhưng không thiết kế phép thử sớm, rẻ cho đúng rủi ro đó
+- **Nguồn:** V17.5, 11–12/12. Audit G1 (agent phụ, `research/V17.5_CKVC/NOVELTY_ANALYSIS.md`) nêu: Liu et al. 2608.00902 §4.3 cho thấy refit value không tự động có lợi khi proxy query không hoàn hảo, và truy xuất / head nhọn là điểm yếu. Thực nghiệm vẫn đi theo plan G1 → G3 (NLL) trước, rồi mới đo task truy xuất ở E05.
+- **Chi phí:** khoảng 65 GPU-h (E04-mix 9 job × 4.7 h, E05 6 × 2.1 h, E05g-dev 2 × 5.4 h) trước khi thấy NIAH giảm và NLL không bền theo seed.
+- **Quy tắc:**
+  - Mỗi "rủi ro mạnh nhất" mà audit novelty nêu ra phải có **một phép thử rẻ, sớm** (1 model, 1–2 job) đưa vào wave 1. Ví dụ ở đây: NIAH ngắn + seed mới cho NLL.
+  - Kết quả phép thử đó là điều kiện để mở các gói đắt.

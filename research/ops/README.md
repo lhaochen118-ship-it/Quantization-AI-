@@ -41,3 +41,26 @@ Owner của mọi dataset là tài khoản k01.
    - `git add -A research`, rồi kiểm diff không chứa token, username hay owner: grep `KGAT|hf_|<các username>` phải ra 0.
    - Commit có dòng attribution; chỉ push lên branch của phiên.
 6. **Kaggle CLI thủ công:** `KAGGLE_API_TOKEN=<k01> kaggle datasets status <owner>/<slug>`. Che owner khi in ra: `sed "s/$O/<owner>/g"`.
+
+## Thời gian chạy thực tế theo gói (để lập kế hoạch; wall-time từ lúc launcher thấy RUNNING đến DONE, giờ)
+| Track | Gói | Máy | n | min / trung vị / max |
+|---|---|---|---|---|
+| V17.5 | e00 (2 doc) | T4 / CPU | 1 / 2 | 0.33 / 0.67–1.12 |
+| V17.5 | w1 (E01–E03, 12 doc) | RTX | 8 | 0.46 / 0.74 / 2.35 |
+| V17.5 | e04 (streaming NLL, 24 doc) | RTX | 9 | 1.75 / 2.66 / 3.42 |
+| V17.5 | e04m (ckvc_mix) | RTX | 9 | 4.58 / 4.66 / 5.24 |
+| V17.5 | e05 (NIAH / GSM8K / wiki) | RTX | 6 | 2.02 / 2.09 / 2.84 |
+| V17.5 | e05gdev (lưới τ) | RTX | 2 | 5.13 / 5.62 |
+| V17.5 | e08 8K | RTX | 4 | 0.31 / 0.56 / 0.57 (16K: OOM ở 0.35) |
+| V17.6 | e00 | T4 / CPU | 1 / 3 | 0.25 / 2.0–2.9 |
+| V17.6 | w1 (E01, 8 layer) | RTX | 12 | 0.36 / 0.56 / 0.78 |
+| V17.6 | e24 (E02 + E04) | RTX | 12 | 0.53 / 0.88 / 5.31 |
+| V17.6 | e05c / e05d / e05e (down-only NLL) | RTX | 8 / 8 / 3 | 0.4–1.14 |
+| V17.6 | e06a / e06b | RTX | 8 / 4 | 0.55 / 1.0 / 1.16 |
+| V17.6 | e06c (lrot / flat / omni) | RTX | 4 | 0.73 / 1.67 / 1.73 |
+| V17.6 | e07a / e07b (all-linear) | RTX | 4 / 4 | 0.92–1.82 / 1.17–2.6 |
+| V17.6 | e10 (downstream, 3–4B) | RTX | 4 | 2.13 / 3.26 / 3.89 |
+| V17.6 | e12 (all-linear 7B, 4 method × W6 / W4) | RTX | 6 | 6.77 / 6.78 / 7.29 (plan ước 8) |
+| V17.6 | e12dn (downstream 7B) | RTX | 2 | 6.67 (plan ước 9) |
+
+Thời gian chờ hàng đợi RTX: thường 1–10 phút; E12 khoảng 85 phút (QR-A06). Chi tiết từng job: `*/GPU_RESOURCE_LEDGER.csv`.

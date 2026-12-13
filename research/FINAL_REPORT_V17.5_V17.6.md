@@ -89,6 +89,7 @@ Kết luận E05: G3 ở K2V2 = DEFER, K2V3 = HOLD.
 - Bootstrap theo item trên 8 cửa sổ của 1–2 seed **đánh giá thấp phương sai theo seed** (QR-R02).
   - Lợi NLL −0.009 nhỏ cỡ nhiễu giữa các seed.
   - Mọi claim NLL < 0.02 nats cần lặp lại trên seed mới.
+- Kết quả âm này đã được prior art cảnh báo: Liu et al. 2608.00902 §4.3 (refit không tự có lợi khi proxy không hoàn hảo). Audit xếp đây là rủi ro mạnh nhất, nhưng không có phép thử sớm (QR-R05).
 - Objective của CKVC trùng Attention Matching §3.2 (audit G1). Đóng góp chỉ có thể là phiên bản rời rạc zero-rate cộng phân tích chuyển giao. Phần này đã có, nhưng kết quả downstream âm.
 
 ### 1.5 Hướng đề xuất (chỉ mở nếu chủ dự án muốn; hiện **không chi GPU**)
@@ -263,6 +264,8 @@ Thiết kế:
   - Lỗi code nhỏ: QR-C02, QR-C03.
   - Tài sản model 7B: QR-D01, QR-D02.
   - Dataset Kaggle đang xử lý: QR-A05.
+  - Audit nêu rủi ro mà không thử sớm: QR-R05.
+  - Thời gian chạy thực tế theo gói: `ops/README.md`.
   - Launcher chưa cài quy tắc huỷ RTX sau 35 phút xếp hàng (E12 chờ 1,4 giờ): QR-A06.
   - Quy tắc vận hành chủ dự án đặt trong khung chat này: `quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md`, mục cuối.
   - Cách làm hay: NEW-20261212-1 … 8. Vận hành chi tiết: `ops/README.md`. Phân tích novelty sau khi thu hẹp: `V17.6_CellGuard/NOVELTY_ANALYSIS.md` §9.
