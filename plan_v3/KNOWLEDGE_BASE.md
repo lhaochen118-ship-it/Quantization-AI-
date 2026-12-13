@@ -669,3 +669,53 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
 6. **Trên Qwen3-1.7B, dither V ở 3–4 bit hơi tệ hơn RTN** (read-out 1.004 / 1.011; Llama thì vẫn hơi tốt hơn, 0.993 / 0.997).
    - Dự đoán của lý thuyết: khi ρ ≈ 1, khử tương quan không được gì. Dither subtractive cho lỗi đều có phương sai Δ²/12. RTN trên phân bố thực có thể có phương sai nhỏ hơn thế, nên dither mất một ít.
    - ⇒ **Luật chọn:** chỉ bật dither khi ρ_eff đo được > ~1.1.
+
+---
+
+## 14. Bổ sung sau rà soát lần 6 (2026-12-13): đối chiếu toàn bộ F1/F2 với file gốc, lịch kiểm tra
+
+### 14.1 Kết quả đối chiếu
+- Đã đối chiếu từng số trong §2.2 (F1) và §2.4 (F2) với `plan_v2/f1/f1_results.csv` và `plan_v2/f2/results/f2_results.jsonl`: **khớp**. Lỗi chép số duy nhất tìm được trong cả 6 lượt rà là ở B1/R1 (4B c4 43% chứ không phải 44%; ρ của dither), đã sửa ở lượt 5.
+- **Checkpoint F1 chưa liệt kê ở §2.2:**
+  - EXL2 3.0bpw 2.9993; EXL2 4.5bpw 4.4997 (EXL2 4.0bpw: 3.999 linear, 4.94 toàn mô hình);
+  - MR-GPTQ nvfp (ISTA) 4.5003; MXFP4 W4A4 GPTQ (amd) 4.25;
+  - compressed-tensors w4a16 (RedHatAI) 4.1651; GPTQ 4bit (ModelCloud) 4.162;
+  - AutoRound gptq 4bit sym và asym đều 4.162;
+  - AutoAWQ int4 gs64 sym 4.3125 linear / 7.94 toàn mô hình.
+- Định nghĩa trong F1: `whole_bpw` = tổng byte mọi tensor × 8 / 8.03e9 tham số (gồm embedding + lm_head). Riêng bảng overhead **không mới** (EXL2/llama.cpp và các bài QuIP#/AQLM/QTIP đã đếm codebook).
+- **Cỡ tập đánh giá F2:** WikiText-2 test 288 627 token, C4 515 844 token (giống nhau cho mọi checkpoint).
+- **KL / top-1 trên wiki** (F2_REPORT chỉ in cho c4):
+
+| checkpoint | KL wiki | top-1 wiki |
+|---|---|---|
+| gptq-hq | 0.0450 | 0.9120 |
+| awq-hq | 0.0487 | 0.9001 |
+| autoround-4b | 0.0525 | 0.8992 |
+| gptq-mc | 0.0925 | 0.8729 |
+| nvfp4-nv | 0.0515 | 0.8993 |
+| nvfp4-rh | 0.0430 | 0.9080 |
+| mxfp4-fpq | 0.0644 | 0.8847 |
+| bnb-nf4 | 0.0548 | 0.8968 |
+| bnb-dyn | 0.0455 | 0.9015 |
+| hqq-g64 | 0.0572 | 0.8943 |
+| aqlm-2x8 | 0.3716 | 0.7527 |
+| aqlm-1x16 | 0.2752 | 0.7810 |
+| autoround-2b | 5.9961 | 0.1956 |
+| gguf-Q4_K_M | 0.0195 | 0.9362 |
+| gguf-Q4_K_S | 0.0222 | 0.9316 |
+| gguf-IQ4_XS | 0.0256 | 0.9251 |
+| gguf-Q3_K_M | 0.0634 | 0.8880 |
+| gguf-IQ2_M | 0.2606 | 0.7758 |
+| gguf-Q2_K | 0.2917 | 0.7674 |
+
+### 14.2 Lịch kiểm tra (theo yêu cầu "xóa lịch kiểm tra", 2026-12-13)
+- Đã xoá 6/7 scheduled task do phiên này tạo:
+  - "QV1 hourly run" (cron `17 * * * *`, đã tắt từ 01:18);
+  - "QV1 R1 push + F2 check";
+  - "QV1 GPU fail-fast check" 1 và 2;
+  - "QV1 mid-hour check";
+  - "Check SDV falsifiers 4B + Llama".
+- "Plan V1: probe + falsifier check" (loại một lần, đã chạy xong 12-12 15:39) bị bộ phân loại an toàn chặn khi xoá. Nó không còn chạy lại nữa; chỉ còn tồn tại trong danh sách.
+- Phiên này **không còn lịch nào sẽ chạy**. Các scheduled task khác trong tài khoản thuộc dự án/phiên khác (ECG, qtri, Round 4, research_v1, Morning brief/Heartbeat) và không được động vào.
+- Khi chạy V3, lập lịch mới theo mẫu cũ: một task theo giờ + runbook + state trên đĩa, tắt và xoá khi xong.
+
