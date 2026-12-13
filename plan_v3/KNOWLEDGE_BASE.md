@@ -709,13 +709,13 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
 | gguf-Q2_K | 0.2917 | 0.7674 |
 
 ### 14.2 Lịch kiểm tra (theo yêu cầu "xóa lịch kiểm tra", 2026-12-13)
-- Đã xoá 6/7 scheduled task do phiên này tạo:
+- Đã xoá các scheduled task do phiên này tạo:
   - "QV1 hourly run" (cron `17 * * * *`, đã tắt từ 01:18);
   - "QV1 R1 push + F2 check";
   - "QV1 GPU fail-fast check" 1 và 2;
   - "QV1 mid-hour check";
   - "Check SDV falsifiers 4B + Llama".
-- "Plan V1: probe + falsifier check" (loại một lần, đã chạy xong 12-12 15:39) bị bộ phân loại an toàn chặn khi xoá. Nó không còn chạy lại nữa; chỉ còn tồn tại trong danh sách.
+- "Plan V1: probe + falsifier check" (loại một lần, đã chạy xong 12-12 15:39) ban đầu bị bộ phân loại an toàn chặn; sau khi chủ dự án cho phép thì đã xoá. **Đã xoá đủ 7/7 lịch của phiên này.**
 - Phiên này **không còn lịch nào sẽ chạy**. Các scheduled task khác trong tài khoản thuộc dự án/phiên khác (ECG, qtri, Round 4, research_v1, Morning brief/Heartbeat) và không được động vào.
 - Khi chạy V3, lập lịch mới theo mẫu cũ: một task theo giờ + runbook + state trên đĩa, tắt và xoá khi xong.
 
