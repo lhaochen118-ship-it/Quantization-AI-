@@ -443,3 +443,63 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
   - Ý "lỗi tương quan quan trọng hơn độ lớn lỗi" đã có trong các bài về trạng thái hồi quy. Vì vậy ρ_eff chỉ mới **cho KV cache**, không phải nguyên lý mới.
   - Chưa thấy ai làm dither KV trên Qwen3-Next, Kimi-Linear, Nemotron-H hay Jamba.
 - **Việc chủ dự án còn phải làm:** tạo lại (revoke) **toàn bộ** token Kaggle (6 tài khoản) và token HF đã dán trong chat.
+
+---
+
+## 10. Bổ sung sau rà soát lần 3 (2026-12-13): nguồn trong scratchpad chưa đưa lên repo
+
+### 10.1 Mã nguồn của prior-art gần nhất: `skytinstone/hybridquant` = arXiv 2611.38968 (MIT, commit `5032cac`)
+- Repo đã được clone khi làm W0-02. Đây là bài **lượng tử KV + trạng thái hồi quy (recurrent state) trên Qwen3.5**, đang gửi IEEE TNNLS. Đọc mã và `results/reports/summary.md` cho thấy:
+- **Thiết lập KV:**
+  - Cả K và V đều per-token, nhóm 128, INT bất đối xứng. Không có K per-channel kiểu KIVI (để sang v2 của họ).
+  - Mỗi token được lượng tử **một lần khi ghi** (store-time hook). Không có cửa sổ residual FP.
+  - Ngữ cảnh rất ngắn: prefill 256 + decode 256. 20 tài liệu × 3 seed.
+- **Họ không có dither**, chỉ có:
+  - stochastic rounding (chỉ cho state);
+  - error feedback (cho state);
+  - `noise_match`: thay lượng tử bằng nhiễu Gauss i.i.d. có cùng RMS.
+- **Phép kiểm "lỗi KV độc lập" của họ rất yếu.** Nhiễu-đối-chứng KV chỉ chạy ở ô **KV4 + S4 trên Qwen3.5-0.8B**: +1.061 so với lượng tử thật +1.105 nats.
+  - Ô này bị lỗi state 4-bit chi phối (state 4-bit một mình đã +1.05 nats).
+  - Không có đối chứng nhiễu cho V-only ở 2-bit.
+  - Vì vậy giả định độc lập trong bài **chưa được kiểm ở chế độ mà B0/R1 của ta thấy tương quan** (V 2-bit, ρ_eff 1.7–2.0).
+- **Số liệu của họ** (ΔNLL nats so với fp, wiki):
+
+  | Mô hình | KV4 (state fp) | State 4 (KV fp) |
+  |---|---|---|
+  | Qwen3.5-0.8B | +0.028 | +1.049 |
+  | Qwen3.5-2B | +0.011 | +1.808 |
+  | Qwen3.5-4B | +0.001 | +0.825 |
+  | Qwen3.5-9B | +0.006 | +0.283 |
+  | Falcon-H1-1.5B | +0.010 | +0.004 |
+
+  - KV2 trên 0.8B: +0.439. NIAH với KV2: 0.8B còn 0.32 (4K) / 0.54 (16K); 4B còn 0.94 / 0.92.
+  - Error feedback cho state giảm trung bình 0.22 nats. Nhiễu Gauss cho state tệ hơn lượng tử thật rất nhiều (+10.0 so với +1.1), tức lỗi state có cấu trúc.
+  - GSM8K 4B: KV2 + S8 sụp còn 0.03.
+- **Hệ quả cho V3:**
+  1. G0: bài này **không** làm dither V và không đo tương quan lỗi V. Nó còn giả định ngược lại. Mức trùng giữ ~15%, nhưng phải trích dẫn và đối chiếu trực tiếp.
+  2. Thêm đối chứng **Gaussian noise-match cho V** vào H5. Nếu nhiễu i.i.d. cùng RMS cũng tốt như dither, thì cơ chế chính là "khử tương quan"; dither chỉ là cách làm điều đó với 0 byte và có subtractive.
+  3. Có thể dùng repo (MIT) làm harness đối chứng: tái tạo một ô của họ (KV4 / KV2 trên 0.8B) để kiểm tra pipeline của ta.
+  4. Falcon-H1 không nhạy với state ⇒ một ứng viên tốt cho H3b (head_dim 128).
+
+### 10.2 Các repo tham chiếu khác đã clone khi làm W0-02 (để dùng lại)
+
+| Repo | Commit | Dùng cho |
+|---|---|---|
+| jy-yuan/KIVI | `876b4d2` | Tham chiếu cache thật (residual window, K per-channel) cho W2 |
+| SqueezeAILab/KVQuant | `57a2383` | Baseline KV (pre-RoPE K, outlier tách riêng) |
+| intel/auto-round | `5e39588` | Sửa dequant autoround-2b (định dạng đóng gói 2-bit) |
+| turboderp-org/exllamav2 | `7dc12af` | Thêm EXL2 vào F1/F2 (bpw đã đo 3.999) |
+| snu-mllab/Q-Palette, Q-Strata | `025f27f`, `ffe87aa` | Prior-art FRHTQ / phân bổ bit |
+| dlwns147/amq, Nkniexin/SFMP | `6183349`, `79957ee` | Prior-art mixed precision |
+| sinuofan/IJCAI2026-BALANCER | `57775fd` | Prior-art (budget-aware quant + low-rank correction, IJCAI-26) |
+
+- Bản đối chiếu mã đã có: `plan_v1/w0/W0-02/closest_work_code_audit.md`.
+
+### 10.3 Bối cảnh tài khoản
+- Các tài khoản Kaggle này đang **dùng chung với các dự án khác** của chủ dự án: có nhiều kernel cũ (họ `qtri-*`, `v17-*`, `qsa-*`, `akv-*`, `cdq-*` và các dự án ngoài lượng tử). Đó là lý do slot CPU của v1acc1–v1acc4 hay bị chiếm và hàng đợi CPU lâu.
+- Một số asset cũ (ví dụ `qtri-asset-llama32-3b`, `qtri-asset-data`) nằm trên v1acc2 và v1acc4. Chúng chỉ dùng được cho kernel chạy trên chính tài khoản đó.
+
+### 10.4 Mẹo công cụ
+- Tìm arXiv: dùng API `export.arxiv.org/api/query?search_query=...&sortBy=submittedDate`, cách nhau ≥ 3 s. Kết quả phải đối chiếu id thật; chỉ đọc abstract thì phải ghi rõ "abstract-only".
+- Kaggle nhiều tài khoản: wrapper truyền token qua env cho từng lệnh, không in token, không ghi file trong repo.
+- Dequant GGUF bổ sung: Q3_K_M (ggml type 12) rel 0.0756, cos 0.9986. Bộ test ban đầu đánh FAIL cả hai AQLM vì ngưỡng; AQLM được chấp nhận dựa trên tương đương mã với `aqlm.utils` (D-V2-02).
