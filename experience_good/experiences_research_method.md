@@ -1,7 +1,7 @@
 # Cách làm hay — Phương pháp nghiên cứu: protocol, thống kê, baseline, novelty
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 57 mục.
+> Tổng: 61 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (11 mục)
 
@@ -300,3 +300,36 @@
 - **Nguồn:** V16 wave 2→3→4.
 - **Cách làm:** wave 3 chỉ mở hướng đã có tín hiệu (agg/seqnorm, công bằng calib); wave 4 xác nhận ở ô khó (W2, W4, seed khác). Tiết kiệm quota, mỗi wave trả lời câu hỏi do wave trước sinh ra.
 - **Quy tắc:** Mỗi wave ≤ ~30 job, có tiêu chí headline viết trước; chỉ nhân seed/mô hình cho biến thể đã qua tiêu chí.
+
+### NEW-20261212-1 — Tiền đăng ký đóng băng bằng hash commit + model kiểm định họ mới + comparator thận trọng → kết quả sạch
+- **Nguồn:** V17.6 `PREREG_E12.md`, D-176-35/36, 12/12.
+- **Cách làm:**
+  - Đóng băng code + script phân tích ở một commit (`e6f75850`). Mọi thay đổi sau đó là deviation có mục riêng.
+  - Chọn 2 model thuộc 2 họ chưa từng dùng khi phát triển (Mistral, OLMo).
+  - Comparator = mạnh nhất trong {rot, lrot, flat}, chọn trên chính cửa sổ test (bất lợi cho phương pháp của mình).
+  - Model không qua admission tính là FAIL.
+  - Báo cả tiêu chí phụ trượt (W4A4).
+  - Script phân tích được thử trước trên kết quả cũ qua symlink, cho đúng số đã biết.
+- **Kết quả:** ĐẠT 2/2, không có deviation. Kết luận đứng vững trước phản biện "chọn lọc sau khi thấy dữ liệu".
+
+### NEW-20261212-2 — Gate có luật kill cố định trước tiết kiệm GPU và giữ claim trung thực
+- **Nguồn:** V17.5/V17.6, 11–12/12.
+- **Cách làm:** mỗi gate có tiêu chí PASS/KILL viết trước khi chạy. Kết quả:
+  - PopCell KILL sau 2 model (D-176-12).
+  - Guard G2 KILL (D-175-08).
+  - E05g test không chạy khi dev không τ nào đạt (tiết kiệm 6 job, D-175-20).
+  - E06a "CellGuard độc lập" FAIL → claim thu hẹp thành "gauge bổ sung rotation", sau đó claim mới PASS ở mọi thực nghiệm kế tiếp.
+- **Quy tắc rút ra:** khi gate FAIL, ưu tiên **thu hẹp claim theo đúng điều đã đo** thay vì chạy thêm để cứu claim cũ.
+
+### NEW-20261212-3 — Pivot nhỏ nhất có kiểm soát (giữ FP 1 lớp outlier) cứu cả hướng nghiên cứu
+- **Nguồn:** V17.6 E05d, D-176-20…23.
+- **Cách làm:** khi model sụp ở chế độ tĩnh per-tensor, thử pivot rẻ nhất trước: giữ FP k = 1 lớp down_proj có max|x| lớn nhất, **tự chọn từ calib**. Kèm ablation k = 2 và tiêu chí đã viết trước.
+- **Kết quả:** G4 PASS 4/4 model. Ablation cho biết lợi ích nằm ở đâu (bit thấp / lớp outlier).
+
+### NEW-20261212-4 — Đánh giá downstream bằng bootstrap ghép cặp theo item phát hiện chỗ NLL và task bất đồng
+- **Nguồn:** V17.5 E05 (NIAH giảm trong khi GSM8K tăng), V17.6 E10/E12 (GSM8K +12…+46 pp, lớn hơn nhiều so với cảm nhận từ NLL).
+- **Cách làm:**
+  - Bộ item cố định (500 mỗi task, `item_seed` cố định), so ghép cặp cand − ref trên cùng item, bootstrap 2000 lần.
+  - Báo từng task cộng với gộp zero-shot.
+  - Dữ liệu offline qua dataset công khai `@EVAL`.
+- **Quy tắc:** mọi claim NLL phải có ít nhất 1 task truy xuất (NIAH) và 1 task suy luận (GSM8K) đi kèm.

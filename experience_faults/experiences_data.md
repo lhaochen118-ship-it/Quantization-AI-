@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Dữ liệu, dataset, cache, provenance, tái sử dụng
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 19 mục.
+> Tổng: 21 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (6 mục)
 
@@ -106,3 +106,15 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §4 gap 8 — mức *Vừa*
 - **Chuyện gì xảy ra:** Kết quả Quant chưa có registry chung với code_sha/status, chưa overlay, chưa kiểm hợp nhất, chưa tái lập R0.
 - **Quy tắc:** Bổ sung theo HMM-M-1G-1, HMM-M-1G-2, HMM-M-1G-5, HMM-M-1G-6, HMM-M-1G-7.
+
+### QR-D01 — `snapshot_download` của Mistral-7B tải thêm bản `consolidated.safetensors` trùng (14.5 GB)
+- **Nguồn:** chuẩn bị tài sản E12, 12/12. Repo Mistral có cả shard HF lẫn file gộp gốc. Đĩa phiên gần đầy: còn 4.1 GB khi zip.
+- **Quy tắc:** với repo Mistral / Meta gốc, dùng `allow_patterns=["model-*.safetensors", "*.json", "tokenizer*"]` hoặc `ignore_patterns=["consolidated*", "original/*", "params.json"]`. Kiểm `du -sh` trước khi zip.
+
+### QR-D02 — Checkpoint OLMo-2-1124-7B chính thức lưu fp32 (29 GB): cast bf16 hết đĩa
+- **Nguồn:** chuẩn bị tài sản E12, 12/12. Cast toàn bộ sang bf16 báo "No space left". Phải xoá thư mục tài sản cũ 18 GB (đã có bản công khai trên Kaggle), rồi cast từng shard (xong còn 14 GB) và sửa `torch_dtype` + `total_size` trong index.
+- **Quy tắc:**
+  - Kiểm dtype gốc trong `config.json` / kích thước repo **trước khi tải**.
+  - Cast từng shard và xoá shard gốc ngay sau khi ghi.
+  - Ghi việc cast vào manifest và DECISION_LOG **trước** khi chạy job, để không thành deviation.
+  - FP ref = chính checkpoint đã cast.

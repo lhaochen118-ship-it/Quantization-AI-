@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Cơ chế nền tảng Kaggle: metadata, API, rate limit, logs, dataset, offline
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 39 mục.
+> Tổng: 40 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (18 mục)
 
@@ -245,3 +245,7 @@
   - Trên tài khoản RTX, chỉ đẩy job RTX. T4 chỉ dùng tài khoản T4-only (t01).
   - Launcher phải tự huỷ job QUEUED quá 35 phút rồi đổi lane: CPU/T4 → RTX, RTX → tài khoản khác.
   - Khi báo cáo, luôn kiểm tra thời gian QUEUED của từng job, không chỉ đếm số job.
+
+### QR-A05 — Dataset Kaggle mới tạo báo size 0 / 403 trong khoảng 1 giờ khi đang xử lý (11 GB)
+- **Nguồn:** `qr-ho-mistral7b` và `qr-ho-olmo7b`, 12/12. Upload xong nhưng `kaggle datasets status` chưa ready. Đẩy job lúc đó thì mount sẽ hỏng.
+- **Quy tắc:** chờ `kaggle datasets status <owner>/<slug>` trả `ready` (poll nền mỗi vài phút) rồi mới thêm job vào plan và khởi động lại launcher. Job của model sau dùng cờ môi trường (ví dụ `E12_OLMO_READY`) để bật vào plan khi tài sản sẵn sàng.

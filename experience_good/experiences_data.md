@@ -1,7 +1,7 @@
 # Cách làm hay — Dữ liệu, dataset, cache, provenance, tái sử dụng
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 19 mục.
+> Tổng: 20 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (7 mục)
 
@@ -106,3 +106,12 @@
 - **Nguồn:** `sources/hmm_develop/experience/02_KINH_NGHIEM_PHUONG_PHAP.md` §1.G L44 (A53)
 - **Cách làm:** HMM kiểm #rows = #jobs, so byte thư mục run, git_commit = commit lock. Quant: THIẾU.
 - **Quy tắc:** Viết script kiểm: mọi job trong `make_plan.py` có results, không job thừa, commit chạy = commit protocol.
+
+### NEW-20261212-6 — Tài sản model kiểm định: tải → kiểm dtype → cast từng shard → manifest → dataset công khai
+- **Nguồn:** chuẩn bị Mistral-7B-v0.3 / OLMo-2-7B cho E12, 12/12 (scratch `ho/dl.py`).
+- **Cách làm:**
+  - `snapshot_download` với pattern lọc.
+  - Viết `qlab_assets_manifest.json`: repo, revision, dtype, ghi chú cast.
+  - Smoke test bằng cấu hình tí hon cùng kiến trúc (16-bit ≡ FP).
+  - Upload dataset công khai; chờ `ready` rồi mới đẩy job.
+- **Kết quả:** 8 job 7B chạy lần đầu không lỗi, không OOM trên RTX.

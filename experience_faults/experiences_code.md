@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Code, test, số học
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 27 mục.
+> Tổng: 29 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (20 mục)
 
@@ -154,3 +154,13 @@
 ### QR-C01: Smoke test dùng dữ liệu giả sai hình dạng nên không bắt được lỗi unpack
 - **Nguồn:** V17.6, 11/12 khoảng 17:18 UTC. `v176-e05-q17b-s0` chết sau 25 phút fit, ở `nll_windows`: `for _, ids in wins` gặp lỗi `ValueError: too many values to unpack`. Nguyên nhân: `lmio.concat_docs` trả về `(h, ids, members)`, còn bản giả trong smoke test trả về `(h, ids)`. Ba job E05 khác cùng code phải huỷ và đẩy lại.
 - **Quy tắc:** hàm giả trong smoke test phải trả về **đúng hình dạng** của hàm thật. Kiểm tra bằng một dòng `assert len(real_fn(...)[0]) == len(fake_fn(...)[0])`, hoặc gọi hàm thật trên asset nhỏ. Code tiêu thụ cửa sổ phải dùng `w[1]` thay vì unpack cứng.
+
+### QR-C02 — Script phân tích crash khi sắp xếp khoá chứa `None` (bits của FP)
+- **Nguồn:** `research/V17.6_CellGuard/code/analyze_e10.py`, 12/12. `sorted()` trên tuple (method, bits) với bits = None cho FP gây TypeError.
+- **Quy tắc:**
+  - Sắp xếp bằng key an toàn với None, ví dụ `key=lambda k: (k[0], k[1] or 0)`.
+  - **Chạy thử mọi script phân tích trên dữ liệu thật cũ** (symlink thư mục kết quả cũ thành tên mới) trước khi đóng băng tiền đăng ký.
+
+### QR-C03 — Sửa file bằng script với chuỗi neo xuất hiện 2 lần
+- **Nguồn:** `make_plan_v176.py`, 12/12. Chèn khối E12 trước `json.dump`, nhưng file có 2 lời gọi `json.dump`, nên assert neo thất bại.
+- **Quy tắc:** neo phải là chuỗi duy nhất (gồm cả dòng kế tiếp). Luôn `assert s.count(anchor) == 1` trước khi thay.

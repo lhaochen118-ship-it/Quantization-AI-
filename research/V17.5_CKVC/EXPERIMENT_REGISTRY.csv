@@ -1,13 +1,47 @@
-job_id,package,model,seed,kind,accel,deps,status,account,results_dir,question
-v175-e00-q17b,E00,Qwen/Qwen3-1.7B-Base,100,gpu,t4,,RUNNING,t01,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-w1-q17b-s0,E01-E03,Qwen/Qwen3-1.7B-Base,0,gpu,t4,v175-e00-q17b,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-w1-q17b-s1,E01-E03,Qwen/Qwen3-1.7B-Base,1,gpu,t4,v175-e00-q17b,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-w1-q17b-s2,E01-E03,Qwen/Qwen3-1.7B-Base,2,gpu,t4,v175-e00-q17b,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-e00-q4,E00,Qwen/Qwen3-4B,100,cpu,,,RUNNING,t01,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-w1-q4-s0,E01-E03,Qwen/Qwen3-4B,0,cpu,,v175-e00-q4,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-w1-q4-s1,E01-E03,Qwen/Qwen3-4B,1,cpu,,v175-e00-q4,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-w1-q4-s2,E01-E03,Qwen/Qwen3-4B,2,cpu,,v175-e00-q4,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-e00-l32i,E00,unsloth/Llama-3.2-3B-Instruct,100,cpu,,,RUNNING,t01,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-w1-l32i-s0,E01-E03,unsloth/Llama-3.2-3B-Instruct,0,cpu,,v175-e00-l32i,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-w1-l32i-s1,E01-E03,unsloth/Llama-3.2-3B-Instruct,1,cpu,,v175-e00-l32i,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
-v175-w1-l32i-s2,E01-E03,unsloth/Llama-3.2-3B-Instruct,2,cpu,,v175-e00-l32i,TODO,,research/V17.5_CKVC/results,"K/V signed interaction, CKVC vs controls, proxy sources & guard"
+job_id,package,model,seed,kind,accel,status,account,pushed_utc,started_utc,finished_utc,tries,note
+v175-e00-l32i,E00,unsloth/Llama-3.2-3B-Instruct,100,cpu,,DONE,t01,12-11 10:50,12-11 10:51,12-11 11:31,2,"QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted"
+v175-e00-q17b,E00,Qwen/Qwen3-1.7B-Base,100,gpu,t4,DONE,t01,12-11 11:31,12-11 11:32,12-11 11:51,3,"QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted"
+v175-e00-q4,E00,Qwen/Qwen3-4B,100,cpu,,DONE,t01,12-11 10:50,12-11 10:50,12-11 11:57,2,"QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted"
+v175-e04-l32i,,unsloth/Llama-3.2-3B-Instruct,0,gpu,rtx,DONE,k04,12-11 13:02,12-11 13:19,12-11 15:59,2,
+v175-e04-l32i-s1,,unsloth/Llama-3.2-3B-Instruct,1,gpu,rtx,DONE,k05,12-11 13:02,12-11 13:19,12-11 16:01,1,
+v175-e04-l32i-s2,,unsloth/Llama-3.2-3B-Instruct,2,gpu,rtx,DONE,k02,12-11 14:37,12-11 14:38,12-11 17:18,1,
+v175-e04-q17b,,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k02,12-11 11:40,12-11 12:15,12-11 14:00,1,
+v175-e04-q17b-s1,,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k06,12-11 11:52,12-11 12:30,12-11 14:59,1,
+v175-e04-q17b-s2,,Qwen/Qwen3-1.7B-Base,2,gpu,rtx,DONE,k06,12-11 11:52,12-11 12:31,12-11 15:05,1,
+v175-e04-q4,,Qwen/Qwen3-4B,0,gpu,rtx,DONE,k02,12-11 11:40,12-11 12:15,12-11 14:36,1,
+v175-e04-q4-s1,,Qwen/Qwen3-4B,1,gpu,rtx,DONE,k07,12-11 11:52,12-11 12:31,12-11 15:57,1,
+v175-e04-q4-s2,,Qwen/Qwen3-4B,2,gpu,rtx,DONE,k07,12-11 11:52,12-11 12:34,12-11 15:53,1,
+v175-e04m-l32i-s0,,unsloth/Llama-3.2-3B-Instruct,0,gpu,rtx,DONE,k01,12-11 16:40,12-11 16:56,12-11 22:11,1,
+v175-e04m-l32i-s1,,unsloth/Llama-3.2-3B-Instruct,1,gpu,rtx,DONE,k07,12-11 16:43,12-11 17:01,12-11 22:11,1,
+v175-e04m-l32i-s2,,unsloth/Llama-3.2-3B-Instruct,2,gpu,rtx,DONE,k02,12-11 16:56,12-11 17:17,12-11 22:11,1,
+v175-e04m-q17b-s0,,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k04,12-11 17:20,12-11 17:32,12-11 22:12,1,
+v175-e04m-q17b-s1,,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k06,12-11 17:20,12-11 17:33,12-11 22:12,1,
+v175-e04m-q17b-s2,,Qwen/Qwen3-1.7B-Base,2,gpu,rtx,DONE,k01,12-11 17:24,12-11 17:38,12-11 22:12,1,
+v175-e04m-q4-s0,,Qwen/Qwen3-4B,0,gpu,rtx,DONE,k02,12-11 17:19,12-11 17:32,12-11 22:11,1,
+v175-e04m-q4-s1,,Qwen/Qwen3-4B,1,gpu,rtx,DONE,k04,12-11 17:19,12-11 17:32,12-11 22:11,1,
+v175-e04m-q4-s2,,Qwen/Qwen3-4B,2,gpu,rtx,DONE,k05,12-11 17:19,12-11 17:32,12-11 22:12,1,
+v175-e05-l32i-s0,,unsloth/Llama-3.2-3B-Instruct,0,gpu,rtx,DONE,k07,12-11 22:42,12-11 22:43,12-12 00:48,1,
+v175-e05-l32i-s1,,unsloth/Llama-3.2-3B-Instruct,1,gpu,rtx,DONE,k01,12-11 22:45,12-11 22:46,12-12 00:48,1,
+v175-e05-q17b-s0,,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k04,12-11 22:45,12-11 22:46,12-12 00:51,1,
+v175-e05-q17b-s1,,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k06,12-11 22:45,12-11 22:46,12-12 00:47,1,
+v175-e05-q4-s0,,Qwen/Qwen3-4B,0,gpu,rtx,DONE,k01,12-11 22:45,12-11 22:46,12-12 01:36,1,
+v175-e05-q4-s1,,Qwen/Qwen3-4B,1,gpu,rtx,DONE,k03,12-11 22:45,12-11 22:46,12-12 01:36,1,
+v175-e05gdev-l32i,,unsloth/Llama-3.2-3B-Instruct,100,gpu,rtx,DONE,k01,12-12 03:57,12-12 04:37,12-12 09:45,1,
+v175-e05gdev-q17b,,Qwen/Qwen3-1.7B-Base,100,gpu,rtx,DONE,k01,12-12 03:57,12-12 04:37,12-12 10:14,1,
+v175-e08-q17b-16k-s0,,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k06,12-11 16:03,12-11 16:17,12-11 16:38,1,
+v175-e08-q17b-16k-s1,,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k02,12-11 16:19,12-11 16:35,12-11 16:56,1,
+v175-e08-q17b-8k-s0,,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k04,12-11 16:00,12-11 16:11,12-11 16:37,1,
+v175-e08-q17b-8k-s1,,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k05,12-11 16:01,12-11 16:12,12-11 16:31,1,
+v175-e08-q4-16k-s0,,Qwen/Qwen3-4B,0,gpu,rtx,CODE_FAIL,k07,12-11 15:57,12-11 16:07,12-11 16:42,1,
+v175-e08-q4-16k-s1,,Qwen/Qwen3-4B,1,gpu,rtx,CODE_FAIL,k01,12-11 16:00,12-11 16:11,12-11 16:40,1,
+v175-e08-q4-8k-s0,,Qwen/Qwen3-4B,0,gpu,rtx,DONE,k01,12-11 15:55,12-11 15:58,12-11 16:32,1,
+v175-e08-q4-8k-s1,,Qwen/Qwen3-4B,1,gpu,rtx,DONE,k03,12-11 15:55,12-11 16:00,12-11 16:33,1,
+v175-w1-l32i-s0,E01-E03,unsloth/Llama-3.2-3B-Instruct,0,gpu,rtx,DONE,t01,12-11 11:31,12-11 11:32,12-11 13:51,1,
+v175-w1-l32i-s1,E01-E03,unsloth/Llama-3.2-3B-Instruct,1,gpu,rtx,DONE,k02,12-11 14:01,12-11 14:01,12-11 14:46,2,
+v175-w1-l32i-s2,E01-E03,unsloth/Llama-3.2-3B-Instruct,2,gpu,rtx,DONE,k05,12-11 13:00,12-11 13:17,12-11 15:39,2,
+v175-w1-q17b-s0,E01-E03,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k01,12-11 15:22,12-11 15:26,12-11 15:54,2,
+v175-w1-q17b-s1,E01-E03,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k01,12-11 15:22,12-11 15:26,12-11 15:59,2,
+v175-w1-q17b-s2,E01-E03,Qwen/Qwen3-1.7B-Base,2,gpu,rtx,DONE,k03,12-11 15:22,12-11 15:26,12-11 15:54,2,
+v175-w1-q4-s0,E01-E03,Qwen/Qwen3-4B,0,gpu,rtx,DONE,k04,12-11 11:42,12-11 12:17,12-11 13:01,1,
+v175-w1-q4-s1,E01-E03,Qwen/Qwen3-4B,1,gpu,rtx,DONE,k05,12-11 11:43,12-11 12:17,12-11 13:00,1,
+v175-w1-q4-s2,E01-E03,Qwen/Qwen3-4B,2,gpu,rtx,DONE,k05,12-11 11:43,12-11 12:17,12-11 13:02,1,

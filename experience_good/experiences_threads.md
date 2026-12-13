@@ -1,7 +1,7 @@
 # Cách làm hay — Chia luồng / chia việc: điều phối, lập lịch, retry, watchdog, nhiều agent
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 25 mục.
+> Tổng: 26 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (7 mục)
 
@@ -136,3 +136,11 @@
 - **Nguồn:** chủ dự án 11/12/2026; V16 wave 2→4.
 - **Cách làm:** orchestrator quét mỗi POLL=30 s, slot nào trống thì đẩy job TODO kế tiếp (fill-first theo tài khoản). Plan đợt sau được viết và nạp (`QLAB_PLAN`, job mới append) khi đợt hiện tại còn ~20% job, không đợi đợt cạn.
 - **Quy tắc:** không bao giờ chờ cả đợt xong mới đẩy; mỗi lượt check-in đếm slot trống × tài khoản, nếu > 0 mà hàng TODO rỗng thì viết job tiếp theo ngay.
+
+### NEW-20261212-7 — Launcher có state file + đánh thức định kỳ: sống sót qua nhiều lần container khởi động lại, không đẩy trùng
+- **Nguồn:** V17.5/V17.6, 11–13/12.
+- **Cách làm:**
+  - `kq.py` ghi trạng thái từng job vào state.json; khi khởi động, nạp lại và chỉ theo dõi job đang RUNNING.
+  - Tác vụ hẹn giờ 2 giờ kiểm `pgrep` rồi khởi động lại bằng `start.sh`, với token truyền inline.
+  - Watcher nền thoát khi có DONE/FAIL **hoặc** launcher chết.
+- **Kết quả:** 140 job, nhiều lần container restart, 0 lần đẩy trùng. Job Kaggle không bị ảnh hưởng.

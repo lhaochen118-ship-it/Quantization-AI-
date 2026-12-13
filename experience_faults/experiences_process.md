@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Quy trình: bàn giao, tài liệu, giao tiếp, git, vận hành phiên Claude
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 19 mục.
+> Tổng: 20 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (4 mục)
 
@@ -135,3 +135,12 @@
   - Phải luôn có một tác vụ hẹn giờ thức dậy định kỳ kiểm tra `pgrep -af "kq.py loop"` và khởi động lại khi cần.
   - Watcher nền phải thoát cả khi launcher chết, không chỉ khi có kết quả: `while ... && pgrep -f "kq.py loop"`.
   - Khi thức dậy, kiểm tra launcher **trước tiên**, rồi mới phân tích.
+
+### QR-P02 — Launcher lại chết thêm 2 lần do worker khởi động lại; watcher nền cũng hết hạn sau 2 giờ
+- **Nguồn:** V17.6 E12, 12/12. Launcher dừng khoảng 13:47 và 15:39 UTC mà không có dòng log nào. Cả hai lần chỉ phát hiện ở lần đánh thức định kỳ 2 giờ (14:09, 20:09). Watcher nền (timeout tối đa 7200 s) bị huỷ khi hết hạn, hoặc chết cùng worker.
+- **Chi phí:** thấp, vì job Kaggle vẫn chạy và launcher đọc lại state khi khởi động, không đẩy trùng. Nhưng kết quả có thể trễ tới 2 giờ, và job wave 2 có thể bị trễ đẩy.
+- **Quy tắc:**
+  - Coi watcher nền là tiện ích, không phải lưới an toàn. Lưới an toàn duy nhất là tác vụ hẹn giờ.
+  - Khi đang có job phụ thuộc (wave 2 chờ gate), đặt hẹn giờ ≤ 1 giờ.
+  - Khi được đánh thức: chạy `pgrep -f "kq.py loop"` trước. PID nhỏ (< 1000) nghĩa là container đã khởi động lại.
+  - Không bật lại watcher đã dùng hết timeout tối đa trong cùng một lượt.

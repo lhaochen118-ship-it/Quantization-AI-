@@ -1,7 +1,7 @@
 # Lỗi đã mắc — Phương pháp nghiên cứu: protocol, thống kê, baseline, novelty
 
 > Định dạng và cách thêm mục: [`README.md`](README.md). Thêm mục mới vào cuối nhóm phù hợp, ID duy nhất.
-> Tổng: 32 mục.
+> Tổng: 35 mục.
 
 ## Dự án Quantization-AI (qlab V10–V14, hướng B/C; quy tắc HMM đã áp dụng vào qlab: HMMREF) (10 mục)
 
@@ -179,3 +179,26 @@
 ### QR-R01: Dùng quantizer tối ưu cho MSE cục bộ (scale clip theo percentile) cho phép đo NLL toàn model
 - **Nguồn:** V17.6, 11/12 khoảng 22:45 UTC. E05 dùng `G.scales` (cắt trọng số ở pw 0.98, activation ở pa 0.985) cho toàn bộ down_proj. Kết quả: ngay cả W8A8 dyn với identity vẫn +0.44 nats. Đã tốn khoảng 1 giờ GPU × 9 job.
 - **Quy tắc:** trước mọi phép đo end-to-end, chạy một **sanity cell**: W8A8 dyn identity phải đạt ΔNLL < 0.01. Nếu không đạt, giao thức quantizer có lỗi. Không chạy tiếp các phương pháp cho tới khi sanity cell đạt.
+
+### QR-R02 — Bootstrap theo item trên vài cửa sổ eval của 1–2 seed đánh giá thấp phương sai theo seed
+- **Nguồn:** V17.5 E05 → E05g-dev, 12/12 (D-175-20). Lợi NLL wiki của ckvc_mix là −0.009, CI < 0 (bootstrap 8 cửa sổ × seed 0/1). Trên seed 100 nó **đảo dấu**: +0.011 và +0.002.
+- **Nguyên nhân:** CI chỉ phản ánh nhiễu giữa các item trong cùng seed. Seed calib/eval mới đổi cả tài liệu, nên biến thiên lớn hơn hiệu ứng.
+- **Quy tắc:**
+  - Với claim NLL < 0.02 nats: bootstrap phân cấp (seed × cửa sổ), ≥ 3 seed, và **lặp lại trên một seed mới chưa nhìn** trước khi đưa claim vào paper.
+  - Cỡ hiệu ứng phải được so với độ lệch giữa các seed, không chỉ với CI theo item.
+
+### QR-R03 — Bước chọn phụ thuộc dữ liệu (lớp giữ FP) dùng chung giữa các setting calib → kết quả bất ổn bị gán nhầm "không rõ nguyên nhân"
+- **Nguồn:** V17.6 E05d/E05e, 12/12 (D-176-23, D-176-33). Setting trộn web/math/code dùng lớp FP chọn theo pool web. Trên một số seed, lớp outlier thật của pool trộn khác (lớp 16 hoặc lớp 6 tuỳ mẫu con), làm excess bùng lên. Vấn đề treo vài giờ dưới nhãn "bất ổn theo seed".
+- **Quy tắc:**
+  - Mọi bước chọn phụ thuộc dữ liệu (lớp FP, scale absmax, ngưỡng) phải tính lại **theo đúng dữ liệu của từng setting**.
+  - Ghi chỉ số / giá trị được chọn vào file kết quả, để khi bất ổn có thể so ngay giữa các seed.
+  - Chẩn đoán bằng cách tái lập bit-exact rồi dump các thống kê trung gian (cách làm E05e).
+
+### QR-R04 — Baseline học được viết lại "lite" yếu hơn bản gốc → nguy cơ bị gọi là strawman
+- **Nguồn:** V17.6 E06c/E07b/E12, 12/12 (D-176-31). lrot (kiểu SpinQuant, 100–150 bước Cayley) thường **kém** chính phép quay ngẫu nhiên nó khởi tạo từ đó. omni (kiểu OmniQuant) sập ở mọi ô. Trên model 7B, flat-lite cũng kém rot.
+- **Nguyên nhân:** quá ít bước, và objective là lỗi lớp chứ không phải NLL. Không có tuning cho từng model.
+- **Quy tắc:**
+  - Baseline tự viết lại phải mang nhãn "lite" trong mọi bảng.
+  - Comparator chính = mạnh nhất trong nhóm, chọn trên dữ liệu test (thận trọng).
+  - Trước khi nộp paper phải chạy **bản chính thức** (SpinQuant / FlatQuant / QuaRot / OmniQuant) ít nhất trên 2 model.
+  - Kiểm sanity: baseline học được phải không thua điểm khởi tạo của nó; nếu thua, ghi rõ thay vì im lặng.

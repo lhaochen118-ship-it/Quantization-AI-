@@ -1,20 +1,48 @@
-job_id,account_alias,kind,accelerator,pushed_utc,started_utc,finished_utc,status,gpu_h,cpu_h,note
-v175-e00-l32i,t01,cpu,0.52,DONE,E00 Llama-3.2-3B-Instruct 2 docs (1855 s)
-v175-e00-q17b,t01,t4,0.22,CODE_FAIL,MAGMA batched solve crash -> fixed QR-G01; repushed
-v175-e00-q17b,t01,t4,0.31,DONE,E00 Qwen3-1.7B-Base G0 pass (1105 s; load 595 s)
-v175-e00-q4,t01,cpu,1.10,DONE,E00 Qwen3-4B G0 pass (3949 s)
-v175-w1-q4-s1,k05,rtx,0.71,DONE,E01-E03 Qwen3-4B s1 12 docs (2560 s; load 1362 s)
-v175-w1-q4-s0,k04,rtx,0.7,DONE,E01-E03 Qwen3-4B s0
-v175-w1-q4-s2,k05,rtx,0.7,DONE,E01-E03 Qwen3-4B s2
-v175-e04-q17b,k02,rtx,1.74,DONE,E04 Qwen3-1.7B s0 24 docs (6281 s)
-v175-e04-q4,k02,rtx,~2.3,DONE,E04 Qwen3-4B s0 24 docs
-v175-w1-l32i-s1,k02,rtx,0.74,DONE,E01-E03 Llama s1
-v175-e04-q17b-s1,k06,rtx,~1.7,DONE,E04 Qwen3-1.7B s1 (K2V2/K2V3/K3V3)
-v175-e04-q17b-s2,k06,rtx,~1.7,DONE,E04 Qwen3-1.7B s2
-v175-w1-l32i-s2,k05,rtx,~1.2,DONE,Llama s2
-v175-e04-q4-s2,k07,rtx,~3.3,DONE,E04 Qwen3-4B s2
-v175-w1-q17b-s0,k01,rtx,~0.5,DONE,w1 Qwen1.7B s0
-v175-w1-q17b-s2,k03,rtx,~0.5,DONE,w1 Qwen1.7B s2
-v175-e04-q4-s1,k07,rtx,~3.4,DONE,E04 Qwen3-4B s1
-v175-e04-l32i,k04,rtx,~2.7,DONE,E04 Llama s0
-v175-w1-q17b-s1,k01,rtx,~0.6,DONE,w1 Qwen1.7B s1
+job_id,account_alias,kind,accelerator,started_utc,finished_utc,status,wall_h,note
+v175-e00-l32i,t01,cpu,,12-11 10:51,12-11 11:31,DONE,0.67,"QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted"
+v175-e00-q17b,t01,gpu,t4,12-11 11:32,12-11 11:51,DONE,0.33,"QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted"
+v175-e00-q4,t01,cpu,,12-11 10:50,12-11 11:57,DONE,1.12,"QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted"
+v175-e04-l32i,k04,gpu,rtx,12-11 13:19,12-11 15:59,DONE,2.68,
+v175-e04-l32i-s1,k05,gpu,rtx,12-11 13:19,12-11 16:01,DONE,2.7,
+v175-e04-l32i-s2,k02,gpu,rtx,12-11 14:38,12-11 17:18,DONE,2.66,
+v175-e04-q17b,k02,gpu,rtx,12-11 12:15,12-11 14:00,DONE,1.75,
+v175-e04-q17b-s1,k06,gpu,rtx,12-11 12:30,12-11 14:59,DONE,2.49,
+v175-e04-q17b-s2,k06,gpu,rtx,12-11 12:31,12-11 15:05,DONE,2.56,
+v175-e04-q4,k02,gpu,rtx,12-11 12:15,12-11 14:36,DONE,2.36,
+v175-e04-q4-s1,k07,gpu,rtx,12-11 12:31,12-11 15:57,DONE,3.42,
+v175-e04-q4-s2,k07,gpu,rtx,12-11 12:34,12-11 15:53,DONE,3.31,
+v175-e04m-l32i-s0,k01,gpu,rtx,12-11 16:56,12-11 22:11,DONE,5.24,
+v175-e04m-l32i-s1,k07,gpu,rtx,12-11 17:01,12-11 22:11,DONE,5.17,
+v175-e04m-l32i-s2,k02,gpu,rtx,12-11 17:17,12-11 22:11,DONE,4.9,
+v175-e04m-q17b-s0,k04,gpu,rtx,12-11 17:32,12-11 22:12,DONE,4.66,
+v175-e04m-q17b-s1,k06,gpu,rtx,12-11 17:33,12-11 22:12,DONE,4.66,
+v175-e04m-q17b-s2,k01,gpu,rtx,12-11 17:38,12-11 22:12,DONE,4.58,
+v175-e04m-q4-s0,k02,gpu,rtx,12-11 17:32,12-11 22:11,DONE,4.65,
+v175-e04m-q4-s1,k04,gpu,rtx,12-11 17:32,12-11 22:11,DONE,4.65,
+v175-e04m-q4-s2,k05,gpu,rtx,12-11 17:32,12-11 22:12,DONE,4.65,
+v175-e05-l32i-s0,k07,gpu,rtx,12-11 22:43,12-12 00:48,DONE,2.09,
+v175-e05-l32i-s1,k01,gpu,rtx,12-11 22:46,12-12 00:48,DONE,2.04,
+v175-e05-q17b-s0,k04,gpu,rtx,12-11 22:46,12-12 00:51,DONE,2.09,
+v175-e05-q17b-s1,k06,gpu,rtx,12-11 22:46,12-12 00:47,DONE,2.02,
+v175-e05-q4-s0,k01,gpu,rtx,12-11 22:46,12-12 01:36,DONE,2.84,
+v175-e05-q4-s1,k03,gpu,rtx,12-11 22:46,12-12 01:36,DONE,2.84,
+v175-e05gdev-l32i,k01,gpu,rtx,12-12 04:37,12-12 09:45,DONE,5.13,
+v175-e05gdev-q17b,k01,gpu,rtx,12-12 04:37,12-12 10:14,DONE,5.62,
+v175-e08-q17b-16k-s0,k06,gpu,rtx,12-11 16:17,12-11 16:38,DONE,0.35,
+v175-e08-q17b-16k-s1,k02,gpu,rtx,12-11 16:35,12-11 16:56,DONE,0.35,
+v175-e08-q17b-8k-s0,k04,gpu,rtx,12-11 16:11,12-11 16:37,DONE,0.44,
+v175-e08-q17b-8k-s1,k05,gpu,rtx,12-11 16:12,12-11 16:31,DONE,0.31,
+v175-e08-q4-16k-s0,k07,gpu,rtx,12-11 16:07,12-11 16:42,CODE_FAIL,0.59,
+v175-e08-q4-16k-s1,k01,gpu,rtx,12-11 16:11,12-11 16:40,CODE_FAIL,0.48,
+v175-e08-q4-8k-s0,k01,gpu,rtx,12-11 15:58,12-11 16:32,DONE,0.57,
+v175-e08-q4-8k-s1,k03,gpu,rtx,12-11 16:00,12-11 16:33,DONE,0.56,
+v175-w1-l32i-s0,t01,cpu,rtx,12-11 11:32,12-11 13:51,DONE,2.32,
+v175-w1-l32i-s1,k02,gpu,rtx,12-11 14:01,12-11 14:46,DONE,0.74,
+v175-w1-l32i-s2,k05,gpu,rtx,12-11 13:17,12-11 15:39,DONE,2.35,
+v175-w1-q17b-s0,k01,gpu,rtx,12-11 15:26,12-11 15:54,DONE,0.46,
+v175-w1-q17b-s1,k01,gpu,rtx,12-11 15:26,12-11 15:59,DONE,0.55,
+v175-w1-q17b-s2,k03,gpu,rtx,12-11 15:26,12-11 15:54,DONE,0.46,
+v175-w1-q4-s0,k04,gpu,rtx,12-11 12:17,12-11 13:01,DONE,0.75,
+v175-w1-q4-s1,k05,gpu,rtx,12-11 12:17,12-11 13:00,DONE,0.72,
+v175-w1-q4-s2,k05,gpu,rtx,12-11 12:17,12-11 13:02,DONE,0.75,
+TOTAL_GPU_WALL_H,,,,,,,102.5,sum of wall time of GPU jobs (1 GPU each; RTX jobs may use 1 of 2 GPUs)

@@ -9,6 +9,7 @@ Giả thuyết bị bác, không có hiệu ứng, thua baseline, novelty bị c
 | [`tier_quant_V15.md`](tier_quant_V15.md) | dòng qlab V15–V16: kiểm định đa mô hình, ước lượng Fisher bền vững (seqnorm) — V15-N1…N6; V16-N1…N5 (cùng file V15) | `experiments/qlab_docs/REPORT_V15_V16.md, RESULTS_V15/V16` |
 | [`V17.5_CKVC.md`](V17.5_CKVC.md) | V17.5 CKVC: lượng tử KV cache có bù K→V (GPU) — NF-175-1 | `research/V17.5_CKVC/RESEARCH_FINDINGS.md`, `DECISION_LOG.md` |
 | [`V9_handoff_phase1-5.md`](V9_handoff_phase1-5.md) | handoff V9.0, Bước 1–5: pilot, CPU diagnostics, gate | `handoff/Quantization_AI_Full_Handoff_Phases_1-5_V9.0/…/outputs/step_05/` |
+| [`V17.6_CellGuard.md`](V17.6_CellGuard.md) | research V17.6 (gauge W/A, CellGuard) — NF-176-1…9 | `research/FINAL_REPORT_V17.5_V17.6.md`, `research/V17.6_CellGuard/RESEARCH_FINDINGS.md` |
 
 Các file ở đây là **bản rút gọn có trỏ nguồn**; số liệu đầy đủ, bảng và log vẫn nằm ở nguồn. Khi số ở đây khác nguồn, nguồn đúng — sửa lại mục ở đây.
 

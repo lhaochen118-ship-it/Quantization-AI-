@@ -9,3 +9,12 @@
 | R5 | Transformer | "Local MSE không quan trọng; cần NLL/task" | Cao | chưa | E04 streaming NLL (đang viết), E05 RULER/NIAH |
 | R6 | Systems | "Encoder overhead / bytes" | TB | byte ledger tile | Đo thời gian encoder/tile; packed kernel E11 |
 | R7 | Generalization | "2–3 model nhỏ" | TB | | E07 held-out families sau G2 |
+
+## Cập nhật 13/12
+| # | Trạng thái | Bằng chứng mới |
+|---|---|---|
+| R1 | Chấp nhận | objective = AM §3.2; đóng góp chỉ còn phân tích chuyển giao + bản đồ thất bại |
+| R2 | Mở | kq_mix có trong E02 nhưng chưa so trên task E05 |
+| R3 | Đã xử lý | suffix invariance test, streaming thật ở E04 |
+| R5 | **Phản biện đúng** | NLL / task không bền vững: NIAH giảm, NLL đảo dấu trên seed mới (NF-175-1) |
+| R7 | Đã kiểm | E07 KILL; chỉ Qwen đạt G1 |

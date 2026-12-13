@@ -1,7 +1,6 @@
-# V17.5 — NEXT_ACTIONS
-1. Khi E00 xong: kiểm G0 (parity, NaN, roundtrip, thời gian/tài liệu) → w1 tự đẩy (deps). Ghi GPU/CPU-h vào ledger.
-2. Viết `analyze_v175.py`: bootstrap theo document, ratio vs RTN/V-only/shuffled/kq, near/far/sharp, guard coverage-risk vs random gate, H175-5 tương quan.
-3. E04 streaming NLL (`ckvc/e4.py`, agent phụ đang viết) → review, test, đưa vào plan khi E02 có tín hiệu (G1).
-4. I03 lattice gap: exact per-column sphere decoding trên tile nhỏ.
-5. Probe RTX: nếu chạy được → dời Qwen3-4B/Llama-3.1-8B sang RTX (offline assets).
-- [ ] V17.5: chạy onepass_vs_chunked bằng fp64 trên GPU (1 doc, Qwen3-4B) để tách non-determinism kernel khỏi lỗi code; ghi mean |ΔNLL| thay vì chỉ max.
+# V17.5 — NEXT_ACTIONS (13/12): không chi GPU nếu chủ dự án chưa chọn hướng mới
+1. (Rẻ, không GPU) Viết negative / mechanism note: MI-175-1 (R chỉ phụ thuộc V_T đã căn giữa), MI-175-4 (query xa quyết định NLL), MI-175-5 (đánh đổi khuếch tán / nhọn: NIAH giảm, GSM8K tăng), NF-175-1.
+2. Nếu mở lại: bootstrap phân cấp seed × cửa sổ, ≥ 5 seed, kiểm trên seed mới trước khi claim NLL (QR-R02).
+3. Ý tưởng chưa thử: chỉ bù trên head có entropy attention cao (khuếch tán), để nguyên head truy xuất. Luật chọn head tiền đăng ký trên dev.
+4. So kq_mix (sửa phía Key kiểu SQuat) trên cùng bộ task E05 trước khi khẳng định ưu thế của bù phía Value.
+5. Còn treo từ trước: onepass_vs_chunked fp64 trên GPU (1 doc, Qwen3-4B), để tách nhiễu kernel khỏi lỗi code.

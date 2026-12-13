@@ -1,17 +1,95 @@
-job_id,package,model,seed,kind,accel,deps,status,account,results_dir,question
-v176-e00-q17b,E00,Qwen/Qwen3-1.7B-Base,100,gpu,t4,,RUNNING,t01,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-q17b-s0,E00+E01,Qwen/Qwen3-1.7B-Base,0,gpu,t4,v176-e00-q17b,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-q17b-s1,E00+E01,Qwen/Qwen3-1.7B-Base,1,gpu,t4,v176-e00-q17b,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-q17b-s2,E00+E01,Qwen/Qwen3-1.7B-Base,2,gpu,t4,v176-e00-q17b,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-e00-q4b,E00,Qwen/Qwen3-4B-Base,100,cpu,,,RUNNING,t01,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-q4b-s0,E00+E01,Qwen/Qwen3-4B-Base,0,cpu,,v176-e00-q4b,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-q4b-s1,E00+E01,Qwen/Qwen3-4B-Base,1,cpu,,v176-e00-q4b,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-q4b-s2,E00+E01,Qwen/Qwen3-4B-Base,2,cpu,,v176-e00-q4b,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-e00-q25,E00,Qwen/Qwen2.5-3B,100,cpu,,,RUNNING,t01,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-q25-s0,E00+E01,Qwen/Qwen2.5-3B,0,cpu,,v176-e00-q25,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-q25-s1,E00+E01,Qwen/Qwen2.5-3B,1,cpu,,v176-e00-q25,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-q25-s2,E00+E01,Qwen/Qwen2.5-3B,2,cpu,,v176-e00-q25,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-e00-l32,E00,unsloth/Llama-3.2-3B,100,cpu,,,RUNNING,t01,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-l32-s0,E00+E01,unsloth/Llama-3.2-3B,0,cpu,,v176-e00-l32,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-l32-s1,E00+E01,unsloth/Llama-3.2-3B,1,cpu,,v176-e00-l32,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
-v176-w1-l32-s2,E00+E01,unsloth/Llama-3.2-3B,2,cpu,,v176-e00-l32,TODO,,research/V17.6_CellGuard/results,calibration gap & cell geometry of gauge search
+job_id,package,model,seed,kind,accel,status,account,pushed_utc,started_utc,finished_utc,tries,note
+v176-e00-l32,E00,unsloth/Llama-3.2-3B,100,cpu,,DONE,t01,12-11 10:50,12-11 10:51,12-11 13:17,2,"QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted"
+v176-e00-q17b,E00,Qwen/Qwen3-1.7B-Base,100,gpu,t4,DONE,t01,12-11 10:50,12-11 10:51,12-11 11:06,2,"QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted"
+v176-e00-q25,E00,Qwen/Qwen2.5-3B,100,cpu,,DONE,t01,12-11 10:50,12-11 10:51,12-11 12:50,2,"QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted"
+v176-e00-q4b,E00,Qwen/Qwen3-4B-Base,100,cpu,,DONE,t01,12-11 10:50,12-11 10:51,12-11 13:45,2,"QR-A01: CPU QUEUED >1.5h on RTX account, cancelled+rerouted"
+v176-e05-l32-s0,e05,unsloth/Llama-3.2-3B,0,gpu,rtx,KILLED,k06,12-11 22:13,12-11 22:14,,1,
+v176-e05-l32-s1,e05,unsloth/Llama-3.2-3B,1,gpu,rtx,KILLED,k06,12-11 22:13,12-11 22:14,,1,
+v176-e05-q17b-s0,e05,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k03,12-11 17:24,12-11 17:38,12-11 22:09,1,
+v176-e05-q17b-s1,e05,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k03,12-11 17:31,12-11 17:47,12-11 22:10,1,
+v176-e05-q25-s0,e05,Qwen/Qwen2.5-3B,0,gpu,rtx,KILLED,k03,12-11 22:13,12-11 22:14,,1,
+v176-e05-q25-s1,e05,Qwen/Qwen2.5-3B,1,gpu,rtx,KILLED,k04,12-11 22:13,12-11 22:14,,1,
+v176-e05-q4b-s0,e05,Qwen/Qwen3-4B-Base,0,gpu,rtx,KILLED,k01,12-11 22:13,12-11 22:14,,1,
+v176-e05-q4b-s1,e05,Qwen/Qwen3-4B-Base,1,gpu,rtx,KILLED,k01,12-11 22:13,12-11 22:14,,1,
+v176-e05b-q17b-s0,e05,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k07,12-11 22:16,12-11 22:18,12-11 22:42,1,
+v176-e05b-q4b-s0,,,,gpu,,KILLED,k07,12-11 22:16,12-11 22:18,,1,
+v176-e05c-l32-s0,e05,unsloth/Llama-3.2-3B,0,gpu,rtx,DONE,k02,12-11 23:09,12-11 23:10,12-12 00:01,1,
+v176-e05c-l32-s1,e05,unsloth/Llama-3.2-3B,1,gpu,rtx,DONE,k04,12-11 23:11,12-11 23:12,12-12 00:12,1,
+v176-e05c-q17b-s0,e05,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k06,12-11 22:45,12-11 22:46,12-11 23:18,1,
+v176-e05c-q17b-s1,e05,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k07,12-11 22:45,12-11 22:46,12-11 23:19,1,
+v176-e05c-q25-s0,e05,Qwen/Qwen2.5-3B,0,gpu,rtx,DONE,k02,12-11 23:07,12-11 23:09,12-12 00:12,1,
+v176-e05c-q25-s1,e05,Qwen/Qwen2.5-3B,1,gpu,rtx,DONE,k03,12-11 23:08,12-11 23:09,12-12 00:12,1,
+v176-e05c-q4b-s0,e05,Qwen/Qwen3-4B-Base,0,gpu,rtx,DONE,k05,12-11 23:06,12-11 23:07,12-12 00:16,1,
+v176-e05c-q4b-s1,e05,Qwen/Qwen3-4B-Base,1,gpu,rtx,DONE,k05,12-11 23:06,12-11 23:07,12-12 00:14,1,
+v176-e05d-l32-k1-s0,e05,unsloth/Llama-3.2-3B,0,gpu,rtx,DONE,k02,12-12 00:17,12-12 00:18,12-12 00:57,1,
+v176-e05d-l32-k2-s0,e05,unsloth/Llama-3.2-3B,0,gpu,rtx,DONE,k02,12-12 00:17,12-12 00:18,12-12 00:58,1,
+v176-e05d-q17b-k1-s0,e05,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k03,12-12 00:17,12-12 00:18,12-12 00:43,1,
+v176-e05d-q17b-k1-s1,e05,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k05,12-12 00:44,12-12 00:57,12-12 01:22,1,
+v176-e05d-q17b-k2-s0,e05,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k04,12-12 00:17,12-12 00:18,12-12 00:44,1,
+v176-e05d-q25-k1-s0,e05,Qwen/Qwen2.5-3B,0,gpu,rtx,DONE,k04,12-12 00:44,12-12 00:55,12-12 01:41,1,
+v176-e05d-q4b-k1-s0,e05,Qwen/Qwen3-4B-Base,0,gpu,rtx,DONE,k03,12-12 00:44,12-12 00:54,12-12 01:47,1,
+v176-e05d-q4b-k1-s1,e05,Qwen/Qwen3-4B-Base,1,gpu,rtx,DONE,k01,12-12 01:50,12-12 02:08,12-12 03:05,1,
+v176-e05e-q4b-s0,e05,Qwen/Qwen3-4B-Base,0,gpu,rtx,DONE,k07,12-12 06:23,12-12 07:09,12-12 07:52,1,
+v176-e05e-q4b-s2,e05,Qwen/Qwen3-4B-Base,2,gpu,rtx,DONE,k03,12-12 06:29,12-12 06:30,12-12 07:04,1,
+v176-e05e-q4b-s3,e05,Qwen/Qwen3-4B-Base,3,gpu,rtx,DONE,k02,12-12 06:30,12-12 07:22,12-12 07:59,1,
+v176-e06a-l32-s0,e05,unsloth/Llama-3.2-3B,10,gpu,rtx,DONE,k04,12-12 01:53,12-12 02:12,12-12 03:04,1,
+v176-e06a-l32-s1,e05,unsloth/Llama-3.2-3B,11,gpu,rtx,DONE,k05,12-12 01:53,12-12 02:13,12-12 03:04,1,
+v176-e06a-q17b-s0,e05,Qwen/Qwen3-1.7B-Base,10,gpu,rtx,DONE,k01,12-12 01:52,12-12 02:10,12-12 02:43,1,
+v176-e06a-q17b-s1,e05,Qwen/Qwen3-1.7B-Base,11,gpu,rtx,DONE,k02,12-12 01:52,12-12 02:10,12-12 02:48,1,
+v176-e06a-q25-s0,e05,Qwen/Qwen2.5-3B,10,gpu,rtx,DONE,k03,12-12 01:52,12-12 02:12,12-12 03:13,1,
+v176-e06a-q25-s1,e05,Qwen/Qwen2.5-3B,11,gpu,rtx,DONE,k04,12-12 01:52,12-12 02:12,12-12 03:14,1,
+v176-e06a-q4b-s0,e05,Qwen/Qwen3-4B-Base,10,gpu,rtx,DONE,k02,12-12 01:52,12-12 01:53,12-12 03:02,1,
+v176-e06a-q4b-s1,e05,Qwen/Qwen3-4B-Base,11,gpu,rtx,DONE,k03,12-12 01:52,12-12 02:11,12-12 03:20,1,
+v176-e06b-l32-s0,e05,unsloth/Llama-3.2-3B,20,gpu,rtx,DONE,k06,12-12 02:45,12-12 03:04,12-12 03:56,1,
+v176-e06b-q17b-s0,e05,Qwen/Qwen3-1.7B-Base,20,gpu,rtx,DONE,k01,12-12 02:45,12-12 03:03,12-12 03:36,1,
+v176-e06b-q25-s0,e05,Qwen/Qwen2.5-3B,20,gpu,rtx,DONE,k06,12-12 02:45,12-12 03:04,12-12 04:06,1,
+v176-e06b-q4b-s0,e05,Qwen/Qwen3-4B-Base,20,gpu,rtx,DONE,k05,12-12 02:45,12-12 03:04,12-12 04:12,1,
+v176-e06c-l32-s0,e05,unsloth/Llama-3.2-3B,30,gpu,rtx,DONE,k03,12-12 04:00,12-12 04:48,12-12 05:58,1,
+v176-e06c-q17b-s0,e05,Qwen/Qwen3-1.7B-Base,30,gpu,rtx,DONE,k02,12-12 04:00,12-12 04:44,12-12 05:28,1,
+v176-e06c-q25-s0,e05,Qwen/Qwen2.5-3B,30,gpu,rtx,DONE,k03,12-12 04:00,12-12 04:48,12-12 06:28,1,
+v176-e06c-q4b-s0,e05,Qwen/Qwen3-4B-Base,30,gpu,rtx,DONE,k02,12-12 04:00,12-12 04:46,12-12 06:30,1,
+v176-e07a-l32-s0,eall,unsloth/Llama-3.2-3B,40,gpu,rtx,DONE,k06,12-12 04:07,12-12 04:58,12-12 06:21,1,
+v176-e07a-q17b-s0,eall,Qwen/Qwen3-1.7B-Base,40,gpu,rtx,DONE,k04,12-12 04:03,12-12 04:49,12-12 05:44,1,
+v176-e07a-q25-s0,eall,Qwen/Qwen2.5-3B,40,gpu,rtx,DONE,k07,12-12 04:03,12-12 04:52,12-12 06:23,1,
+v176-e07a-q4b-s0,eall,Qwen/Qwen3-4B-Base,40,gpu,rtx,DONE,k05,12-12 04:03,12-12 04:51,12-12 06:41,1,
+v176-e07b-l32-s0,eall,unsloth/Llama-3.2-3B,41,gpu,rtx,DONE,k05,12-12 04:13,12-12 05:04,12-12 07:12,1,
+v176-e07b-q17b-s0,eall,Qwen/Qwen3-1.7B-Base,41,gpu,rtx,DONE,k04,12-12 04:03,12-12 04:51,12-12 06:02,1,
+v176-e07b-q25-s0,eall,Qwen/Qwen2.5-3B,41,gpu,rtx,DONE,k07,12-12 04:03,12-12 04:52,12-12 07:02,1,
+v176-e07b-q4b-s0,eall,Qwen/Qwen3-4B-Base,41,gpu,rtx,DONE,k06,12-12 04:03,12-12 04:51,12-12 07:27,1,
+v176-e10-l32-w6,e10,unsloth/Llama-3.2-3B,50,gpu,rtx,DONE,k04,12-12 06:02,12-12 06:42,12-12 09:32,1,
+v176-e10-q17b-w6,e10,Qwen/Qwen3-1.7B-Base,50,gpu,rtx,DONE,k02,12-12 05:28,12-12 06:21,12-12 08:28,1,
+v176-e10-q25-w6,e10,Qwen/Qwen2.5-3B,50,gpu,rtx,DONE,k03,12-12 05:59,12-12 06:42,12-12 09:58,1,
+v176-e10-q4b-w6,e10,Qwen/Qwen3-4B-Base,50,gpu,rtx,DONE,k04,12-12 05:44,12-12 06:27,12-12 10:21,1,
+v176-e11-rtx,,,,gpu,rtx,DONE,k06,12-12 06:21,,12-12 07:05,1,
+v176-e12-mis7-s100,eall,mistralai/Mistral-7B-v0.3,100,gpu,rtx,DONE,k01,12-12 11:58,12-12 13:23,12-12 20:10,1,
+v176-e12-mis7-s101,eall,mistralai/Mistral-7B-v0.3,101,gpu,rtx,DONE,k01,12-12 11:58,12-12 13:24,12-12 20:10,1,
+v176-e12-mis7-s102,eall,mistralai/Mistral-7B-v0.3,102,gpu,rtx,DONE,k02,12-12 11:58,12-12 13:24,12-12 20:10,1,
+v176-e12-olmo7-s100,eall,allenai/OLMo-2-1124-7B,100,gpu,rtx,DONE,k02,12-12 11:58,12-12 13:24,12-12 20:41,1,
+v176-e12-olmo7-s101,eall,allenai/OLMo-2-1124-7B,101,gpu,rtx,DONE,k03,12-12 11:58,12-12 13:24,12-12 20:11,1,
+v176-e12-olmo7-s102,eall,allenai/OLMo-2-1124-7B,102,gpu,rtx,DONE,k03,12-12 11:58,12-12 13:25,12-12 20:11,1,
+v176-e12dn-mis7,e10,mistralai/Mistral-7B-v0.3,100,gpu,rtx,DONE,k04,12-12 11:58,12-12 13:31,12-12 20:11,1,
+v176-e12dn-olmo7,e10,allenai/OLMo-2-1124-7B,100,gpu,rtx,DONE,k04,12-12 11:59,12-12 13:31,12-12 20:11,1,
+v176-e24-l32-s0,e24,unsloth/Llama-3.2-3B,0,gpu,rtx,DONE,k04,12-11 22:13,12-11 22:14,12-11 23:11,1,
+v176-e24-l32-s1,e24,unsloth/Llama-3.2-3B,1,gpu,rtx,DONE,k05,12-11 22:13,12-11 22:14,12-11 23:05,1,
+v176-e24-l32-s2,e24,unsloth/Llama-3.2-3B,2,gpu,rtx,DONE,k05,12-11 22:13,12-11 22:14,12-11 23:06,1,
+v176-e24-q17b-s0,e24,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,k01,12-11 16:35,12-11 16:50,12-11 17:23,1,
+v176-e24-q17b-s1,e24,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k03,12-11 16:35,12-11 16:51,12-11 17:23,1,
+v176-e24-q17b-s2,e24,Qwen/Qwen3-1.7B-Base,2,gpu,rtx,DONE,k03,12-11 16:35,12-11 16:51,12-11 17:31,1,
+v176-e24-q25-s0,e24,Qwen/Qwen2.5-3B,0,gpu,rtx,DONE,k02,12-11 22:13,12-11 22:14,12-11 23:08,1,
+v176-e24-q25-s1,e24,Qwen/Qwen2.5-3B,1,gpu,rtx,DONE,k02,12-11 22:13,12-11 22:14,12-11 23:07,1,
+v176-e24-q25-s2,e24,Qwen/Qwen2.5-3B,2,gpu,rtx,DONE,k03,12-11 22:13,12-11 22:14,12-11 23:07,1,
+v176-e24-q4b-s0,e24,Qwen/Qwen3-4B-Base,0,gpu,rtx,DONE,k05,12-11 16:35,12-11 16:51,12-11 22:10,1,
+v176-e24-q4b-s1,e24,Qwen/Qwen3-4B-Base,1,gpu,rtx,DONE,k06,12-11 16:35,12-11 16:52,12-11 22:10,1,
+v176-e24-q4b-s2,e24,Qwen/Qwen3-4B-Base,2,gpu,rtx,DONE,k07,12-11 16:36,12-11 16:54,12-11 22:10,1,
+v176-w1-l32-s0,E00+E01,unsloth/Llama-3.2-3B,0,gpu,rtx,DONE,k06,12-11 15:47,12-11 15:54,12-11 16:28,1,
+v176-w1-l32-s1,E00+E01,unsloth/Llama-3.2-3B,1,gpu,rtx,DONE,k04,12-11 15:50,12-11 15:56,12-11 16:29,1,
+v176-w1-l32-s2,E00+E01,unsloth/Llama-3.2-3B,2,gpu,rtx,DONE,k07,12-11 15:53,12-11 15:57,12-11 16:31,1,
+v176-w1-q17b-s0,E00+E01,Qwen/Qwen3-1.7B-Base,0,gpu,rtx,DONE,t01,12-11 11:31,12-11 11:32,12-11 12:18,1,
+v176-w1-q17b-s1,E00+E01,Qwen/Qwen3-1.7B-Base,1,gpu,rtx,DONE,k03,12-11 15:22,12-11 15:23,12-11 15:44,2,
+v176-w1-q17b-s2,E00+E01,Qwen/Qwen3-1.7B-Base,2,gpu,rtx,DONE,k04,12-11 15:22,12-11 15:26,12-11 15:49,2,
+v176-w1-q25-s0,E00+E01,Qwen/Qwen2.5-3B,0,gpu,rtx,DONE,k02,12-11 15:39,12-11 15:45,12-11 16:19,1,
+v176-w1-q25-s1,E00+E01,Qwen/Qwen2.5-3B,1,gpu,rtx,DONE,k05,12-11 15:39,12-11 15:46,12-11 16:19,1,
+v176-w1-q25-s2,E00+E01,Qwen/Qwen2.5-3B,2,gpu,rtx,DONE,k03,12-11 15:45,12-11 15:54,12-11 16:30,1,
+v176-w1-q4b-s0,E00+E01,Qwen/Qwen3-4B-Base,0,gpu,rtx,DONE,k02,12-11 14:46,12-11 15:00,12-11 15:39,1,
+v176-w1-q4b-s1,E00+E01,Qwen/Qwen3-4B-Base,1,gpu,rtx,DONE,k06,12-11 14:59,12-11 15:10,12-11 15:47,1,
+v176-w1-q4b-s2,E00+E01,Qwen/Qwen3-4B-Base,2,gpu,rtx,DONE,k06,12-11 15:05,12-11 15:15,12-11 16:02,1,
