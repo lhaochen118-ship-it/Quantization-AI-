@@ -19,6 +19,15 @@
   - Dither subtractive đều U(−½, ½) theo đơn vị bước lượng tử.
   - Seed suy ra từ (seed, layer, side), nên không cần lưu gì thêm.
   - Áp lên V theo token, nhóm g=128 min-max bất đối xứng, layout KIVI.
+- **Giới hạn về tính mới (từ novelty screen V2, C1):** bản thân **phương pháp** "dither subtractive gieo seed, không lưu, sinh lại khi đọc" **đã có prior-art**.
+  - WitCert 2607.28699 dùng bộ đếm Philox theo (request, layer, KV head, token, channel), chỉ cho INT8.
+  - HyperQuant 2606.23406 thử dither KV ở 2.0 bps trên Llama-3.1-8B.
+  - Vì vậy đóng góp của V3 **không** được là "đề xuất dither". Đóng góp phải là:
+    - (i) định luật tương quan theo token và chỉ báo ρ_eff;
+    - (ii) sự phụ thuộc vào kiến trúc (lai / có cổng / head_dim) cùng cơ chế;
+    - (iii) bằng chứng trên cache thật;
+    - (iv) quy tắc chọn phép biến đổi KV (dither / xoay / centering) theo từng mô hình.
+  - ZenMargin 2611.39144 đã nêu "score errors tương quan mạnh" ở phía **K** và sửa bằng centering + Hadamard + residual limb. Phải trích dẫn khi đề xuất centering/xoay cho V ở H3/H5.
 - Hai điểm yếu đã biết:
   1. Lượng tử là **mô phỏng**: mọi token đều bị lượng tử, kể cả token hiện tại, và không có cửa sổ residual FP như KIVI thật.
   2. **Có biến gây nhiễu (confound)**. Cấu hình HF tải ngày 2026-12-13 cho thấy:
@@ -48,7 +57,7 @@
 | H5 | So sánh với các lựa chọn khác **ở cùng số byte** | Ma trận: RTN; **nhiễu Gauss i.i.d. cùng RMS (noise-match, đối chứng kiểu 2611.38968, cho biết riêng phần "khử tương quan")**; dither không subtractive; dither subtractive; xoay Hadamard seeded; centering; per-channel V; G=64 (nhiều scale hơn, so theo byte); dither + xoay; dither + centering | Dither (hoặc tổ hợp có dither) nằm trên mặt Pareto byte–PPL ở 2 bit trên ≥ 2 mô hình lai | Nếu xoay hoặc centering thắng rõ: chuyển đóng góp thành "chỉ báo ρ_eff + chọn phép biến đổi" |
 | H6 | Độ dài ngữ cảnh | Độ lợi ở 2K / 8K / 16K / 32K (cache thật, R=128) | **G4**: độ lợi ở 16K ≥ độ lợi ở 2K trên ≥ 2/3 mô hình lai | Ghi giới hạn |
 | H7 | Downstream | LongBench (tập test, không dùng tập dev đã dùng ở B0) + NIAH đơn giản ở 16K | Dither ≥ RTN trung bình, không task nào tụt > 2 điểm | Ghi giới hạn |
-| H8 | Chi phí hệ thống | Độ trễ decode attention: dequant + hash dither trong Triton so với RTN | Overhead ≤ 10% thời gian decode attention ở batch 1 và 16 | Ghi chi phí, đề xuất LUT/Weyl rẻ hơn |
+| H8 | Chi phí hệ thống (**ưu tiên thấp**: WitCert đã có dither Philox sinh lại khi đọc; chỉ cần đo để báo cáo, không phải đóng góp) | Độ trễ decode attention: dequant + hash dither trong Triton so với RTN | Overhead ≤ 10% thời gian decode attention ở batch 1 và 16 | Ghi chi phí, đề xuất LUT/Weyl rẻ hơn |
 
 **Quy tắc thống kê:**
 - σ là độ lệch chuẩn giữa 3 seed dither, đánh giá trên cùng các cửa sổ (paired). RTN là tất định.
@@ -139,7 +148,7 @@
 
 ## 6. Sản phẩm dự kiến
 
-1. Bài báo: "Token-correlated KV quantization error in hybrid LLMs and zero-storage dither". Nội dung gồm:
+1. Bài báo (tên tạm): "When do KV quantization errors add up? A token-correlation law for hybrid and gated-attention LLMs". Dither là **công cụ đo và khắc phục đã có prior-art** (WitCert, HyperQuant), không phải phương pháp mới. Nội dung gồm:
    - ρ_eff (định nghĩa + chỉ báo);
    - cơ chế;
    - kết quả cache thật;
@@ -157,5 +166,6 @@
 | Độ lợi là do head_dim 256 / cổng, không phải do "lai" | H3b được thiết kế cho việc này. Đổi luận điểm thay vì giấu |
 | Kiến trúc remote-code không chạy offline | Smoke CPU trước. Bỏ mô hình đó và ghi lý do. Cần ≥ 4 mô hình lai không phải Qwen, có 8 ứng viên |
 | Prior-art toàn văn trùng cao hơn abstract | Chạy G0 trước khi tốn GPU |
+| HyperQuant thấy dither có lợi trên Llama-3.1-8B dense (2.0 bps: 10.089 → 9.622), trái với 2 đối chứng dense của ta | Lượng tử của họ khác (2.0 bps, có xoay/projection dùng chung giữa các token, nên lỗi có thể tương quan). Ở W1, đo ρ_eff của Llama-3.1-8B dưới **cả** RTN per-token g128 **lẫn** một quantizer có xoay dùng chung. Dự đoán của định luật: dither có lợi ⇔ ρ_eff > 1 của quantizer đó, bất kể kiến trúc |
 | PPL 128 cửa sổ dao động | 256 cửa sổ + CI bootstrap; các kết luận V2 ở 4B/9B đều > 5σ |
 | Mô hình lớn (27B, 35B-A3B, Kimi 48B) vượt thời gian | Chỉ chạy nếu còn ngân sách sau G3 |

@@ -212,7 +212,7 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
 - 2611.38968 **giả định** lỗi KV độc lập theo token trên Qwen3.5. Dữ liệu B0 của ta mâu thuẫn trực tiếp với giả định này.
 - Ý tưởng cơ chế xuất hiện rải rác ở 2611.11780, 2609.30950, 2610.15709, 2604.12374.
 - Liên quan xa: 2610.36950, 2612.08134, 2610.16289.
-- WitCert 2607.28699 và HyperQuant 2606.23406 dùng dither nhưng không báo cáo mô hình lai. HyperQuant có kết quả dither lẫn lộn trên Llama-3.1-8B dense, khớp với việc ta thấy dense không có lợi.
+- WitCert 2607.28699 và HyperQuant 2606.23406 dùng dither nhưng không báo cáo mô hình lai. **[Đính chính ở §11.1]** HyperQuant thấy dither **có lợi** trên Llama-3.1-8B dense ở 2.0 bps (10.089 → 9.622) khi dùng một mình, và có hại khi kết hợp QJL. Điều này không khớp với kết luận "dense không có lợi" của ta; cần giải thích ở V3.
 - **Cần đọc toàn văn ở W0 của V3.**
 
 ---
@@ -503,3 +503,55 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
 - Tìm arXiv: dùng API `export.arxiv.org/api/query?search_query=...&sortBy=submittedDate`, cách nhau ≥ 3 s. Kết quả phải đối chiếu id thật; chỉ đọc abstract thì phải ghi rõ "abstract-only".
 - Kaggle nhiều tài khoản: wrapper truyền token qua env cho từng lệnh, không in token, không ghi file trong repo.
 - Dequant GGUF bổ sung: Q3_K_M (ggml type 12) rel 0.0756, cos 0.9986. Bộ test ban đầu đánh FAIL cả hai AQLM vì ngưỡng; AQLM được chấp nhận dựa trên tương đương mã với `aqlm.utils` (D-V2-02).
+
+---
+
+## 11. Bổ sung sau rà soát lần 4 (2026-12-13): quét mọi lỗi trong kết quả công cụ của phiên + đối chiếu novelty screen
+
+### 11.1 Đính chính và điểm quan trọng cho V3
+- **Dither như một phương pháp đã có prior-art** (`plan_v2/novelty_screen_v2.md`, C1 ~60%):
+  - **WitCert 2607.28699** đã có đúng cơ chế: dither subtractive không lưu, sinh lại khi đọc bằng bộ đếm Philox theo (request, layer, KV head, token, channel).
+    - Họ đổi bộ đếm từ vị trí sang cache slot (Sec. 6.2.3).
+    - Mục đích của họ là chứng chỉ TV, chỉ cho INT8. Lập luận giữa các token là union bound, không phải trung bình dưới attention. Trùng ~45%.
+  - **HyperQuant 2606.23406** (Table 6; bf16 PPL 7.161 trên Llama-3.1-8B-Instruct, 2.0 bps):
+    - none 10.089 → dither 9.622;
+    - signs 9.896 → signs + dither 9.706;
+    - qjl 9.557 → qjl + dither 9.685 (dither có hại khi kết hợp QJL).
+    - Dither của họ được bốc mới ở mỗi forward, không gieo seed theo vị trí. Mã ghi dither tốn "~3 dB extra noise variance". Trùng ~45%.
+  - **ZenMargin 2611.39144**: ở phía K, nêu "strongly correlated score errors" theo hướng key chủ đạo; sửa bằng centering + Hadamard + residual limb.
+  - Các bài xoay/projection dùng chung giữa token (QuaRot-kiểu, …): tính không chệch lấy theo randomness dùng chung, nên các token giống nhau vẫn có lỗi tương quan. KIVI 2402.02750 nói V per-token "confine the error" nhưng không khử tương quan.
+  - **Điều còn sống:** định luật tương quan theo token. Lỗi read-out là ‖Σ_t a_t e_t‖:
+    - RTN với lỗi tương quan cho lỗi ∝ Σa·√ρ̄;
+    - khử tương quan có seed cho lỗi ∝ ‖a‖₂.
+  - **Hệ quả:** PLAN_V3 đã sửa cách đặt vấn đề (tên bài, H8 hạ ưu tiên, rủi ro HyperQuant-dense). Không được trình bày dither là phương pháp mới.
+- **C5a** (hiệu chỉnh Jensen chính xác cho K dưới dither, ~65%): 2605.26266 đã suy ra hiệu chỉnh sinh chính xác dưới giả định "independent across channels … uniformly distributed". WitCert lưu ý dither subtractive làm nhiễu đều và độc lập với đầu vào. Nhánh này đã bị bỏ cùng B2.
+- **HyperQuant thấy dither có lợi trên dense**, trái với hai đối chứng dense của ta.
+  - Giả thuyết: lỗi của quantizer 2.0 bps của họ (có xoay/sign dùng chung) tương quan theo token, nên ρ_eff > 1 ngay cả trên dense. Điều đó vẫn khớp với định luật (lợi ⇔ ρ_eff > 1 của **cặp quantizer + mô hình**), chứ không phải "lợi ⇔ kiến trúc lai".
+  - V3 kiểm điều này ở W1 (xem PLAN_V3 §7).
+- **Tiêu chí loại của C1 trong novelty screen:** loại nếu ρ_eff ≤ 1.5 ở > 90% số đầu, hoặc dither không thắng RTN quá nhiễu seed. Dense: 97.3% đầu ≤ 1.5 ⇒ loại. Qwen3.5: 75–83% đầu ≤ 1.5 ⇒ còn.
+
+### 11.2 Lỗi nhỏ đã gặp và sửa trong phiên (chưa ghi ở §5)
+
+| Thời điểm | Lỗi | Cách sửa / bài học |
+|---|---|---|
+| 12-12 15:00 | Test W0-03 FAIL: phản ví dụ SDV "alternating" / "single spike" và sổ byte FRHTQ W4g128 = 4.156 | Điều chỉnh rồi chạy lại: 17/17 PASS (chi tiết sửa nằm trong `plan_v1/w0/W0-03/proof_and_counterexample_tests.py` và `run_stdout.txt`; nguyên nhân cụ thể không được ghi lại lúc đó). Bài học: test phản ví dụ nên lấy ngưỡng từ mô hình lý thuyết, không đặt tay |
+| 12-12 15:04 | `test_fp4_roundtrip[mxfp4/nvfp4]` FAIL (dung sai) | Sửa test / packer rồi chạy lại: 25 test PASS (nguyên nhân cụ thể không được ghi lại lúc đó) |
+| 12-12 15:08 | `test_awq_scale_fold_is_exact[qwen35]` FAIL | Lớp linear-attention của Qwen3.5 (Gated DeltaNet) có projection `in_proj_qkv / z / a / b`, không phải q/k/v. Gộp scale AWQ phải xử lý nhóm này. Đã sửa trong `qlab_v1`; hiện 6/6 smoke PASS. **Mọi mã lượng tử trọng số cho mô hình lai phải kiểm riêng tên lớp linear-attention / Mamba** |
+| 12-12 15:14 | `clamp()` TypeError (Tensor, int, Tensor); thiếu `summary.json` | Dùng `torch.minimum`/`maximum`; luôn ghi summary kể cả khi lỗi |
+| 12-12 15:41–15:48 | thư viện gguf: `31 is not a valid GGMLQuantizationType` (Q4_0_4_4); `quants.dequantize` NotImplementedError với một số kiểu; reshape `token_embd` sai kích thước (file bị cắt) | Bỏ Q4_0_4_4 (ghi ERROR trong CSV). Chỉ dequant tensor cần (o_proj layer 0) bằng offset từ parser header tự viết. Các kiểu cần cho F2 (Q2_K, IQ2_M, Q3_K_M, IQ4_XS, Q4_K_S/M) sau đó dequant được (`dq.log`) |
+| 12-12 15:42 | parse CSV `could not convert string to float: ''`; `'str' object has no attribute 'mkdir'` | Ô rỗng cho hàng lỗi phải được bỏ qua khi tính; dùng `Path(...)` |
+| 12-12 15:49 | AQLM-1x16: `KeyError('I16')` (codes int16 trong safetensors) | Ánh xạ dtype I16 → int16 khi đọc header thô |
+| 12-12 15:49 | Chọn quy ước bằng biến thể: AQLM `offset0` (rel 0.76) so với `offset128` (cos ≈ 0); MXFP4 `fwd` rel 2.01 nhưng cos 0.993 | **Chẩn đoán:** cos cao mà rel ≈ k − 1 ⇒ sai hệ số scale (MXFP4 lệch 3×). Cos ≈ 0 ⇒ sai đóng gói/offset |
+| 12-12 19:17 | Thông báo lỗi B1 v1 chính xác: `ValueError: Kernels are not available. Please install a compatible version (0.19.1 <= version < 0.20.0)` | Xem NEW-20261212-3 |
+
+### 11.3 Chỉ thị của chủ dự án trong phiên (không có bí mật)
+1. Đọc hiểu mọi quy định của Plan V1 và triển khai. Tự tạo môi trường và mạng, không hỏi. Mỗi tài khoản chỉ chạy 1 job GPU một lúc (chạy dày sẽ vào hàng đợi). Báo cần bao nhiêu tài khoản.
+2. Soạn V2 với hướng mới, chạy F1 song song. Hướng dẫn chấp nhận giấy phép Llama 3.2.
+3. Tốn ít token nhất mà không ảnh hưởng độ chính xác và chất lượng. Tự chạy 8 h không hỏi. Ước tính số GPU dự phòng.
+4. Thêm 2 tài khoản. Chạm giới hạn 5 h thì tạm dừng; khi reset thì tự chạy tiếp.
+5. "Cần thêm acc ko?": không.
+6. Soạn V3 (dither trên mô hình lai) và đưa mọi thông tin lên repo, không sót. Kiểm tra lại có sót không (yêu cầu lặp lại 3 lần ⇒ 4 lượt rà: §9, §10, §11).
+- Chỉ thị từ memory (các phiên trước) vẫn áp dụng:
+  - thời gian của chủ dự án là ưu tiên số 1; chạy CPU + GPU song song;
+  - báo ngay các blocker hạ tầng/tài khoản;
+  - không lặp lại lỗi cũ (grep `experience_faults/` trước mọi thao tác).
