@@ -139,22 +139,22 @@
 | v1acc5 | GPU: W2, W3 phần 1. Probe L4x4 2026-12-13: QUEUED > 20 phút nên đã huỷ theo quy tắc (không lùi về T4, nhưng L4 x4 chưa được xác nhận). Đã có asset Qwen3.5 dàn sẵn (`assets_push.py`) |
 | v1acc6 | GPU: W3 phần 2, W5. Probe L4x4 chưa đẩy được (lúc đó đang có 2 phiên GPU của việc khác). Đã có dàn checkpoint F2 (Llama-3.1-8B) |
 | v1acc2, v1acc3, v1acc4 | CPU: W0 dàn mô hình/wheel, W1 b0v3 ≤ 4B, sửa autoround-2b |
-| v3acc1–v3acc5 | GPU (nhận thêm từ pool của chủ 2026-12-13; đều có L4 x4 theo HMM; probe L4 đã đẩy để xác nhận) |
+| v3acc1–v3acc5 | GPU RTX (nhận thêm từ pool của chủ 2026-12-13) |
 
-**Quy tắc GPU của chủ dự án (2026-12-13, D-V3-03, thay mọi quy tắc hàng đợi cũ):**
-  1. Tài khoản nào có **L4 x4** thì ưu tiên dùng L4 x4 (4 × 24 GB = 96 GB). Code phải tận dụng cả 4 GPU: mỗi GPU một worker chạy (mô hình, cấu hình) độc lập (`plan_v1/ops/kernels/multi_gpu.py: run_pool`), hoặc chia một mô hình lớn qua 4 GPU (`run_sharded`, `device_map="auto"`). QUEUED **> 30 phút** thì huỷ và đẩy lại (chủ dự án sửa 2026-12-13, trước là 20). **3 lần** như vậy vẫn không chạy, hoặc **3 lần đẩy lỗi**, thì đổi sang tài khoản khác.
-  2. Tài khoản không có L4 x4 thì dùng **RTX PRO 6000**, cùng quy tắc nhưng ngưỡng chờ **40 phút**.
-  3. Trước khi đẩy phải qua `gpu_policy.preflight()` (compile, metadata đúng một grant, internet tắt, `guard(expect=4, name="L4")` hoặc `guard(expect=1, name="RTX PRO 6000")`, L4x4 bắt buộc dùng `run_pool`/`run_sharded`, không hard-code chỉ số GPU, không chuỗi giống token) và một lần smoke CPU (giả lập 4 GPU bằng stub). Lỗi `config` thì dừng và sửa, không đẩy lại mù.
-  - Thực thi: `plan_v1/ops/gpu_policy.py` (`submit`, `tick`), test `plan_v1/ops/test_gpu_policy.py` (12/12 pass). Huỷ qua kagglesdk `cancel_kernel_session` (`kag.cancel`), chỉ huỷ phiên đang thấy QUEUED; không bao giờ huỷ RUNNING/UNKNOWN.
-  - Năng lực từng tài khoản (L4x4 hay chỉ RTX) lưu ngoài repo ở `$QV1_WORK/account_rules.json`, xác định bằng kernel probe `kernels/probe_l4x4.py`.
+**Quy tắc GPU HIỆN HÀNH (chủ dự án 2026-12-13 ~15:10 UTC, D-V3-05): chỉ dùng RTX PRO 6000. Quy tắc L4 x4 đã HUỶ.**
+  1. Mọi job GPU dùng **RTX PRO 6000** (`machine_shape: "NvidiaRtxPro6000"` + đúng một grant `generalist-gaming-agent`, internet tắt).
+  2. QUEUED **> 40 phút** thì huỷ và đẩy lại. **3 lần** như vậy (hoặc NO_GPU) trên một tài khoản, hoặc **3 lần đẩy lỗi**, thì đổi sang tài khoản khác. Lỗi `config` hoặc lỗi code thì dừng và sửa, không đẩy lại mù.
+  3. **1 job GPU mỗi tài khoản** tại một thời điểm (như V1; `gpu_policy.GPU_SLOTS = 1`). Không đẩy trùng cùng một job.
+  4. Trước khi đẩy phải qua `gpu_policy.preflight()` (compile, metadata đúng một grant, internet tắt, `guard(expect=1, name="RTX PRO 6000")`, không chuỗi giống token) và một lần smoke CPU.
+  - Thực thi: `plan_v1/ops/gpu_policy.py` (`submit`, `tick`), test `plan_v1/ops/test_gpu_policy.py` (13/13 pass). Huỷ qua kagglesdk (`kag.cancel`), chỉ huỷ phiên đang thấy QUEUED; không bao giờ huỷ RUNNING/UNKNOWN.
+  - Tài khoản GPU (RTX): v1acc1, v1acc5, v1acc6, v3acc1–v3acc5 (8 tài khoản). Danh sách ở `$QV1_WORK/account_rules.json` (`l4x4 = []`).
+  - **Vì sao bỏ L4 x4:** 3 lượt probe ngày 2026-12-13 không tài khoản nào ra được 4× L4 (`GPU_OK`); mọi kernel chạy đều nhận 2× T4, cái xếp hàng thì sau ~30 phút vẫn chưa được cấp L4. Code tầng L4 (`kag.TIERS["l4x4"]`, `kernels/multi_gpu.py`, `kernels/probe_l4x4.py`) giữ lại, không dùng, phòng khi thử lại sau. Lịch sử quy tắc L4 (20 → 30 phút, D-V3-03/04) xem DECISION_LOG_V3.
 - Luật vận hành khác:
-  - **2 phiên GPU mỗi tài khoản** (giới hạn Kaggle; theo quyết định D29 của chủ trong repo HMM). `gpu_policy.GPU_SLOTS = 2`; không đẩy trùng cùng một job.
-  - Năng lực L4/RTX từng tài khoản lấy từ HMM-Develop (`hmm-core-localization`): tài khoản không có L4 là 3 tài khoản (theo alias trong account_rules.json; hai chỉ T4). Mỗi kernel chỉ mang đúng grant của tầng (A96).
   - Quota RTX ~30 GPU-h/tuần/tài khoản, làm mới 2026-12-19.
   - Gọi API Kaggle cách nhau ≥ 1.5 s.
   - Không huỷ kernel RUNNING/UNKNOWN.
 - Output private chỉ tài khoản tạo ra đọc được. Vì vậy asset phải dàn **trên cùng tài khoản** với job GPU dùng nó.
-- **Đủ tài khoản; không cần thêm** (đỉnh song song 3 job GPU; 30 GPU-h < 3 × 30).
+- **Đủ tài khoản; không cần thêm** (8 tài khoản RTX × 1 job; 30 GPU-h ≪ 8 × 30).
 
 ## 6. Sản phẩm dự kiến
 

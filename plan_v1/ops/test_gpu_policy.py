@@ -91,14 +91,12 @@ def test_preflight_blocks_single_gpu_l4():
     assert j["phase"] == "blocked_preflight" and not be.pushes
 
 
-def test_running_not_cancelled_and_slot_cap():
-    reset(["a5"], ["a1"]); be = Fake(statuses={"a5/s": "RUNNING"})
+def test_running_not_cancelled_and_one_job_per_account():
+    reset([], ["a5", "a1"]); be = Fake(statuses={"a5/s": "RUNNING"})
     gp.submit("j", {"slug": "s"}, be, now=0)
     gp.tick(be, now=3600); assert not be.cancels                        # RUNNING is never cancelled
     j2 = gp.submit("k", {"slug": "t"}, be, now=3600)
-    assert j2["alias"] == "a5"                                          # 2nd slot on a5 (cap=2)
-    j3 = gp.submit("m", {"slug": "u"}, be, now=3600)
-    assert j3["alias"] == "a1"                                          # a5 full -> next account
+    assert j2["alias"] == "a1"                                          # a5 busy (1 job/account) -> next account
 
 
 def test_unknown_never_cancels():
@@ -134,12 +132,19 @@ def test_code_error_stops():
     assert gp.state()["jobs"]["j"]["phase"] == "error" and be.pushes == ["a5"]   # no blind re-push
 
 
-def test_two_slots_per_account():
-    reset(["a5"], []); be = Fake()
-    gp.submit("j1", {"slug": "s1"}, be, now=0); gp.submit("j2", {"slug": "s2"}, be, now=0)
-    j3 = gp.submit("j3", {"slug": "s3"}, be, now=0)
-    assert be.pushes == ["a5", "a5"]                               # 2 fit on a5
-    assert j3["phase"] == "waiting_account"                        # 3rd waits (cap=2, no other account)
+def test_one_slot_per_account():
+    reset([], ["a5"]); be = Fake()
+    gp.submit("j1", {"slug": "s1"}, be, now=0)
+    j2 = gp.submit("j2", {"slug": "s2"}, be, now=0)
+    assert be.pushes == ["a5"] and gp.GPU_SLOTS == 1               # only 1 job on a5
+    assert j2["phase"] == "waiting_account"                        # 2nd waits (1 job/account, no other account)
+
+
+def test_rtx_only_routing():
+    # owner 2026-12-13: L4 cancelled -> account_rules has l4x4=[]; every job must go to RTX
+    reset([], ["a1", "a5"]); be = Fake()
+    j = gp.submit("j", {"slug": "s"}, be, now=0)
+    assert j["tier"] == "rtx" and j["alias"] == "a1"
 
 
 if __name__ == "__main__":

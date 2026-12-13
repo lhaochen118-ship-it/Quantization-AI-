@@ -1,18 +1,19 @@
-"""GPU launch policy (owner rule, 2026-12-13; supersedes the 35-min/5-try RTX rule and QL "cancel only >120 min").
+"""GPU launch policy. CURRENT RULE (owner, 2026-12-13 ~15:10Z): **RTX PRO 6000 only.** The L4 x4 rule is CANCELLED.
 
-1. An account that has L4 x4 uses L4 x4 (4 x 24 GB = 96 GB; kernels must use all 4 GPUs, see kernels/multi_gpu.py).
-   Queued > 30 min -> cancel, re-push (owner 2026-12-13; was 20). A NO_GPU/T4 fallback (infra) -> re-push. 3 such "no-good-GPU" events on one
-   account -> switch account. 3 failed pushes on one account -> switch account.
-2. An account without L4 x4 uses RTX PRO 6000, same rules with a 40-min queue limit.
-Before any push: preflight() must pass (no errors, nothing left unoptimised).
+Active rule:
+  - Every GPU job uses RTX PRO 6000 (machine_shape NvidiaRtxPro6000 + exactly the generalist-gaming-agent grant).
+  - Queued > 40 min -> cancel, re-push. 3 such queue timeouts (or NO_GPU) on one account -> switch account.
+    3 failed pushes on one account -> switch account. A 'config' push error or a code error -> stop and fix.
+  - 1 GPU job per account at a time (V1 rule, GPU_SLOTS = 1); never a speculative duplicate of the same job.
+  - Before any push: preflight() must pass (compile, single grant, internet off, guard(expect=1, name="RTX PRO 6000")).
 
-Accounts' capabilities live outside the repo: $QV1_WORK/account_rules.json
-  {"l4x4": ["v1acc1", ...], "rtx": [...], "cpu": [...]}   (aliases only; source: HMM-Develop hmm-core-localization
-  research/sched, authoritative). Known accounts without L4: 3 accounts listed by alias in account_rules.json (two of them T4-only).
-  A kernel on a no-L4 account with L4 metadata, or one mixing two tier grants (A96), silently runs on T4 x2;
-  a transient T4 fallback on an L4-capable account is infra -> re-push, not a permanent demotion (demote_to_rtx).
-State: $QV1_WORK/gpu_policy_state.json. Up to GPU_SLOTS (=2, Kaggle limit) distinct GPU jobs per account; never a
-  speculative duplicate of the SAME job. Call tick() from a scheduled check-in; never poll or sleep.
+Why L4 x4 was dropped: in 3 probe rounds (2026-12-13) no account ever produced a 4x L4 GPU_OK; every kernel that ran
+got 2x T4, and the one that queued never got an L4 within ~30 min. Owner cancelled the L4 rule. The l4x4 tier code
+(kag.TIERS["l4x4"], multi_gpu.py, probe_l4x4.py) is kept, unused, for a possible later retry; account_rules.json has
+l4x4 = [] so routing never picks it.
+
+Accounts live outside the repo: $QV1_WORK/account_rules.json {"l4x4": [], "rtx": [...], "cpu": [...]} (aliases only).
+State: $QV1_WORK/gpu_policy_state.json. Call tick() from a scheduled check-in; never poll or sleep.
 """
 from __future__ import annotations
 
@@ -25,7 +26,7 @@ from pathlib import Path
 QUEUE_LIMIT_MIN = {"l4x4": 30, "rtx": 40}
 MAX_TIMEOUTS, MAX_PUSH_FAILS = 3, 3     # owner rule: 3 "no-good GPU" events (queue timeout OR NO_GPU) -> switch account
 GUARD = {"l4x4": (4, "L4"), "rtx": (1, "RTX PRO 6000")}
-GPU_SLOTS = 2                           # Kaggle allows 2 GPU commit sessions per account (HMM D29 / gpu_dispatch.py)
+GPU_SLOTS = 1                           # owner 2026-12-13: back to RTX as before = 1 GPU job per account (V1 rule)
 # Per-account capability (which accounts have L4 / RTX / T4-only) is encoded by alias in $QV1_WORK/account_rules.json,
 # built from the authoritative HMM-Develop map; routing uses those alias lists, so no real usernames live in this repo.
 # A TRANSIENT T4 fallback on an L4-capable account is infra (re-push), not a permanent "no L4" (A96, 2026-12).

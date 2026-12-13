@@ -8,8 +8,8 @@ Rules applied (quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md, experience_faults/*):
 - one shared API gate: >= 1.5 s between calls, 90 s pause after a rate limit (QL-B10, HMM-OPS-32);
 - status is parsed only from 'has status "..."' (HMM-OPS-13); push succeeds only on
   'successfully pushed' and is classified (HMM-OPS-30);
-- GPU tiers (owner rule 2026-12-13, see gpu_policy.py): L4 x4 first on accounts that have it, else RTX PRO 6000;
-  exactly one grant, internet off (QL-A17/18/20).
+- GPU tier (owner rule 2026-12-13 ~15:10Z, see gpu_policy.py): RTX PRO 6000 only (L4 x4 cancelled; its tier
+  entry is kept unused); exactly one grant, internet off (QL-A17/18/20).
 """
 from __future__ import annotations
 
