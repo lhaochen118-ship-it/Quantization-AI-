@@ -422,7 +422,13 @@ GPU đã dùng: ≈ 6.3 GPU-h trên trần 36 (F2 5.1, B1 0.6, R1 0.5, phần c�
 - **V17.5 CKVC** (bản phân tích novelty, nhánh khác): bù sai số KV theo objective (A − B)V. Chưa thấy bài nào làm phần lõi. Liên quan tới việc chọn metric: lỗi đầu ra attention thay vì MSE.
 - **`experience_faults/`** (có trên các nhánh khác, chưa có trên nhánh này). Các lỗi mới của phiên này được ghi theo đúng định dạng của thư mục đó ở [`EXPERIENCE_FAULTS_V1V2.md`](EXPERIENCE_FAULTS_V1V2.md), để gộp vào sau.
 
-### 9.5 Mâu thuẫn quy tắc đã phát hiện (cần chủ dự án chốt)
+### 9.5 Mâu thuẫn quy tắc hàng đợi — **ĐÃ CHỐT 2026-12-13 (D-V3-03)**
+- Chủ dự án chốt: L4 x4 ưu tiên, huỷ khi QUEUED > 20 phút; tài khoản không có L4 x4 dùng RTX PRO 6000, huỷ khi > 40 phút; 3 lần timeout hoặc 3 lần đẩy lỗi thì đổi tài khoản. Chi tiết và code: `PLAN_V3.md` §5, `plan_v1/ops/gpu_policy.py`. Các đề xuất bên dưới (35 phút, 120 phút) **hết hiệu lực**, giữ lại làm lịch sử.
+- Hệ quả cần biết: hàng đợi RTX từng quan sát 60–85 phút, nên với ngưỡng 40 phút có thể phải huỷ/đẩy lại vài lần rồi đổi tài khoản; mỗi lần huỷ mất chỗ trong hàng. Kernel phải resume-safe (`multi_gpu` bỏ qua task đã có file kết quả) để đẩy lại không làm lại phần đã xong.
+- Huỷ được qua kagglesdk (`cancel_kernel_session`, session id lấy từ redirect của DownloadKernelOutput); CLI 2.2.5 không có lệnh huỷ.
+- L4 x4: `machine_shape` là `"NvidiaL4"` cộng grant `gemma-4-developer-agent` (không có `"NvidiaL4X4"`). Cả 6 tài khoản đọc được file của cuộc thi này (kiểm tra lại 2026-12-13; lần kiểm đầu báo "NO" là âm tính giả do regex). Đọc được file chưa chứng minh có GPU; chứng minh bằng probe `kernels/probe_l4x4.py` (đo TFLOPS 4 GPU chạy đồng thời, P2P, VRAM).
+
+#### Lịch sử (trước khi chốt)
 - **QUEUED > 35 phút thì huỷ** (QR-A04 ở `experience_faults/experiences_kaggle_platform.md` và note memory "RTX PRO chờ > 35 phút → huỷ…") **so với quan sát của phiên này:**
   - RTX tầng `generalist-gaming-agent` thường xếp hàng **60–85 phút** rồi chạy bình thường (probe, F2, B1, R1).
   - Huỷ rồi push lại thì mất chỗ trong hàng.

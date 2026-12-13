@@ -129,18 +129,24 @@
   - Nếu **G1 trượt**, W3–W5 bị huỷ. Chỉ còn tối đa ~9 GPU-h đã dùng.
 - Ước lượng thời gian dựa trên V2:
   - B1 3 mô hình mất 0.6 GPU-h; R1 2 mô hình (2B + 9B) mất 0.5 GPU-h; F2 19 checkpoint 8B mất 5.1 GPU-h.
-  - Hàng đợi RTX ~1–1.5 h mỗi lần push, nên gom nhiều mô hình vào một kernel.
+  - Hàng đợi RTX ~1–1.5 h mỗi lần push (quan sát V1/V2), nên gom nhiều mô hình vào một kernel. Từ 2026-12-13 áp dụng ngưỡng huỷ 20/40 phút ở §5.
 
 ## 5. Tài khoản (alias; tên thật chỉ có trong secrets của scratchpad)
 
 | Alias | Vai trò V3 |
 |---|---|
-| v1acc1 | GPU: W1 (7–9B), W4 |
-| v1acc5 | GPU: W2, W3 phần 1. Đã có asset Qwen3.5 dàn sẵn (`assets_push.py`) |
-| v1acc6 | GPU: W3 phần 2, W5. Đã có dàn checkpoint F2 (Llama-3.1-8B) |
+| v1acc1 | GPU: W1 (7–9B), W4. Probe L4x4 đã đẩy 2026-12-13 |
+| v1acc5 | GPU: W2, W3 phần 1. Probe L4x4 đã đẩy 2026-12-13. Đã có asset Qwen3.5 dàn sẵn (`assets_push.py`) |
+| v1acc6 | GPU: W3 phần 2, W5. Probe L4x4 chưa đẩy được (lúc đó đang có 2 phiên GPU của việc khác). Đã có dàn checkpoint F2 (Llama-3.1-8B) |
 | v1acc2, v1acc3, v1acc4 | CPU: W0 dàn mô hình/wheel, W1 b0v3 ≤ 4B, sửa autoround-2b |
 
-- Luật vận hành:
+**Quy tắc GPU của chủ dự án (2026-12-13, D-V3-03, thay mọi quy tắc hàng đợi cũ):**
+  1. Tài khoản nào có **L4 x4** thì ưu tiên dùng L4 x4 (4 × 24 GB = 96 GB). Code phải tận dụng cả 4 GPU: mỗi GPU một worker chạy (mô hình, cấu hình) độc lập (`plan_v1/ops/kernels/multi_gpu.py: run_pool`), hoặc chia một mô hình lớn qua 4 GPU (`run_sharded`, `device_map="auto"`). QUEUED **> 20 phút** thì huỷ và đẩy lại. **3 lần** như vậy vẫn không chạy, hoặc **3 lần đẩy lỗi**, thì đổi sang tài khoản khác.
+  2. Tài khoản không có L4 x4 thì dùng **RTX PRO 6000**, cùng quy tắc nhưng ngưỡng chờ **40 phút**.
+  3. Trước khi đẩy phải qua `gpu_policy.preflight()` (compile, metadata đúng một grant, internet tắt, `guard(expect=4, name="L4")` hoặc `guard(expect=1, name="RTX PRO 6000")`, L4x4 bắt buộc dùng `run_pool`/`run_sharded`, không hard-code chỉ số GPU, không chuỗi giống token) và một lần smoke CPU (giả lập 4 GPU bằng stub). Lỗi `config` thì dừng và sửa, không đẩy lại mù.
+  - Thực thi: `plan_v1/ops/gpu_policy.py` (`submit`, `tick`), test `plan_v1/ops/test_gpu_policy.py` (9/9 pass). Huỷ qua kagglesdk `cancel_kernel_session` (`kag.cancel`), chỉ huỷ phiên đang thấy QUEUED; không bao giờ huỷ RUNNING/UNKNOWN.
+  - Năng lực từng tài khoản (L4x4 hay chỉ RTX) lưu ngoài repo ở `$QV1_WORK/account_rules.json`, xác định bằng kernel probe `kernels/probe_l4x4.py`.
+- Luật vận hành khác:
   - Mỗi tài khoản chỉ 1 job GPU tại một thời điểm.
   - Quota RTX ~30 GPU-h/tuần/tài khoản, làm mới 2026-12-19.
   - Gọi API Kaggle cách nhau ≥ 1.5 s.

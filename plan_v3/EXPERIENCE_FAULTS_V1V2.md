@@ -34,7 +34,8 @@
 - **Nguyên nhân:** RTX dùng chung qua grant cuộc thi.
 - **Quy tắc:**
   - Không huỷ RUNNING/UNKNOWN.
-  - Job RTX QUEUED chỉ cân nhắc chuyển khi > 120 phút **và** có tài khoản thay thế rảnh. Mâu thuẫn với ngưỡng 35 phút của QR-A04, cần chủ dự án chốt.
+  - ~~Job RTX QUEUED chỉ cân nhắc chuyển khi > 120 phút~~ — **thay bằng quy tắc chủ dự án 2026-12-13 (D-V3-03):** L4 x4 huỷ/đẩy lại khi QUEUED > 20 phút, RTX PRO 6000 khi > 40 phút; 3 lần timeout hoặc 3 lần đẩy lỗi thì đổi tài khoản (`plan_v1/ops/gpu_policy.py`).
+  - Vì ngưỡng ngắn hơn thời gian chờ thường gặp, kernel phải resume-safe để đẩy lại không mất công.
   - Gom nhiều mô hình vào một kernel để trả phí hàng đợi một lần.
   - CLI không đọc được log khi RUNNING; kernel giới hạn 12 h. Ghi kết quả nối dần sau mỗi đơn vị.
 
@@ -80,3 +81,18 @@
 - Cố định luật phân tích (F2 flip rule) trước khi có kết quả, và kiểm nó trên dữ liệu tổng hợp có cài sẵn hiệu ứng.
 - Dither tất định theo (seed, layer, side), 3 seed, đo trên cùng các cửa sổ (paired): σ nhỏ, nên kết luận ở mức 5–69σ.
 - Driver idempotent + `collect.py` + state JSON: lượt đánh thức nào cũng làm tiếp được sau giới hạn phiên.
+
+### NEW-20261213-1: `now or time.time()` coi thời điểm 0 là "không có"
+- **Nguồn:** test `plan_v1/ops/test_gpu_policy.py` · 13/12
+- **Chuyện gì xảy ra:** Test timeout 20 phút không huỷ lần nào: `submit(now=0)` ghi `pushed_at` bằng giờ thật vì `0 or time.time()`.
+- **Quy tắc:** tham số thời gian/số mặc định dùng `x if x is not None else ...`, không dùng `or`.
+
+### NEW-20261213-2: Worker `multiprocessing` spawn chạy lại toàn bộ script chính
+- **Nguồn:** `kernels/multi_gpu.py` · 13/12
+- **Chuyện gì xảy ra (phòng ngừa):** Kernel Kaggle là một file script; spawn import lại `__main__` trong mỗi worker.
+- **Quy tắc:** mọi việc chạy thật để trong `if __name__ == "__main__":`; worker là hàm cấp module (lambda không pickle được). `kag.wrap_gpu()` assert điều này. Đặt `CUDA_VISIBLE_DEVICES` trong worker trước lần gọi CUDA đầu tiên.
+
+### NEW-20261213-3: Kiểm tra quyền cuộc thi bằng regex trên output dễ âm tính giả
+- **Nguồn:** kiểm tra grant L4 x4 · 13/12
+- **Chuyện gì xảy ra:** Regex tìm "rules|accept" báo cả 6 tài khoản "NO" dù output liệt kê file bình thường.
+- **Quy tắc:** xét rc và 403/Forbidden; xác nhận GPU bằng probe kernel, không bằng quyền đọc file.

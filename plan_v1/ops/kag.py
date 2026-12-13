@@ -8,7 +8,8 @@ Rules applied (quy_tac_van_hanh/01_GPU_CPU_KAGGLE.md, experience_faults/*):
 - one shared API gate: >= 1.5 s between calls, 90 s pause after a rate limit (QL-B10, HMM-OPS-32);
 - status is parsed only from 'has status "..."' (HMM-OPS-13); push succeeds only on
   'successfully pushed' and is classified (HMM-OPS-30);
-- GPU tier = RTX PRO 6000 with exactly one grant and internet off (QL-A17/18/20).
+- GPU tiers (owner rule 2026-12-13, see gpu_policy.py): L4 x4 first on accounts that have it, else RTX PRO 6000;
+  exactly one grant, internet off (QL-A17/18/20).
 """
 from __future__ import annotations
 
@@ -28,6 +29,9 @@ MIN_GAP, RATE_PAUSE = 1.5, 90.0
 TIERS = {
     "rtx": {"enable_gpu": True, "enable_internet": False, "machine_shape": "NvidiaRtxPro6000",
             "competition_sources": ["generalist-gaming-agent"]},
+    # L4 x4 (4 x 24 GB = 96 GB): machine_shape "NvidiaL4" + the gemma grant; "NvidiaL4X4" does not exist (QL-A18).
+    "l4x4": {"enable_gpu": True, "enable_internet": False, "machine_shape": "NvidiaL4",
+             "competition_sources": ["gemma-4-developer-agent"]},
     "cpu": {"enable_gpu": False, "enable_internet": True, "competition_sources": []},
 }
 
@@ -169,3 +173,65 @@ if __name__ == "__main__":
         print(status(sys.argv[2]))
     elif sys.argv[1] == "raw":
         print(kg(sys.argv[2], *sys.argv[3:])[1])
+
+
+# ---------------------------------------------------------------- SDK calls (status with session id, cancel)
+def _client(alias: str):
+    from kagglesdk import KaggleClient
+    return KaggleClient(api_token=_accounts()[alias]["token"])
+
+
+def sdk_status(ref: str) -> str:
+    """QUEUED / RUNNING / COMPLETE / ERROR / CANCEL... ; UNKNOWN on any API problem (never destructive)."""
+    from kagglesdk.kernels.types.kernels_api_service import ApiGetKernelSessionStatusRequest
+    if STATUS_BLOCK.exists() and float(STATUS_BLOCK.read_text() or 0) > time.time():
+        return "UNKNOWN"   # QL-B10: no status call for 15 min after a rate limit
+    al, slug = ref.split("/")
+    _gate()
+    try:
+        q = ApiGetKernelSessionStatusRequest(); q.user_name = real(ref).split("/")[0]; q.kernel_slug = slug
+        r = _client(al).kernels.kernels_api_client.get_kernel_session_status(q)
+        k = str(r.status).split(".")[-1].upper()
+        return "QUEUED" if k.startswith("NEW") else k
+    except Exception as e:
+        if re.search(r"429|rate", str(e), re.I):
+            STATUS_BLOCK.write_text(str(time.time() + 900)); _pause_all(RATE_PAUSE)
+        return "UNKNOWN"
+
+
+def session_id(ref: str) -> int | None:
+    """Latest session id, read from the DownloadKernelOutput redirect (works while QUEUED; HMM gpu_dispatch)."""
+    from kagglesdk.kernels.types.kernels_api_service import ApiDownloadKernelOutputRequest
+    al, slug = ref.split("/")
+    _gate()
+    try:
+        c = _client(al)
+        q = ApiDownloadKernelOutputRequest(); q.owner_slug = real(ref).split("/")[0]; q.kernel_slug = slug
+        http = c._http_client; http._init_session()
+        req = http._prepare_request("kernels.KernelsApiService", "DownloadKernelOutput", q)
+        r = http._session.send(req, allow_redirects=False, timeout=60)
+        m = re.search(r"download_zip/(\d+)", r.headers.get("Location", ""))
+        return int(m.group(1)) if m else None
+    except Exception:
+        return None
+
+
+def cancel(ref: str) -> str:
+    """Cancel the latest session of `ref`. Only gpu_policy calls this, and only for a session it saw QUEUED."""
+    from kagglesdk.kernels.types.kernels_api_service import ApiCancelKernelSessionRequest
+    sid = session_id(ref)
+    if not sid:
+        return "no_session_id"
+    _gate()
+    q = ApiCancelKernelSessionRequest(); q.kernel_session_id = int(sid)
+    return _client(ref.split("/")[0]).kernels.kernels_api_client.cancel_kernel_session(q).error_message or "ok"
+
+
+def wrap_gpu(body_path: str) -> str:
+    """Self-contained GPU kernel source: gpu_guard + multi_gpu + body. The body must keep all run-time work under
+    `if __name__ == "__main__":` because multi_gpu spawns workers that re-import the main module."""
+    kd = Path(__file__).parent / "kernels"
+    parts = [(kd / "gpu_guard.py").read_text(), (kd / "multi_gpu.py").read_text(), Path(body_path).read_text()]
+    code = "\n\n".join(parts)
+    assert 'if __name__ == "__main__":' in parts[2], "GPU body must guard run-time code (spawn re-imports main)"
+    return code
